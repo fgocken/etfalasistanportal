@@ -97,16 +97,52 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
 
   const analysis = useMemo(() => analyzeAbg(inputs), [inputs]);
 
+  // Estimated FiO2 Selector (Device + Flow -> auto-fills inputs.fio2)
+  type AbgO2DeviceId = 'room_air' | 'nasal_cannula' | 'simple_mask' | 'nrbm' | 'venturi' | 'hfnc_mv';
+  const [o2Device, setO2Device] = useState<AbgO2DeviceId>('room_air');
+  const [o2FlowInput, setO2FlowInput] = useState<string>('4');
+  const [o2VenturiPct, setO2VenturiPct] = useState<number>(28);
+
+  const syncO2DeviceFromFio2 = (fio2Str: string) => {
+    const raw = parseNum(fio2Str);
+    if (raw === null || raw <= 0) return;
+    const normalized = raw > 1 ? raw / 100 : raw;
+    const pct = Math.round(normalized * 100);
+    if (normalized <= 0.215) {
+      setO2Device('room_air');
+    } else if (pct === 24 || pct === 28 || pct === 31 || pct === 35) {
+      setO2Device('venturi');
+      setO2VenturiPct(pct);
+    } else {
+      setO2Device('hfnc_mv');
+    }
+  };
+
   const updateField = <K extends keyof AbgInputValues>(key: K, value: AbgInputValues[K]) => {
     setActivePresetId('');
     setInputs((prev) => ({ ...prev, [key]: value }));
   };
 
+  const handleFio2InputChange = (raw: string) => {
+    updateField('fio2', raw);
+    syncO2DeviceFromFio2(raw);
+  };
+
   const applyPreset = (presetId: string) => {
     const preset = ABG_PRESETS.find((p) => p.id === presetId);
     if (!preset) return;
+    const nextInputs: AbgInputValues = { ...DEFAULT_ABG_INPUTS, ...preset.values };
     setActivePresetId(preset.id);
-    setInputs({ ...DEFAULT_ABG_INPUTS, ...preset.values });
+    setInputs(nextInputs);
+    syncO2DeviceFromFio2(nextInputs.fio2);
+
+    const nextPco2 = parseNum(nextInputs.pco2);
+    if (nextInputs.respChronicity === 'chronic' && nextPco2 !== null && nextPco2 > 48) {
+      setTargetPco2(String(Math.max(45, Math.round(nextPco2 - 5))));
+    } else {
+      setTargetPco2('40');
+    }
+
     if (
       preset.values.glucose ||
       preset.values.bun ||
@@ -123,6 +159,12 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
     setActivePresetId('normal');
     setInputs(DEFAULT_ABG_INPUTS);
     setTargetPco2('40');
+    setCurrentMvLmin('7.0');
+    setPatientWeightKg('70');
+    setPinnedBaseline(null);
+    setO2Device('room_air');
+    setO2FlowInput('4');
+    setO2VenturiPct(28);
   };
 
   const handleAlbUnitChange = (nextUnit: AlbuminUnit) => {
@@ -160,12 +202,6 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
         : inputs.bun;
     setInputs((prev) => ({ ...prev, ureaMode: nextMode, bun: converted }));
   };
-
-  // Estimated FiO2 Selector (Device + Flow -> auto-fills inputs.fio2)
-  type AbgO2DeviceId = 'room_air' | 'nasal_cannula' | 'simple_mask' | 'nrbm' | 'venturi' | 'hfnc_mv';
-  const [o2Device, setO2Device] = useState<AbgO2DeviceId>('room_air');
-  const [o2FlowInput, setO2FlowInput] = useState<string>('4');
-  const [o2VenturiPct, setO2VenturiPct] = useState<number>(28);
 
   const computeEstimatedFio2 = (device: AbgO2DeviceId, flowVal: number, venturiPct: number) => {
     let pct = 21;
@@ -320,18 +356,34 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
   }, [analysis.valid, analysis.pco2, targetPco2, currentMvLmin]);
 
   // Interactive NaHCO3 Deficit estimation (0.4 * weight * (targetHCO3 - currentHCO3))
+  // Only clinically safe when acidemic (pH < 7.35), HCO3 < 20, and metabolic acidosis is present
   const bicarbCalc = useMemo(() => {
     const wt = parseNum(patientWeightKg);
-    if (!analysis.valid || !wt || wt <= 0 || analysis.hco3 >= 22) return null;
+    if (!analysis.valid || !wt || wt <= 0) {
+      return { kind: 'invalid' as const };
+    }
+    const hasMetabolicAcidosis = analysis.disorders.some((d) => d.key === 'mA');
+    if (analysis.ph >= 7.35 && analysis.hco3 < 22) {
+      return { kind: 'alkalemia_risk' as const };
+    }
+    if (!hasMetabolicAcidosis && analysis.hco3 < 22) {
+      return { kind: 'no_metabolic_acidosis' as const };
+    }
+    if (analysis.hco3 >= 22) {
+      return { kind: 'normal_hco3' as const };
+    }
+    if (analysis.hco3 >= 20) {
+      return { kind: 'mild_deficit' as const };
+    }
     const targetHco3 = 20;
     const deficit = 0.4 * wt * (targetHco3 - analysis.hco3);
-    if (deficit <= 0) return null;
     return {
+      kind: 'ready' as const,
       deficit,
       halfDose: deficit * 0.5,
       targetHco3
     };
-  }, [analysis.valid, analysis.hco3, patientWeightKg]);
+  }, [analysis.valid, analysis.ph, analysis.hco3, analysis.disorders, patientWeightKg]);
 
   const inputBaseClass = `w-full px-2.5 py-1.5 text-sm font-mono tabular-nums rounded-lg border transition-colors focus:outline-none focus:ring-2 focus:ring-teal-500/50 ${
     isDark
@@ -837,7 +889,7 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
                   step="0.01"
                   inputMode="decimal"
                   value={inputs.fio2}
-                  onChange={(e) => updateField('fio2', e.target.value)}
+                  onChange={(e) => handleFio2InputChange(e.target.value)}
                   className={inputBaseClass}
                 />
                 <span className={helperTextClass}>0,21–1,0</span>
@@ -1324,9 +1376,23 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
                       <ArrowRightLeft className="w-3.5 h-3.5 text-sky-500" />
                       Seri Kan Gazı Karşılaştırması (Bazal {pinnedBaseline.capturedAt} → Güncel)
                     </span>
-                    <span className="font-mono opacity-80">
-                      pH {formatTr(pinnedBaseline.ph, 2)} → {formatTr(analysis.ph, 2)}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {pinnedBaseline.sampleType !== analysis.sampleType && (
+                        <span
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-semibold ${
+                            isDark
+                              ? 'bg-amber-950/60 border-amber-700/80 text-amber-200'
+                              : 'bg-amber-100 border-amber-300 text-amber-900'
+                          }`}
+                        >
+                          <AlertTriangle className="w-3 h-3 shrink-0" />
+                          Dikkat: Bazal ({pinnedBaseline.sampleType.toUpperCase()}) ve güncel ({analysis.sampleType.toUpperCase()}) örnek tipi farklı!
+                        </span>
+                      )}
+                      <span className="font-mono opacity-80">
+                        pH {formatTr(pinnedBaseline.ph, 2)} → {formatTr(analysis.ph, 2)}
+                      </span>
+                    </div>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs font-mono tabular-nums">
                     <div className={`p-2 rounded-lg border ${isDark ? 'bg-slate-900/70 border-slate-800' : 'bg-white border-sky-100'}`}>
@@ -1341,16 +1407,34 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
                       <div className="text-[11px] opacity-70 font-sans">Δ HCO₃⁻</div>
                       <div className="font-bold">{formatSignedTr(analysis.hco3 - pinnedBaseline.hco3, 1)} mmol/L</div>
                     </div>
-                    {pinnedBaseline.lactate !== null && analysis.lactateMmol !== null && (
-                      <div className={`p-2 rounded-lg border ${isDark ? 'bg-slate-900/70 border-slate-800' : 'bg-white border-sky-100'}`}>
-                        <div className="text-[11px] opacity-70 font-sans">Laktat Klirensi</div>
-                        <div className="font-bold">
-                          {pinnedBaseline.lactate > 0
-                            ? `%${formatSignedTr(((pinnedBaseline.lactate - analysis.lactateMmol) / pinnedBaseline.lactate) * 100, 0)} azalma`
-                            : `${formatSignedTr(analysis.lactateMmol - pinnedBaseline.lactate, 1)}`}
+                    {pinnedBaseline.lactate !== null && analysis.lactateMmol !== null && (() => {
+                      const baseLac = pinnedBaseline.lactate;
+                      const curLac = analysis.lactateMmol;
+                      let lacText: string;
+                      let lacToneClass = '';
+                      if (baseLac > 0) {
+                        const clearancePct = ((baseLac - curLac) / baseLac) * 100;
+                        if (Math.abs(clearancePct) < 0.5) {
+                          lacText = '%0 değişim';
+                        } else if (clearancePct > 0) {
+                          lacText = `%${formatTr(clearancePct, 0)} azalma (klirens)`;
+                          lacToneClass = isDark ? 'text-emerald-400' : 'text-emerald-700';
+                        } else {
+                          lacText = `+%${formatTr(Math.abs(clearancePct), 0)} artış`;
+                          lacToneClass = isDark ? 'text-rose-400' : 'text-rose-700';
+                        }
+                      } else {
+                        const diff = curLac - baseLac;
+                        lacText = `${formatSignedTr(diff, 1)} mmol/L`;
+                        if (diff > 0) lacToneClass = isDark ? 'text-rose-400' : 'text-rose-700';
+                      }
+                      return (
+                        <div className={`p-2 rounded-lg border ${isDark ? 'bg-slate-900/70 border-slate-800' : 'bg-white border-sky-100'}`}>
+                          <div className="text-[11px] opacity-70 font-sans">Laktat Klirensi</div>
+                          <div className={`font-bold ${lacToneClass}`}>{lacText}</div>
                         </div>
-                      </div>
-                    )}
+                      );
+                    })()}
                     {pinnedBaseline.pfRatio !== null && analysis.pfRatio !== null && (
                       <div className={`p-2 rounded-lg border ${isDark ? 'bg-slate-900/70 border-slate-800' : 'bg-white border-sky-100'}`}>
                         <div className="text-[11px] opacity-70 font-sans">Δ P/F Oranı</div>
@@ -1383,8 +1467,8 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
                   <MetricTile
                     label="Delta Oranı (ΔAG/ΔHCO₃)"
                     value={formatTr(analysis.deltaRatio, 2)}
-                    sub={`Delta Gap: ${formatTr(analysis.deltaGap!, 1)}`}
-                    tone={analysis.deltaRatio > 2 || analysis.deltaRatio < 0.8 ? 'warn' : 'neutral'}
+                    sub={`Delta Gap: ${formatSignedTr(analysis.deltaGap!, 1)} · Düz. HCO₃⁻: ${formatTr(analysis.predictedHco3!, 1)}`}
+                    tone={analysis.deltaRatio > 2 || analysis.deltaRatio < 1 ? 'warn' : 'neutral'}
                     isDark={isDark}
                   />
                 )}
@@ -1408,15 +1492,17 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
                     label="A–a Gradyenti"
                     value={`${formatTr(analysis.aaGradient, 0)} mmHg`}
                     sub={
-                      analysis.alveolarOxygen
-                        ? analysis.alveolarOxygen.fio2Pct > 21
-                          ? `FiO₂ düz. sınır ≤ ${formatTr(analysis.alveolarOxygen.adjustedAaUpper, 0)}`
-                          : analysis.expectedAa !== null
-                            ? `Beklenen ≤ ${formatTr(analysis.expectedAa, 0)}`
-                            : undefined
-                        : undefined
+                      analysis.alveolarOxygen?.isNegativeAa
+                        ? 'Negatif A–a (FiO₂/hava hatası!)'
+                        : analysis.alveolarOxygen
+                          ? analysis.alveolarOxygen.fio2Pct > 21
+                            ? `FiO₂ düz. sınır ≤ ${formatTr(analysis.alveolarOxygen.adjustedAaUpper, 0)}`
+                            : analysis.expectedAa !== null
+                              ? `Beklenen ≤ ${formatTr(analysis.expectedAa, 0)}`
+                              : undefined
+                          : undefined
                     }
-                    tone={analysis.alveolarOxygen?.isAaElevated ? 'warn' : 'neutral'}
+                    tone={analysis.alveolarOxygen?.isAaElevated || analysis.alveolarOxygen?.isNegativeAa ? 'warn' : 'neutral'}
                     isDark={isDark}
                   />
                 )}
@@ -1449,10 +1535,10 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
                     analysis.osmolalGap !== null
                       ? `Ölçülen: ${formatTr(analysis.measuredOsm!, 0)} · Hesap: ${formatTr(analysis.calcOsmolality!, 0)}`
                       : analysis.measuredOsm !== null
-                        ? `Ölçülen: ${formatTr(analysis.measuredOsm, 0)} · Glukoz/Üre gerekli`
+                        ? `Ölçülen: ${formatTr(analysis.measuredOsm, 0)} · Na⁺, Glukoz ve Üre/BUN gerekli`
                         : analysis.calcOsmolality !== null
                           ? `Ölç. Osm. yok · Hesap: ${formatTr(analysis.calcOsmolality, 0)}`
-                          : 'Ölçülen Osm. girilmedi'
+                          : 'Na⁺, Glukoz, Üre/BUN ve Ölç. Osm. gerekli'
                   }
                   tone={analysis.osmolalGap !== null && analysis.osmolalGap > 10 ? 'bad' : 'neutral'}
                   isDark={isDark}
@@ -1537,7 +1623,7 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
                           </div>
                           <div className={`text-sm font-bold mt-0.5 ${
                             analysis.anionGapAnalysis.rawDeltaRatio !== null &&
-                            (analysis.anionGapAnalysis.rawDeltaRatio > 2 || analysis.anionGapAnalysis.rawDeltaRatio < 0.8)
+                            (analysis.anionGapAnalysis.rawDeltaRatio > 2 || analysis.anionGapAnalysis.rawDeltaRatio < 1)
                               ? isDark ? 'text-amber-300' : 'text-amber-800'
                               : isDark ? 'text-white' : 'text-slate-900'
                           }`}>
@@ -1609,7 +1695,7 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
                             </div>
                             <div className={`text-sm font-bold mt-0.5 ${
                               analysis.anionGapAnalysis.corrDeltaRatio !== null &&
-                              (analysis.anionGapAnalysis.corrDeltaRatio > 2 || analysis.anionGapAnalysis.corrDeltaRatio < 0.8)
+                              (analysis.anionGapAnalysis.corrDeltaRatio > 2 || analysis.anionGapAnalysis.corrDeltaRatio < 1)
                                 ? isDark ? 'text-amber-300' : 'text-amber-800'
                                 : isDark ? 'text-white' : 'text-slate-900'
                             }`}>
@@ -1707,21 +1793,34 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
                         className={`text-sm font-bold mt-0.5 ${
                           analysis.alveolarOxygen.isAaElevated
                             ? 'text-rose-600 dark:text-rose-400'
-                            : 'text-emerald-600 dark:text-emerald-400'
+                            : analysis.alveolarOxygen.isNegativeAa
+                              ? 'text-amber-600 dark:text-amber-400'
+                              : 'text-emerald-600 dark:text-emerald-400'
                         }`}
                       >
                         {formatTr(analysis.alveolarOxygen.aaGradient, 1)} mmHg
                       </div>
                       <div className="text-[10px] text-slate-400">
-                        {analysis.alveolarOxygen.fio2Pct <= 21
-                          ? `Sınır ≤ ${formatTr(analysis.alveolarOxygen.adjustedAaUpper, 0)} mmHg`
-                          : `FiO₂ düz. sınır ≤ ${formatTr(analysis.alveolarOxygen.adjustedAaUpper, 0)}`}
+                        {analysis.alveolarOxygen.isNegativeAa
+                          ? 'Negatif A–a (FiO₂/hava hatası!)'
+                          : analysis.alveolarOxygen.fio2Pct <= 21
+                            ? `Sınır ≤ ${formatTr(analysis.alveolarOxygen.adjustedAaUpper, 0)} mmHg`
+                            : `FiO₂ düz. sınır ≤ ${formatTr(analysis.alveolarOxygen.adjustedAaUpper, 0)}`}
                       </div>
                     </div>
 
                     <div className={`p-2.5 rounded-lg border ${isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
                       <div className="text-[10.5px] font-sans text-slate-500 dark:text-slate-400">4. PaO₂ / FiO₂ (P/F)</div>
-                      <div className="text-sm font-bold text-amber-600 dark:text-amber-400 mt-0.5">
+                      <div
+                        className={`text-sm font-bold mt-0.5 ${
+                          analysis.alveolarOxygen.pfRatio < 100
+                            ? 'text-rose-600 dark:text-rose-400'
+                            : analysis.alveolarOxygen.pfRatio < 300 ||
+                                (analysis.alveolarOxygen.fio2Pct <= 21.5 && analysis.alveolarOxygen.pao2Arterial < 80)
+                              ? 'text-amber-600 dark:text-amber-400'
+                              : 'text-emerald-600 dark:text-emerald-400'
+                        }`}
+                      >
                         {formatTr(analysis.alveolarOxygen.pfRatio, 0)} mmHg
                       </div>
                       <div className="text-[10px] text-slate-400">
@@ -1941,6 +2040,33 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
                     </h4>
                   </div>
 
+                  {analysis.sampleType === 'vbg' && (
+                    <div
+                      className={`p-2.5 rounded-lg border text-[11px] leading-relaxed flex items-start gap-2 ${
+                        isDark
+                          ? 'bg-amber-950/30 border-amber-800/70 text-amber-200'
+                          : 'bg-amber-50 border-amber-200 text-amber-900'
+                      }`}
+                    >
+                      <AlertTriangle className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
+                      <span>
+                        Venöz kan gazında (VBG) PvCO₂ ventilatör ayarlamasında doğrudan PaCO₂ yerine kullanılmamalıdır; hedef dakika ventilasyonu için AKG doğrulaması gerekir.
+                      </span>
+                    </div>
+                  )}
+
+                  {inputs.respChronicity === 'chronic' && analysis.pco2 > 48 && (
+                    <div
+                      className={`p-2.5 rounded-lg border text-[11px] leading-relaxed ${
+                        isDark
+                          ? 'bg-sky-950/30 border-sky-800/70 text-sky-200'
+                          : 'bg-sky-50 border-sky-200 text-sky-900'
+                      }`}
+                    >
+                      <strong>Kronik hiperkapni uyarısı:</strong> PaCO₂ hızla 40 mmHg’ye düşürülmez (post-hiperkapnik metabolik alkaloz ve nöbet riski); hastanın bazaline doğru kademeli düşüş hedeflenir.
+                    </div>
+                  )}
+
                   <div className="grid grid-cols-2 gap-2.5">
                     <div>
                       <label className={labelTextClass} htmlFor="mv-target-pco2">
@@ -1990,90 +2116,130 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
                   )}
                 </div>
 
-                {/* Hypothermia Temperature Correction OR NaHCO3 Deficit Helper */}
+                {/* NaHCO3 Deficit Helper (always visible — never hidden by temperature correction) */}
                 <div
                   className={`rounded-xl border p-4 space-y-3 ${
                     isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
                   }`}
                 >
-                  {analysis.tempCorrection ? (
-                    <>
-                      <div className="flex items-center justify-between">
-                        <h4 className={`text-sm font-bold flex items-center gap-2 ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                          <Thermometer className="w-4 h-4 text-sky-500" />
-                          <span>Sıcaklık Düzeltmesi ({formatTr(analysis.tempCorrection.tempC, 1)} °C)</span>
-                        </h4>
-                        <span className={`text-[11px] font-mono ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                          Alpha-stat vs pH-stat
+                  <div className="flex items-center justify-between">
+                    <h4 className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                      Bikarbonat Açığı &amp; Sıvı Planı Hesaplayıcısı
+                    </h4>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <div className="w-32">
+                      <label className={labelTextClass} htmlFor="abg-wt">
+                        Hasta Kilosu (kg)
+                      </label>
+                      <input
+                        id="abg-wt"
+                        type="number"
+                        step="1"
+                        value={patientWeightKg}
+                        onChange={(e) => setPatientWeightKg(e.target.value)}
+                        className={inputBaseClass}
+                      />
+                    </div>
+                    <div
+                      className={`flex-1 text-xs font-mono tabular-nums p-2.5 rounded-lg border ${
+                        bicarbCalc.kind === 'alkalemia_risk'
+                          ? isDark
+                            ? 'bg-rose-950/35 border-rose-800/70 text-rose-200'
+                            : 'bg-rose-50 border-rose-200 text-rose-900'
+                          : isDark
+                            ? 'bg-slate-950/60 border-slate-800 text-slate-300'
+                            : 'bg-slate-50 border-slate-200 text-slate-700'
+                      }`}
+                    >
+                      {bicarbCalc.kind === 'ready' ? (
+                        <>
+                          <div>
+                            Toplam Açık (Hedef HCO₃⁻ 20): <strong>{formatTr(bicarbCalc.deficit, 0)} mEq</strong>
+                          </div>
+                          <div className="text-[11px] opacity-80 mt-0.5 font-sans">
+                            Endike ise başlangıçta yarısı (~{formatTr(bicarbCalc.halfDose, 0)} mEq) yavaş infüzyonla verilir ve kontrol AKG alınır.
+                          </div>
+                        </>
+                      ) : bicarbCalc.kind === 'alkalemia_risk' ? (
+                        <span className="font-sans font-semibold">
+                          Alkalemi / normal pH (pH ≥ 7,35): Kompanzatuvar düşük HCO₃⁻ durumunda NaHCO₃ verilmez (tehlikeli alkalemi riski)!
                         </span>
-                      </div>
-                      <div className="grid grid-cols-2 gap-2 text-xs font-mono tabular-nums">
-                        <div className={`p-2.5 rounded-lg border ${isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
-                          <div className="text-[11px] font-sans font-semibold text-teal-600 dark:text-teal-400">
-                            Alpha-stat (37 °C Cihaz)
-                          </div>
-                          <div className="mt-1">pH: {formatTr(analysis.rawPh, 2)}</div>
-                          <div>pCO₂: {formatTr(analysis.rawPco2, 0)} mmHg</div>
-                        </div>
-                        <div className={`p-2.5 rounded-lg border ${isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
-                          <div className="text-[11px] font-sans font-semibold text-sky-600 dark:text-sky-400">
-                            pH-stat ({formatTr(analysis.tempCorrection.tempC, 1)} °C)
-                          </div>
-                          <div className="mt-1">pH: {formatTr(analysis.tempCorrection.phStatPh, 2)}</div>
-                          <div>pCO₂: {formatTr(analysis.tempCorrection.phStatPco2, 0)} mmHg</div>
-                        </div>
-                      </div>
-                      <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                        Erişkin KPB ve serebral otoregülasyonda yaygın olarak Alpha-stat (37 °C okuması) tercih edilir; pediatrik/derin hipotermik sirkulatuar arrestte pH-stat stratejisi düşünülebilir.
-                      </p>
-                    </>
-                  ) : (
-                    <>
-                      <div className="flex items-center justify-between">
-                        <h4 className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                          Bikarbonat Açığı & Sıvı Planı Hesaplayıcısı
-                        </h4>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <div className="w-32">
-                          <label className={labelTextClass} htmlFor="abg-wt">
-                            Hasta Kilosu (kg)
-                          </label>
-                          <input
-                            id="abg-wt"
-                            type="number"
-                            step="1"
-                            value={patientWeightKg}
-                            onChange={(e) => setPatientWeightKg(e.target.value)}
-                            className={inputBaseClass}
-                          />
-                        </div>
-                        <div className={`flex-1 text-xs font-mono tabular-nums p-2.5 rounded-lg border ${
-                          isDark ? 'bg-slate-950/60 border-slate-800 text-slate-300' : 'bg-slate-50 border-slate-200 text-slate-700'
-                        }`}>
-                          {bicarbCalc ? (
-                            <>
-                              <div>
-                                Toplam Açık (Hedef HCO₃⁻ 20): <strong>{formatTr(bicarbCalc.deficit, 0)} mEq</strong>
-                              </div>
-                              <div className="text-[11px] opacity-80 mt-0.5 font-sans">
-                                Endike ise başlangıçta yarısı (~{formatTr(bicarbCalc.halfDose, 0)} mEq) yavaş infüzyonla verilir ve kontrol AKG alınır.
-                              </div>
-                            </>
-                          ) : (
-                            <span className="font-sans">
-                              HCO₃⁻ ≥ 22 mmol/L — bikarbonat açığı hesaplanacak düzeyde metabolik açık yok.
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                      <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                        Uyarı: DKA ve laktik asidozda altta yatan neden düzeltilmeden rutin NaHCO₃ önerilmez; NAGMA veya hiperkalemi eşlikli ağır asidemide (pH &lt; 7,15) etkin ventilasyon eşliğinde değerlendirilir.
-                      </p>
-                    </>
-                  )}
+                      ) : bicarbCalc.kind === 'no_metabolic_acidosis' ? (
+                        <span className="font-sans">
+                          Metabolik asidoz saptanmadı — düşük HCO₃⁻ kompansatuvar olduğundan NaHCO₃ replasmanı endike değildir.
+                        </span>
+                      ) : bicarbCalc.kind === 'mild_deficit' ? (
+                        <span className="font-sans">
+                          HCO₃⁻ 20–21,9 mmol/L — bikarbonat replasmanı gerektirecek düzeyde metabolik açık yok.
+                        </span>
+                      ) : bicarbCalc.kind === 'normal_hco3' ? (
+                        <span className="font-sans">
+                          HCO₃⁻ ≥ 22 mmol/L — bikarbonat açığı hesaplanacak düzeyde metabolik açık yok.
+                        </span>
+                      ) : (
+                        <span className="font-sans">
+                          Geçerli hasta kilosu (kg) girin.
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                    Uyarı: DKA ve laktik asidozda altta yatan neden düzeltilmeden rutin NaHCO₃ önerilmez; NAGMA veya hiperkalemi eşlikli ağır asidemide (pH &lt; 7,15) etkin ventilasyon eşliğinde değerlendirilir.
+                  </p>
                 </div>
               </div>
+
+              {/* 4B. Dedicated Temperature Correction Card (shown whenever temp != 37°C without hiding Bicarb) */}
+              {analysis.tempCorrection && (
+                <div
+                  className={`rounded-xl border p-4 space-y-3 ${
+                    isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h4 className={`text-sm font-bold flex items-center gap-2 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                      <Thermometer className="w-4 h-4 text-sky-500" />
+                      <span>Sıcaklık Düzeltmesi ({formatTr(analysis.tempCorrection.tempC, 1)} °C)</span>
+                    </h4>
+                    <span className={`text-[11px] font-mono ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                      Alpha-stat vs pH-stat
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono tabular-nums">
+                    <div className={`p-3 rounded-lg border ${isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+                      <div className="text-[11px] font-sans font-semibold text-teal-600 dark:text-teal-400">
+                        Alpha-stat (37 °C Cihaz Okuması)
+                      </div>
+                      <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
+                        <span>pH: <strong>{formatTr(analysis.rawPh, 2)}</strong></span>
+                        <span>pCO₂: <strong>{formatTr(analysis.rawPco2, 0)} mmHg</strong></span>
+                        {(() => {
+                          const rawPao2 = analysis.alveolarOxygen?.pao2Arterial ?? parseNum(inputs.pao2);
+                          return rawPao2 !== null && rawPao2 > 0 && rawPao2 <= 800 ? (
+                            <span>PaO₂: <strong>{formatTr(rawPao2, 0)} mmHg</strong></span>
+                          ) : null;
+                        })()}
+                      </div>
+                    </div>
+                    <div className={`p-3 rounded-lg border ${isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+                      <div className="text-[11px] font-sans font-semibold text-sky-600 dark:text-sky-400">
+                        pH-stat ({formatTr(analysis.tempCorrection.tempC, 1)} °C Hasta Sıcaklığı)
+                      </div>
+                      <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
+                        <span>pH: <strong>{formatTr(analysis.tempCorrection.phStatPh, 2)}</strong></span>
+                        <span>pCO₂: <strong>{formatTr(analysis.tempCorrection.phStatPco2, 0)} mmHg</strong></span>
+                        {analysis.tempCorrection.phStatPao2 !== null && (
+                          <span>PaO₂: <strong>{formatTr(analysis.tempCorrection.phStatPao2, 0)} mmHg</strong></span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                    Erişkin KPB ve serebral otoregülasyonda yaygın olarak Alpha-stat (37 °C okuması) tercih edilir; pediatrik/derin hipotermik sirkulatuar arrestte pH-stat stratejisi düşünülebilir.
+                  </p>
+                </div>
+              )}
 
               {/* 5. Step-by-Step Clinical Trace */}
               <div
@@ -2280,13 +2446,14 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
           <FootnoteCard
             number="6"
             title="A–a Gradyenti (Alveoler–Arteriyel O₂ Farkı)"
-            normalRange="Genç erişkin: 5–15 mmHg · Üst sınır ≈ (Yaş / 4) + 4 mmHg"
+            normalRange="Oda havası üst sınır ≈ (Yaş / 4) + 4 mmHg · FiO₂ > %21: +0,65 × (FiO₂% − 21)"
             definition="Alveol içindeki hesaplanan parsiyel oksijen basıncı (PAO₂) ile arter kanındaki ölçülen PaO₂ arasındaki basınç farkıdır."
-            significance="Hipokseminin ekstrapulmoner hipoventilasyondan mı, yoksa intrinsik akciğer patolojisinden mi kaynaklandığını hızla ayırır."
-            formula="PAO₂ = FiO₂ × (PB − 47) − (PaCO₂ / RQ)  [Varsayılan: PB 760, RQ 0,8]  |  A–a = PAO₂ − PaO₂"
+            significance="Hipokseminin ekstrapulmoner hipoventilasyondan mı, yoksa intrinsik akciğer patolojisinden mi kaynaklandığını hızla ayırır. Yüksek FiO₂’de normal üst sınır fizyolojik olarak genişler."
+            formula="PAO₂ = FiO₂ × (PB − 47) − (PaCO₂ / RQ)  [PB 760, RQ 0,8]  |  A–a = PAO₂ − PaO₂  |  FiO₂ > %21 sınır = (Yaş/4 + 4) + 0,65 × (FiO₂% − 21)"
             interpretation={[
-              { range: '≤ (Yaş / 4) + 4 mmHg', meaning: 'Hipoksemi varsa neden alveoler hipoventilasyon (opioid, NMB) veya düşük FiO₂’dir.' },
-              { range: '> (Yaş / 4) + 4 mmHg', meaning: 'V/Q uyumsuzluğu, sağ-sol şant (atelektazi, emboli, ödem) veya difüzyon bozukluğu.' }
+              { range: '< 0 mmHg (Negatif)', meaning: 'Fizyolojik olarak imkânsız — FiO₂ düşük girilmiş (hasta O₂ alıyor olabilir), hava kabarcığı veya analizör hatası.' },
+              { range: '0 – Düzeltilmiş Üst Sınır', meaning: 'Hipoksemi varsa neden alveoler hipoventilasyon (opioid, NMB) veya düşük FiO₂’dir.' },
+              { range: '> Düzeltilmiş Üst Sınır', meaning: 'V/Q uyumsuzluğu, sağ-sol şant (atelektazi, emboli, ödem) veya difüzyon bozukluğu.' }
             ]}
             isDark={isDark}
           />

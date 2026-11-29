@@ -42,6 +42,7 @@ export const AbgAcidBaseMap: React.FC<AbgAcidBaseMapProps> = ({
 
   const curX = X(Math.min(Math.max(ph, 6.9), 7.7));
   const curY = Y(hco3);
+  const isClamped = ph < 6.9 || ph > 7.7 || hco3 < 0 || hco3 > 50;
 
   const prevX = baselinePoint ? X(Math.min(Math.max(baselinePoint.ph, 6.9), 7.7)) : null;
   const prevY = baselinePoint ? Y(baselinePoint.hco3) : null;
@@ -49,13 +50,14 @@ export const AbgAcidBaseMap: React.FC<AbgAcidBaseMapProps> = ({
   const gridStroke = isDark ? '#1e293b' : '#e2e8f0';
   const isoStroke = isDark ? '#475569' : '#94a3b8';
   const textFill = isDark ? '#94a3b8' : '#64748b';
+  const regionFill = isDark ? 'rgba(148, 163, 184, 0.52)' : 'rgba(100, 116, 139, 0.62)';
   const normalFill = isDark ? 'rgba(20, 184, 166, 0.16)' : 'rgba(20, 184, 166, 0.14)';
   const normalStroke = isDark ? '#2dd4bf' : '#0f766e';
   const pointStroke = isDark ? '#0f172a' : '#ffffff';
   const pointFill = isAbnormal ? '#e11d48' : '#10b981';
 
   return (
-    <div className="w-full">
+    <div className="w-full space-y-1.5">
       <svg
         viewBox="0 0 440 302"
         role="img"
@@ -94,6 +96,22 @@ export const AbgAcidBaseMap: React.FC<AbgAcidBaseMapProps> = ({
             </text>
           </g>
         ))}
+
+        {/* Subtle acid-base quadrant orientation labels */}
+        <g fontSize={9.5} fontWeight={600} fill={regionFill}>
+          <text x={X(7.13)} y={Y(40)} textAnchor="middle">
+            Resp. Asidoz
+          </text>
+          <text x={X(7.56)} y={Y(40)} textAnchor="middle">
+            Met. Alkaloz
+          </text>
+          <text x={X(7.13)} y={Y(8)} textAnchor="middle">
+            Met. Asidoz
+          </text>
+          <text x={X(7.57)} y={Y(10)} textAnchor="middle">
+            Resp. Alkaloz
+          </text>
+        </g>
 
         {/* pCO2 isobars */}
         {isobars.map((iso) => (
@@ -148,6 +166,17 @@ export const AbgAcidBaseMap: React.FC<AbgAcidBaseMapProps> = ({
         )}
 
         {/* Active measurement point */}
+        {isClamped && (
+          <circle
+            cx={curX}
+            cy={curY}
+            r={10.5}
+            fill="none"
+            stroke="#f59e0b"
+            strokeWidth={1.75}
+            strokeDasharray="3 2"
+          />
+        )}
         <circle cx={curX} cy={curY} r={6.5} fill={pointFill} stroke={pointStroke} strokeWidth={2} />
 
         {/* Axis labels */}
@@ -161,6 +190,20 @@ export const AbgAcidBaseMap: React.FC<AbgAcidBaseMapProps> = ({
           İzobarlar: pCO₂ (mmHg)
         </text>
       </svg>
+      {isClamped && (
+        <div
+          className={`text-[11px] px-2.5 py-1 rounded-md border flex items-center gap-1.5 ${
+            isDark
+              ? 'bg-amber-950/35 border-amber-800/70 text-amber-200'
+              : 'bg-amber-50 border-amber-200 text-amber-800'
+          }`}
+        >
+          <span className="inline-block w-2.5 h-2.5 rounded-full border border-dashed border-amber-500 shrink-0" />
+          <span>
+            Eksen dışı (pH {formatTr(ph, 2)}, HCO₃⁻ {formatTr(hco3, 1)} mmol/L — harita sınırında gösteriliyor).
+          </span>
+        </div>
+      )}
     </div>
   );
 };

@@ -52,7 +52,7 @@ export const DEFAULT_ABG_INPUTS: AbgInputValues = {
   na: '140',
   k: '4.2',
   cl: '104',
-  alb: '4.0',
+  alb: '4.2',
   albUnit: 'g/dL',
   lac: '1.0',
   lacUnit: 'mmol/L',
@@ -310,6 +310,7 @@ export interface AbgStep {
 
 export interface AbgComparisonSnapshot {
   capturedAt: string;
+  sampleType: SampleType;
   ph: number;
   pco2: number;
   hco3: number;
@@ -352,6 +353,7 @@ export interface AlveolarOxygenAnalysis {
   expectedAaRoomAir: number | null;
   adjustedAaUpper: number;
   isAaElevated: boolean;
+  isNegativeAa: boolean;
   pfRatio: number;
   pao2AlvPct: number;
   pao2ArtPct: number;
@@ -386,6 +388,7 @@ export interface AbgAnalysisResult {
   highAg: boolean;
   deltaRatio: number | null;
   deltaGap: number | null;
+  predictedHco3: number | null;
   anionGapAnalysis: AnionGapAnalysis | null;
   correctedNa: number | null;
   correctedCl: number | null;
@@ -433,11 +436,15 @@ export function parseNum(val: string): number | null {
 }
 
 export function formatTr(val: number, decimals = 1): string {
-  return val.toFixed(decimals).replace('.', ',');
+  const safeVal = Math.abs(val) < 0.5 * Math.pow(10, -decimals) ? 0 : val;
+  return safeVal.toFixed(decimals).replace('.', ',');
 }
 
 export function formatSignedTr(val: number, decimals = 1): string {
-  const prefix = val >= 0 ? '+' : '−';
+  if (Math.abs(val) < 0.5 * Math.pow(10, -decimals)) {
+    return formatTr(0, decimals);
+  }
+  const prefix = val > 0 ? '+' : '−';
   return `${prefix}${formatTr(Math.abs(val), decimals)}`;
 }
 
@@ -478,6 +485,7 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
       highAg: false,
       deltaRatio: null,
       deltaGap: null,
+      predictedHco3: null,
       anionGapAnalysis: null,
       correctedNa: null,
       correctedCl: null,
@@ -511,6 +519,7 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
       stepsCopyReport: '',
       snapshot: {
         capturedAt: '',
+        sampleType: input.sampleType,
         ph: 7.4,
         pco2: 40,
         hco3: 24,
@@ -531,7 +540,7 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
 
   const hhCalculatedHco3 = 0.03 * rawPco2 * Math.pow(10, rawPh - 6.1);
   const enteredHco3 = parseNum(input.hco3);
-  const hco3Given = enteredHco3 !== null;
+  const hco3Given = enteredHco3 !== null && enteredHco3 > 0 && enteredHco3 <= 100;
   const hco3 = hco3Given ? enteredHco3! : hhCalculatedHco3;
   const hhMismatch = hco3Given && Math.abs(hco3 - hhCalculatedHco3) > 2;
 
@@ -539,21 +548,34 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
   if (albGL !== null && input.albUnit === 'g/dL') {
     albGL *= 10;
   }
+  if (albGL !== null && (albGL < 0 || albGL > 100)) {
+    albGL = null;
+  }
 
   let lacMmol = parseNum(input.lac);
   if (lacMmol !== null && input.lacUnit === 'mg/dL') {
     lacMmol /= 9.01;
+  }
+  if (lacMmol !== null && (lacMmol < 0 || lacMmol > 50)) {
+    lacMmol = null;
   }
 
   let glucoseMgDl = parseNum(input.glucose);
   if (glucoseMgDl !== null && input.glucoseUnit === 'mmol/L') {
     glucoseMgDl *= 18.018;
   }
+  if (glucoseMgDl !== null && (glucoseMgDl < 0 || glucoseMgDl > 3000)) {
+    glucoseMgDl = null;
+  }
 
-  const na = parseNum(input.na);
-  const k = parseNum(input.k);
-  const cl = parseNum(input.cl);
-  const pao2 = parseNum(input.pao2);
+  const rawNa = parseNum(input.na);
+  const na = rawNa !== null && rawNa >= 80 && rawNa <= 220 ? rawNa : null;
+  const rawK = parseNum(input.k);
+  const k = rawK !== null && rawK >= 0.5 && rawK <= 15 ? rawK : null;
+  const rawCl = parseNum(input.cl);
+  const cl = rawCl !== null && rawCl >= 40 && rawCl <= 180 ? rawCl : null;
+  const rawPao2 = parseNum(input.pao2);
+  const pao2 = rawPao2 !== null && rawPao2 > 0 && rawPao2 <= 800 ? rawPao2 : null;
   const rawFio2 = parseNum(input.fio2);
   const fio2Normalized =
     rawFio2 !== null && rawFio2 > 0
@@ -563,22 +585,36 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
           ? rawFio2
           : null
       : null;
-  const age = parseNum(input.age);
-  const peep = parseNum(input.peep);
-  const hb = parseNum(input.hb);
-  const sao2 = parseNum(input.sao2);
+  const rawAge = parseNum(input.age);
+  const age = rawAge !== null && rawAge >= 0 && rawAge <= 125 ? rawAge : null;
+  const rawPeep = parseNum(input.peep);
+  const peep = rawPeep !== null && rawPeep >= 0 && rawPeep <= 40 ? rawPeep : null;
+  const rawHb = parseNum(input.hb);
+  const hb = rawHb !== null && rawHb > 0 && rawHb <= 30 ? rawHb : null;
+  const rawSao2 = parseNum(input.sao2);
+  const sao2 = rawSao2 !== null && rawSao2 >= 0 && rawSao2 <= 100 ? rawSao2 : null;
   const rawRenalN = parseNum(input.bun);
-  const bun = rawRenalN !== null ? (input.ureaMode === 'urea' ? rawRenalN / 2.14 : rawRenalN) : null;
-  const measuredOsm = parseNum(input.measuredOsm);
-  const tempC = parseNum(input.tempC);
-  const urcl = parseNum(input.urcl);
+  const bun =
+    rawRenalN !== null && rawRenalN >= 0 && rawRenalN <= 1000
+      ? input.ureaMode === 'urea'
+        ? rawRenalN / 2.14
+        : rawRenalN
+      : null;
+  const rawMeasuredOsm = parseNum(input.measuredOsm);
+  const measuredOsm = rawMeasuredOsm !== null && rawMeasuredOsm >= 150 && rawMeasuredOsm <= 600 ? rawMeasuredOsm : null;
+  const rawTempC = parseNum(input.tempC);
+  const tempC = rawTempC !== null && rawTempC >= 20 && rawTempC <= 45 ? rawTempC : null;
+  const rawUrcl = parseNum(input.urcl);
+  const urcl = rawUrcl !== null && rawUrcl >= 0 && rawUrcl <= 400 ? rawUrcl : null;
   const chronic = input.respChronicity === 'chronic';
   const rawPb = parseNum(input.barometricPressure);
   const rawRq = parseNum(input.rq);
 
   const enteredSbe = parseNum(input.sbe);
-  const sbeGiven = enteredSbe !== null;
-  const sbe = sbeGiven ? enteredSbe! : 0.93 * (hco3 - 24.4 + 14.8 * (ph - 7.4));
+  const sbeGiven = enteredSbe !== null && enteredSbe >= -50 && enteredSbe <= 50;
+  // In VBG mode, keep pH consistent with venous HCO3⁻ when estimating SBE (venous SBE ≈ arterial SBE within ~0.5 mEq/L)
+  const sbePhRef = isVbg ? rawPh : ph;
+  const sbe = sbeGiven ? enteredSbe! : 0.93 * (hco3 - 24.4 + 14.8 * (sbePhRef - 7.4));
 
   const steps: AbgStep[] = [];
   const rawDisorders: { key: DisorderKey; role: 'primary' | 'extra' }[] = [];
@@ -594,7 +630,7 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
     steps.push({
       tone: 'warn',
       title: 'Venöz Kan Gazı (VBG) Çevrim Modu',
-      body: `Girilen VBG değerleri (pH ${formatTr(rawPh, 2)}, pCO₂ ${formatTr(rawPco2, 0)} mmHg), asit-baz taraması için tahmini arteriyel karşılığa uyarlandı (pH ≈ ${formatTr(ph, 2)}, pCO₂ ≈ ${formatTr(pco2, 0)} mmHg). Şiddetli dolaşım şokunda VBG–AKG farkı açılabilir; oksijenasyon için AKG gerekir.`
+      body: `Girilen VBG değerleri (pH ${formatTr(rawPh, 2)}, pCO₂ ${formatTr(rawPco2, 0)} mmHg), asit-baz taraması için tahmini arteriyel karşılığa uyarlandı (pH ≈ ${formatTr(ph, 2)}, pCO₂ ≈ ${formatTr(pco2, 0)} mmHg). SBE tutarlılık için venöz pH–HCO₃⁻ çiftinden hesaplanmıştır. Şiddetli dolaşım şokunda VBG–AKG farkı açılabilir; oksijenasyon ve ventilatör titrasyonu için AKG gerekir.`
     });
   }
 
@@ -696,20 +732,20 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
       formulaText = `Primer metabolik belirteç: HCO₃⁻ ${formatTr(hco3, 1)} mmol/L (SBE ${formatSignedTr(sbe, 1)} mEq/L). Metabolik alkaloz kompanzasyonu: beklenen pCO₂ ${formatTr(expected)} ± 5 mmHg (${formatTr(expected - 5)}–${formatTr(expected + 5)} mmHg), ölçülen ${formatTr(pco2)} mmHg`;
     } else if (pattern === 'rA') {
       expected = 24 + (chronic ? 0.35 : 0.1) * (pco2 - 40);
-      tol = 3;
+      tol = chronic ? 3 : 2;
       observed = hco3;
       highKey = 'mK';
       lowKey = 'mA';
       primaryMetricText = `pCO₂ ${formatTr(pco2, 1)} mmHg`;
-      formulaText = `Primer solunumsal belirteç: pCO₂ ${formatTr(pco2, 1)} mmHg. ${chronic ? 'Kronik' : 'Akut'} respiratuar asidoz (Boston): beklenen HCO₃⁻ ${formatTr(expected)} ± 3 mmol/L, ölçülen ${formatTr(hco3)} mmol/L`;
+      formulaText = `Primer solunumsal belirteç: pCO₂ ${formatTr(pco2, 1)} mmHg. ${chronic ? 'Kronik' : 'Akut'} respiratuar asidoz (Boston): beklenen HCO₃⁻ ${formatTr(expected)} ± ${tol} mmol/L, ölçülen ${formatTr(hco3)} mmol/L`;
     } else {
       expected = 24 - (chronic ? 0.4 : 0.2) * (40 - pco2);
-      tol = 3;
+      tol = chronic ? 3 : 2;
       observed = hco3;
       highKey = 'mK';
       lowKey = 'mA';
       primaryMetricText = `pCO₂ ${formatTr(pco2, 1)} mmHg`;
-      formulaText = `Primer solunumsal belirteç: pCO₂ ${formatTr(pco2, 1)} mmHg. ${chronic ? 'Kronik' : 'Akut'} respiratuar alkaloz (Boston): beklenen HCO₃⁻ ${formatTr(expected)} ± 3 mmol/L, ölçülen ${formatTr(hco3)} mmol/L`;
+      formulaText = `Primer solunumsal belirteç: pCO₂ ${formatTr(pco2, 1)} mmHg. ${chronic ? 'Kronik' : 'Akut'} respiratuar alkaloz (Boston): beklenen HCO₃⁻ ${formatTr(expected)} ± ${tol} mmol/L, ölçülen ${formatTr(hco3)} mmol/L`;
     }
 
     let compConclusion = 'Uygun kompanzasyon sınırları içinde.';
@@ -731,10 +767,13 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
       body: `${formulaText}. Değerlendirme: ${compConclusion}`
     });
   } else {
+    const phAbnormal = ph < 7.35 || ph > 7.45;
     steps.push({
-      tone: 'ok',
+      tone: phAbnormal ? 'warn' : 'ok',
       title: `Primer Bozukluk Taraması (HCO₃⁻ ${formatTr(hco3, 1)} mmol/L, pCO₂ ${formatTr(pco2, 1)} mmHg)`,
-      body: `HCO₃⁻ ${formatTr(hco3, 1)} mmol/L (Ref: 22–26 mmol/L) ve pCO₂ ${formatTr(pco2, 1)} mmHg (Ref: 35–45 mmHg) normal aralıkta; gizli yüksek anyon açığı kontrolü yapılıyor.`
+      body: phAbnormal
+        ? `HCO₃⁻ (${formatTr(hco3, 1)} mmol/L) ve pCO₂ (${formatTr(pco2, 1)} mmHg) referans sınırları içinde olmasına karşın pH anormal (${formatTr(ph, 2)}). Sınırda hafif mikst bozukluk veya Henderson–Hasselbalch / veri giriş tutarsızlığını kontrol edin.`
+        : `HCO₃⁻ ${formatTr(hco3, 1)} mmol/L (Ref: 22–26 mmol/L) ve pCO₂ ${formatTr(pco2, 1)} mmHg (Ref: 35–45 mmHg) normal aralıkta; gizli yüksek anyon açığı kontrolü yapılıyor.`
     });
   }
 
@@ -746,12 +785,14 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
   let highAg = false;
   let deltaRatio: number | null = null;
   let deltaGap: number | null = null;
+  let predictedHco3: number | null = null;
   let anionGapAnalysis: AnionGapAnalysis | null = null;
   let correctedNa: number | null = null;
   let correctedCl: number | null = null;
   let freeWaterNaEffect: number | null = null;
 
-  if (na !== null && glucoseMgDl !== null && glucoseMgDl > 100) {
+  // Hyperglycemia-corrected Na⁺ (Katz / Hillier): clinically relevant at glucose ≥ 200 mg/dL
+  if (na !== null && glucoseMgDl !== null && glucoseMgDl >= 200) {
     const factor = glucoseMgDl > 400 ? 0.024 : 0.016;
     correctedNa = na + factor * (glucoseMgDl - 100);
   }
@@ -765,7 +806,7 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
     const effectiveCag = hasAlbumin ? ag + 0.25 * (42 - albGL!) : ag;
     cag = effectiveCag;
     highAg = effectiveCag > 14;
-    correctedCl = cl! * (140 / na!);
+    correctedCl = na! > 0 ? cl! * (140 / na!) : null;
     freeWaterNaEffect = 0.25 * (na! - 140);
 
     const deltaHco3 = 24 - hco3;
@@ -838,35 +879,36 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
       }
       const dAg = cag - 12;
       const dHco3 = 24 - hco3;
-      deltaGap = dAg + hco3;
+      deltaGap = dAg - dHco3;
+      predictedHco3 = dAg + hco3;
 
       if (dHco3 > 0) {
         deltaRatio = dAg / dHco3;
         let ratioMsg = '';
         if (deltaRatio < 0.4) {
-          ratioMsg = 'Normal AG’li (hiperkloremik) metabolik asidoz baskın.';
+          ratioMsg = 'Normal AG’li (hiperkloremik) metabolik asidoz baskın (<0,4).';
         } else if (deltaRatio < 1) {
-          ratioMsg = 'Yüksek AG’li ve normal AG’li (hiperkloremik) metabolik asidoz bir arada.';
+          ratioMsg = 'Yüksek AG’li ve normal AG’li (hiperkloremik) metabolik asidoz bir arada (0,4–0,99).';
         } else if (deltaRatio <= 2) {
-          ratioMsg = 'Saf yüksek anyon açıklı metabolik asidoz (HAGMA) ile uyumlu.';
+          ratioMsg = 'Saf yüksek anyon açıklı metabolik asidoz (HAGMA) ile uyumlu (1,0–2,0).';
         } else {
           ratioMsg =
-            'HCO₃⁻ beklenenden az düşmüş — eşlik eden metabolik alkaloz (veya kronik CO₂ retansiyonu) mevcut.';
+            'HCO₃⁻ beklenenden az düşmüş — eşlik eden metabolik alkaloz (veya kronik CO₂ retansiyonu) mevcut (>2,0).';
         }
 
         if (deltaRatio > 2) addDisorder('mK', 'extra');
-        if (deltaRatio < 0.8) extraFlags.push('Ek normal AG’li asidoz');
+        if (deltaRatio < 1) extraFlags.push('Ek normal AG’li asidoz');
 
         steps.push({
-          tone: deltaRatio > 2 || deltaRatio < 0.8 ? 'warn' : 'ok',
-          title: `Delta Oranı: ${formatTr(deltaRatio, 2)} (Delta Gap HCO₃⁻: ${formatTr(deltaGap, 1)} mmol/L)`,
+          tone: deltaRatio > 2 || deltaRatio < 1 ? 'warn' : 'ok',
+          title: `Delta Oranı: ${formatTr(deltaRatio, 2)} · Delta Gap: ${formatSignedTr(deltaGap, 1)} mEq/L (Düz. HCO₃⁻: ${formatTr(predictedHco3, 1)} mmol/L)`,
           body: ratioMsg
         });
       } else {
         addDisorder('mK', 'extra');
         steps.push({
           tone: 'warn',
-          title: 'Gizli Metabolik Bozukluk (Delta Analizi)',
+          title: `Gizli Metabolik Bozukluk (Delta Gap: ${formatSignedTr(deltaGap, 1)} mEq/L)`,
           body: `Anyon açığı +${formatTr(dAg)} mEq/L yükselmiş olmasına karşın HCO₃⁻ (${formatTr(hco3)} mmol/L) düşmemiş; altta yatan gizli bir metabolik alkaloz HAGMA’yı maskeliyor.`
         });
       }
@@ -874,7 +916,7 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
       steps.push({
         tone: 'neutral',
         title: 'Delta Oranı Yorumu',
-        body: `Anyon açığı yüksek olmadığı için (cAG ${formatTr(cag)} mEq/L) delta oranı tanısal değildir; asidoz normal anyon açıklı (hiperkloremik, Cl⁻ düzeltmeli ${formatTr(correctedCl)} mmol/L) tiptedir.`
+        body: `Anyon açığı yüksek olmadığı için (cAG ${formatTr(cag)} mEq/L) delta oranı tanısal değildir; asidoz normal anyon açıklı (hiperkloremik${correctedCl !== null ? `, Cl⁻ düzeltmeli ${formatTr(correctedCl)} mmol/L` : ''}) tiptedir.`
       });
     }
   }
@@ -910,12 +952,12 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
     });
   }
 
-  // Step 5: Osmolality & Osmolal Gap
+  // Step 5: Osmolality & Osmolal Gap (require ALL 3 components: Na+, Glucose, BUN/Urea — no hidden assumed defaults!)
   let calcOsmolality: number | null = null;
   let osmolalGap: number | null = null;
-  if (na !== null && (glucoseMgDl !== null || bun !== null)) {
-    calcOsmolality = 2 * na + (glucoseMgDl ?? 90) / 18 + (bun ?? 14) / 2.8;
-    if (measuredOsm !== null && glucoseMgDl !== null && bun !== null) {
+  if (na !== null && glucoseMgDl !== null && bun !== null) {
+    calcOsmolality = 2 * na + glucoseMgDl / 18 + bun / 2.8;
+    if (measuredOsm !== null) {
       osmolalGap = measuredOsm - calcOsmolality;
       steps.push({
         tone: osmolalGap > 10 ? 'bad' : 'ok',
@@ -923,21 +965,15 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
         body: `Ölçülen serum osmolalitesi ${formatTr(measuredOsm, 0)} mOsm/kg, hesaplanan ${formatTr(calcOsmolality, 0)} mOsm/kg. ${
           osmolalGap > 10
             ? 'Osmolal gap > 10 mOsm/kg — metanol, etilen glikol, izopropanol veya mannitol varlığını araştırın.'
-            : 'Fizyolojik sınırda (< 10 mOsm/kg).'
+            : 'Fizyolojik sınırda (≤ 10 mOsm/kg).'
         }`
-      });
-    } else if (measuredOsm !== null) {
-      steps.push({
-        tone: 'neutral',
-        title: 'Osmolal Gap (Eksik Bileşen)',
-        body: 'Ölçülen osmolalite girildi; kesin Osmolal Gap hesabı için Glukoz ve Üre/BUN değerlerinin de girilmesi gerekir.'
       });
     }
   } else if (measuredOsm !== null) {
     steps.push({
       tone: 'neutral',
       title: 'Osmolal Gap (Eksik Bileşen)',
-      body: 'Ölçülen osmolalite girildi; Osmolal Gap hesabı için Glukoz ve Üre/BUN değerlerinin de girilmesi gerekir.'
+      body: 'Ölçülen osmolalite girildi; kesin Osmolal Gap ve hesaplanan osmolalite için Na⁺, Glukoz ve Üre/BUN değerlerinin üçünün de girilmesi gerekir.'
     });
   }
 
@@ -967,17 +1003,24 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
     const roomAirRefUpper = expectedAa ?? 15;
     const adjustedAaUpper =
       fio2Pct <= 21 ? roomAirRefUpper : roomAirRefUpper + (fio2Pct - 21) * 0.65;
-    const isAaElevated = aaGradient > adjustedAaUpper;
+    const isNegativeAa = aaGradient < 0;
+    const isAaElevated = !isNegativeAa && aaGradient > adjustedAaUpper;
     const isHypercapnic = pco2 > 45;
     const isLowPio2 = pb < 680 || fio2Pct < 21;
-    const isHypoxemic = (fio2Pct <= 21 && pao2 < 60) || pfRatio < 300;
+    const isRoomAirMildHypoxemia = fio2Pct <= 21.5 && pao2 >= 60 && pao2 < 80;
+    const isHypoxemic = (fio2Pct <= 21.5 && pao2 < 80) || pfRatio < 300;
 
     let diffTone: SeverityTone = 'ok';
     let diffCategory = 'Normal Alveolo-Arteriyel Gaz Değişimi';
     let diffDetail =
       'A–a oksijen farkı ve PaCO₂, girilen yaş ve FiO₂ düzeyine göre fizyolojik sınırlar içindedir.';
 
-    if (!isAaElevated && isHypercapnic) {
+    if (isNegativeAa) {
+      diffTone = 'warn';
+      diffCategory = 'Negatif A–a Gradiyenti (Fizyolojik Olarak İmkânsız — FiO₂ / Numune Hatası!)';
+      diffDetail =
+        'Arteriyel PaO₂, hesaplanan alveoler PAO₂’den yüksek çıktı (A–a < 0 mmHg). Hasta ek oksijen alıyorsa FiO₂ eksik girilmiş (örn. 0,21 bırakılmış) olabilir; değilse enjektörde hava kabarcığı veya analizör kalibrasyon hatasını kontrol edin.';
+    } else if (!isAaElevated && isHypercapnic) {
       diffTone = 'warn';
       diffCategory = 'Normal A–a Gradiyenti + Hiperkapni → Saf Alveoler Hipoventilasyon (Tip 2)';
       diffDetail =
@@ -999,9 +1042,12 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
         'Sorun akciğer parankimi veya pulmoner dolaşımdadır: V/Q eşitsizliği (ek O₂’ye yanıtlı), sağdan-sola şant (ARDS/atelektazi — PEEP gerektirir) veya difüzyon bozukluğu.';
     } else if (isHypoxemic) {
       diffTone = 'warn';
-      diffCategory = 'Sınırda A–a Değerleri / Hipoksemi — Klinik Bağlamla Değerlendirin';
-      diffDetail =
-        'PaO₂ veya P/F düşük ancak A–a farkı eşikte; FiO₂ doğruluğunu ve ölçüm zamanlamasını kontrol edin.';
+      diffCategory = isRoomAirMildHypoxemia
+        ? 'Oda Havasında Hafif Hipoksemi (PaO₂ 60–79 mmHg · Normal/Sınırda A–a)'
+        : 'Sınırda A–a Değerleri / Hipoksemi — Klinik Bağlamla Değerlendirin';
+      diffDetail = isRoomAirMildHypoxemia
+        ? 'Oda havasında PaO₂ 60–79 mmHg arasındadır (P/F > 300 olsa dahi hafif hipoksemi); yaşa bağlı fizyolojik düşüş, hafif V/Q eşitsizliği veya erken hipoventilasyonu değerlendirin.'
+        : 'PaO₂ veya P/F düşük ancak A–a farkı eşikte; FiO₂ doğruluğunu ve ölçüm zamanlamasını kontrol edin.';
     }
 
     const safePio2 = Math.max(1, pio2);
@@ -1022,6 +1068,7 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
       expectedAaRoomAir: expectedAa,
       adjustedAaUpper,
       isAaElevated,
+      isNegativeAa,
       pfRatio,
       pao2AlvPct,
       pao2ArtPct,
@@ -1037,14 +1084,19 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
       ardsCategory = peep !== null && peep >= 5 ? 'Orta ARDS düzeyi (P/F 101–200)' : 'Orta hipoksemi (P/F 101–200)';
     } else if (pfRatio <= 300) {
       ardsCategory = peep !== null && peep >= 5 ? 'Hafif ARDS düzeyi (P/F 201–300)' : 'Hafif oksijenasyon bozukluğu (P/F 201–300)';
+    } else if (isRoomAirMildHypoxemia) {
+      ardsCategory = 'Oda havasında hafif hipoksemi (PaO₂ 60–79 mmHg)';
     } else {
       ardsCategory = 'Normal oksijenasyon indeksi (P/F > 300)';
     }
 
-    let oxTone: SeverityTone = pfRatio < 100 ? 'bad' : pfRatio < 300 ? 'warn' : 'ok';
+    let oxTone: SeverityTone =
+      pfRatio <= 100 ? 'bad' : pfRatio <= 300 || isRoomAirMildHypoxemia || isNegativeAa ? 'warn' : 'ok';
     let oxText = `PaO₂/FiO₂ oranı ${formatTr(pfRatio, 0)} mmHg (${ardsCategory}${peep !== null ? `, PEEP ${formatTr(peep, 0)} cmH₂O` : ''}).`;
     oxText += ` Alveoler Gaz Denklemi: PiO₂ ${formatTr(pio2, 0)} → PAO₂ ${formatTr(paO2Alveolar, 0)} mmHg, A–a gradiyenti ${formatTr(aaGradient, 0)} mmHg`;
-    if (expectedAa !== null) {
+    if (isNegativeAa) {
+      oxText += ' (UYARI: Negatif A–a fizyolojik olarak imkânsızdır — FiO₂ girişini veya numune hava kabarcığını kontrol edin!).';
+    } else if (expectedAa !== null) {
       oxText += ` (oda havası beklenen ≤ ${formatTr(expectedAa, 0)}${
         fio2Pct > 21 ? `, FiO₂ düzeltmeli sınır ≤ ${formatTr(adjustedAaUpper, 0)}` : ''
       } mmHg — ${
@@ -1111,7 +1163,7 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
       steps.push({
         tone: 'neutral',
         title: 'Arteriyel Oksijen İçeriği (CaO₂): Eksik Parametre',
-        body: 'Normal hedef 16–20 mL O₂/dL’dir. CaO₂ hesabı için ileri parametrelerden Hb (g/dL), SaO₂ (%) ve PaO₂ (mmHg) değerlerinin girilmesi gerekir.'
+        body: 'Normal hedef 16–20 mL O₂/dL’dir. CaO₂ hesabı için ileri parametrelerden Hb (g/dL), SaO₂ (%0–100) ve PaO₂ (mmHg) değerlerinin girilmesi gerekir.'
       });
     }
   }
@@ -1131,8 +1183,9 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
     };
   }
 
-  // Labels & Headline
-  const labelFor = (key: DisorderKey): string => {
+  // Labels & Headline (only append acute/chronic to rA/rK when it is a primary respiratory disorder!)
+  const labelFor = (key: DisorderKey, role: 'primary' | 'extra'): string => {
+    const respSuffix = role === 'primary' ? ` (${chronic ? 'kronik' : 'akut'})` : '';
     const map: Record<DisorderKey, string> = {
       mA: highAg
         ? 'Yüksek AG’li metabolik asidoz'
@@ -1140,8 +1193,8 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
           ? 'Normal AG’li metabolik asidoz'
           : 'Metabolik asidoz',
       mK: 'Metabolik alkaloz',
-      rA: `Respiratuar asidoz (${chronic ? 'kronik' : 'akut'})`,
-      rK: `Respiratuar alkaloz (${chronic ? 'kronik' : 'akut'})`
+      rA: `Respiratuar asidoz${respSuffix}`,
+      rK: `Respiratuar alkaloz${respSuffix}`
     };
     return map[key];
   };
@@ -1149,7 +1202,7 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
   const disorders: DisorderTag[] = rawDisorders.map((d) => ({
     key: d.key,
     role: d.role,
-    label: labelFor(d.key)
+    label: labelFor(d.key, d.role)
   }));
 
   const headline = disorders.length
@@ -1159,14 +1212,21 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
       : 'Asit-baz dengesi normal';
 
   const verdictTone: SeverityTone =
-    ph < 7.2 || ph > 7.6 || (pfRatio !== null && pfRatio < 100)
+    ph < 7.2 || ph > 7.6 || (pfRatio !== null && pfRatio <= 100)
       ? 'bad'
-      : disorders.length > 0 || ph < 7.35 || ph > 7.45
+      : disorders.length > 0 || ph < 7.35 || ph > 7.45 || (alveolarOxygen?.isNegativeAa ?? false)
         ? 'warn'
         : 'ok';
 
-  // Alveolar Ventilation Guidance
-  const defaultTargetPco2 = pco2 > 45 ? 40 : pco2 < 35 ? 38 : 40;
+  // Alveolar Ventilation Guidance (respect chronic hypercapnia — avoid rapidly normalizing COPD pCO2 to 40!)
+  const defaultTargetPco2 =
+    chronic && pco2 > 48
+      ? Math.max(45, Math.round(pco2 - 5))
+      : pco2 > 45
+        ? 40
+        : pco2 < 35
+          ? 38
+          : 40;
   const ratio = pco2 / defaultTargetPco2;
   const percentChange = (ratio - 1) * 100;
   const direction: 'increase' | 'decrease' | 'maintain' =
@@ -1175,7 +1235,9 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
     direction === 'maintain'
       ? `Mevcut pCO₂ (${formatTr(pco2, 0)} mmHg) hedef aralığa yakın; mevcut dakika ventilasyonu korunabilir.`
       : direction === 'increase'
-        ? `Hedef pCO₂ ${defaultTargetPco2} mmHg için dakika ventilasyonunun (f × VT) yaklaşık %${formatTr(Math.abs(percentChange), 0)} artırılması gerekir (oto-PEEP ve hava hapsine dikkat).`
+        ? `Hedef pCO₂ ${defaultTargetPco2} mmHg için dakika ventilasyonunun (f × VT) yaklaşık %${formatTr(Math.abs(percentChange), 0)} artırılması gerekir${
+            chronic ? ' (kronik hiperkapnide PaCO₂’yi hızla 40’a çekmeyin — post-hiperkapnik alkaloz ve oto-PEEP riski!)' : ' (oto-PEEP ve hava hapsine dikkat)'
+          }.`
         : `Hedef pCO₂ ${defaultTargetPco2} mmHg için dakika ventilasyonunun yaklaşık %${formatTr(Math.abs(percentChange), 0)} azaltılması önerilir.`;
 
   // Differential & Bedside Clinical Notes
@@ -1214,7 +1276,7 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
   }
   if (correctedNa !== null && na !== null) {
     clinicalNotes.push(
-      `Hiperglisemi düzeltmeli Na⁺: Ölçülen Na⁺ ${formatTr(na, 0)} → düzeltilmiş Na⁺ ${formatTr(correctedNa, 1)} mmol/L (Katz/Hillier). Gerçek tonisite ve sıvı seçimi düzeltilmiş Na⁺'ya göre planlanmalıdır.`
+      `Hiperglisemi düzeltmeli Na⁺ (Glukoz ${formatTr(glucoseMgDl!, 0)} mg/dL): Ölçülen Na⁺ ${formatTr(na, 0)} → düzeltilmiş Na⁺ ${formatTr(correctedNa, 1)} mmol/L (Katz/Hillier). Gerçek tonisite ve sıvı seçimi düzeltilmiş Na⁺'ya göre planlanmalıdır.`
     );
   }
   if (disorders.some((d) => d.key === 'mA') && ph < 7.15) {
@@ -1244,7 +1306,9 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
     `[YATAK BAŞI AKG ANALİZİ] ${headline}`,
     subLine,
     cag !== null ? `AG: ${formatTr(ag!)} mEq/L | Albümin Düzeltmeli AG: ${formatTr(cag)} mEq/L` : '',
-    deltaRatio !== null ? `Delta Oranı: ${formatTr(deltaRatio, 2)} | Delta Gap: ${formatTr(deltaGap!, 1)}` : '',
+    deltaRatio !== null
+      ? `Delta Oranı: ${formatTr(deltaRatio, 2)} | Delta Gap: ${formatSignedTr(deltaGap!, 1)} mEq/L (Düz. HCO₃⁻: ${formatTr(predictedHco3!, 1)} mmol/L)`
+      : '',
     osmolalGap !== null
       ? `Osmolal Gap: ${formatSignedTr(osmolalGap, 0)} mOsm/kg (Ölçülen ${formatTr(measuredOsm!, 0)} − Hesaplanan ${formatTr(calcOsmolality!, 0)} mOsm/kg)`
       : '',
@@ -1271,6 +1335,7 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
 
   const snapshot: AbgComparisonSnapshot = {
     capturedAt: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
+    sampleType: input.sampleType,
     ph,
     pco2,
     hco3,
@@ -1305,6 +1370,7 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
     highAg,
     deltaRatio,
     deltaGap,
+    predictedHco3,
     anionGapAnalysis,
     correctedNa,
     correctedCl,
