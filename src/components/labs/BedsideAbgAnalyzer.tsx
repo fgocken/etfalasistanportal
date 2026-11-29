@@ -2584,6 +2584,90 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
             isDark={isDark}
           />
         </div>
+
+        {/* 11. Asit-Baz Kompanzasyon Kuralları (Winter & Boston) */}
+        <div
+          className={`rounded-xl border p-4 space-y-3 ${
+            isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50/80 border-slate-200'
+          }`}
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+            <div>
+              <h4 className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                11. Asit–Baz Kompanzasyon Kuralları (Winter &amp; Boston)
+              </h4>
+              <p className={`text-[11px] mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                Primer bozukluğa karşı beklenen sekonder yanıtı hesaplar; ölçülen değer aralığın dışındaysa eşlik eden ikinci bir primer asit–baz bozukluğu mevcuttur.
+              </p>
+            </div>
+            <span className={`text-[11px] font-mono shrink-0 ${isDark ? 'text-teal-400' : 'text-teal-700'}`}>
+              Berend (NEJM 2014) · Boston
+            </span>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr
+                  className={`border-b text-[11px] ${
+                    isDark ? 'border-slate-800 text-slate-400' : 'border-slate-200 text-slate-500'
+                  }`}
+                >
+                  <th className="py-1.5 pr-3 font-semibold">Primer Bozukluk</th>
+                  <th className="py-1.5 pr-3 font-semibold">Beklenen Yanıt Formülü</th>
+                  <th className="py-1.5 pr-3 font-semibold">Tolerans</th>
+                  <th className="py-1.5 font-semibold">Fizyolojik Sınır / Süre</th>
+                </tr>
+              </thead>
+              <tbody
+                className={`divide-y font-mono tabular-nums text-[11.5px] ${
+                  isDark ? 'divide-slate-800/70 text-slate-200' : 'divide-slate-200/80 text-slate-800'
+                }`}
+              >
+                <tr>
+                  <td className="py-2 pr-3 font-sans font-semibold">Metabolik Asidoz (Winter)</td>
+                  <td className="py-2 pr-3">pCO₂ = 1,5 × HCO₃⁻ + 8</td>
+                  <td className="py-2 pr-3">± 2 mmHg</td>
+                  <td className="py-2 font-sans text-[11px] opacity-80">Taban ≈ 10 mmHg (tam yanıt 12–24 sa)</td>
+                </tr>
+                <tr>
+                  <td className="py-2 pr-3 font-sans font-semibold">Metabolik Alkaloz</td>
+                  <td className="py-2 pr-3">pCO₂ = 40 + 0,7 × (HCO₃⁻ − 24)</td>
+                  <td className="py-2 pr-3">± 5 mmHg</td>
+                  <td className="py-2 font-sans text-[11px] opacity-80">Hipoksik ventilasyon tavanı ≈ 55 mmHg</td>
+                </tr>
+                <tr>
+                  <td className="py-2 pr-3 font-sans font-semibold">Akut Resp. Asidoz</td>
+                  <td className="py-2 pr-3">HCO₃⁻ = 24 + 0,1 × (pCO₂ − 40)</td>
+                  <td className="py-2 pr-3">± 2 mmol/L</td>
+                  <td className="py-2 font-sans text-[11px] opacity-80">Hücre içi tampon tavanı ≈ 32 mmol/L (dk–sa)</td>
+                </tr>
+                <tr>
+                  <td className="py-2 pr-3 font-sans font-semibold">Kronik Resp. Asidoz</td>
+                  <td className="py-2 pr-3">HCO₃⁻ = 24 + 0,35 × (pCO₂ − 40)</td>
+                  <td className="py-2 pr-3">± 3 mmol/L</td>
+                  <td className="py-2 font-sans text-[11px] opacity-80">Renal tavan ≈ 45 mmol/L (3–5 gün)</td>
+                </tr>
+                <tr>
+                  <td className="py-2 pr-3 font-sans font-semibold">Akut Resp. Alkaloz</td>
+                  <td className="py-2 pr-3">HCO₃⁻ = 24 − 0,2 × (40 − pCO₂)</td>
+                  <td className="py-2 pr-3">± 2 mmol/L</td>
+                  <td className="py-2 font-sans text-[11px] opacity-80">Akut taban ≈ 18 mmol/L (dk–sa)</td>
+                </tr>
+                <tr>
+                  <td className="py-2 pr-3 font-sans font-semibold">Kronik Resp. Alkaloz</td>
+                  <td className="py-2 pr-3">HCO₃⁻ = 24 − 0,4 × (40 − pCO₂)</td>
+                  <td className="py-2 pr-3">± 3 mmol/L</td>
+                  <td className="py-2 font-sans text-[11px] opacity-80">Renal taban ≈ 12 mmol/L (2–5 gün)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p className={`text-[11px] leading-relaxed ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+            <strong>Altın Kural:</strong> Kronik respiratuar alkaloz dışında fizyolojik kompanzasyon pH’yı asla tam normale (7,38–7,42) döndürmez. Normal pH ile birlikte pCO₂ ve HCO₃⁻ zıt yönlerde belirgin anormalse eş zamanlı mikst bozukluk düşünülmelidir.
+          </p>
+        </div>
       </section>
     </div>
   );

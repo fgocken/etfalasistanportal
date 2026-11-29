@@ -715,37 +715,47 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
     let primaryMetricText = '';
 
     if (pattern === 'mA') {
-      expected = 1.5 * hco3 + 8;
+      const rawExpected = 1.5 * hco3 + 8;
+      const floored = rawExpected < 10;
+      expected = Math.max(rawExpected, 10);
       tol = 2;
       observed = pco2;
       highKey = 'rA';
       lowKey = 'rK';
       primaryMetricText = `HCO₃⁻ ${formatTr(hco3, 1)} mmol/L`;
-      formulaText = `Primer metabolik belirteç: HCO₃⁻ ${formatTr(hco3, 1)} mmol/L (SBE ${formatSignedTr(sbe, 1)} mEq/L). Winter formülü: beklenen pCO₂ ${formatTr(expected)} ± 2 mmHg (${formatTr(expected - 2)}–${formatTr(expected + 2)} mmHg), ölçülen ${formatTr(pco2)} mmHg`;
+      formulaText = `Primer metabolik belirteç: HCO₃⁻ ${formatTr(hco3, 1)} mmol/L (SBE ${formatSignedTr(sbe, 1)} mEq/L). Winter formülü: beklenen pCO₂ ${formatTr(expected)} ± 2 mmHg (${formatTr(expected - 2)}–${formatTr(expected + 2)} mmHg${floored ? '; maksimal hiperventilasyon tabanı ≈ 10 mmHg' : ''}), ölçülen ${formatTr(pco2)} mmHg`;
     } else if (pattern === 'mK') {
-      expected = 40 + 0.7 * (hco3 - 24);
+      const rawExpected = 40 + 0.7 * (hco3 - 24);
+      const capped = rawExpected > 55;
+      expected = Math.min(rawExpected, 55);
       tol = 5;
       observed = pco2;
       highKey = 'rA';
       lowKey = 'rK';
       primaryMetricText = `HCO₃⁻ ${formatTr(hco3, 1)} mmol/L`;
-      formulaText = `Primer metabolik belirteç: HCO₃⁻ ${formatTr(hco3, 1)} mmol/L (SBE ${formatSignedTr(sbe, 1)} mEq/L). Metabolik alkaloz kompanzasyonu: beklenen pCO₂ ${formatTr(expected)} ± 5 mmHg (${formatTr(expected - 5)}–${formatTr(expected + 5)} mmHg), ölçülen ${formatTr(pco2)} mmHg`;
+      formulaText = `Primer metabolik belirteç: HCO₃⁻ ${formatTr(hco3, 1)} mmol/L (SBE ${formatSignedTr(sbe, 1)} mEq/L). Metabolik alkaloz kompanzasyonu: beklenen pCO₂ ${formatTr(expected)} ± 5 mmHg (${formatTr(expected - 5)}–${formatTr(expected + 5)} mmHg${capped ? '; hipoksik ventilasyon tavanı ≈ 55 mmHg ile sınırlandı' : ''}), ölçülen ${formatTr(pco2)} mmHg`;
     } else if (pattern === 'rA') {
-      expected = 24 + (chronic ? 0.35 : 0.1) * (pco2 - 40);
+      const rawExpected = 24 + (chronic ? 0.35 : 0.1) * (pco2 - 40);
+      const ceiling = chronic ? 45 : 32;
+      const capped = rawExpected > ceiling;
+      expected = Math.min(rawExpected, ceiling);
       tol = chronic ? 3 : 2;
       observed = hco3;
       highKey = 'mK';
       lowKey = 'mA';
       primaryMetricText = `pCO₂ ${formatTr(pco2, 1)} mmHg`;
-      formulaText = `Primer solunumsal belirteç: pCO₂ ${formatTr(pco2, 1)} mmHg. ${chronic ? 'Kronik' : 'Akut'} respiratuar asidoz (Boston): beklenen HCO₃⁻ ${formatTr(expected)} ± ${tol} mmol/L, ölçülen ${formatTr(hco3)} mmol/L`;
+      formulaText = `Primer solunumsal belirteç: pCO₂ ${formatTr(pco2, 1)} mmHg. ${chronic ? 'Kronik' : 'Akut'} respiratuar asidoz (Boston): beklenen HCO₃⁻ ${formatTr(expected)} ± ${tol} mmol/L (${formatTr(expected - tol)}–${formatTr(expected + tol)} mmol/L${capped ? `; ${chronic ? 'renal kompanzasyon tavanı ≈ 45' : 'akut tampon tavanı ≈ 32'} mmol/L` : ''}), ölçülen ${formatTr(hco3)} mmol/L`;
     } else {
-      expected = 24 - (chronic ? 0.4 : 0.2) * (40 - pco2);
+      const rawExpected = 24 - (chronic ? 0.4 : 0.2) * (40 - pco2);
+      const floor = chronic ? 12 : 18;
+      const floored = rawExpected < floor;
+      expected = Math.max(rawExpected, floor);
       tol = chronic ? 3 : 2;
       observed = hco3;
       highKey = 'mK';
       lowKey = 'mA';
       primaryMetricText = `pCO₂ ${formatTr(pco2, 1)} mmHg`;
-      formulaText = `Primer solunumsal belirteç: pCO₂ ${formatTr(pco2, 1)} mmHg. ${chronic ? 'Kronik' : 'Akut'} respiratuar alkaloz (Boston): beklenen HCO₃⁻ ${formatTr(expected)} ± ${tol} mmol/L, ölçülen ${formatTr(hco3)} mmol/L`;
+      formulaText = `Primer solunumsal belirteç: pCO₂ ${formatTr(pco2, 1)} mmHg. ${chronic ? 'Kronik' : 'Akut'} respiratuar alkaloz (Boston): beklenen HCO₃⁻ ${formatTr(expected)} ± ${tol} mmol/L (${formatTr(expected - tol)}–${formatTr(expected + tol)} mmol/L${floored ? `; ${chronic ? 'renal kompanzasyon tabanı ≈ 12' : 'akut tampon tabanı ≈ 18'} mmol/L` : ''}), ölçülen ${formatTr(hco3)} mmol/L`;
     }
 
     let compConclusion = 'Uygun kompanzasyon sınırları içinde.';
@@ -759,6 +769,18 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
       addDisorder(lowKey, 'extra');
       compConclusion = `Beklenenden düşük: eşlik eden ${shortNames[lowKey]} mevcut.`;
       compTone = 'bad';
+    } else if (((mA && rK) || (mK && rA)) && ph >= 7.38 && ph <= 7.42) {
+      if (pattern === 'rK' && chronic) {
+        compConclusion =
+          'Uygun kompanzasyon sınırları içinde (kronik respiratuar alkaloz pH’yı normale yaklaştırabilen tek basit bozukluktur).';
+      } else if (pattern === 'rA' && chronic && ph < 7.4 && pco2 <= 50) {
+        compConclusion = 'Hafif kronik hiperkapnide beklenen kompanzasyon aralığında (yine de eşlik eden metabolik alkaloz dışlanmalıdır).';
+      } else {
+        compTone = 'warn';
+        compConclusion =
+          'Sayısal olarak kompanzasyon aralığında görünse de, kronik respiratuar alkaloz dışında basit kompanzasyon pH’yı tam normale (7,38–7,42) döndürmez — eş zamanlı mikst bozukluk olasılığı yüksektir!';
+        extraFlags.push('Normal pH’da olası mikst bozukluk');
+      }
     }
 
     steps.push({
@@ -1183,9 +1205,10 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
     };
   }
 
-  // Labels & Headline (only append acute/chronic to rA/rK when it is a primary respiratory disorder!)
+  // Labels & Headline (only append acute/chronic when rA/rK is the primary single respiratory pattern evaluated by Boston rules)
+  const isPrimarySingleResp = pattern === 'rA' || pattern === 'rK';
   const labelFor = (key: DisorderKey, role: 'primary' | 'extra'): string => {
-    const respSuffix = role === 'primary' ? ` (${chronic ? 'kronik' : 'akut'})` : '';
+    const respSuffix = role === 'primary' && isPrimarySingleResp ? ` (${chronic ? 'kronik' : 'akut'})` : '';
     const map: Record<DisorderKey, string> = {
       mA: highAg
         ? 'Yüksek AG’li metabolik asidoz'
