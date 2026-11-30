@@ -23,7 +23,9 @@ import {
   getWeeklyScheduleRegistry, 
   saveWeeklyScheduleRegistry, 
   getActiveWeekKey, 
-  setActiveWeekKey 
+  setActiveWeekKey,
+  pruneWeeklyScheduleRegistry,
+  MAX_RETAINED_WEEKS
 } from './weeklyScheduleService';
 
 let dutyRostersUnsubscribe: Unsubscribe | null = null;
@@ -93,6 +95,15 @@ export function initFirestoreRealtimeSync(): void {
       let hasNewData = false;
 
       snapshot.docChanges().forEach((change) => {
+        if (change.type === 'removed') {
+          const removedId = change.doc.id;
+          if (localRegistry[removedId]) {
+            delete localRegistry[removedId];
+            hasNewData = true;
+            console.log(`[Firestore] Haftalık program silindi (bulut senkron): ${removedId}`);
+          }
+          return;
+        }
         const data = change.doc.data() as WeeklyWorkSchedule;
         if (data && data.weekKey && data.days && data.rows) {
           localRegistry[data.weekKey] = data;
@@ -102,8 +113,9 @@ export function initFirestoreRealtimeSync(): void {
       });
 
       if (hasNewData) {
-        saveWeeklyScheduleRegistry(localRegistry);
-        window.dispatchEvent(new CustomEvent('etfal-weekly-schedule-updated', { detail: { registry: localRegistry } }));
+        const { pruned } = pruneWeeklyScheduleRegistry(localRegistry, MAX_RETAINED_WEEKS);
+        saveWeeklyScheduleRegistry(pruned);
+        window.dispatchEvent(new CustomEvent('etfal-weekly-schedule-updated', { detail: { registry: pruned } }));
       }
     }, (error) => {
       console.warn('[Firestore] Haftalık program dinleme hatası:', error);
@@ -124,8 +136,11 @@ export function initFirestoreRealtimeSync(): void {
           setActiveMonthKey(data.activeMonthKey);
         }
         if (data.activeWeekKey && data.activeWeekKey !== getActiveWeekKey()) {
-          console.log('[Firestore] Genel aktif hafta güncellendi:', data.activeWeekKey);
-          setActiveWeekKey(data.activeWeekKey);
+          const localReg = getWeeklyScheduleRegistry();
+          if (localReg[data.activeWeekKey]) {
+            console.log('[Firestore] Genel aktif hafta güncellendi:', data.activeWeekKey);
+            setActiveWeekKey(data.activeWeekKey);
+          }
         }
       }
     }, (error) => {
@@ -180,6 +195,13 @@ export async function pushWeeklyScheduleToFirestore(schedule: WeeklyWorkSchedule
   const path = `weekly_schedules/${schedule.weekKey}`;
   try {
     const docRef = doc(db, 'weekly_schedules', schedule.weekKey);
+    // Firestore has a 1 MiB document size limit; strip oversized base64 PDFs so schedule data always syncs
+    const rawPdfUrl = schedule.pdfUrl || '';
+    const safePdfUrl = rawPdfUrl.length > 750_000 ? '' : rawPdfUrl;
+    if (rawPdfUrl && !safePdfUrl) {
+      console.warn('[Firestore] PDF eki 750 KB sınırını aştığı için bulut kaydında yalnızca tablo verisi senkronize edildi.');
+    }
+
     const payload = {
       id: schedule.weekKey,
       weekKey: schedule.weekKey,
@@ -187,7 +209,7 @@ export async function pushWeeklyScheduleToFirestore(schedule: WeeklyWorkSchedule
       dateRangeText: schedule.dateRangeText || '',
       days: schedule.days || [],
       rows: schedule.rows || [],
-      pdfUrl: schedule.pdfUrl || '',
+      pdfUrl: safePdfUrl,
       pdfFileName: schedule.pdfFileName || '',
       updatedAt: new Date().toISOString(),
       serverTimestamp: serverTimestamp()

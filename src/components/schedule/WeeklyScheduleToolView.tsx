@@ -1,17 +1,14 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { 
   Search, 
   Calendar, 
   Upload, 
   UserCheck, 
   Lock, 
-  ShieldCheck, 
   Check, 
   Edit2, 
   AlertCircle, 
-  RotateCcw,
-  Building2,
-  Activity,
+  Trash2,
   Filter,
   FileText,
   Download,
@@ -22,13 +19,12 @@ import { WeeklyWorkSchedule, UnitAssignmentRow, WeekOption } from '../../types/w
 import { 
   getSavedWeeklySchedule, 
   saveWeeklyScheduleToServer, 
+  deleteWeeklyScheduleLocallyAndServer,
   fetchServerWeeklySchedule,
   getIstanbulDateInfo,
   getAvailableWeekOptions,
-  getActiveWeekKey,
   setActiveWeekKey,
-  OFFICIAL_OCTOBER_WEEK_SCHEDULE,
-  OFFICIAL_NOVEMBER_WEEK_SCHEDULE
+  toTrUpper
 } from '../../services/weeklyScheduleService';
 import { isRosterAdminUnlocked, getPreviousDayPostOpDuty } from '../roster/DutyRosterService';
 import { RosterAdminAuthModal } from '../roster/RosterAdminAuthModal';
@@ -44,12 +40,13 @@ export const WeeklyScheduleToolView: React.FC<WeeklyScheduleToolViewProps> = ({ 
   const [availableWeeks, setAvailableWeeks] = useState<WeekOption[]>(() => getAvailableWeekOptions());
   const [searchDoctor, setSearchDoctor] = useState<string>('');
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'ameliyathane' | 'yogun_bakim' | 'poliklinik' | 'diger'>('all');
+  const [syncState, setSyncState] = useState<'synced' | 'saving' | 'offline'>('synced');
   
   // Admin & Edit Mode
   const [isAdminUnlocked, setIsAdminUnlocked] = useState<boolean>(() => isRosterAdminUnlocked());
   const [isEditMode, setIsEditMode] = useState<boolean>(false);
   const [showAuthModal, setShowAuthModal] = useState<boolean>(false);
-  const [pendingAction, setPendingAction] = useState<'upload' | 'edit' | null>(null);
+  const [pendingAction, setPendingAction] = useState<'upload' | 'edit' | 'delete' | null>(null);
   const [showUploadModal, setShowUploadModal] = useState<boolean>(false);
   const [showPdfViewer, setShowPdfViewer] = useState<boolean>(false);
 
@@ -74,7 +71,7 @@ export const WeeklyScheduleToolView: React.FC<WeeklyScheduleToolViewProps> = ({ 
   const todayInfo = getIstanbulDateInfo();
   const isTodayInThisWeek = (safeSchedule.days || []).some(day => day && day.dateKey === todayInfo.dateKey);
 
-  // Refs for auto-centering on today's column (both horizontally and vertically)
+  // Refs for horizontal auto-centering on today's column inside the table container (without jumping the whole page)
   const tableContainerRef = useRef<HTMLDivElement>(null);
   const todayHeaderRef = useRef<HTMLTableHeaderCellElement>(null);
 
@@ -84,18 +81,10 @@ export const WeeklyScheduleToolView: React.FC<WeeklyScheduleToolViewProps> = ({ 
       const todayEl = todayHeaderRef.current;
 
       if (todayEl && container) {
-        // 1. Horizontal centering inside table container
         const targetScrollLeft = todayEl.offsetLeft - (container.clientWidth / 2) + (todayEl.clientWidth / 2);
         container.scrollTo({
           left: Math.max(0, targetScrollLeft),
           behavior: smooth ? 'smooth' : 'auto'
-        });
-
-        // 2. Vertical centering in viewport
-        todayEl.scrollIntoView({
-          behavior: smooth ? 'smooth' : 'auto',
-          block: 'center',
-          inline: 'center'
         });
       }
     };
@@ -108,15 +97,25 @@ export const WeeklyScheduleToolView: React.FC<WeeklyScheduleToolViewProps> = ({ 
     };
   }, []);
 
-  // Auto-center on mount and whenever active week changes
+  // Auto-center horizontally on mount and whenever active week changes
   useEffect(() => {
     const cleanup = scrollToToday(true);
     return cleanup;
   }, [safeSchedule.weekKey, scrollToToday]);
 
-  const refreshWeekOptions = () => {
+  // Escape closes PDF viewer modal
+  useEffect(() => {
+    if (!showPdfViewer) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowPdfViewer(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showPdfViewer]);
+
+  const refreshWeekOptions = useCallback(() => {
     setAvailableWeeks(getAvailableWeekOptions());
-  };
+  }, []);
 
   useEffect(() => {
     setIsAdminUnlocked(isRosterAdminUnlocked());
@@ -135,6 +134,7 @@ export const WeeklyScheduleToolView: React.FC<WeeklyScheduleToolViewProps> = ({ 
       } else {
         setSchedule(getSavedWeeklySchedule());
       }
+      setSyncState('synced');
       refreshWeekOptions();
     };
 
@@ -157,7 +157,7 @@ export const WeeklyScheduleToolView: React.FC<WeeklyScheduleToolViewProps> = ({ 
       window.removeEventListener('etfal-weekly-schedule-updated', handleUpdated);
       window.removeEventListener('etfal-active-week-changed', handleWeekChanged);
     };
-  }, []);
+  }, [refreshWeekOptions]);
 
   // Admin Actions
   const handleRequestUpload = () => {
@@ -191,6 +191,41 @@ export const WeeklyScheduleToolView: React.FC<WeeklyScheduleToolViewProps> = ({ 
     }
   };
 
+  const performDeleteCurrentWeek = async () => {
+    if (availableWeeks.length <= 1) {
+      setNotification({
+        type: 'error',
+        message: 'En az bir haftalık program kalmalıdır; son kayıtlı hafta silinemez.'
+      });
+      return;
+    }
+    if (!window.confirm(`"${safeSchedule.title}" haftasını kalıcı olarak silmek istiyor musunuz?`)) {
+      return;
+    }
+    setSyncState('saving');
+    const deletedTitle = safeSchedule.title;
+    const ok = await deleteWeeklyScheduleLocallyAndServer(safeSchedule.weekKey);
+    const nextSchedule = getSavedWeeklySchedule();
+    setSchedule(nextSchedule);
+    refreshWeekOptions();
+    setSyncState(ok ? 'synced' : 'offline');
+    setNotification({
+      type: ok ? 'success' : 'error',
+      message: ok
+        ? `"${deletedTitle}" silindi.`
+        : `"${deletedTitle}" yerelden kaldırıldı ancak sunucu silme işleminde hata oluştu.`
+    });
+  };
+
+  const handleRequestDeleteWeek = () => {
+    if (isRosterAdminUnlocked()) {
+      performDeleteCurrentWeek();
+    } else {
+      setPendingAction('delete');
+      setShowAuthModal(true);
+    }
+  };
+
   const handleAuthSuccess = () => {
     setIsAdminUnlocked(true);
     if (pendingAction === 'upload') {
@@ -201,13 +236,15 @@ export const WeeklyScheduleToolView: React.FC<WeeklyScheduleToolViewProps> = ({ 
         type: 'success',
         message: 'Admin yetkilendirmesi sağlandı. Düzenleme modu aktif!'
       });
+    } else if (pendingAction === 'delete') {
+      performDeleteCurrentWeek();
     }
     setPendingAction(null);
   };
 
-  const handleSaveCell = (newDoctors: string[]) => {
+  const handleSaveCell = async (newDoctors: string[]) => {
     if (!editingCell) return;
-    const { unitId, dateKey } = editingCell;
+    const { unitId, dateKey, unitName, dayFormatted } = editingCell;
 
     const updatedRows = (safeSchedule.rows || []).map(row => {
       if (row.unitId === unitId) {
@@ -215,7 +252,7 @@ export const WeeklyScheduleToolView: React.FC<WeeklyScheduleToolViewProps> = ({ 
           ...row,
           assignments: {
             ...row.assignments,
-            [dateKey]: newDoctors
+            [dateKey]: [...newDoctors]
           }
         };
       }
@@ -229,97 +266,93 @@ export const WeeklyScheduleToolView: React.FC<WeeklyScheduleToolViewProps> = ({ 
     };
 
     setSchedule(updatedSchedule);
-    saveWeeklyScheduleToServer(updatedSchedule);
+    setSyncState('saving');
+    const res = await saveWeeklyScheduleToServer(updatedSchedule);
+    setSyncState(res.ok ? 'synced' : 'offline');
+    refreshWeekOptions();
     setNotification({
-      type: 'success',
-      message: `${editingCell.unitName} (${editingCell.dayFormatted}) güncellendi ve kaydedildi.`
+      type: res.ok ? 'success' : 'error',
+      message: res.ok
+        ? `${unitName} (${dayFormatted}) güncellendi ve kaydedildi.`
+        : `${unitName} (${dayFormatted}) yerel olarak güncellendi ancak bulut eşitlemesi başarısız oldu.`
     });
   };
 
   const handleCellClick = (row: UnitAssignmentRow, day: { dateKey: string; dateFormatted: string; dayName: string }) => {
-    if (!isEditMode) return; // Edit modu kapalıyken hiçbir şey yapma
+    if (!isEditMode) return;
     setEditingCell({
       unitId: row.unitId,
       unitName: row.unitName,
       dateKey: day.dateKey,
       dayFormatted: day.dateFormatted,
       dayName: day.dayName,
-      doctors: row.assignments[day.dateKey] || []
+      doctors: [...(row.assignments[day.dateKey] || [])]
     });
   };
 
+  // Viewing another week is strictly a local view switch (never overwrites Firestore or other visitors' active week!)
   const handleSelectWeek = (weekKey: string) => {
     setActiveWeekKey(weekKey);
     const target = getSavedWeeklySchedule(weekKey);
     setSchedule(target);
-    saveWeeklyScheduleToServer(target);
-    setNotification({
-      type: 'success',
-      message: `${target.title || target.dateRangeText} seçildi ve aktif edildi.`
-    });
+    refreshWeekOptions();
   };
 
-  const handleResetToOfficial = () => {
-    if (!isRosterAdminUnlocked()) {
-      setPendingAction('edit');
-      setShowAuthModal(true);
-      return;
-    }
-    if (window.confirm('Haftalık programı resmi 26-30 Ekim aslına döndürmek istiyor musunuz?')) {
-      setSchedule(OFFICIAL_OCTOBER_WEEK_SCHEDULE);
-      saveWeeklyScheduleToServer(OFFICIAL_OCTOBER_WEEK_SCHEDULE);
-      setNotification({
-        type: 'success',
-        message: 'Program resmi 26-30 Ekim aslına sıfırlandı.'
-      });
-    }
-  };
+  // Memoized immutable deduplication + Turkish-aware search & filtering
+  const cleanSearch = toTrUpper(searchDoctor.trim());
 
-  // Deduplicate and filter rows
-  const cleanSearch = searchDoctor.trim().toUpperCase();
-  const deduplicatedRows = (safeSchedule.rows || []).reduce<UnitAssignmentRow[]>((acc, row) => {
-    const existing = acc.find(r => r.unitId === row.unitId || r.unitName === row.unitName);
-    if (existing) {
-      // Merge assignments across all days
-      Object.keys(row.assignments || {}).forEach(dateKey => {
-        const docs = row.assignments[dateKey] || [];
-        if (!existing.assignments[dateKey]) existing.assignments[dateKey] = [];
-        docs.forEach(d => {
-          if (!existing.assignments[dateKey].includes(d)) {
-            existing.assignments[dateKey].push(d);
-          }
+  const deduplicatedRows = useMemo(() => {
+    return (safeSchedule.rows || []).reduce<UnitAssignmentRow[]>((acc, row) => {
+      const existing = acc.find(r => r.unitId === row.unitId || r.unitName === row.unitName);
+      if (existing) {
+        Object.keys(row.assignments || {}).forEach(dateKey => {
+          const docs = row.assignments[dateKey] || [];
+          const merged = [...(existing.assignments[dateKey] || [])];
+          docs.forEach(d => {
+            if (!merged.includes(d)) {
+              merged.push(d);
+            }
+          });
+          existing.assignments[dateKey] = merged;
         });
-      });
-    } else {
-      acc.push({ ...row, assignments: { ...row.assignments } });
-    }
-    return acc;
-  }, []);
+      } else {
+        const clonedAssignments: Record<string, string[]> = {};
+        Object.keys(row.assignments || {}).forEach(dateKey => {
+          clonedAssignments[dateKey] = [...(row.assignments[dateKey] || [])];
+        });
+        acc.push({ ...row, assignments: clonedAssignments });
+      }
+      return acc;
+    }, []);
+  }, [safeSchedule.rows]);
 
-  const filteredRows = deduplicatedRows.filter(row => {
-    if (categoryFilter !== 'all' && row.category !== categoryFilter) return false;
-    if (!cleanSearch) return true;
+  const filteredRows = useMemo(() => {
+    return deduplicatedRows.filter(row => {
+      if (categoryFilter !== 'all' && row.category !== categoryFilter) return false;
+      if (!cleanSearch) return true;
 
-    // Check if any doctor in any day matches search
-    return Object.values(row.assignments || {}).some(docs => 
-      (docs || []).some(doc => doc.toUpperCase().includes(cleanSearch))
-    ) || row.unitName.toUpperCase().includes(cleanSearch);
-  });
+      return (
+        Object.values(row.assignments || {}).some(docs =>
+          (docs || []).some(doc => toTrUpper(doc).includes(cleanSearch))
+        ) || toTrUpper(row.unitName).includes(cleanSearch)
+      );
+    });
+  }, [deduplicatedRows, categoryFilter, cleanSearch]);
 
-  // Calculate doctor stats if search is active
-  const searchResultsCount = cleanSearch
-    ? deduplicatedRows.reduce((acc, row) => {
-        return acc + Object.values(row.assignments || {}).reduce((dAcc, docs) => {
-          return dAcc + (docs || []).filter(d => d.toUpperCase().includes(cleanSearch)).length;
-        }, 0);
-      }, 0)
-    : 0;
+  const searchResultsCount = useMemo(() => {
+    if (!cleanSearch) return 0;
+    return deduplicatedRows.reduce((acc, row) => {
+      return acc + Object.values(row.assignments || {}).reduce((dAcc, docs) => {
+        return dAcc + (docs || []).filter(d => toTrUpper(d).includes(cleanSearch)).length;
+      }, 0);
+    }, 0);
+  }, [deduplicatedRows, cleanSearch]);
 
   return (
     <div className={`w-full rounded-2xl border flex flex-col shadow-sm transition-all overflow-hidden ${
       isDark ? 'bg-slate-900 border-slate-800 text-slate-100' : 'bg-white border-slate-200 text-slate-900'
     }`}>
-      {/* 1. Header Bar: Title, Search, Actions */}
+      {/* 1. Header Bar: Title, Actions */}
       <div className={`p-4 sm:p-5 border-b flex flex-wrap items-center justify-between gap-3 ${
         isDark ? 'bg-slate-800/80 border-slate-800' : 'bg-slate-50 border-slate-200'
       }`}>
@@ -367,18 +400,21 @@ export const WeeklyScheduleToolView: React.FC<WeeklyScheduleToolViewProps> = ({ 
             )}
           </button>
 
-          <button
-            type="button"
-            onClick={handleResetToOfficial}
-            title="Orijinal 26-30 Ekim haftasına sıfırla"
-            className="p-1.5 rounded-lg border text-slate-400 hover:text-rose-500 dark:hover:text-rose-400 border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-          </button>
+          {availableWeeks.length > 1 && (
+            <button
+              type="button"
+              onClick={handleRequestDeleteWeek}
+              title="Seçili haftayı kalıcı olarak sil (Admin şifresi gerektirir)"
+              aria-label="Seçili haftayı sil"
+              className="p-1.5 rounded-lg border text-slate-400 hover:text-rose-500 dark:hover:text-rose-400 border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
       </div>
 
-      {/* 2. Week Switcher Strip (Haftalar Arası Kolay Geçiş) */}
+      {/* 2. Week Switcher Strip (Son 3 Hafta: Aktif + En Fazla 2 Hafta Öncesi) */}
       <div className={`px-4 sm:px-5 py-2 border-b flex items-center justify-between gap-3 overflow-x-auto ${
         isDark ? 'bg-slate-900/90 border-slate-800' : 'bg-slate-100/70 border-slate-200'
       }`}>
@@ -471,24 +507,50 @@ export const WeeklyScheduleToolView: React.FC<WeeklyScheduleToolViewProps> = ({ 
             <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
-              placeholder="Hekim ara (örn. EREN, BERKAN)..."
+              placeholder="Hekim ara (örn. imran, berkan)..."
               value={searchDoctor}
               onChange={(e) => setSearchDoctor(e.target.value)}
-              className={`w-full pl-8 pr-3 py-1 rounded-lg text-xs border font-semibold outline-none transition-colors ${
+              className={`w-full pl-8 pr-7 py-1 rounded-lg text-xs border font-semibold outline-none transition-colors ${
                 isDark 
                   ? 'bg-slate-800/80 border-slate-700 text-white focus:border-teal-500' 
                   : 'bg-white border-slate-200 text-slate-900 focus:border-teal-600'
               }`}
             />
+            {searchDoctor && (
+              <button
+                type="button"
+                onClick={() => setSearchDoctor('')}
+                aria-label="Aramayı temizle"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
           {cleanSearch && (
             <span className="text-[11px] font-bold text-teal-600 dark:text-teal-400 whitespace-nowrap">
               {searchResultsCount} görev bulundu
             </span>
           )}
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20 whitespace-nowrap ml-auto sm:ml-0">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            Senkronize
+          <span
+            className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md border whitespace-nowrap ml-auto sm:ml-0 ${
+              syncState === 'saving'
+                ? 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20'
+                : syncState === 'offline'
+                  ? 'text-rose-600 dark:text-rose-400 bg-rose-500/10 border-rose-500/20'
+                  : 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20'
+            }`}
+          >
+            <span
+              className={`w-1.5 h-1.5 rounded-full ${
+                syncState === 'saving'
+                  ? 'bg-amber-500 animate-ping'
+                  : syncState === 'offline'
+                    ? 'bg-rose-500'
+                    : 'bg-emerald-500 animate-pulse'
+              }`}
+            ></span>
+            {syncState === 'saving' ? 'Kaydediliyor...' : syncState === 'offline' ? 'Yerel Kayıt' : 'Senkronize'}
           </span>
         </div>
       </div>
@@ -507,6 +569,7 @@ export const WeeklyScheduleToolView: React.FC<WeeklyScheduleToolViewProps> = ({ 
           <button 
             type="button" 
             onClick={() => setNotification(null)}
+            aria-label="Bildirimi kapat"
             className="p-1 hover:opacity-70 cursor-pointer"
           >
             ×
@@ -532,7 +595,7 @@ export const WeeklyScheduleToolView: React.FC<WeeklyScheduleToolViewProps> = ({ 
         </div>
       )}
 
-      {/* 3. High-Density Weekly Grid Table */}
+      {/* 4. High-Density Weekly Grid Table (with sticky first column for mobile) */}
       <div className="p-3 sm:p-5 overflow-y-auto">
         <div 
           ref={tableContainerRef}
@@ -541,7 +604,7 @@ export const WeeklyScheduleToolView: React.FC<WeeklyScheduleToolViewProps> = ({ 
           <table className="w-full text-center border-collapse">
             <thead>
               <tr className="bg-slate-900 text-white font-bold text-[11px] tracking-wider uppercase border-b border-slate-700">
-                <th className="py-2.5 px-3 text-left w-56 bg-slate-950">
+                <th className="sticky left-0 z-20 py-2.5 px-3 text-left min-w-[168px] sm:w-56 bg-slate-950 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.35)]">
                   GÖREV YERİ / BİRİM
                 </th>
                 {(safeSchedule.days || []).map((day, idx) => {
@@ -552,7 +615,7 @@ export const WeeklyScheduleToolView: React.FC<WeeklyScheduleToolViewProps> = ({ 
                       key={day.dateKey}
                       ref={isTargetCol ? todayHeaderRef : undefined}
                       id={isToday ? 'weekly-schedule-today-col' : undefined}
-                      className={`py-2 px-3 border-l border-slate-700 transition-colors ${
+                      className={`py-2 px-3 border-l border-slate-700 min-w-[120px] transition-colors ${
                         isToday ? 'bg-teal-900/90 text-teal-200 ring-2 ring-teal-400/60 shadow-inner' : ''
                       }`}
                     >
@@ -573,119 +636,136 @@ export const WeeklyScheduleToolView: React.FC<WeeklyScheduleToolViewProps> = ({ 
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800 font-medium">
-              {filteredRows.map((row) => {
-                const isSeyPostOp = row.isPostOp === 'seyrantepe';
-                const isSarPostOp = row.isPostOp === 'sariyer';
-                const isPostOpRow = isSeyPostOp || isSarPostOp;
-
-                return (
-                  <tr 
-                    key={row.unitId}
-                    className={`transition-colors text-[11px] ${
-                      isPostOpRow
-                        ? isDark ? 'bg-teal-950/20' : 'bg-teal-50/60'
-                        : isDark ? 'hover:bg-slate-800/50' : 'hover:bg-slate-50'
-                    }`}
+              {filteredRows.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={(safeSchedule.days || []).length + 1}
+                    className="py-8 px-4 text-center text-xs text-slate-500 dark:text-slate-400"
                   >
-                    {/* Görev Yeri / Birim Adı */}
-                    <td className="py-2 px-3 text-left font-bold border-r border-slate-200 dark:border-slate-800">
-                      <div className="flex items-center gap-2">
-                        <span>{row.unitName}</span>
-                        {isSeyPostOp && (
-                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/30 whitespace-nowrap">
-                            Seyrantepe Post-op
-                          </span>
-                        )}
-                        {isSarPostOp && (
-                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 whitespace-nowrap">
-                            Sarıyer Post-op
-                          </span>
-                        )}
-                      </div>
-                    </td>
+                    {cleanSearch
+                      ? `"${searchDoctor.trim()}" aramasıyla eşleşen hekim veya salon bulunamadı.`
+                      : 'Seçilen kategoride kayıtlı birim bulunamadı.'}
+                  </td>
+                </tr>
+              ) : (
+                filteredRows.map((row) => {
+                  const isSeyPostOp = row.isPostOp === 'seyrantepe';
+                  const isSarPostOp = row.isPostOp === 'sariyer';
+                  const isPostOpRow = isSeyPostOp || isSarPostOp;
 
-                    {/* Gün Sütunları */}
-                    {(safeSchedule.days || []).map((day) => {
-                      const isToday = day.dateKey === todayInfo.dateKey;
-                      const docs = (row.assignments && row.assignments[day.dateKey]) || [];
-                      const isMatch = cleanSearch && docs.some(d => d.toUpperCase().includes(cleanSearch));
+                  const stickyCellBg = isPostOpRow
+                    ? isDark ? 'bg-slate-900' : 'bg-teal-50'
+                    : isDark ? 'bg-slate-900' : 'bg-white';
 
-                      if (day.isHoliday) {
-                        return (
-                          <td 
-                            key={day.dateKey}
-                            className="py-2 px-2 text-center text-rose-500/70 dark:text-rose-400/70 font-bold bg-rose-500/5 border-l border-slate-200 dark:border-slate-800"
-                          >
-                            <span className="text-[10px] tracking-widest font-mono uppercase">
-                              {day.holidayNote || 'TATİL'}
+                  return (
+                    <tr 
+                      key={row.unitId}
+                      className={`transition-colors text-[11px] ${
+                        isPostOpRow
+                          ? isDark ? 'bg-teal-950/20' : 'bg-teal-50/60'
+                          : isDark ? 'hover:bg-slate-800/50' : 'hover:bg-slate-50'
+                      }`}
+                    >
+                      {/* Görev Yeri / Birim Adı (Mobilde yatay kaydırmada sabit) */}
+                      <td className={`sticky left-0 z-10 py-2 px-3 text-left font-bold border-r border-slate-200 dark:border-slate-800 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)] ${stickyCellBg}`}>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span>{row.unitName}</span>
+                          {isSeyPostOp && (
+                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/30 whitespace-nowrap">
+                              Seyrantepe Post-op
                             </span>
-                          </td>
-                        );
-                      }
+                          )}
+                          {isSarPostOp && (
+                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 whitespace-nowrap">
+                              Sarıyer Post-op
+                            </span>
+                          )}
+                        </div>
+                      </td>
 
-                      const handover = isPostOpRow ? getPreviousDayPostOpDuty(day.dateKey) : null;
-                      const handoverDoc = isSeyPostOp ? handover?.seyrantepeDutyDoc : handover?.sariyerDutyDoc;
+                      {/* Gün Sütunları */}
+                      {(safeSchedule.days || []).map((day) => {
+                        const isToday = day.dateKey === todayInfo.dateKey;
+                        const docs = (row.assignments && row.assignments[day.dateKey]) || [];
+                        const isMatch = Boolean(cleanSearch) && docs.some(d => toTrUpper(d).includes(cleanSearch));
 
-                      return (
-                        <td
-                          key={day.dateKey}
-                          onClick={() => handleCellClick(row, day)}
-                          title={isEditMode ? `Düzenle: ${row.unitName} - ${day.dateFormatted}` : undefined}
-                          className={`py-1.5 px-2 text-center transition-all border-l border-slate-200 dark:border-slate-800 ${
-                            isToday ? 'bg-teal-500/5 font-semibold' : ''
-                          } ${
-                            isMatch ? 'ring-2 ring-teal-500 bg-teal-500/20 font-black' : ''
-                          } ${
-                            isEditMode ? 'cursor-pointer hover:bg-amber-500/15 hover:ring-1 hover:ring-amber-500' : ''
-                          }`}
-                        >
-                          <div className="flex flex-col items-center justify-center gap-0.5">
-                            <div className="flex flex-wrap items-center justify-center gap-1">
-                              {docs.length > 0 ? (
-                                docs.map((doc, i) => {
-                                  const isDocMatch = cleanSearch && doc.toUpperCase().includes(cleanSearch);
-                                  return (
-                                    <span
-                                      key={i}
-                                      className={`px-1.5 py-0.5 rounded text-[11px] font-bold tracking-tight ${
-                                        isDocMatch
-                                          ? 'bg-teal-600 text-white shadow-2xs'
-                                          : isPostOpRow
-                                            ? isSeyPostOp
-                                              ? 'text-teal-700 dark:text-teal-300 bg-teal-500/10'
-                                              : 'text-amber-700 dark:text-amber-300 bg-amber-500/10'
-                                            : 'text-slate-800 dark:text-slate-200'
-                                      }`}
-                                    >
-                                      {doc}
-                                    </span>
-                                  );
-                                })
-                              ) : (
-                                <span className="text-slate-400 dark:text-slate-600 font-normal">-</span>
-                              )}
-                              {isEditMode && (
-                                <Edit2 className="w-2.5 h-2.5 opacity-50 text-amber-500 ml-1 shrink-0" />
+                        if (day.isHoliday) {
+                          return (
+                            <td 
+                              key={day.dateKey}
+                              className="py-2 px-2 text-center text-rose-500/70 dark:text-rose-400/70 font-bold bg-rose-500/5 border-l border-slate-200 dark:border-slate-800"
+                            >
+                              <span className="text-[10px] tracking-widest font-mono uppercase">
+                                {day.holidayNote || 'TATİL'}
+                              </span>
+                            </td>
+                          );
+                        }
+
+                        const handover = isPostOpRow ? getPreviousDayPostOpDuty(day.dateKey) : null;
+                        const handoverDoc = isSeyPostOp ? handover?.seyrantepeDutyDoc : handover?.sariyerDutyDoc;
+
+                        return (
+                          <td
+                            key={day.dateKey}
+                            onClick={() => handleCellClick(row, day)}
+                            title={isEditMode ? `Düzenle: ${row.unitName} - ${day.dateFormatted}` : undefined}
+                            className={`py-1.5 px-2 text-center transition-all border-l border-slate-200 dark:border-slate-800 ${
+                              isToday ? 'bg-teal-500/5 font-semibold' : ''
+                            } ${
+                              isMatch ? 'ring-2 ring-teal-500 bg-teal-500/20 font-black' : ''
+                            } ${
+                              isEditMode ? 'cursor-pointer hover:bg-amber-500/15 hover:ring-1 hover:ring-amber-500' : ''
+                            }`}
+                          >
+                            <div className="flex flex-col items-center justify-center gap-0.5">
+                              <div className="flex flex-wrap items-center justify-center gap-1">
+                                {docs.length > 0 ? (
+                                  docs.map((doc, i) => {
+                                    const isDocMatch = Boolean(cleanSearch) && toTrUpper(doc).includes(cleanSearch);
+                                    return (
+                                      <span
+                                        key={`${doc}-${i}`}
+                                        className={`px-1.5 py-0.5 rounded text-[11px] font-bold tracking-tight ${
+                                          isDocMatch
+                                            ? 'bg-teal-600 text-white shadow-2xs'
+                                            : isPostOpRow
+                                              ? isSeyPostOp
+                                                ? 'text-teal-700 dark:text-teal-300 bg-teal-500/10'
+                                                : 'text-amber-700 dark:text-amber-300 bg-amber-500/10'
+                                              : 'text-slate-800 dark:text-slate-200'
+                                        }`}
+                                      >
+                                        {doc}
+                                      </span>
+                                    );
+                                  })
+                                ) : (
+                                  <span className="text-slate-400 dark:text-slate-600 font-normal">-</span>
+                                )}
+                                {isEditMode && (
+                                  <Edit2 className="w-2.5 h-2.5 opacity-50 text-amber-500 ml-1 shrink-0" />
+                                )}
+                              </div>
+
+                              {/* Dünkü Nöbetçiden Devir Bilgisi */}
+                              {handoverDoc && docs.length > 0 && (
+                                <span className={`text-[9px] font-medium tracking-tight px-1 py-0.2 rounded whitespace-nowrap ${
+                                  isSeyPostOp
+                                    ? 'text-teal-700/90 dark:text-teal-300/90 bg-teal-500/15'
+                                    : 'text-amber-700/90 dark:text-amber-300/90 bg-amber-500/15'
+                                }`}>
+                                ({handoverDoc})
+                                </span>
                               )}
                             </div>
-
-                            {/* Dünkü Nöbetçiden Devir Bilgisi */}
-                            {handoverDoc && docs.length > 0 && (
-                              <span className={`text-[9px] font-medium tracking-tight px-1 py-0.2 rounded whitespace-nowrap ${
-                                isSeyPostOp
-                                  ? 'text-teal-700/90 dark:text-teal-300/90 bg-teal-500/15'
-                                  : 'text-amber-700/90 dark:text-amber-300/90 bg-amber-500/15'
-                              }`}>
-                              ({handoverDoc})
-                              </span>
-                            )}
-                          </div>
-                        </td>
-                      );
-                    })}
-                  </tr>
-                );
-              })}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>
@@ -701,7 +781,7 @@ export const WeeklyScheduleToolView: React.FC<WeeklyScheduleToolViewProps> = ({ 
         onSuccess={handleAuthSuccess}
         isDark={isDark}
         actionTitle="Haftalık Program Yönetici Girişi"
-        actionDescription="Haftalık PDF programı yüklemek veya hekim mesai dağılımını düzenlemek için lütfen admin şifresini giriniz."
+        actionDescription="Haftalık PDF/Excel programı yüklemek, silmek veya hekim mesai dağılımını düzenlemek için lütfen admin şifresini giriniz."
       />
 
       {editingCell && (
@@ -720,12 +800,20 @@ export const WeeklyScheduleToolView: React.FC<WeeklyScheduleToolViewProps> = ({ 
       <WeeklyScheduleUploadModal
         isOpen={showUploadModal}
         onClose={() => setShowUploadModal(false)}
-        onSaveSchedule={(newSch) => {
+        onSaveSchedule={(newSch, result) => {
           setSchedule(newSch);
-          saveWeeklyScheduleToServer(newSch);
+          refreshWeekOptions();
+          setSyncState(result?.ok === false ? 'offline' : 'synced');
+          const prunedInfo =
+            result?.prunedWeeks && result.prunedWeeks.length > 0
+              ? ` (${result.prunedWeeks.length} eski hafta otomatik silindi.)`
+              : '';
           setNotification({
-            type: 'success',
-            message: 'Yeni haftalık program başarıyla yüklendi ve senkronize edildi!'
+            type: result?.ok === false ? 'error' : 'success',
+            message:
+              result?.ok === false
+                ? `Program yerel olarak yüklendi ancak bulut eşitlemesi tamamlanamadı.${prunedInfo}`
+                : `Yeni haftalık program başarıyla yüklendi ve senkronize edildi!${prunedInfo}`
           });
         }}
         isDark={isDark}
@@ -737,6 +825,9 @@ export const WeeklyScheduleToolView: React.FC<WeeklyScheduleToolViewProps> = ({ 
         <div 
           className="fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-xs animate-in fade-in duration-150"
           onClick={() => setShowPdfViewer(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${safeSchedule.title} Resmi PDF Belgesi`}
         >
           <div 
             className={`w-full max-w-4xl h-[85vh] rounded-2xl border shadow-2xl flex flex-col overflow-hidden ${
@@ -783,6 +874,7 @@ export const WeeklyScheduleToolView: React.FC<WeeklyScheduleToolViewProps> = ({ 
                 <button
                   type="button"
                   onClick={() => setShowPdfViewer(false)}
+                  aria-label="Kapat"
                   className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer ml-1"
                 >
                   <X className="w-5 h-5" />

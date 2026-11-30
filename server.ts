@@ -286,8 +286,33 @@ function saveWeeklySchedule(data: any): boolean {
   }
 }
 
+const MAX_SERVER_RETAINED_WEEKS = 3; // Aktif/en yeni hafta + en fazla 2 hafta öncesi
+
+function pruneServerSchedules(schedules: Record<string, any>): { pruned: Record<string, any>; removedKeys: string[] } {
+  const entries = Object.entries(schedules || {}).filter(
+    ([, sch]) => Boolean(sch && Array.isArray(sch.days) && sch.days.length > 0 && Array.isArray(sch.rows))
+  );
+  entries.sort(([keyA, schA], [keyB, schB]) => {
+    const sortA = schA?.days?.[0]?.dateKey || keyA;
+    const sortB = schB?.days?.[0]?.dateKey || keyB;
+    return String(sortB).localeCompare(String(sortA));
+  });
+  const kept = entries.slice(0, MAX_SERVER_RETAINED_WEEKS);
+  const removedKeys = entries.slice(MAX_SERVER_RETAINED_WEEKS).map(([k]) => k);
+  const pruned: Record<string, any> = {};
+  for (const [k, v] of kept) pruned[k] = v;
+  return { pruned, removedKeys };
+}
+
 app.get('/api/schedule', (req, res) => {
   const data = readWeeklySchedule();
+  if (data && data.schedules && typeof data.schedules === 'object') {
+    const { pruned } = pruneServerSchedules(data.schedules);
+    const activeWeekKey = data.activeWeekKey && pruned[data.activeWeekKey]
+      ? data.activeWeekKey
+      : Object.keys(pruned)[0];
+    return res.json({ ...data, schedules: pruned, activeWeekKey });
+  }
   res.json(data || null);
 });
 
@@ -298,7 +323,7 @@ app.post('/api/schedule', (req, res) => {
       return res.status(400).json({ success: false, error: 'Geçersiz veri' });
     }
 
-    let existing = readWeeklySchedule() || { activeWeekKey: '2026-W45', schedules: {} };
+    let existing = readWeeklySchedule() || { activeWeekKey: '2026-W46', schedules: {} };
     if (!existing.schedules) existing.schedules = {};
 
     if (payload.schedules && typeof payload.schedules === 'object') {
@@ -313,11 +338,18 @@ app.post('/api/schedule', (req, res) => {
       return res.status(400).json({ success: false, error: 'Geçersiz haftalık program verisi' });
     }
 
+    // En fazla en yeni hafta + 2 hafta öncesini tut, daha eski haftaları otomatik sil
+    const { pruned, removedKeys } = pruneServerSchedules(existing.schedules);
+    existing.schedules = pruned;
+    if (!existing.schedules[existing.activeWeekKey]) {
+      existing.activeWeekKey = Object.keys(pruned)[0] || existing.activeWeekKey;
+    }
+
     const saved = saveWeeklySchedule(existing);
     if (!saved) {
       return res.status(500).json({ success: false, error: 'Sunucuya haftalık program kaydedilemedi' });
     }
-    res.json({ success: true, ...existing });
+    res.json({ success: true, removedKeys, ...existing });
   } catch (err: any) {
     res.status(500).json({ success: false, error: err?.message || 'Bilinmeyen hata' });
   }
@@ -326,12 +358,12 @@ app.post('/api/schedule', (req, res) => {
 app.delete('/api/schedule/:weekKey', (req, res) => {
   try {
     const { weekKey } = req.params;
-    const existing = readWeeklySchedule() || { activeWeekKey: '2026-W45', schedules: {} };
+    const existing = readWeeklySchedule() || { activeWeekKey: '2026-W46', schedules: {} };
     if (existing.schedules && existing.schedules[weekKey]) {
       delete existing.schedules[weekKey];
       const remaining = Object.keys(existing.schedules);
       if (existing.activeWeekKey === weekKey) {
-        existing.activeWeekKey = remaining.length > 0 ? remaining[0] : '2026-W45';
+        existing.activeWeekKey = remaining.length > 0 ? remaining[0] : '2026-W46';
       }
       saveWeeklySchedule(existing);
     }
@@ -342,12 +374,25 @@ app.delete('/api/schedule/:weekKey', (req, res) => {
 });
 
 // PDF Schedule Parsing Helper Functions
-function getISOWeekNumber(d: Date): number {
+function getISOWeekInfoServer(d: Date): { isoYear: number; weekNum: number; weekKey: string } {
   const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
   const dayNum = date.getUTCDay() || 7;
   date.setUTCDate(date.getUTCDate() + 4 - dayNum);
-  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
-  return Math.ceil((((date.getTime() - yearStart.getTime()) / 86400000) + 1) / 7);
+  const isoYear = date.getUTCFullYear();
+  const yearStart = new Date(Date.UTC(isoYear, 0, 1));
+  const weekNum = Math.ceil((((date.getTime() - yearStart.getTime()) / 86400000) + 1) / 7);
+  return { isoYear, weekNum, weekKey: `${isoYear}-W${String(weekNum).padStart(2, '0')}` };
+}
+
+function getTurkishFixedHolidayNoteServer(month: number, day: number): string | undefined {
+  if (month === 1 && day === 1) return '1 Ocak Yılbaşı';
+  if (month === 4 && day === 23) return '23 Nisan Ulusal Egemenlik ve Çocuk Bayramı';
+  if (month === 5 && day === 1) return '1 Mayıs Emek ve Dayanışma Günü';
+  if (month === 5 && day === 19) return '19 Mayıs Atatürk’ü Anma, Gençlik ve Spor Bayramı';
+  if (month === 7 && day === 15) return '15 Temmuz Demokrasi ve Millî Birlik Günü';
+  if (month === 8 && day === 30) return '30 Ağustos Zafer Bayramı';
+  if (month === 10 && day === 29) return '29 Ekim Cumhuriyet Bayramı';
+  return undefined;
 }
 
 const TURKISH_MONTH_MAP: Record<string, number> = {
@@ -369,6 +414,9 @@ const STANDARD_UNITS: Array<{ unitId: string; unitName: string; category: any; i
   { unitId: 'plastik-cerrahi', unitName: 'PLASTİK CERRAHİ', category: 'ameliyathane' },
   { unitId: 'uroloji', unitName: 'ÜROLOJİ', category: 'ameliyathane' },
   { unitId: 'arka-kbb-goz', unitName: 'ARKA KBB + GÖZ', category: 'ameliyathane' },
+  { unitId: 'kvc', unitName: 'KVC', category: 'ameliyathane' },
+  { unitId: 'ybu', unitName: 'YBÜ (YOĞUN BAKIM)', category: 'yogun_bakim' },
+  { unitId: 'post-op-ybu', unitName: 'POST-OP YBÜ (SEYRANTEPE)', category: 'yogun_bakim', isPostOp: 'seyrantepe' },
   { unitId: 'gogus-cerrahisi', unitName: 'GÖĞÜS CERRAHİSİ / MR-GÖĞÜS', category: 'ameliyathane' },
   { unitId: 'cocuk-cerrahisi', unitName: 'ÇOCUK CERRAHİSİ', category: 'ameliyathane' },
   { unitId: 'dogumhane', unitName: 'DOĞUMHANE (C/S)', category: 'ameliyathane' },
@@ -396,38 +444,40 @@ app.post('/api/parse-schedule-pdf', async (req, res) => {
     const parser = new PDFParse({ data: buffer });
     const parsedTextResult = await parser.getText();
     const fullText = (parsedTextResult?.text || '').trim();
-    const upperText = fullText.toUpperCase();
-    const upperFileName = String(fileName || '').toUpperCase();
+    const upperText = fullText.toLocaleUpperCase('tr-TR');
+    const upperFileName = String(fileName || '').toLocaleUpperCase('tr-TR');
 
     // 1. Detect Week Range & Month & Year
-    let startDay = 2;
-    let endDay = 6;
-    let month = 11;
-    let year = 2026;
+    let startDay: number | null = null;
+    let month: number | null = null;
+    let year = new Date().getFullYear();
 
-    // Try finding date range in text or file name: e.g. "02 - 06 KASIM 2026" or "26 - 30 EKİM 2026"
-    const textRangeMatch = (upperText + ' ' + upperFileName).match(/(\d{1,2})\s*[-–—/]\s*(\d{1,2})\s+([A-ZÇĞİÖŞÜ]+)\s*(\d{4})?/);
-    if (textRangeMatch) {
+    const combinedSearch = upperText + ' ' + upperFileName;
+    const crossMonthMatch = combinedSearch.match(/(\d{1,2})\s+([A-ZÇĞİÖŞÜ]+)\s*[-–—/]\s*(\d{1,2})\s+([A-ZÇĞİÖŞÜ]+)\s*(\d{4})?/);
+    const textRangeMatch = combinedSearch.match(/(\d{1,2})\s*[-–—/]\s*(\d{1,2})\s+([A-ZÇĞİÖŞÜ]+)\s*(\d{4})?/);
+    const dotMatch = combinedSearch.match(/(\d{1,2})\.(\d{1,2})\.(\d{2,4})\s*[-–—/]\s*(\d{1,2})\.(\d{1,2})\.(\d{2,4})/);
+
+    if (crossMonthMatch && TURKISH_MONTH_MAP[crossMonthMatch[2]]) {
+      startDay = parseInt(crossMonthMatch[1], 10);
+      month = TURKISH_MONTH_MAP[crossMonthMatch[2]];
+      if (crossMonthMatch[5]) year = parseInt(crossMonthMatch[5], 10);
+    } else if (textRangeMatch && TURKISH_MONTH_MAP[textRangeMatch[3]]) {
       startDay = parseInt(textRangeMatch[1], 10);
-      endDay = parseInt(textRangeMatch[2], 10);
-      const monthStr = textRangeMatch[3];
-      if (TURKISH_MONTH_MAP[monthStr]) {
-        month = TURKISH_MONTH_MAP[monthStr];
-      }
-      if (textRangeMatch[4]) {
-        year = parseInt(textRangeMatch[4], 10);
-      }
-    } else {
-      // Check for DD.MM.YYYY - DD.MM.YYYY
-      const dotMatch = (upperText + ' ' + upperFileName).match(/(\d{1,2})\.(\d{1,2})\.(\d{2,4})\s*[-–—/]\s*(\d{1,2})\.(\d{1,2})\.(\d{2,4})/);
-      if (dotMatch) {
-        startDay = parseInt(dotMatch[1], 10);
-        month = parseInt(dotMatch[2], 10);
-        let y = parseInt(dotMatch[3], 10);
-        if (y < 100) y += 2000;
-        year = y;
-        endDay = parseInt(dotMatch[4], 10);
-      }
+      month = TURKISH_MONTH_MAP[textRangeMatch[3]];
+      if (textRangeMatch[4]) year = parseInt(textRangeMatch[4], 10);
+    } else if (dotMatch) {
+      startDay = parseInt(dotMatch[1], 10);
+      month = parseInt(dotMatch[2], 10);
+      let y = parseInt(dotMatch[3], 10);
+      if (y < 100) y += 2000;
+      year = y;
+    }
+
+    if (startDay === null || month === null) {
+      return res.status(400).json({
+        success: false,
+        error: 'PDF içeriğinde veya dosya adında hafta tarihleri algılanamadı (örn. 16-20 Kasim 2026.pdf).'
+      });
     }
 
     // Generate Monday-Friday WorkDayInfo objects
@@ -443,8 +493,8 @@ app.post('/api/parse-schedule-pdf', async (req, res) => {
       const dateKey = `${cYear}-${String(cMonth).padStart(2, '0')}-${String(cDay).padStart(2, '0')}`;
       const dateFormatted = `${String(cDay).padStart(2, '0')}.${String(cMonth).padStart(2, '0')}.${cYear}`;
 
-      const isHoliday = (cMonth === 10 && cDay === 29) || (cMonth === 1 && cDay === 1) || (cMonth === 4 && cDay === 23) || (cMonth === 5 && cDay === 1) || (cMonth === 5 && cDay === 19);
-      const holidayNote = (cMonth === 10 && cDay === 29) ? '29 Ekim Cumhuriyet Bayramı' : undefined;
+      const holidayNote = getTurkishFixedHolidayNoteServer(cMonth, cDay);
+      const isHoliday = Boolean(holidayNote);
 
       days.push({
         dateKey,
@@ -455,10 +505,18 @@ app.post('/api/parse-schedule-pdf', async (req, res) => {
       });
     }
 
-    const weekNum = getISOWeekNumber(mondayDate);
-    const weekKey = `${year}-W${String(weekNum).padStart(2, '0')}`;
-    const turkishMonthName = TURKISH_MONTH_NAMES_ARR[month - 1] || 'Kasım';
-    const title = `${String(startDay).padStart(2, '0')} - ${String(endDay).padStart(2, '0')} ${turkishMonthName} ${year} Haftalık Mesai Programı`;
+    const { weekKey } = getISOWeekInfoServer(mondayDate);
+    const fridayDate = new Date(year, month - 1, startDay + 4, 12, 0, 0);
+    const firstMonthName = TURKISH_MONTH_NAMES_ARR[mondayDate.getMonth()] || '';
+    const lastMonthName = TURKISH_MONTH_NAMES_ARR[fridayDate.getMonth()] || '';
+    const firstDayStr = String(mondayDate.getDate()).padStart(2, '0');
+    const lastDayStr = String(fridayDate.getDate()).padStart(2, '0');
+    const title =
+      mondayDate.getMonth() === fridayDate.getMonth()
+        ? `${firstDayStr} - ${lastDayStr} ${firstMonthName} ${fridayDate.getFullYear()} Haftalık Mesai Programı`
+        : mondayDate.getFullYear() === fridayDate.getFullYear()
+          ? `${firstDayStr} ${firstMonthName} - ${lastDayStr} ${lastMonthName} ${fridayDate.getFullYear()} Haftalık Mesai Programı`
+          : `${firstDayStr} ${firstMonthName} ${mondayDate.getFullYear()} - ${lastDayStr} ${lastMonthName} ${fridayDate.getFullYear()} Haftalık Mesai Programı`;
     const dateRangeText = `${days[0].dateFormatted} - ${days[4].dateFormatted}`;
 
     // 2. Extract unit assignments

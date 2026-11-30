@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { 
   X, 
   Upload, 
@@ -22,15 +22,15 @@ import {
   OFFICIAL_OCTOBER_WEEK_SCHEDULE, 
   OFFICIAL_NOVEMBER_WEEK_SCHEDULE,
   OFFICIAL_NOVEMBER_9_13_SCHEDULE,
+  SaveWeeklyScheduleResult,
   parseWeeklyScheduleFile,
-  saveWeeklyScheduleToServer,
-  setActiveWeekKey
+  saveWeeklyScheduleToServer
 } from '../../services/weeklyScheduleService';
 
 interface WeeklyScheduleUploadModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSaveSchedule: (schedule: WeeklyWorkSchedule) => void;
+  onSaveSchedule: (schedule: WeeklyWorkSchedule, result?: SaveWeeklyScheduleResult) => void;
   isDark: boolean;
   currentSchedule: WeeklyWorkSchedule;
 }
@@ -43,6 +43,7 @@ export const WeeklyScheduleUploadModal: React.FC<WeeklyScheduleUploadModalProps>
   currentSchedule
 }) => {
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
+  const [isDragging, setIsDragging] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [parsedPreview, setParsedPreview] = useState<WeeklyWorkSchedule | null>(null);
   const [uploadedFileName, setUploadedFileName] = useState<string>('');
@@ -52,25 +53,31 @@ export const WeeklyScheduleUploadModal: React.FC<WeeklyScheduleUploadModalProps>
   const [copiedReport, setCopiedReport] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isProcessing) onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, isProcessing, onClose]);
+
   if (!isOpen) return null;
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  const processSelectedFile = async (file: File) => {
     setIsProcessing(true);
     setFeedback(null);
     setParsedPreview(null);
     setShowDiagnostics(false);
     setCopiedReport(false);
 
-    const isPdf = file.name.toLowerCase().endsWith('.pdf');
-    const isExcel = file.name.toLowerCase().endsWith('.xlsx') || file.name.toLowerCase().endsWith('.xls');
+    const lowerName = file.name.toLowerCase();
+    const isPdf = lowerName.endsWith('.pdf');
+    const isExcel = lowerName.endsWith('.xlsx') || lowerName.endsWith('.xls');
     setUploadedFileName(file.name);
     setUploadedFileType(isPdf ? 'pdf' : (isExcel ? 'excel' : null));
 
     try {
-      // 1. Automatically parse either Excel or PDF
       const schedule = await parseWeeklyScheduleFile(file);
       setParsedPreview(schedule);
       
@@ -80,7 +87,6 @@ export const WeeklyScheduleUploadModal: React.FC<WeeklyScheduleUploadModalProps>
         message: `Otomatik analiz tamamlandı: "${schedule.title}" • ${schedule.rows.length} salon algılandı.${unmappedCount > 0 ? ` (${unmappedCount} satır atlandı/teşhis mevcut)` : ''}`
       });
 
-      // Auto expand diagnostics if any unmapped rows exist or to inspect
       if (unmappedCount > 0) {
         setShowDiagnostics(true);
       }
@@ -96,7 +102,36 @@ export const WeeklyScheduleUploadModal: React.FC<WeeklyScheduleUploadModalProps>
     }
   };
 
-  const handleCopyDiagnostics = () => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    await processSelectedFile(file);
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!isProcessing) setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+  };
+
+  const handleDrop = async (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+    if (isProcessing) return;
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      await processSelectedFile(file);
+    }
+  };
+
+  const handleCopyDiagnostics = async () => {
     if (!parsedPreview?.diagnostics) return;
     const d = parsedPreview.diagnostics;
     const textLines = [
@@ -113,9 +148,25 @@ export const WeeklyScheduleUploadModal: React.FC<WeeklyScheduleUploadModalProps>
       ...d.unmappedRows.map(u => `Satır ${u.rowNumber}: [${u.rawFirstCells.join(', ')}] -> ${u.reason}`),
       `---------------------------------------`
     ];
-    navigator.clipboard.writeText(textLines.join('\n'));
-    setCopiedReport(true);
-    setTimeout(() => setCopiedReport(false), 2500);
+    const reportText = textLines.join('\n');
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(reportText);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = reportText;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      setCopiedReport(true);
+      setTimeout(() => setCopiedReport(false), 2500);
+    } catch {
+      setFeedback({ type: 'error', message: 'Teşhis raporu panoya kopyalanamadı.' });
+    }
   };
 
   const handleConfirmPublish = async () => {
@@ -123,13 +174,20 @@ export const WeeklyScheduleUploadModal: React.FC<WeeklyScheduleUploadModalProps>
 
     setIsProcessing(true);
     try {
-      setActiveWeekKey(parsedPreview.weekKey);
-      onSaveSchedule(parsedPreview);
-      await saveWeeklyScheduleToServer(parsedPreview, cleanOverwrite);
+      // Single authoritative save (respects cleanOverwrite + auto-prunes > 2 weeks prior)
+      const result = await saveWeeklyScheduleToServer(parsedPreview, cleanOverwrite);
+      onSaveSchedule(parsedPreview, result);
+
+      const prunedNote =
+        result.prunedWeeks.length > 0
+          ? ` (${result.prunedWeeks.length} eski hafta otomatik temizlendi.)`
+          : '';
 
       setFeedback({
         type: 'success',
-        message: 'Haftalık program temiz bir şekilde Firestore bulutuna yüklendi ve canlı güncellendi!'
+        message: result.cloudSynced
+          ? `Haftalık program Firestore bulutuna yüklendi ve canlı güncellendi!${prunedNote}`
+          : `Haftalık program yerel olarak kaydedildi (bulut eşitlemesi beklemede).${prunedNote}`
       });
 
       setTimeout(() => {
@@ -152,9 +210,8 @@ export const WeeklyScheduleUploadModal: React.FC<WeeklyScheduleUploadModalProps>
       if (preset === 'nov') scheduleToApply = OFFICIAL_NOVEMBER_WEEK_SCHEDULE;
       if (preset === 'oct') scheduleToApply = OFFICIAL_OCTOBER_WEEK_SCHEDULE;
 
-      setActiveWeekKey(scheduleToApply.weekKey);
-      onSaveSchedule(scheduleToApply);
-      await saveWeeklyScheduleToServer(scheduleToApply, true);
+      const result = await saveWeeklyScheduleToServer(scheduleToApply, true);
+      onSaveSchedule(scheduleToApply, result);
       setFeedback({
         type: 'success',
         message: `${scheduleToApply.title} başarıyla yüklendi ve aktif edildi.`
@@ -175,10 +232,13 @@ export const WeeklyScheduleUploadModal: React.FC<WeeklyScheduleUploadModalProps>
   return (
     <div 
       className="fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150"
-      onClick={onClose}
+      onClick={() => { if (!isProcessing) onClose(); }}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Haftalık Mesai Programı Yükle"
     >
       <div 
-        className={`w-full max-w-lg rounded-2xl border p-5 sm:p-6 shadow-2xl space-y-4 transition-all ${
+        className={`w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl border p-5 sm:p-6 shadow-2xl space-y-4 transition-all ${
           isDark ? 'bg-slate-900 border-slate-800 text-slate-100' : 'bg-white border-slate-200 text-slate-900'
         }`}
         onClick={(e) => e.stopPropagation()}
@@ -194,14 +254,16 @@ export const WeeklyScheduleUploadModal: React.FC<WeeklyScheduleUploadModalProps>
             <div>
               <h3 className="text-base font-bold tracking-tight">Haftalık Mesai Programı Yükle</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Excel (.xlsx, .xls) veya PDF (.pdf) formatında dosya yükleyebilirsiniz
+                Excel (.xlsx, .xls) veya PDF (.pdf) • En fazla son 2 hafta öncesi saklanır
               </p>
             </div>
           </div>
           <button 
             type="button" 
             onClick={onClose}
-            className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+            disabled={isProcessing}
+            aria-label="Kapat"
+            className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer disabled:opacity-40"
           >
             <X className="w-4 h-4" />
           </button>
@@ -223,17 +285,22 @@ export const WeeklyScheduleUploadModal: React.FC<WeeklyScheduleUploadModalProps>
           </div>
         )}
 
-        {/* Upload Drop Zone: Supports both Excel and PDF */}
+        {/* Upload Drop Zone: Supports real Drag & Drop + Click */}
         <div className="space-y-2">
           <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
             Yeni Haftalık Program Dosyası (Excel veya PDF)
           </label>
           <div 
-            onClick={() => fileInputRef.current?.click()}
+            onClick={() => !isProcessing && fileInputRef.current?.click()}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
             className={`border-2 border-dashed rounded-xl p-5 sm:p-6 text-center flex flex-col items-center justify-center gap-3 cursor-pointer transition-all ${
-              isDark 
-                ? 'border-slate-700 hover:border-teal-500 bg-slate-800/40 hover:bg-slate-800/70' 
-                : 'border-slate-300 hover:border-teal-600 bg-slate-50 hover:bg-teal-50/30'
+              isDragging
+                ? 'border-teal-500 bg-teal-500/15 scale-[1.01]'
+                : isDark 
+                  ? 'border-slate-700 hover:border-teal-500 bg-slate-800/40 hover:bg-slate-800/70' 
+                  : 'border-slate-300 hover:border-teal-600 bg-slate-50 hover:bg-teal-50/30'
             }`}
           >
             {isProcessing ? (
@@ -255,10 +322,12 @@ export const WeeklyScheduleUploadModal: React.FC<WeeklyScheduleUploadModalProps>
                 </div>
                 <div>
                   <p className="text-xs font-bold">
-                    Excel (.xlsx, .xls) veya PDF (.pdf) dosyasını buraya bırakın veya seçin
+                    {isDragging
+                      ? 'Dosyayı yüklemek için bırakın'
+                      : 'Excel (.xlsx, .xls) veya PDF (.pdf) dosyasını buraya bırakın veya seçin'}
                   </p>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                    Tarihler, salonlar ve hekim görevlendirmeleri otomatik algılanır
+                    Tarihler, salonlar ve hekim görevlendirmeleri otomatik algılanır; 2 haftadan eski listeler otomatik temizlenir
                   </p>
                 </div>
               </>

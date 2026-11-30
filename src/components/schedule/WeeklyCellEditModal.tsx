@@ -30,14 +30,27 @@ export const WeeklyCellEditModal: React.FC<WeeklyCellEditModalProps> = ({
     }
   }, [isOpen, initialDoctors]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanList = inputText
-      .split(/[,;\n]+/)
-      .map(s => s.trim().toUpperCase())
-      .filter(Boolean);
+    const cleanList = Array.from(
+      new Set(
+        inputText
+          .split(/[,;\n]+/)
+          .map(s => s.trim().toLocaleUpperCase('tr-TR'))
+          .filter(Boolean)
+      )
+    );
     onSave(cleanList);
     onClose();
   };
@@ -51,6 +64,9 @@ export const WeeklyCellEditModal: React.FC<WeeklyCellEditModalProps> = ({
     <div 
       className="fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150"
       onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Görevli Hekim Düzenle"
     >
       <div 
         className={`w-full max-w-md rounded-2xl border p-5 sm:p-6 shadow-2xl space-y-4 transition-all ${
@@ -75,6 +91,7 @@ export const WeeklyCellEditModal: React.FC<WeeklyCellEditModalProps> = ({
           <button 
             type="button" 
             onClick={onClose}
+            aria-label="Kapat"
             className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
           >
             <X className="w-4 h-4" />

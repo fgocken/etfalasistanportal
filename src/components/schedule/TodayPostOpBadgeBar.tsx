@@ -25,12 +25,16 @@ export const TodayPostOpBadgeBar: React.FC<TodayPostOpBadgeBarProps> = ({
 
     const timer = setInterval(update, 30000);
     window.addEventListener('etfal-schedule-updated', update);
+    window.addEventListener('etfal-weekly-schedule-updated', update);
+    window.addEventListener('etfal-active-week-changed', update);
     window.addEventListener('storage', update);
     window.addEventListener('focus', update);
 
     return () => {
       clearInterval(timer);
       window.removeEventListener('etfal-schedule-updated', update);
+      window.removeEventListener('etfal-weekly-schedule-updated', update);
+      window.removeEventListener('etfal-active-week-changed', update);
       window.removeEventListener('storage', update);
       window.removeEventListener('focus', update);
     };
@@ -71,7 +75,6 @@ export const TodayPostOpBadgeBar: React.FC<TodayPostOpBadgeBarProps> = ({
           onOpenSchedule();
         }
       }}
-      role={onOpenSchedule ? 'button' : undefined}
       title="Haftalık Çalışma Programı ve Salon Dağılımlarını açmak için tıklayınız"
       className={`relative w-full rounded-xl border flex flex-col sm:flex-row items-stretch sm:items-center justify-between p-2 sm:px-3 sm:py-2 gap-2 transition-all shadow-xs select-text ${
         onOpenSchedule ? 'cursor-pointer hover:border-teal-500/50' : ''
@@ -85,17 +88,35 @@ export const TodayPostOpBadgeBar: React.FC<TodayPostOpBadgeBarProps> = ({
       <div className="flex items-center gap-2.5 shrink-0">
         <div className={`p-1.5 rounded-lg ${
           isDark 
-            ? postOpStatus.isWeekendPreview ? 'bg-amber-500/20 text-amber-300' : 'bg-teal-500/15 text-teal-400'
-            : postOpStatus.isWeekendPreview ? 'bg-amber-100 text-amber-800' : 'bg-teal-100 text-teal-800'
+            ? postOpStatus.isWeekendPreview || postOpStatus.isFallbackDate ? 'bg-amber-500/20 text-amber-300' : 'bg-teal-500/15 text-teal-400'
+            : postOpStatus.isWeekendPreview || postOpStatus.isFallbackDate ? 'bg-amber-100 text-amber-800' : 'bg-teal-100 text-teal-800'
         }`}>
           <Stethoscope className="w-4 h-4" />
         </div>
         <div className="flex flex-col">
-          <span className="text-xs font-bold text-slate-800 dark:text-slate-100 tracking-tight">
-            {dateHeading}
-          </span>
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="text-xs font-bold text-slate-800 dark:text-slate-100 tracking-tight">
+              {dateHeading}
+            </span>
+            {postOpStatus.isFallbackDate && (
+              <span
+                className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded border ${
+                  isDark
+                    ? 'bg-amber-500/15 border-amber-500/35 text-amber-300'
+                    : 'bg-amber-50 border-amber-300 text-amber-800'
+                }`}
+                title="Bu haftanın programı henüz yüklenmediği için en son kayıtlı haftanın aynı günü gösteriliyor"
+              >
+                Eski Hafta
+              </span>
+            )}
+          </div>
           <span className="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500">
-            {postOpStatus.isWeekendPreview ? 'Önümüzdeki Mesai Nöbet Devir Bilgisi' : 'Günün Post-Op Hekimleri'}
+            {postOpStatus.isFallbackDate
+              ? 'Güncel Hafta Yüklü Değil · Son Program Gösteriliyor'
+              : postOpStatus.isWeekendPreview
+                ? 'Önümüzdeki Mesai Nöbet Devir Bilgisi'
+                : 'Günün Post-Op Hekimleri'}
           </span>
         </div>
       </div>

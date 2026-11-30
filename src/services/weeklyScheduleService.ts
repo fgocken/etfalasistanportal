@@ -147,7 +147,7 @@ export const OFFICIAL_OCTOBER_WEEK_SCHEDULE: WeeklyWorkSchedule = {
       assignments: {
         '2026-10-26': ['ÇAĞATAY', 'BURÇAK'],
         '2026-10-27': ['ÇAĞATAY', 'BURÇAK'],
-        '2026-10-28': ['ÇAĞATAY', 'FNYÜCE'],
+        '2026-10-28': ['ÇAĞATAY', 'FN YÜCE'],
         '2026-10-29': [],
         '2026-10-30': ['ÇAĞATAY', 'BURÇAK']
       }
@@ -170,8 +170,8 @@ export const OFFICIAL_OCTOBER_WEEK_SCHEDULE: WeeklyWorkSchedule = {
       category: 'yogun_bakim',
       assignments: {
         '2026-10-26': ['ŞEVKİ', 'BERKAN', 'MUSTAFA'],
-        '2026-10-27': ['YAĞMUR D', 'BERKAN', 'CEYDA'],
-        '2026-10-28': ['ŞEVKİ', 'FURKAN G', 'CEYDA'],
+        '2026-10-27': ['YAĞMUR D.', 'BERKAN', 'CEYDA'],
+        '2026-10-28': ['ŞEVKİ', 'FURKAN G.', 'CEYDA'],
         '2026-10-29': [],
         '2026-10-30': ['ŞEVKİ', 'BERKAN', 'CEYDA']
       }
@@ -234,7 +234,7 @@ export const OFFICIAL_OCTOBER_WEEK_SCHEDULE: WeeklyWorkSchedule = {
         '2026-10-27': ['MERVE İ.'],
         '2026-10-28': ['MERVE İ.'],
         '2026-10-29': [],
-        '2026-10-30': ['MERVE İ']
+        '2026-10-30': ['MERVE İ.']
       }
     },
     {
@@ -270,7 +270,7 @@ export const OFFICIAL_OCTOBER_WEEK_SCHEDULE: WeeklyWorkSchedule = {
         '2026-10-27': [],
         '2026-10-28': [],
         '2026-10-29': [],
-        '2026-10-30': ['YAĞMUR D.', 'FN.YÜCE', 'YAKUP']
+        '2026-10-30': ['YAĞMUR D.', 'FN YÜCE', 'YAKUP']
       }
     },
     {
@@ -380,7 +380,7 @@ export const OFFICIAL_NOVEMBER_WEEK_SCHEDULE: WeeklyWorkSchedule = {
       category: 'ameliyathane',
       assignments: {
         '2026-11-02': ['YAĞMUR M.'],
-        '2026-11-03': ['MERVE A', 'HAMİT'],
+        '2026-11-03': ['MERVE A.', 'HAMİT'],
         '2026-11-04': ['YAĞMUR M.'],
         '2026-11-05': ['MUSTAFA'],
         '2026-11-06': ['İBRAHİM']
@@ -403,7 +403,7 @@ export const OFFICIAL_NOVEMBER_WEEK_SCHEDULE: WeeklyWorkSchedule = {
       unitName: 'KVC',
       category: 'ameliyathane',
       assignments: {
-        '2026-11-02': ['MERVE A', 'EREN'],
+        '2026-11-02': ['MERVE A.', 'EREN'],
         '2026-11-03': ['EREN'],
         '2026-11-04': ['EREN'],
         '2026-11-05': ['EREN'],
@@ -504,7 +504,7 @@ export const OFFICIAL_NOVEMBER_WEEK_SCHEDULE: WeeklyWorkSchedule = {
         '2026-11-02': ['ZEHRA P.'],
         '2026-11-03': ['ZEHRA P.'],
         '2026-11-04': ['ZEHRA P.'],
-        '2026-11-05': ['MERVE A'],
+        '2026-11-05': ['MERVE A.'],
         '2026-11-06': ['ZEHRA P.']
       }
     },
@@ -514,7 +514,7 @@ export const OFFICIAL_NOVEMBER_WEEK_SCHEDULE: WeeklyWorkSchedule = {
       category: 'ameliyathane',
       assignments: {
         '2026-11-02': ['FN GÜNLÜ'],
-        '2026-11-03': ['YAĞMUR D'],
+        '2026-11-03': ['YAĞMUR D.'],
         '2026-11-04': ['FN GÜNLÜ'],
         '2026-11-05': ['FN GÜNLÜ'],
         '2026-11-06': ['FN GÜNLÜ']
@@ -525,7 +525,7 @@ export const OFFICIAL_NOVEMBER_WEEK_SCHEDULE: WeeklyWorkSchedule = {
       unitName: 'DOĞUMHANE (C/S)',
       category: 'ameliyathane',
       assignments: {
-        '2026-11-02': ['MERVE İ.', 'Y DERTSİZ'],
+        '2026-11-02': ['MERVE İ.', 'Y.DERTSİZ'],
         '2026-11-03': ['MERVE İ.'],
         '2026-11-04': ['MERVE İ.'],
         '2026-11-05': ['MERVE İ.'],
@@ -565,7 +565,7 @@ export const OFFICIAL_NOVEMBER_WEEK_SCHEDULE: WeeklyWorkSchedule = {
         '2026-11-03': [],
         '2026-11-04': [],
         '2026-11-05': [],
-        '2026-11-06': ['YAĞMUR D.', 'FN.YÜCE', 'YAKUP']
+        '2026-11-06': ['YAĞMUR D.', 'FN YÜCE', 'YAKUP']
       }
     },
     {
@@ -639,7 +639,7 @@ export const OFFICIAL_NOVEMBER_9_13_SCHEDULE: WeeklyWorkSchedule = {
       category: 'ameliyathane',
       assignments: {
         '2026-11-09': ['HANİFE', 'ZEHRA E.'],
-        '2026-11-10': ['HANİFE', 'YAĞMUR M'],
+        '2026-11-10': ['HANİFE', 'YAĞMUR M.'],
         '2026-11-11': ['ZEHRA E.', 'YAKUP'],
         '2026-11-12': ['HANİFE', 'ZEHRA E.'],
         '2026-11-13': ['HANİFE', 'ZEHRA E.', 'ALPER']
@@ -714,7 +714,7 @@ export const OFFICIAL_NOVEMBER_9_13_SCHEDULE: WeeklyWorkSchedule = {
         '2026-11-10': ['MERVE A.', 'İNCİ', 'ECEM'],
         '2026-11-11': ['FATMA', 'İNCİ', 'ECEM'],
         '2026-11-12': ['FATMA', 'İNCİ', 'İBRAHİM'],
-        '2026-11-13': ['FATMA', 'YAĞMUR M', 'ECEM']
+        '2026-11-13': ['FATMA', 'YAĞMUR M.', 'ECEM']
       }
     },
     {
@@ -735,10 +735,10 @@ export const OFFICIAL_NOVEMBER_9_13_SCHEDULE: WeeklyWorkSchedule = {
       unitName: 'DIŞ ANESTEZİ / ENDOSKOPİ',
       category: 'ameliyathane',
       assignments: {
-        '2026-11-09': ['ÇAĞATAY', 'YAĞMUR D'],
+        '2026-11-09': ['ÇAĞATAY', 'YAĞMUR D.'],
         '2026-11-10': ['SÜHEYLA O.', 'BURÇAK'],
         '2026-11-11': ['ORKUT', 'BURÇAK'],
-        '2026-11-12': ['ÇAĞATAY', 'FURKAN G'],
+        '2026-11-12': ['ÇAĞATAY', 'FURKAN G.'],
         '2026-11-13': ['ÇAĞATAY', 'BURÇAK']
       }
     },
@@ -786,7 +786,7 @@ export const OFFICIAL_NOVEMBER_9_13_SCHEDULE: WeeklyWorkSchedule = {
       assignments: {
         '2026-11-09': ['SÜHEYLA O.'],
         '2026-11-10': ['ÇAĞATAY'],
-        '2026-11-11': ['YAĞMUR D'],
+        '2026-11-11': ['YAĞMUR D.'],
         '2026-11-12': ['SÜHEYLA O.'],
         '2026-11-13': ['SÜHEYLA O.']
       }
@@ -860,7 +860,7 @@ export const OFFICIAL_NOVEMBER_9_13_SCHEDULE: WeeklyWorkSchedule = {
         '2026-11-10': [],
         '2026-11-11': [],
         '2026-11-12': [],
-        '2026-11-13': ['YAĞMUR D.', 'FN.YÜCE', 'YAKUP']
+        '2026-11-13': ['YAĞMUR D.', 'FN YÜCE', 'YAKUP']
       }
     },
     {
@@ -891,7 +891,66 @@ export const OFFICIAL_NOVEMBER_9_13_SCHEDULE: WeeklyWorkSchedule = {
 };
 
 /**
- * Retrieves the multi-week schedule registry from LocalStorage
+ * En fazla aktif/en yeni hafta + 2 hafta öncesi tutulur (toplam 3 hafta).
+ * Yeni haftalık liste geldikçe 2 haftadan daha eski listeler otomatik silinir.
+ */
+export const MAX_RETAINED_WEEKS = 3;
+
+export function toTrUpper(value: string): string {
+  return (value || '').toLocaleUpperCase('tr-TR');
+}
+
+function getScheduleSortKey(sch: WeeklyWorkSchedule | undefined, fallbackKey: string): string {
+  const firstDateKey = sch?.days?.[0]?.dateKey;
+  if (firstDateKey && /^\d{4}-\d{2}-\d{2}$/.test(firstDateKey)) {
+    return firstDateKey;
+  }
+  return fallbackKey;
+}
+
+/**
+ * Keeps only the latest `maxWeeks` (default: newest + 2 weeks prior = 3 weeks)
+ * sorted chronologically descending, returning the pruned registry and removed keys.
+ */
+export function pruneWeeklyScheduleRegistry(
+  registry: WeeklyScheduleRegistry,
+  maxWeeks = MAX_RETAINED_WEEKS
+): { pruned: WeeklyScheduleRegistry; removedKeys: string[] } {
+  const validEntries = Object.entries(registry).filter(
+    ([, sch]) => Boolean(sch && Array.isArray(sch.days) && sch.days.length > 0 && Array.isArray(sch.rows))
+  );
+
+  // Sort chronologically newest -> oldest
+  validEntries.sort(([keyA, schA], [keyB, schB]) => {
+    const sortA = getScheduleSortKey(schA, keyA);
+    const sortB = getScheduleSortKey(schB, keyB);
+    return sortB.localeCompare(sortA);
+  });
+
+  const kept = validEntries.slice(0, maxWeeks);
+  const removedKeys = validEntries.slice(maxWeeks).map(([key]) => key);
+
+  const pruned: WeeklyScheduleRegistry = {};
+  for (const [key, sch] of kept) {
+    pruned[key] = sch;
+  }
+
+  return { pruned, removedKeys };
+}
+
+function getNewestWeekKey(registry: WeeklyScheduleRegistry): string {
+  const entries = Object.entries(registry);
+  if (entries.length === 0) return OFFICIAL_NOVEMBER_9_13_SCHEDULE.weekKey;
+  entries.sort(([keyA, schA], [keyB, schB]) =>
+    getScheduleSortKey(schB, keyB).localeCompare(getScheduleSortKey(schA, keyA))
+  );
+  return entries[0][0];
+}
+
+/**
+ * Retrieves the multi-week schedule registry from LocalStorage.
+ * Seeds built-in defaults only when storage has no valid schedules,
+ * and enforces the 2-weeks-prior (max 3 weeks) retention cap.
  */
 export function getWeeklyScheduleRegistry(): WeeklyScheduleRegistry {
   let registry: WeeklyScheduleRegistry = {};
@@ -907,35 +966,42 @@ export function getWeeklyScheduleRegistry(): WeeklyScheduleRegistry {
     console.error('Error reading weekly schedule registry:', e);
   }
 
-  // Ensure default weeks exist
-  if (!registry['2026-W44'] || !registry['2026-W44'].days) {
-    registry['2026-W44'] = OFFICIAL_OCTOBER_WEEK_SCHEDULE;
-  }
-  if (!registry['2026-W45'] || !registry['2026-W45'].days) {
-    registry['2026-W45'] = OFFICIAL_NOVEMBER_WEEK_SCHEDULE;
-  }
-  if (!registry['2026-W46'] || !registry['2026-W46'].days) {
-    registry['2026-W46'] = OFFICIAL_NOVEMBER_9_13_SCHEDULE;
+  const hasValidStoredWeeks = Object.values(registry).some(
+    sch => Boolean(sch && Array.isArray(sch.days) && sch.days.length > 0 && Array.isArray(sch.rows))
+  );
+
+  if (!hasValidStoredWeeks) {
+    registry = {
+      '2026-W44': OFFICIAL_OCTOBER_WEEK_SCHEDULE,
+      '2026-W45': OFFICIAL_NOVEMBER_WEEK_SCHEDULE,
+      '2026-W46': OFFICIAL_NOVEMBER_9_13_SCHEDULE
+    };
   }
 
-  return registry;
+  const { pruned, removedKeys } = pruneWeeklyScheduleRegistry(registry, MAX_RETAINED_WEEKS);
+  if (removedKeys.length > 0) {
+    saveWeeklyScheduleRegistry(pruned);
+  }
+
+  return pruned;
 }
 
 export function saveWeeklyScheduleRegistry(registry: WeeklyScheduleRegistry): void {
   try {
-    localStorage.setItem(REGISTRY_STORAGE_KEY, JSON.stringify(registry));
+    const { pruned } = pruneWeeklyScheduleRegistry(registry, MAX_RETAINED_WEEKS);
+    localStorage.setItem(REGISTRY_STORAGE_KEY, JSON.stringify(pruned));
   } catch (e) {
     console.error('Error saving weekly schedule registry:', e);
   }
 }
 
 export function getActiveWeekKey(): string {
+  const registry = getWeeklyScheduleRegistry();
   try {
     const saved = localStorage.getItem(ACTIVE_WEEK_STORAGE_KEY);
-    if (saved) return saved;
+    if (saved && registry[saved]) return saved;
   } catch {}
-  // Default to the newest active week (2026-W46: 09-13 Kasım)
-  return '2026-W46';
+  return getNewestWeekKey(registry);
 }
 
 export function setActiveWeekKey(weekKey: string): void {
@@ -947,7 +1013,10 @@ export function setActiveWeekKey(weekKey: string): void {
 
 export function getAvailableWeekOptions(): WeekOption[] {
   const registry = getWeeklyScheduleRegistry();
-  const keys = Object.keys(registry).sort();
+  // Chronological order (oldest -> newest) for intuitive left-to-right tabs
+  const keys = Object.keys(registry).sort((keyA, keyB) =>
+    getScheduleSortKey(registry[keyA], keyA).localeCompare(getScheduleSortKey(registry[keyB], keyB))
+  );
   const currentKey = getActiveWeekKey();
 
   return keys.map(key => {
@@ -969,47 +1038,80 @@ export function getSavedWeeklySchedule(specificWeekKey?: string): WeeklyWorkSche
   const registry = getWeeklyScheduleRegistry();
   const targetKey = specificWeekKey || getActiveWeekKey();
 
-  if (registry[targetKey] && registry[targetKey].days) {
+  if (registry[targetKey] && Array.isArray(registry[targetKey].days)) {
     return registry[targetKey];
   }
 
-  if (registry['2026-W45']) return registry['2026-W45'];
-  if (registry['2026-W44']) return registry['2026-W44'];
-  return OFFICIAL_NOVEMBER_WEEK_SCHEDULE;
+  const newestKey = getNewestWeekKey(registry);
+  if (registry[newestKey]) return registry[newestKey];
+  return OFFICIAL_NOVEMBER_9_13_SCHEDULE;
 }
 
 /**
- * Save schedule locally and notify (clean overwrite removes any stale/ghost rows for this week)
+ * Save schedule locally, enforce max 3 retained weeks (newest + 2 prior), and notify.
+ * Returns any weekKeys that were automatically pruned for being older than 2 weeks prior.
  */
-export function saveWeeklyScheduleLocally(schedule: WeeklyWorkSchedule, cleanOverwrite = true): void {
+export function saveWeeklyScheduleLocally(schedule: WeeklyWorkSchedule, cleanOverwrite = true): string[] {
   try {
     const registry = getWeeklyScheduleRegistry();
     if (cleanOverwrite && registry[schedule.weekKey]) {
       delete registry[schedule.weekKey];
     }
-    registry[schedule.weekKey] = {
+    const updatedSchedule: WeeklyWorkSchedule = {
       ...schedule,
       updatedAt: new Date().toISOString()
     };
-    saveWeeklyScheduleRegistry(registry);
-    setActiveWeekKey(schedule.weekKey);
-    window.dispatchEvent(new CustomEvent('etfal-schedule-updated', { detail: schedule }));
+    registry[schedule.weekKey] = updatedSchedule;
+
+    const { pruned, removedKeys } = pruneWeeklyScheduleRegistry(registry, MAX_RETAINED_WEEKS);
+    saveWeeklyScheduleRegistry(pruned);
+
+    const nextActive = pruned[schedule.weekKey] ? schedule.weekKey : getNewestWeekKey(pruned);
+    setActiveWeekKey(nextActive);
+    window.dispatchEvent(new CustomEvent('etfal-schedule-updated', { detail: pruned[nextActive] || updatedSchedule }));
+    return removedKeys;
   } catch (e) {
     console.error('Error saving weekly schedule locally:', e);
+    return [];
   }
 }
 
+export interface SaveWeeklyScheduleResult {
+  ok: boolean;
+  cloudSynced: boolean;
+  prunedWeeks: string[];
+}
+
 /**
- * Save schedule to Firestore and local storage / Express backend with clean overwrite guarantee
+ * Save schedule to Firestore and local storage / Express backend with clean overwrite guarantee,
+ * and automatically delete any old schedules exceeding the 2-weeks-prior retention policy.
  */
-export async function saveWeeklyScheduleToServer(schedule: WeeklyWorkSchedule, cleanOverwrite = true): Promise<boolean> {
-  saveWeeklyScheduleLocally(schedule, cleanOverwrite);
+export async function saveWeeklyScheduleToServer(
+  schedule: WeeklyWorkSchedule,
+  cleanOverwrite = true
+): Promise<SaveWeeklyScheduleResult> {
+  const prunedWeeks = saveWeeklyScheduleLocally(schedule, cleanOverwrite);
+
+  let firestoreOk = false;
+  let apiOk = false;
 
   // Push to Firebase Firestore for permanent real-time cloud sync with clean overwrite
   try {
-    const { pushWeeklyScheduleToFirestore } = await import('./firestoreSyncService');
-    await pushWeeklyScheduleToFirestore(schedule, cleanOverwrite);
-    console.log('[Firestore] Haftalık çalışma programı buluta kaydedildi (Temiz Üzerine Yazma):', schedule.weekKey);
+    const { pushWeeklyScheduleToFirestore, deleteWeeklyScheduleFromFirestore } = await import('./firestoreSyncService');
+    firestoreOk = await pushWeeklyScheduleToFirestore(schedule, cleanOverwrite);
+    if (firestoreOk) {
+      console.log('[Firestore] Haftalık çalışma programı buluta kaydedildi (Temiz Üzerine Yazma):', schedule.weekKey);
+    }
+
+    // Auto-delete pruned old weeks (> 2 weeks prior) from Firestore
+    for (const oldKey of prunedWeeks) {
+      try {
+        await deleteWeeklyScheduleFromFirestore(oldKey);
+        console.log('[Firestore] 2 haftadan eski program otomatik silindi:', oldKey);
+      } catch (pruneErr) {
+        console.warn('[Firestore] Eski hafta silinirken uyarı:', oldKey, pruneErr);
+      }
+    }
   } catch (fsErr) {
     console.warn('[Firestore] Haftalık program kaydında Firestore uyarısı:', fsErr);
   }
@@ -1020,11 +1122,22 @@ export async function saveWeeklyScheduleToServer(schedule: WeeklyWorkSchedule, c
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(schedule)
     });
-    return res.ok;
+    apiOk = res.ok;
+
+    for (const oldKey of prunedWeeks) {
+      try {
+        await fetch(`/api/schedule/${encodeURIComponent(oldKey)}`, { method: 'DELETE' });
+      } catch {}
+    }
   } catch (e) {
     console.warn('Network error saving weekly schedule to server, locally preserved:', e);
-    return true; // Preserved locally and in Firestore
   }
+
+  return {
+    ok: firestoreOk || apiOk,
+    cloudSynced: firestoreOk,
+    prunedWeeks
+  };
 }
 
 /**
@@ -1035,22 +1148,26 @@ export async function deleteWeeklyScheduleLocallyAndServer(weekKey: string): Pro
     const registry = getWeeklyScheduleRegistry();
     if (registry[weekKey]) {
       delete registry[weekKey];
-      saveWeeklyScheduleRegistry(registry);
+      localStorage.setItem(REGISTRY_STORAGE_KEY, JSON.stringify(registry));
     }
 
     try {
-      const { deleteWeeklyScheduleFromFirestore } = await import('./firestoreSyncService');
+      const { deleteWeeklyScheduleFromFirestore, updateActiveSettingsInFirestore } = await import('./firestoreSyncService');
       await deleteWeeklyScheduleFromFirestore(weekKey);
+      const nextKey = getNewestWeekKey(registry);
+      if (Object.keys(registry).length > 0) {
+        await updateActiveSettingsInFirestore({ activeWeekKey: nextKey });
+      }
     } catch {}
 
     try {
-      await fetch(`/api/schedule/${weekKey}`, { method: 'DELETE' });
+      await fetch(`/api/schedule/${encodeURIComponent(weekKey)}`, { method: 'DELETE' });
     } catch {}
 
-    // Reset active week to first available
-    const remaining = Object.keys(registry);
-    if (remaining.length > 0) {
-      setActiveWeekKey(remaining[0]);
+    // Reset active week to newest remaining
+    const remainingKeys = Object.keys(registry);
+    if (remainingKeys.length > 0) {
+      setActiveWeekKey(getNewestWeekKey(registry));
     }
 
     window.dispatchEvent(new CustomEvent('etfal-active-week-changed', { detail: { weekKey: getActiveWeekKey() } }));
@@ -1071,8 +1188,9 @@ export async function fetchServerWeeklySchedule(): Promise<WeeklyWorkSchedule> {
       const data = await res.json();
       if (data) {
         if (data.schedules && typeof data.schedules === 'object') {
-          saveWeeklyScheduleRegistry(data.schedules);
-          if (data.activeWeekKey) {
+          const { pruned } = pruneWeeklyScheduleRegistry(data.schedules, MAX_RETAINED_WEEKS);
+          saveWeeklyScheduleRegistry(pruned);
+          if (data.activeWeekKey && pruned[data.activeWeekKey]) {
             setActiveWeekKey(data.activeWeekKey);
           }
           return getSavedWeeklySchedule(data.activeWeekKey);
@@ -1167,6 +1285,7 @@ export function getTodayPostOpStatus(
 
   // Find day in schedule
   let matchedDay = targetSchedule.days.find(d => d.dateKey === targetDateInfo.dateKey);
+  const isExactDateMatch = Boolean(matchedDay);
 
   // If exact dateKey not in week, match by day of week index (Pazartesi = 0)
   if (!matchedDay) {
@@ -1184,6 +1303,7 @@ export function getTodayPostOpStatus(
       isWeekday,
       isHoliday: true,
       isWeekendPreview,
+      isFallbackDate: !isExactDateMatch,
       holidayNote: matchedDay.holidayNote || 'Resmi Tatil',
       dateKey: matchedDay.dateKey,
       dateFormatted: matchedDay.dateFormatted,
@@ -1195,11 +1315,11 @@ export function getTodayPostOpStatus(
   }
 
   // Extract Seyrantepe Post-op ('POST-OP YBÜ' row)
-  const seyRow = targetSchedule.rows.find(r => r.isPostOp === 'seyrantepe' || r.unitName.includes('POST-OP YBÜ'));
+  const seyRow = targetSchedule.rows.find(r => r.isPostOp === 'seyrantepe' || toTrUpper(r.unitName).includes('POST-OP YBÜ'));
   const seyDocs = (seyRow && seyRow.assignments[matchedDay.dateKey]) || [];
 
   // Extract Sarıyer Post-op ('SARIYER -1 YBÜ' row)
-  const sarRow = targetSchedule.rows.find(r => r.isPostOp === 'sariyer' || r.unitName.includes('SARIYER -1 YBÜ'));
+  const sarRow = targetSchedule.rows.find(r => r.isPostOp === 'sariyer' || toTrUpper(r.unitName).includes('SARIYER -1 YBÜ'));
   const sarDocs = (sarRow && sarRow.assignments[matchedDay.dateKey]) || [];
 
   // Get previous day's duty doctors (Pazartesi için Pazar günkü Seyrantepe-3 ve Sarıyer-3 nöbetçileri)
@@ -1209,6 +1329,7 @@ export function getTodayPostOpStatus(
     isWeekday,
     isHoliday: false,
     isWeekendPreview,
+    isFallbackDate: !isExactDateMatch,
     dateKey: matchedDay.dateKey,
     dateFormatted: matchedDay.dateFormatted,
     previewTargetDateFormatted: isWeekendPreview ? matchedDay.dateFormatted : undefined,
@@ -1221,14 +1342,35 @@ export function getTodayPostOpStatus(
 }
 
 /**
- * Calculates ISO 8601 week number (1..53)
+ * Calculates ISO 8601 week year and week number (e.g. '2026-W46', handles year boundaries)
  */
-export function getISOWeekNumber(d: Date): number {
+export function getISOWeekInfo(d: Date): { isoYear: number; weekNum: number; weekKey: string } {
   const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
   const dayNum = date.getUTCDay() || 7;
   date.setUTCDate(date.getUTCDate() + 4 - dayNum);
-  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
-  return Math.ceil((((date.getTime() - yearStart.getTime()) / 86400000) + 1) / 7);
+  const isoYear = date.getUTCFullYear();
+  const yearStart = new Date(Date.UTC(isoYear, 0, 1));
+  const weekNum = Math.ceil((((date.getTime() - yearStart.getTime()) / 86400000) + 1) / 7);
+  return {
+    isoYear,
+    weekNum,
+    weekKey: `${isoYear}-W${String(weekNum).padStart(2, '0')}`
+  };
+}
+
+export function getISOWeekNumber(d: Date): number {
+  return getISOWeekInfo(d).weekNum;
+}
+
+function getTurkishFixedHolidayNote(month: number, day: number): string | undefined {
+  if (month === 1 && day === 1) return '1 Ocak Yılbaşı';
+  if (month === 4 && day === 23) return '23 Nisan Ulusal Egemenlik ve Çocuk Bayramı';
+  if (month === 5 && day === 1) return '1 Mayıs Emek ve Dayanışma Günü';
+  if (month === 5 && day === 19) return '19 Mayıs Atatürk’ü Anma, Gençlik ve Spor Bayramı';
+  if (month === 7 && day === 15) return '15 Temmuz Demokrasi ve Millî Birlik Günü';
+  if (month === 8 && day === 30) return '30 Ağustos Zafer Bayramı';
+  if (month === 10 && day === 29) return '29 Ekim Cumhuriyet Bayramı';
+  return undefined;
 }
 
 /**
@@ -1251,7 +1393,7 @@ function normalizeHospitalSalon(raw: string): {
   isPostOp?: 'seyrantepe' | 'sariyer' 
 } {
   const clean = raw.trim().replace(/^[:\s-]+|[:\s-]+$/g, '');
-  const u = clean.toUpperCase();
+  const u = toTrUpper(clean);
 
   if (/^GENEL CERRAH[İI]$|^GC$/.test(u)) {
     return { unitId: 'genel-cerrahi', unitName: 'GENEL CERRAHİ', category: 'ameliyathane' };
@@ -1330,6 +1472,49 @@ function normalizeHospitalSalon(raw: string): {
   };
 }
 
+function parseExcelCellDate(rawVal: unknown, formattedVal: string): { dateStr: string; dateObj: Date } | null {
+  // 1. Check formatted string (e.g. '09.11.2026', '09/11/26', '2026-11-09')
+  const trimmed = formattedVal.trim();
+  const dmY = trimmed.match(/(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})/);
+  if (dmY) {
+    const day = parseInt(dmY[1], 10);
+    const month = parseInt(dmY[2], 10);
+    let year = parseInt(dmY[3], 10);
+    if (year < 100) year += 2000;
+    if (day >= 1 && day <= 31 && month >= 1 && month <= 12 && year >= 2020 && year <= 2100) {
+      return {
+        dateStr: `${String(day).padStart(2, '0')}.${String(month).padStart(2, '0')}.${year}`,
+        dateObj: new Date(year, month - 1, day, 12, 0, 0)
+      };
+    }
+  }
+  const isoYmd = trimmed.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (isoYmd) {
+    const year = parseInt(isoYmd[1], 10);
+    const month = parseInt(isoYmd[2], 10);
+    const day = parseInt(isoYmd[3], 10);
+    if (day >= 1 && day <= 31 && month >= 1 && month <= 12 && year >= 2020 && year <= 2100) {
+      return {
+        dateStr: `${String(day).padStart(2, '0')}.${String(month).padStart(2, '0')}.${year}`,
+        dateObj: new Date(year, month - 1, day, 12, 0, 0)
+      };
+    }
+  }
+
+  // 2. Fallback: raw numeric Excel serial date (e.g. 46335 -> 2026-11-09)
+  if (typeof rawVal === 'number' && rawVal > 40000 && rawVal < 70000) {
+    const parsed = XLSX.SSF.parse_date_code(rawVal);
+    if (parsed && parsed.y && parsed.m && parsed.d) {
+      return {
+        dateStr: `${String(parsed.d).padStart(2, '0')}.${String(parsed.m).padStart(2, '0')}.${parsed.y}`,
+        dateObj: new Date(parsed.y, parsed.m - 1, parsed.d, 12, 0, 0)
+      };
+    }
+  }
+
+  return null;
+}
+
 /**
  * Parse Weekly Work Schedule from Excel (.xlsx, .xls)
  */
@@ -1348,14 +1533,15 @@ export async function parseWeeklyScheduleExcel(file: File): Promise<WeeklyWorkSc
 
         const sheetName = workbook.SheetNames[0];
         const sheet = workbook.Sheets[sheetName];
-        const rawGrid: any[][] = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+        const rawGrid: any[][] = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: false });
+        const rawNumericGrid: any[][] = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: true });
 
         if (!rawGrid || rawGrid.length === 0) {
           throw new Error('Seçilen sayfada veri satırları bulunamadı');
         }
 
         // 1. Detect Header Row:
-        // Priority A: Row containing multiple date cells (e.g. 09.11.2026, 10.11.2026, ...)
+        // Priority A: Row containing multiple date cells (e.g. 09.11.2026, 10.11.2026, ... or Excel date serials)
         // Priority B: Row containing Turkish day names (PAZARTESİ, SALI, ...)
         let headerRowIdx = -1;
         interface DayColumnRange {
@@ -1372,21 +1558,17 @@ export async function parseWeeklyScheduleExcel(file: File): Promise<WeeklyWorkSc
         // Search for date headers in rows 0..15
         for (let r = 0; r < Math.min(rawGrid.length, 16); r++) {
           const row = rawGrid[r];
+          const numRow = rawNumericGrid[r] || [];
           if (!row || row.length === 0) continue;
 
           const dateMatches: { col: number; dateStr: string; dateObj: Date }[] = [];
           for (let c = 0; c < row.length; c++) {
-            const cellVal = String(row[c] || '').trim();
-            const m = cellVal.match(/(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})/);
-            if (m) {
-              const day = parseInt(m[1], 10);
-              const month = parseInt(m[2], 10);
-              let year = parseInt(m[3], 10);
-              if (year < 100) year += 2000;
+            const parsed = parseExcelCellDate(numRow[c], String(row[c] || ''));
+            if (parsed) {
               dateMatches.push({
                 col: c,
-                dateStr: `${String(day).padStart(2, '0')}.${String(month).padStart(2, '0')}.${year}`,
-                dateObj: new Date(year, month - 1, day, 12, 0, 0)
+                dateStr: parsed.dateStr,
+                dateObj: parsed.dateObj
               });
             }
           }
@@ -1413,7 +1595,7 @@ export async function parseWeeklyScheduleExcel(file: File): Promise<WeeklyWorkSc
         // Priority B: Day name keywords if date cells were not found in row
         if (headerRowIdx === -1) {
           const dayKeywords = [
-            ['PAZARTESİ', 'PZT', 'MON'],
+            ['PAZARTESİ', 'PAZARTESI', 'PZT', 'MON'],
             ['SALI', 'SAL', 'TUE'],
             ['ÇARŞAMBA', 'CARSAMBA', 'ÇAR', 'WED'],
             ['PERŞEMBE', 'PERSEMBE', 'PER', 'THU'],
@@ -1424,7 +1606,7 @@ export async function parseWeeklyScheduleExcel(file: File): Promise<WeeklyWorkSc
             const row = rawGrid[r];
             const matchedDayCols: { dayIdx: number; col: number }[] = [];
             for (let c = 0; c < row.length; c++) {
-              const cellVal = String(row[c] || '').trim().toUpperCase();
+              const cellVal = toTrUpper(String(row[c] || '').trim());
               dayKeywords.forEach((keywords, dIdx) => {
                 if (keywords.some(k => cellVal.includes(k))) {
                   matchedDayCols.push({ dayIdx: dIdx, col: c });
@@ -1462,36 +1644,51 @@ export async function parseWeeklyScheduleExcel(file: File): Promise<WeeklyWorkSc
           ];
         }
 
-        // 2. Generate Days and Week Info
-        let startDay = 9;
-        let endDay = 13;
-        let month = 11;
-        let year = 2026;
+        // 2. Generate Days and Week Info (do NOT silently default to an old hardcoded week!)
+        let startDay: number | null = null;
+        let month: number | null = null;
+        let year: number = new Date().getFullYear();
 
         if (dayRanges[0]?.dateObj) {
           startDay = dayRanges[0].dateObj.getDate();
           month = dayRanges[0].dateObj.getMonth() + 1;
           year = dayRanges[0].dateObj.getFullYear();
-          if (dayRanges[dayRanges.length - 1]?.dateObj) {
-            endDay = dayRanges[dayRanges.length - 1].dateObj!.getDate();
-          } else {
-            endDay = startDay + 4;
-          }
         } else {
           // Detect from sheet context or filename
-          const searchContext = rawGrid.slice(0, 10).flat().map(v => String(v || '').trim()).join(' ') + ' ' + file.name;
-          const rangeMatch = searchContext.toUpperCase().match(/(\d{1,2})\s*[-–—/]\s*(\d{1,2})\s+([A-ZÇĞİÖŞÜ]+)\s*(\d{4})?/);
-          if (rangeMatch) {
+          const searchContext = toTrUpper(
+            rawGrid.slice(0, 12).flat().map(v => String(v || '').trim()).join(' ') + ' ' + file.name
+          );
+          const TURKISH_MONTHS: Record<string, number> = {
+            'OCAK': 1, 'ŞUBAT': 2, 'SUBAT': 2, 'MART': 3, 'NİSAN': 4, 'NISAN': 4,
+            'MAYIS': 5, 'HAZİRAN': 6, 'HAZIRAN': 6, 'TEMMUZ': 7, 'AĞUSTOS': 8, 'AGUSTOS': 8,
+            'EYLÜL': 9, 'EYLUL': 9, 'EKİM': 10, 'EKIM': 10, 'KASIM': 11, 'ARALIK': 12
+          };
+
+          const rangeMatch = searchContext.match(/(\d{1,2})\s*[-–—/]\s*(\d{1,2})\s+([A-ZÇĞİÖŞÜ]+)\s*(\d{4})?/);
+          const crossMonthMatch = searchContext.match(/(\d{1,2})\s+([A-ZÇĞİÖŞÜ]+)\s*[-–—/]\s*(\d{1,2})\s+([A-ZÇĞİÖŞÜ]+)\s*(\d{4})?/);
+          const dotRangeMatch = searchContext.match(/(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})/);
+
+          if (crossMonthMatch && TURKISH_MONTHS[crossMonthMatch[2]]) {
+            startDay = parseInt(crossMonthMatch[1], 10);
+            month = TURKISH_MONTHS[crossMonthMatch[2]];
+            if (crossMonthMatch[5]) year = parseInt(crossMonthMatch[5], 10);
+          } else if (rangeMatch && TURKISH_MONTHS[rangeMatch[3]]) {
             startDay = parseInt(rangeMatch[1], 10);
-            endDay = parseInt(rangeMatch[2], 10);
-            const TURKISH_MONTHS: Record<string, number> = {
-              'OCAK': 1, 'ŞUBAT': 2, 'SUBAT': 2, 'MART': 3, 'NİSAN': 4, 'NISAN': 4,
-              'MAYIS': 5, 'HAZİRAN': 6, 'HAZIRAN': 6, 'TEMMUZ': 7, 'AĞUSTOS': 8, 'AGUSTOS': 8,
-              'EYLÜL': 9, 'EYLUL': 9, 'EKİM': 10, 'EKIM': 10, 'KASIM': 11, 'ARALIK': 12
-            };
-            if (TURKISH_MONTHS[rangeMatch[3]]) month = TURKISH_MONTHS[rangeMatch[3]];
+            month = TURKISH_MONTHS[rangeMatch[3]];
             if (rangeMatch[4]) year = parseInt(rangeMatch[4], 10);
+          } else if (dotRangeMatch) {
+            startDay = parseInt(dotRangeMatch[1], 10);
+            month = parseInt(dotRangeMatch[2], 10);
+            let y = parseInt(dotRangeMatch[3], 10);
+            if (y < 100) y += 2000;
+            year = y;
           }
+        }
+
+        if (startDay === null || month === null) {
+          throw new Error(
+            'Excel dosyasında hafta tarihleri algılanamadı. Lütfen başlık satırında gün tarihlerinin (örn. 16.11.2026) veya dosya adında hafta aralığının (örn. 16-20 Kasim 2026.xlsx) bulunduğundan emin olun.'
+          );
         }
 
         const days: WorkDayInfo[] = [];
@@ -1505,8 +1702,8 @@ export async function parseWeeklyScheduleExcel(file: File): Promise<WeeklyWorkSc
           const dateKey = `${cYear}-${String(cMonth).padStart(2, '0')}-${String(cDay).padStart(2, '0')}`;
           const dateFormatted = `${String(cDay).padStart(2, '0')}.${String(cMonth).padStart(2, '0')}.${cYear}`;
 
-          const isHoliday = (cMonth === 10 && cDay === 29) || (cMonth === 1 && cDay === 1) || (cMonth === 4 && cDay === 23) || (cMonth === 5 && cDay === 1);
-          const holidayNote = (cMonth === 10 && cDay === 29) ? '29 Ekim Cumhuriyet Bayramı' : undefined;
+          const holidayNote = getTurkishFixedHolidayNote(cMonth, cDay);
+          const isHoliday = Boolean(holidayNote);
 
           days.push({
             dateKey,
@@ -1517,11 +1714,21 @@ export async function parseWeeklyScheduleExcel(file: File): Promise<WeeklyWorkSc
           });
         }
 
-        const weekNum = getISOWeekNumber(mondayDate);
-        const weekKey = `${year}-W${String(weekNum).padStart(2, '0')}`;
+        const { weekKey } = getISOWeekInfo(mondayDate);
         const monthNames = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
-        const turkishMonthName = monthNames[month - 1] || 'Kasım';
-        const title = `${String(startDay).padStart(2, '0')} - ${String(endDay).padStart(2, '0')} ${turkishMonthName} ${year} Haftalık Mesai Programı`;
+        const firstDate = dayRanges[0]?.dateObj || mondayDate;
+        const lastDate = dayRanges[4]?.dateObj || new Date(year, month - 1, startDay + 4, 12, 0, 0);
+        const firstMonthName = monthNames[firstDate.getMonth()] || '';
+        const lastMonthName = monthNames[lastDate.getMonth()] || '';
+        const firstDayStr = String(firstDate.getDate()).padStart(2, '0');
+        const lastDayStr = String(lastDate.getDate()).padStart(2, '0');
+
+        const title =
+          firstDate.getMonth() === lastDate.getMonth()
+            ? `${firstDayStr} - ${lastDayStr} ${firstMonthName} ${lastDate.getFullYear()} Haftalık Mesai Programı`
+            : firstDate.getFullYear() === lastDate.getFullYear()
+              ? `${firstDayStr} ${firstMonthName} - ${lastDayStr} ${lastMonthName} ${lastDate.getFullYear()} Haftalık Mesai Programı`
+              : `${firstDayStr} ${firstMonthName} ${firstDate.getFullYear()} - ${lastDayStr} ${lastMonthName} ${lastDate.getFullYear()} Haftalık Mesai Programı`;
         const dateRangeText = `${days[0].dateFormatted} - ${days[4].dateFormatted}`;
 
         // 3. Parse Salon / Unit Rows: Column A (row[0]) is strictly the Unit Name!
@@ -1537,7 +1744,7 @@ export async function parseWeeklyScheduleExcel(file: File): Promise<WeeklyWorkSc
           if (!row || row.length === 0) continue;
 
           // Check if Col Q (index 16) has "NÖBET ERTESİ"
-          const sideHeader = String(row[16] || '').trim().toUpperCase();
+          const sideHeader = toTrUpper(String(row[16] || '').trim());
           if (sideHeader.includes('NÖBET ERTESİ') || sideHeader.includes('NOBET ERTESI')) {
             const sideDocs: string[] = [];
             for (let sc = 17; sc < Math.min(row.length, 22); sc++) {
@@ -1558,7 +1765,7 @@ export async function parseWeeklyScheduleExcel(file: File): Promise<WeeklyWorkSc
             continue;
           }
 
-          const upperUnit = rawUnit.toUpperCase();
+          const upperUnit = toTrUpper(rawUnit);
 
           // Skip date headers, signature or total rows
           if (/^\d{1,2}[./-]\d{1,2}|İMZA|IMZA|HAZIRLAYAN|BAŞHEKİM|BASHEKIM|TOPLAM|ONAY|TARİH|TARIH|GÜNLÜK|HAFTALIK|PROGRAM/.test(upperUnit)) {
@@ -1582,17 +1789,10 @@ export async function parseWeeklyScheduleExcel(file: File): Promise<WeeklyWorkSc
             const range = dayRanges[dIdx] || { startCol: dIdx * 3 + 1, endCol: dIdx * 3 + 3 };
             const dayDocs: string[] = [];
 
-            // Special case for ROTASYONER ASİSTANLAR: In hospital template, rotationers are listed in cols B..F
-            if (normalized.unitId === 'rotasyoner' && dIdx > 0 && dayDocs.length === 0 && assignments[days[0].dateKey]) {
-              // Rotationers attend all weekdays
-              assignments[dateKey] = [...assignments[days[0].dateKey]];
-              totalDocCount += assignments[dateKey].length;
-              continue;
-            }
-
             for (let c = range.startCol; c <= range.endCol; c++) {
               const cellVal = String(row[c] || '').trim();
-              if (cellVal && cellVal !== '-' && cellVal !== '/' && cellVal !== 'BOŞ' && cellVal !== 'BOS') {
+              const upperCell = toTrUpper(cellVal);
+              if (cellVal && cellVal !== '-' && cellVal !== '/' && upperCell !== 'BOŞ' && upperCell !== 'BOS') {
                 const parts = cellVal.split(/[,/;|\n\r]+/).map(p => p.trim()).filter(Boolean);
                 parts.forEach(p => {
                   const cleaned = sanitizeDoctorName(p);
@@ -1601,6 +1801,13 @@ export async function parseWeeklyScheduleExcel(file: File): Promise<WeeklyWorkSc
                   }
                 });
               }
+            }
+
+            // ROTASYONER: Gün hücresi boşsa Pazartesi listesini göster
+            if (normalized.unitId === 'rotasyoner' && dIdx > 0 && dayDocs.length === 0 && assignments[days[0].dateKey]?.length) {
+              assignments[dateKey] = [...assignments[days[0].dateKey]];
+              totalDocCount += assignments[dateKey].length;
+              continue;
             }
 
             assignments[dateKey] = dayDocs;
@@ -1663,11 +1870,11 @@ export async function parseWeeklyScheduleExcel(file: File): Promise<WeeklyWorkSc
           throw new Error('Excel dosyasında ameliyathane veya birim satırları tespit edilemedi.');
         }
 
-        // Diagnostic information
+        // Diagnostic information (use XLSX.utils.encode_col so > Z columns like AA, AB work cleanly)
         const dayColumnsDiag = [0, 1, 2, 3, 4].map(idx => {
           const r = dayRanges[idx] || { startCol: idx + 1, endCol: idx + 1 };
-          const startLetter = String.fromCharCode(65 + r.startCol);
-          const endLetter = String.fromCharCode(65 + r.endCol);
+          const startLetter = XLSX.utils.encode_col(r.startCol);
+          const endLetter = XLSX.utils.encode_col(r.endCol);
           const colLetter = startLetter === endLetter ? startLetter : `${startLetter}..${endLetter}`;
           return {
             dayName: dayNames[idx],

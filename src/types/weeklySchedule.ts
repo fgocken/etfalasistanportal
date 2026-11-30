@@ -57,6 +57,7 @@ export interface TodayPostOpStatus {
   isWeekday: boolean;
   isHoliday: boolean;
   isWeekendPreview?: boolean;      // Hafta sonlarında Pazartesi önizlemesi aktifse true
+  isFallbackDate?: boolean;        // Güncel hafta yüklü değilse eski haftadan gün eşleşmesi yapıldığını belirtir
   previewTargetDateFormatted?: string;
   holidayNote?: string;
   dateKey: string;
