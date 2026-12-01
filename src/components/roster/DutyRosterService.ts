@@ -189,14 +189,13 @@ export function normalizeRoster(roster: MonthDutyRoster): MonthDutyRoster {
       });
     });
 
-    cleanedDays[canonicalKey] = {
+    const cleanedDay: DayDutySchedule = {
       ...day,
       date: canonicalKey,
       formattedDate,
       dayNumber: dayNum,
       dayName,
       isWeekend,
-      notes,
       seyrantepeStaff: Array.from(seyBySlot.entries())
         .sort(([a], [b]) => a - b)
         .map(([, staff]) => staff),
@@ -204,6 +203,12 @@ export function normalizeRoster(roster: MonthDutyRoster): MonthDutyRoster {
         .sort(([a], [b]) => a - b)
         .map(([, staff]) => staff)
     };
+    if (notes) {
+      cleanedDay.notes = notes;
+    } else {
+      delete cleanedDay.notes;
+    }
+    cleanedDays[canonicalKey] = cleanedDay;
   }
 
   return {
@@ -955,7 +960,7 @@ export function sanitizeDoctorName(raw: string): string {
  * - Auto-detects table header row and Seyrantepe (1..6) / Sarıyer (1..4) columns
  * - Detects month/year from banner, filename, AND actual date cells (never silently defaults to an old month)
  */
-export async function parseExcelRoster(file: File): Promise<MonthDutyRoster> {
+async function parseExcelRosterDetailed(file: File): Promise<ParsedRosterUploadResult> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
 
@@ -1070,6 +1075,7 @@ export async function parseExcelRoster(file: File): Promise<MonthDutyRoster> {
           if (/SEYRANTEPE|SEY/.test(rowStr)) score += 35;
           if (/SARIYER|ÇAYIRBAŞI|CAYIRBASI|SAR/.test(rowStr)) score += 35;
           if (/NÖBET|NOBET/.test(rowStr)) score += 15;
+          if (/KIDEM|AS[İI]STAN/.test(rowStr)) score += 15;
           if (rowVals.some(v => /^(SEYRANTEPE|SARIYER|ÇAYIRBAŞI)[\s_-]?\d+$/i.test(v))) score += 50;
 
           if (score > maxHeaderScore) {
@@ -1085,7 +1091,9 @@ export async function parseExcelRoster(file: File): Promise<MonthDutyRoster> {
         let subHeaderRowIdx = -1;
         if (headerRowIdx + 1 < rawGrid.length) {
           const nextRowVals = (rawGrid[headerRowIdx + 1] || []).map((v: any) => toTrUpper(String(v || '').trim()));
-          const hasNumberedSubHeaders = nextRowVals.filter(v => /^(\d+|SEY[\s_-]?\d+|SAR[\s_-]?\d+|\d+\.\s*NÖBETÇİ)$/i.test(v)).length >= 2;
+          const hasNumberedSubHeaders = nextRowVals.filter(v =>
+            /^(\d+|SEY[\s_-]?\d+|SAR[\s_-]?\d+|\d+\.?\s*(KIDEM|NÖBETÇ[İI]?|NOBETC[İI]?|AS[İI]STAN))$/i.test(v)
+          ).length >= 2;
           if (hasNumberedSubHeaders) {
             subHeaderRowIdx = headerRowIdx + 1;
           }
@@ -1102,16 +1110,22 @@ export async function parseExcelRoster(file: File): Promise<MonthDutyRoster> {
         const cayirbasiColIndices: number[] = [];
 
         let currentSection: 'seyrantepe' | 'sariyer' | 'unknown' = 'unknown';
+        let lastNumericSlot = 0;
 
         for (let c = 0; c < maxCols; c++) {
           const topLabel = toTrUpper(String(rawGrid[headerRowIdx]?.[c] || '').trim());
           const subLabel = subHeaderRowIdx !== -1 ? toTrUpper(String(rawGrid[subHeaderRowIdx]?.[c] || '').trim()) : '';
           const combinedLabel = `${topLabel} ${subLabel}`.trim();
 
+          let sectionExplicitlySet = false;
           if (/SEYRANTEPE|SEY\b/.test(topLabel) || /SEYRANTEPE|SEY\b/.test(subLabel)) {
             currentSection = 'seyrantepe';
+            lastNumericSlot = 0;
+            sectionExplicitlySet = true;
           } else if (/SARIYER|ÇAYIRBAŞI|CAYIRBASI|SAR\b/.test(topLabel) || /SARIYER|ÇAYIRBAŞI|CAYIRBASI|SAR\b/.test(subLabel)) {
             currentSection = 'sariyer';
+            lastNumericSlot = 0;
+            sectionExplicitlySet = true;
           }
 
           if (dateColIdx === -1 && (/^TAR[Iİ]H/.test(topLabel) || /^TAR[Iİ]H/.test(subLabel) || /^DATE/.test(topLabel))) {
@@ -1134,11 +1148,29 @@ export async function parseExcelRoster(file: File): Promise<MonthDutyRoster> {
             continue;
           }
 
-          if (/^\d+$/.test(subLabel) || /^\d+\.?\s*NÖBETÇİ?$/i.test(subLabel) || /^\d+$/.test(topLabel)) {
-            if (currentSection === 'seyrantepe') {
+          const slotMatch =
+            subLabel.match(/^(\d+)(?:\.?\s*(?:KIDEM|NÖBETÇ[İI]?|NOBETC[İI]?|AS[İI]STAN))?$/i) ||
+            topLabel.match(/^(\d+)(?:\.?\s*(?:KIDEM|NÖBETÇ[İI]?|NOBETC[İI]?|AS[İI]STAN))?$/i);
+
+          if (slotMatch) {
+            const slotNum = parseInt(slotMatch[1], 10);
+            // If a second "1. KIDEM" sequence starts after Seyrantepe slots without an explicit merged super-header, switch to Sarıyer
+            if (
+              !sectionExplicitlySet &&
+              currentSection === 'seyrantepe' &&
+              seyrantepeColIndices.length > 0 &&
+              slotNum <= lastNumericSlot
+            ) {
+              currentSection = 'sariyer';
+            } else if (currentSection === 'unknown') {
+              currentSection = 'seyrantepe';
+            }
+            lastNumericSlot = slotNum;
+
+            if (currentSection === 'seyrantepe' && seyrantepeColIndices.length < 6) {
               seyrantepeColIndices.push(c);
               continue;
-            } else if (currentSection === 'sariyer') {
+            } else if (currentSection === 'sariyer' && cayirbasiColIndices.length < 4) {
               cayirbasiColIndices.push(c);
               continue;
             }
@@ -1301,14 +1333,11 @@ export async function parseExcelRoster(file: File): Promise<MonthDutyRoster> {
 
         // 7. Parse Data Rows
         const days: Record<string, DayDutySchedule> = {};
+        const skippedSpilloverDates: string[] = [];
         let totalStaffParsed = 0;
         const maxDaysInMonth = new Date(detectedYear, detectedMonth, 0).getDate();
 
         for (let r = dataStartRowIdx; r < rawGrid.length; r++) {
-          if (Object.keys(days).length >= maxDaysInMonth) {
-            break;
-          }
-
           const row = rawGrid[r];
           if (!row || row.length === 0) continue;
 
@@ -1321,13 +1350,32 @@ export async function parseExcelRoster(file: File): Promise<MonthDutyRoster> {
           }
 
           const dateParts = extractRowDateParts(r);
+
+          // Skip spillover rows from previous/next month (e.g. 01.01.2027 appended to December 2026)
+          if (
+            (dateParts.m !== null && dateParts.m !== detectedMonth) ||
+            (dateParts.y !== null && dateParts.y !== detectedYear)
+          ) {
+            if (dateParts.d !== null && dateParts.m !== null) {
+              const spDay = String(dateParts.d).padStart(2, '0');
+              const spMonth = String(dateParts.m).padStart(2, '0');
+              const spYear = dateParts.y ?? detectedYear;
+              skippedSpilloverDates.push(`${spDay}.${spMonth}.${spYear}`);
+            }
+            continue;
+          }
+
+          if (Object.keys(days).length >= maxDaysInMonth) {
+            continue;
+          }
+
           let parsedDayNum = dateParts.d;
 
           if (!parsedDayNum || parsedDayNum < 1 || parsedDayNum > maxDaysInMonth) {
             parsedDayNum = Object.keys(days).length + 1;
           }
           if (parsedDayNum > maxDaysInMonth) {
-            break;
+            continue;
           }
 
           const parsedMonth = detectedMonth;
@@ -1382,7 +1430,7 @@ export async function parseExcelRoster(file: File): Promise<MonthDutyRoster> {
             dayNumber: parsedDayNum,
             dayName,
             isWeekend,
-            notes: holidayNote,
+            ...(holidayNote ? { notes: holidayNote } : {}),
             seyrantepeStaff,
             cayirbasiStaff
           };
@@ -1420,7 +1468,7 @@ export async function parseExcelRoster(file: File): Promise<MonthDutyRoster> {
         };
 
         await saveRosterToServer(newRoster);
-        resolve(newRoster);
+        resolve({ roster: newRoster, skippedSpilloverDates });
       } catch (err: any) {
         reject(new Error(`Excel dosyası işlenirken hata oluştu: ${err?.message || err}`));
       }
@@ -1432,6 +1480,84 @@ export async function parseExcelRoster(file: File): Promise<MonthDutyRoster> {
 
     reader.readAsArrayBuffer(file);
   });
+}
+
+export interface ParsedRosterUploadResult {
+  roster: MonthDutyRoster;
+  skippedSpilloverDates: string[];
+}
+
+export async function parseExcelRoster(file: File): Promise<MonthDutyRoster> {
+  const result = await parseExcelRosterDetailed(file);
+  return result.roster;
+}
+
+const MAX_CLIENT_PDF_BYTES = 10 * 1024 * 1024;
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        resolve(reader.result);
+      } else {
+        reject(new Error('PDF dosyası okunamadı.'));
+      }
+    };
+    reader.onerror = () => reject(new Error('PDF dosyası okunurken bir hata oluştu.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+export async function parsePdfRoster(file: File): Promise<ParsedRosterUploadResult> {
+  if (file.size === 0) {
+    throw new Error('Seçilen PDF dosyası boş.');
+  }
+  if (file.size > MAX_CLIENT_PDF_BYTES) {
+    throw new Error('PDF dosyası 10 MB sınırını aşıyor. Lütfen daha küçük bir dosya yükleyiniz.');
+  }
+
+  const pdfBase64 = await readFileAsDataUrl(file);
+  const res = await fetch('/api/parse-roster-pdf', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      pdfBase64,
+      fileName: file.name
+    })
+  });
+
+  const contentType = res.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    throw new Error(
+      'PDF nöbet listesi çözümleyici sunucu servisi yanıt vermedi. Lütfen uygulamanın sunucu modunda çalıştığından emin olun veya Excel (.xlsx) formatında yükleyin.'
+    );
+  }
+
+  const data = await res.json();
+  if (!res.ok || !data?.success || !data?.roster) {
+    throw new Error(data?.error || 'PDF nöbet listesi işlenemedi.');
+  }
+
+  const normalized = normalizeRoster(data.roster as MonthDutyRoster);
+  await saveRosterToServer(normalized);
+
+  const skippedSpilloverDates = Array.isArray(data?.stats?.skippedSpilloverDates)
+    ? data.stats.skippedSpilloverDates.filter((d: unknown): d is string => typeof d === 'string')
+    : [];
+
+  return {
+    roster: normalized,
+    skippedSpilloverDates
+  };
+}
+
+export async function parseRosterFile(file: File): Promise<ParsedRosterUploadResult> {
+  const lowerName = file.name.toLowerCase();
+  if (file.type === 'application/pdf' || lowerName.endsWith('.pdf')) {
+    return parsePdfRoster(file);
+  }
+  return parseExcelRosterDetailed(file);
 }
 
 export interface CurrentShiftStatus {

@@ -4,6 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { PDFParse } from 'pdf-parse';
 import { parsePodcastRssXml } from './src/utils/podcastRssParser';
+import { parseDutyRosterPdfBuffer } from './src/utils/rosterPdfParser';
 import type { PodcastConfig, PodcastEpisode, PodcastShowMeta } from './src/types/podcast';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -297,6 +298,74 @@ app.delete('/api/roster/:monthKey', (req, res) => {
     });
   } catch (err: any) {
     res.status(500).json({ success: false, error: err?.message || 'Silinemedi' });
+  }
+});
+
+// Parse monthly duty roster PDF using X/Y coordinate-aware table extraction
+const MAX_ROSTER_PDF_BASE64_LENGTH = 14 * 1024 * 1024; // ~10 MB binary PDF ceiling
+const MAX_ROSTER_PDF_BYTES = 10 * 1024 * 1024;
+
+app.post('/api/parse-roster-pdf', async (req, res) => {
+  try {
+    const rawPdfBase64 = req.body?.pdfBase64;
+    if (typeof rawPdfBase64 !== 'string' || rawPdfBase64.trim().length === 0) {
+      return res.status(400).json({
+        success: false,
+        error: 'Geçerli bir PDF dosyası gönderilmedi.'
+      });
+    }
+
+    if (rawPdfBase64.length > MAX_ROSTER_PDF_BASE64_LENGTH) {
+      return res.status(413).json({
+        success: false,
+        error: 'PDF dosyası 10 MB sınırını aşıyor.'
+      });
+    }
+
+    const cleanBase64 = rawPdfBase64
+      .trim()
+      .replace(/^data:application\/pdf(?:;[^,]*)?;base64,/i, '');
+
+    if (!cleanBase64) {
+      return res.status(400).json({
+        success: false,
+        error: 'PDF içeriği boş.'
+      });
+    }
+
+    const pdfBuffer = Buffer.from(cleanBase64, 'base64');
+    if (pdfBuffer.length === 0 || pdfBuffer.length > MAX_ROSTER_PDF_BYTES) {
+      return res.status(400).json({
+        success: false,
+        error: 'PDF dosya boyutu geçersiz veya 10 MB sınırını aşıyor.'
+      });
+    }
+
+    // Metadata only (never used for filesystem access)
+    const safeFileName =
+      typeof req.body?.fileName === 'string'
+        ? req.body.fileName.replace(/[\r\n\0]/g, '').slice(0, 200)
+        : '';
+
+    const result = await parseDutyRosterPdfBuffer(pdfBuffer, safeFileName);
+    return res.json({
+      success: true,
+      roster: result.roster,
+      stats: result.stats
+    });
+  } catch (err: any) {
+    console.error('[Roster PDF Parse Error]', err?.message || err);
+    const knownMessage =
+      typeof err?.message === 'string' &&
+      err.message.length > 0 &&
+      err.message.length <= 400 &&
+      !/ENOENT|EACCES|stack|node_modules/i.test(err.message)
+        ? err.message
+        : 'PDF nöbet listesi analiz edilirken bir hata oluştu.';
+    return res.status(400).json({
+      success: false,
+      error: knownMessage
+    });
   }
 });
 

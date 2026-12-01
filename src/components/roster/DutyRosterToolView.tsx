@@ -23,7 +23,7 @@ import {
   saveRosterToServer,
   deleteRosterLocallyAndServer,
   downloadExcelTemplate,
-  parseExcelRoster,
+  parseRosterFile,
   getCurrentShiftStatus,
   fetchServerRosters,
   getAvailableMonthOptions,
@@ -516,7 +516,7 @@ export const DutyRosterToolView: React.FC<DutyRosterToolViewProps> = ({
     setNotification(null);
 
     try {
-      const updatedRoster = await parseExcelRoster(file);
+      const { roster: updatedRoster, skippedSpilloverDates } = await parseRosterFile(file);
       setRoster(updatedRoster);
       setActiveMonth(updatedRoster.monthKey);
       setMonthOptions(getAvailableMonthOptions());
@@ -534,21 +534,30 @@ export const DutyRosterToolView: React.FC<DutyRosterToolViewProps> = ({
       setSyncStatus(latestSync);
       onRosterUpdated?.();
 
+      const spilloverNote =
+        skippedSpilloverDates.length > 0
+          ? ` • Başka aya taşan ${skippedSpilloverDates.length} satır (${
+              skippedSpilloverDates.length === 1
+                ? skippedSpilloverDates[0]
+                : `${skippedSpilloverDates[0]}–${skippedSpilloverDates[skippedSpilloverDates.length - 1]}`
+            }) bu aya dahil edilmedi`
+          : '';
+
       if (latestSync.inSync) {
         setNotification({
           type: 'success',
-          message: `${updatedRoster.monthName} başarıyla işlendi ve sunucuya kaydedildi! (${keys.length} gün, Seyrantepe: ${seyCount}, Sarıyer: ${sarCount} nöbetçi — en fazla son ${MAX_RETAINED_MONTHS} ay saklanır)`
+          message: `${updatedRoster.monthName} başarıyla işlendi ve sunucuya kaydedildi! (${keys.length} gün, Seyrantepe: ${seyCount}, Sarıyer: ${sarCount} nöbetçi — en fazla son ${MAX_RETAINED_MONTHS} ay saklanır${spilloverNote})`
         });
       } else {
         setNotification({
           type: 'error',
-          message: `${updatedRoster.monthName} yerel olarak yüklendi (${keys.length} gün), ancak bulut/sunucu eşitlemesi yapılamadı. 'Sunucuya Eşitle' ile tekrar deneyin.`
+          message: `${updatedRoster.monthName} yerel olarak yüklendi (${keys.length} gün${spilloverNote}), ancak bulut/sunucu eşitlemesi yapılamadı. 'Sunucuya Eşitle' ile tekrar deneyin.`
         });
       }
     } catch (err: any) {
       setNotification({
         type: 'error',
-        message: err?.message || 'Excel dosyası işlenirken bir hata oluştu.'
+        message: err?.message || 'Nöbet listesi dosyası işlenirken bir hata oluştu.'
       });
     } finally {
       setUploadLoading(false);
@@ -653,7 +662,7 @@ export const DutyRosterToolView: React.FC<DutyRosterToolViewProps> = ({
           <input
             ref={fileInputRef}
             type="file"
-            accept=".xlsx, .xls, .csv"
+            accept=".xlsx, .xls, .csv, .pdf"
             onChange={handleFileUpload}
             className="hidden"
           />
@@ -662,7 +671,7 @@ export const DutyRosterToolView: React.FC<DutyRosterToolViewProps> = ({
             type="button"
             disabled={uploadLoading}
             onClick={handleRequestUpload}
-            title={isAdminUnlocked ? 'Nöbet listesi yükle' : 'Nöbet listesi yüklemek için şifre gereklidir'}
+            title={isAdminUnlocked ? 'Excel veya PDF nöbet listesi yükle' : 'Excel veya PDF nöbet listesi yüklemek için şifre gereklidir'}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer shadow-2xs ${
               isDark ? 'bg-teal-600 hover:bg-teal-500 text-white' : 'bg-teal-700 hover:bg-teal-800 text-white'
             }`}
@@ -1096,7 +1105,7 @@ export const DutyRosterToolView: React.FC<DutyRosterToolViewProps> = ({
         }
         actionDescription={
           pendingAdminAction === 'upload'
-            ? 'Yeni Excel nöbet çizelgesi yüklemek için lütfen klinik yönetici şifresini giriniz.'
+            ? 'Yeni Excel veya PDF nöbet çizelgesi yüklemek için lütfen klinik yönetici şifresini giriniz.'
             : pendingAdminAction === 'delete'
               ? 'Seçili ayın nöbet çizelgesini silmek için lütfen klinik yönetici şifresini giriniz.'
               : 'Hekim nöbet çizelgesinde değişiklik yapmak için lütfen klinik yönetici şifresini giriniz.'

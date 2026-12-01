@@ -176,12 +176,13 @@ export async function pushDutyRosterToFirestore(roster: MonthDutyRoster): Promis
   const path = `duty_rosters/${roster.monthKey}`;
   try {
     const docRef = doc(db, 'duty_rosters', roster.monthKey);
+    const cleanDays = JSON.parse(JSON.stringify(roster.days || {}));
     const payload = {
       id: roster.monthKey,
       monthKey: roster.monthKey,
       monthName: roster.monthName || roster.monthKey,
       lastUpdated: roster.lastUpdated || new Date().toISOString(),
-      days: roster.days || {},
+      days: cleanDays,
       pdfUrl: roster.pdfUrl || '',
       updatedAt: new Date().toISOString(),
       serverTimestamp: serverTimestamp()
