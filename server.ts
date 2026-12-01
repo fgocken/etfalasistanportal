@@ -639,7 +639,7 @@ app.post('/api/parse-schedule-pdf', async (req, res) => {
 });
 
 // Podcast RSS Proxy & Dual-Channel Config API
-const PODCAST_CACHE_TTL_MS = 2 * 60 * 1000;
+const PODCAST_CACHE_TTL_MS = 30 * 1000;
 const DEFAULT_PODCAST_RSS_URL = 'https://anchor.fm/s/11a3a92e0/podcast/rss';
 const DEFAULT_PODCAST_SPOTIFY_URL = 'https://podcasters.spotify.com/pod/show/furkan-gken7';
 const DEFAULT_COMEZ_RSS_URL = 'https://anchor.fm/s/11a44c3dc/podcast/rss';

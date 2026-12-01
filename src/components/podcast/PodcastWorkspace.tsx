@@ -30,9 +30,14 @@ interface PodcastWorkspaceProps {
 
 const PROGRESS_STORAGE_KEY = 'etfal_podcast_progress_v1';
 const ACTIVE_CHANNEL_STORAGE_KEY = 'etfal_podcast_active_channel_v1';
-const FEED_CACHE_STORAGE_PREFIX = 'etfal_podcast_feed_cache_v2_';
+const FEED_CACHE_STORAGE_PREFIX = 'etfal_podcast_feed_cache_v3_';
+const LEGACY_FEED_CACHE_PREFIX_V2 = 'etfal_podcast_feed_cache_v2_';
 const LEGACY_FEED_CACHE_KEY = 'etfal_podcast_feed_cache_v1';
-const FEED_CACHE_TTL_MS = 60 * 1000;
+const TAB_RETURN_REVALIDATE_MS = 60 * 1000;
+
+// Remember whether Express /api/podcast/feed proxy exists in this deployment
+// (on static Vercel hosting it returns 404/HTML, so skip extra round-trips after first check)
+let backendProxyAvailable: boolean | null = null;
 
 function getChannelDef(channelId: PodcastChannelId): PodcastChannelDefinition {
   return PODCAST_CHANNELS.find((c) => c.id === channelId) || PODCAST_CHANNELS[0];
@@ -127,15 +132,6 @@ function readLocalFeedCache(channelId: PodcastChannelId): CachedFeedSnapshot | n
         return parsed as CachedFeedSnapshot;
       }
     }
-    if (channelId === 'ileri') {
-      const legacyRaw = localStorage.getItem(LEGACY_FEED_CACHE_KEY);
-      if (legacyRaw) {
-        const parsed = JSON.parse(legacyRaw);
-        if (parsed && parsed.show && Array.isArray(parsed.episodes)) {
-          return { ...(parsed as CachedFeedSnapshot), channelId: 'ileri' };
-        }
-      }
-    }
   } catch {
     // ignore storage read error
   }
@@ -145,9 +141,105 @@ function readLocalFeedCache(channelId: PodcastChannelId): CachedFeedSnapshot | n
 function writeLocalFeedCache(channelId: PodcastChannelId, snapshot: CachedFeedSnapshot): void {
   try {
     localStorage.setItem(`${FEED_CACHE_STORAGE_PREFIX}${channelId}`, JSON.stringify(snapshot));
+    localStorage.removeItem(`${LEGACY_FEED_CACHE_PREFIX_V2}${channelId}`);
+    localStorage.removeItem(LEGACY_FEED_CACHE_KEY);
   } catch {
     // ignore storage write error
   }
+}
+
+async function fetchLiveChannelFeed(channelId: PodcastChannelId): Promise<PodcastFeedResponse> {
+  const effectiveConfig = getEffectiveChannelConfig(channelId);
+  const cacheBust = Date.now();
+
+  // 1. Try Express backend proxy (/api/podcast/feed) if available in this deployment
+  if (backendProxyAvailable !== false) {
+    try {
+      const apiUrl = `/api/podcast/feed?channel=${channelId}&refresh=1&_t=${cacheBust}`;
+      const res = await fetch(apiUrl, { cache: 'no-store' });
+      const contentType = res.headers.get('content-type') || '';
+      if (res.ok && contentType.includes('application/json')) {
+        backendProxyAvailable = true;
+        const data: PodcastFeedResponse = await res.json();
+        if (data.success) {
+          if (data.configured && data.show && data.config) {
+            writeLocalFeedCache(channelId, {
+              channelId,
+              config: data.config,
+              show: data.show,
+              episodes: data.episodes,
+              cachedAt: data.cachedAt || new Date().toISOString(),
+              cachedAtMs: Date.now()
+            });
+            return data;
+          }
+          if (!data.configured && !effectiveConfig.rssUrl) {
+            return data;
+          }
+        }
+      } else if (res.status === 404 || !contentType.includes('application/json')) {
+        backendProxyAvailable = false;
+      }
+    } catch {
+      // Fall through cleanly to direct browser RSS fetch on static deployments
+    }
+  }
+
+  if (!effectiveConfig.rssUrl) {
+    return {
+      success: true,
+      configured: false,
+      channelId,
+      config: effectiveConfig,
+      show: null,
+      episodes: [],
+      cachedAt: null,
+      fromCache: false
+    };
+  }
+
+  // 2. Direct browser RSS fetch with unique timestamp cache-busting param
+  const sep = effectiveConfig.rssUrl.includes('?') ? '&' : '?';
+  const rssUrl = `${effectiveConfig.rssUrl}${sep}_t=${cacheBust}`;
+  const rssRes = await fetch(rssUrl, { cache: 'no-store' });
+  if (!rssRes.ok) {
+    throw new Error(`RSS yanıt kodu: ${rssRes.status}`);
+  }
+  const xmlText = await rssRes.text();
+  if (!/<(rss|channel|feed)\b/i.test(xmlText)) {
+    throw new Error('Geçerli RSS/XML içeriği alınamadı.');
+  }
+
+  const { show: parsedShow, episodes: parsedEpisodes } = parsePodcastRssXml(
+    xmlText,
+    effectiveConfig.spotifyShowUrl
+  );
+  const nowIso = new Date().toISOString();
+  const resolvedConfig: PodcastConfig = {
+    rssUrl: effectiveConfig.rssUrl,
+    spotifyShowUrl: parsedShow.link || effectiveConfig.spotifyShowUrl,
+    updatedAt: nowIso
+  };
+
+  writeLocalFeedCache(channelId, {
+    channelId,
+    config: resolvedConfig,
+    show: parsedShow,
+    episodes: parsedEpisodes,
+    cachedAt: nowIso,
+    cachedAtMs: Date.now()
+  });
+
+  return {
+    success: true,
+    configured: true,
+    channelId,
+    config: resolvedConfig,
+    show: parsedShow,
+    episodes: parsedEpisodes,
+    cachedAt: nowIso,
+    fromCache: false
+  };
 }
 
 function getSafeAudioDuration(audio: HTMLAudioElement | null, fallbackSec = 0): number {
@@ -193,6 +285,7 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
   const pendingSeekRef = useRef<number | null>(null);
   const autoPlayPendingRef = useRef<boolean>(false);
   const lastSavedTickRef = useRef<number>(0);
+  const lastNetworkSyncMsRef = useRef<number>(0);
   const activeChannelRef = useRef<PodcastChannelId>(activeChannelId);
   const localStateRef = useRef<PodcastLocalState>(localState);
 
@@ -249,9 +342,8 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
       const effectiveConfig = getEffectiveChannelConfig(channelId);
       const cached = readLocalFeedCache(channelId);
 
-      if (forceRefresh) {
-        setRefreshing(true);
-      } else if (cached && effectiveConfig.rssUrl) {
+      // Show cached episodes immediately (stale-while-revalidate) while ALWAYS fetching fresh RSS live
+      if (!forceRefresh && cached && effectiveConfig.rssUrl) {
         applyFeedData(channelId, {
           success: true,
           configured: true,
@@ -263,6 +355,9 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
           fromCache: true
         });
         setLoading(false);
+        setRefreshing(true);
+      } else if (forceRefresh) {
+        setRefreshing(true);
       } else {
         setLoading(true);
         setShow(null);
@@ -271,112 +366,10 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
       }
       setErrorMsg(null);
 
-      if (
-        !forceRefresh &&
-        effectiveConfig.rssUrl &&
-        cached &&
-        Date.now() - cached.cachedAtMs < FEED_CACHE_TTL_MS
-      ) {
-        return;
-      }
-
-      // 1. Try Express backend proxy (/api/podcast/feed?channel=...) first when available
       try {
-        const apiUrl = `/api/podcast/feed?channel=${channelId}${
-          forceRefresh ? `&refresh=1&_t=${Date.now()}` : `&_t=${Math.floor(Date.now() / 60000)}`
-        }`;
-        const res = await fetch(apiUrl, { cache: 'no-store' });
-        const contentType = res.headers.get('content-type') || '';
-        if (res.ok && contentType.includes('application/json')) {
-          const data: PodcastFeedResponse = await res.json();
-          if (data.success) {
-            if (data.configured && data.show && data.config) {
-              writeLocalFeedCache(channelId, {
-                channelId,
-                config: data.config,
-                show: data.show,
-                episodes: data.episodes,
-                cachedAt: data.cachedAt || new Date().toISOString(),
-                cachedAtMs: Date.now()
-              });
-              applyFeedData(channelId, data);
-              setLoading(false);
-              setRefreshing(false);
-              return;
-            }
-            if (!data.configured && !effectiveConfig.rssUrl) {
-              applyFeedData(channelId, data);
-              setLoading(false);
-              setRefreshing(false);
-              return;
-            }
-          }
-        }
-      } catch {
-        // Fall through cleanly to direct browser RSS fetch on static deployments
-      }
-
-      if (!effectiveConfig.rssUrl) {
-        applyFeedData(channelId, {
-          success: true,
-          configured: false,
-          channelId,
-          config: effectiveConfig,
-          show: null,
-          episodes: [],
-          cachedAt: null,
-          fromCache: false
-        });
-        setLoading(false);
-        setRefreshing(false);
-        return;
-      }
-
-      // 2. Direct browser RSS fetch with cache-busting param
-      try {
-        const sep = effectiveConfig.rssUrl.includes('?') ? '&' : '?';
-        const rssUrl = `${effectiveConfig.rssUrl}${sep}_t=${
-          forceRefresh ? Date.now() : Math.floor(Date.now() / 60000)
-        }`;
-        const rssRes = await fetch(rssUrl, { cache: 'no-store' });
-        if (!rssRes.ok) {
-          throw new Error(`RSS yanıt kodu: ${rssRes.status}`);
-        }
-        const xmlText = await rssRes.text();
-        if (!/<(rss|channel|feed)\b/i.test(xmlText)) {
-          throw new Error('Geçerli RSS/XML içeriği alınamadı.');
-        }
-
-        const { show: parsedShow, episodes: parsedEpisodes } = parsePodcastRssXml(
-          xmlText,
-          effectiveConfig.spotifyShowUrl
-        );
-        const nowIso = new Date().toISOString();
-        const resolvedConfig: PodcastConfig = {
-          rssUrl: effectiveConfig.rssUrl,
-          spotifyShowUrl: parsedShow.link || effectiveConfig.spotifyShowUrl,
-          updatedAt: nowIso
-        };
-
-        writeLocalFeedCache(channelId, {
-          channelId,
-          config: resolvedConfig,
-          show: parsedShow,
-          episodes: parsedEpisodes,
-          cachedAt: nowIso,
-          cachedAtMs: Date.now()
-        });
-
-        applyFeedData(channelId, {
-          success: true,
-          configured: true,
-          channelId,
-          config: resolvedConfig,
-          show: parsedShow,
-          episodes: parsedEpisodes,
-          cachedAt: nowIso,
-          fromCache: false
-        });
+        const freshData = await fetchLiveChannelFeed(channelId);
+        lastNetworkSyncMsRef.current = Date.now();
+        applyFeedData(channelId, freshData);
       } catch (err: any) {
         if (cached && activeChannelRef.current === channelId) {
           applyFeedData(channelId, {
@@ -404,9 +397,44 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
     [applyFeedData]
   );
 
+  // Fetch live feed on every mount and channel switch
   useEffect(() => {
-    fetchFeed(activeChannelId, false);
+    void fetchFeed(activeChannelId, false);
   }, [activeChannelId, fetchFeed]);
+
+  // Silently refresh inactive channel(s) in the background on mount so both channel cards show live episode counts
+  useEffect(() => {
+    let cancelled = false;
+    const otherChannels = PODCAST_CHANNELS.filter((ch) => ch.id !== activeChannelRef.current);
+    otherChannels.forEach((ch) => {
+      fetchLiveChannelFeed(ch.id)
+        .then((data) => {
+          if (!cancelled && data.configured) {
+            setChannelCounts((prev) => ({ ...prev, [ch.id]: data.episodes.length }));
+          }
+        })
+        .catch(() => {
+          // ignore silent background prefetch failure
+        });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Revalidate live feed when user returns to this browser tab after > 60s
+  useEffect(() => {
+    const handleTabVisible = () => {
+      if (
+        document.visibilityState === 'visible' &&
+        Date.now() - lastNetworkSyncMsRef.current > TAB_RETURN_REVALIDATE_MS
+      ) {
+        void fetchFeed(activeChannelRef.current, false);
+      }
+    };
+    document.addEventListener('visibilitychange', handleTabVisible);
+    return () => document.removeEventListener('visibilitychange', handleTabVisible);
+  }, [fetchFeed]);
 
   const activeEpisode = useMemo(
     () => episodes.find((ep) => ep.guid === activeGuid) || null,
