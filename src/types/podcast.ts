@@ -99,10 +99,16 @@ export interface PodcastEpisodeProgress {
   personalNote?: string;
 }
 
+export type PodcastSortOrder = 'newest' | 'oldest';
+
 export interface PodcastLocalState {
   lastPlayedGuid: string | null;
   lastPlayedByChannel?: Partial<Record<PodcastChannelId, string | null>>;
   playbackRate: number;
+  volume?: number;
+  isMuted?: boolean;
+  autoPlayNext?: boolean;
+  sortOrder?: PodcastSortOrder;
   episodes: Record<string, PodcastEpisodeProgress>;
 }
 
@@ -120,7 +126,12 @@ const CATEGORY_RULES: Array<{ category: PodcastCategory; pattern: RegExp }> = [
   {
     category: 'Rejyonal & Blok',
     pattern:
-      /(?:^|[^\p{L}])(rejyonal|spinal|epidural|pleksus|intralipid|periferik sinir|sinir bloğu|sinir blokajı|fasya bloğu|tap blok|esp blok|peng blok|blokaj|last)(?=$|[^\p{L}])/iu
+      /(?:^|[^\p{L}])(rejyonal|spinal|epidural|pleksus|intralipid|periferik sinir|sinir bloğu|sinir blokajı|fasya bloğu|tap blok|esp blok|peng blok|blokaj|lokal anestezik sistemik toksisite)(?=$|[^\p{L}])/iu
+  },
+  {
+    category: 'Rejyonal & Blok',
+    // Case-sensitive acronym match so English lowercase "last" never false-triggers Rejyonal & Blok
+    pattern: /(?:^|[^\p{L}])LAST(?=$|[^\p{L}])/u
   },
   {
     category: 'Farmakoloji',
@@ -138,6 +149,10 @@ const CATEGORY_RULES: Array<{ category: PodcastCategory; pattern: RegExp }> = [
       /(?:^|[^\p{L}])(vaka sunumu|olgu sunumu|malign hipertermi|anafilaksi|amniyotik sıvı embolisi|pnömotoraks)(?=$|[^\p{L}])/iu
   }
 ];
+
+export function toTrLower(value: string): string {
+  return String(value || '').toLocaleLowerCase('tr-TR');
+}
 
 export function inferPodcastCategory(title: string, description: string): PodcastCategory {
   for (const rule of CATEGORY_RULES) {
@@ -163,6 +178,44 @@ export function formatDurationClock(totalSec: number): string {
     return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   }
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+export function parseDurationClockToSec(stamp: string): number | null {
+  const cleaned = stamp.trim().replace(/^\[|\]$/g, '');
+  const parts = cleaned.split(':').map((p) => Number(p));
+  if (parts.some((n) => !Number.isInteger(n) || n < 0)) return null;
+  if (parts.length === 2) {
+    const [m, s] = parts;
+    if (s >= 60) return null;
+    return m * 60 + s;
+  }
+  if (parts.length === 3) {
+    const [h, m, s] = parts;
+    if (m >= 60 || s >= 60) return null;
+    return h * 3600 + m * 60 + s;
+  }
+  return null;
+}
+
+export interface ParsedNoteTimestamp {
+  label: string;
+  seconds: number;
+}
+
+export function extractTimestampsFromNote(noteText: string): ParsedNoteTimestamp[] {
+  if (!noteText) return [];
+  const matches = noteText.match(/\[(\d{1,2}:\d{2}(?::\d{2})?)\]/g) || [];
+  const seen = new Set<number>();
+  const results: ParsedNoteTimestamp[] = [];
+  for (const raw of matches) {
+    const label = raw.slice(1, -1);
+    const seconds = parseDurationClockToSec(label);
+    if (seconds !== null && !seen.has(seconds)) {
+      seen.add(seconds);
+      results.push({ label, seconds });
+    }
+  }
+  return results.sort((a, b) => a.seconds - b.seconds);
 }
 
 export function formatDurationShortTr(totalSec: number): string {

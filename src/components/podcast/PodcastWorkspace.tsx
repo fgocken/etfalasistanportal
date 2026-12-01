@@ -1,33 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
-  BookmarkCheck,
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp,
-  Clock,
-  ExternalLink,
-  FileText,
   GraduationCap,
   Headphones,
   Layers,
-  Link2,
-  NotebookPen,
-  Pause,
-  Play,
-  RefreshCw,
-  RotateCcw,
-  RotateCw,
-  Search,
-  Volume2,
-  VolumeX
+  RefreshCw
 } from 'lucide-react';
 import {
-  extractGoogleDocEmbedsFromEpisode,
-  extractSpotifyEmbedUrl,
-  formatDurationClock,
-  formatDurationShortTr,
-  formatPubDateTr,
   PODCAST_CHANNELS,
   PodcastChannelDefinition,
   PodcastChannelId,
@@ -35,10 +14,15 @@ import {
   PodcastEpisode,
   PodcastFeedResponse,
   PodcastLocalState,
-  PodcastShowMeta
+  PodcastShowMeta,
+  PodcastSortOrder,
+  toTrLower
 } from '../../types/podcast';
 import { parsePodcastRssXml } from '../../utils/podcastRssParser';
 import { ShareLinkButton } from '../common/ShareLinkButton';
+import { PodcastPlayerCard } from './PodcastPlayerCard';
+import { PodcastDetailTab, PodcastNotesPanel } from './PodcastNotesPanel';
+import { PodcastEpisodeList, PodcastStatusFilter } from './PodcastEpisodeList';
 
 interface PodcastWorkspaceProps {
   isDark: boolean;
@@ -49,10 +33,6 @@ const ACTIVE_CHANNEL_STORAGE_KEY = 'etfal_podcast_active_channel_v1';
 const FEED_CACHE_STORAGE_PREFIX = 'etfal_podcast_feed_cache_v2_';
 const LEGACY_FEED_CACHE_KEY = 'etfal_podcast_feed_cache_v1';
 const FEED_CACHE_TTL_MS = 60 * 1000;
-const PLAYBACK_RATES = [1, 1.25, 1.5, 1.75, 2] as const;
-
-type StatusFilter = 'all' | 'in_progress' | 'completed';
-type DetailTab = 'notes' | 'personal';
 
 function getChannelDef(channelId: PodcastChannelId): PodcastChannelDefinition {
   return PODCAST_CHANNELS.find((c) => c.id === channelId) || PODCAST_CHANNELS[0];
@@ -75,7 +55,6 @@ function getInitialChannelId(): PodcastChannelId {
   } catch {
     // ignore storage read error
   }
-  // Prefer the first channel that already has a live RSS feed configured
   const firstConfigured = PODCAST_CHANNELS.find((ch) => Boolean(getEffectiveChannelConfig(ch.id).rssUrl));
   return firstConfigured ? firstConfigured.id : 'comez';
 }
@@ -96,6 +75,13 @@ function readLocalState(): PodcastLocalState {
             typeof parsed.playbackRate === 'number' && parsed.playbackRate >= 0.5 && parsed.playbackRate <= 3
               ? parsed.playbackRate
               : 1,
+          volume:
+            typeof parsed.volume === 'number' && parsed.volume >= 0 && parsed.volume <= 1
+              ? parsed.volume
+              : 1,
+          isMuted: typeof parsed.isMuted === 'boolean' ? parsed.isMuted : false,
+          autoPlayNext: typeof parsed.autoPlayNext === 'boolean' ? parsed.autoPlayNext : true,
+          sortOrder: parsed.sortOrder === 'oldest' ? 'oldest' : 'newest',
           episodes: parsed.episodes && typeof parsed.episodes === 'object' ? parsed.episodes : {}
         };
       }
@@ -103,7 +89,16 @@ function readLocalState(): PodcastLocalState {
   } catch {
     // ignore storage read error
   }
-  return { lastPlayedGuid: null, lastPlayedByChannel: {}, playbackRate: 1, episodes: {} };
+  return {
+    lastPlayedGuid: null,
+    lastPlayedByChannel: {},
+    playbackRate: 1,
+    volume: 1,
+    isMuted: false,
+    autoPlayNext: true,
+    sortOrder: 'newest',
+    episodes: {}
+  };
 }
 
 function writeLocalState(state: PodcastLocalState): void {
@@ -155,6 +150,13 @@ function writeLocalFeedCache(channelId: PodcastChannelId, snapshot: CachedFeedSn
   }
 }
 
+function getSafeAudioDuration(audio: HTMLAudioElement | null, fallbackSec = 0): number {
+  if (audio && Number.isFinite(audio.duration) && audio.duration > 0) {
+    return audio.duration;
+  }
+  return Number.isFinite(fallbackSec) && fallbackSec > 0 ? fallbackSec : 0;
+}
+
 export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) => {
   const [activeChannelId, setActiveChannelId] = useState<PodcastChannelId>(() => getInitialChannelId());
   const [loading, setLoading] = useState<boolean>(true);
@@ -178,30 +180,37 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
   // Library filter state
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<string>('Tümü');
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [statusFilter, setStatusFilter] = useState<PodcastStatusFilter>('all');
 
   // Player & local progress state
   const [localState, setLocalState] = useState<PodcastLocalState>(() => readLocalState());
   const [activeGuid, setActiveGuid] = useState<string | null>(null);
-  const [detailTab, setDetailTab] = useState<DetailTab>('notes');
+  const [detailTab, setDetailTab] = useState<PodcastDetailTab>('notes');
   const [showSpotifyEmbed, setShowSpotifyEmbed] = useState<boolean>(false);
-  const [collapsedDocs, setCollapsedDocs] = useState<Record<string, boolean>>({});
 
   // Audio playback state
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const pendingSeekRef = useRef<number | null>(null);
+  const autoPlayPendingRef = useRef<boolean>(false);
   const lastSavedTickRef = useRef<number>(0);
   const activeChannelRef = useRef<PodcastChannelId>(activeChannelId);
+  const localStateRef = useRef<PodcastLocalState>(localState);
+
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [isBuffering, setIsBuffering] = useState<boolean>(false);
   const [currentTime, setCurrentTime] = useState<number>(0);
   const [audioDuration, setAudioDuration] = useState<number>(0);
   const [audioError, setAudioError] = useState<string | null>(null);
-  const [isMuted, setIsMuted] = useState<boolean>(false);
-  const [volume, setVolume] = useState<number>(1);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
 
   activeChannelRef.current = activeChannelId;
+  localStateRef.current = localState;
+
   const activeChannelDef = getChannelDef(activeChannelId);
+  const volume = localState.volume ?? 1;
+  const isMuted = localState.isMuted ?? false;
+  const autoPlayNext = localState.autoPlayNext ?? true;
+  const sortOrder: PodcastSortOrder = localState.sortOrder ?? 'newest';
 
   const applyFeedData = useCallback((channelId: PodcastChannelId, data: PodcastFeedResponse) => {
     if (activeChannelRef.current !== channelId) return;
@@ -262,12 +271,10 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
       }
       setErrorMsg(null);
 
-      // Skip network fetch only if local cache is very fresh (< 60s) and user didn't request refresh
       if (
         !forceRefresh &&
         effectiveConfig.rssUrl &&
         cached &&
-        cached.config?.rssUrl === effectiveConfig.rssUrl &&
         Date.now() - cached.cachedAtMs < FEED_CACHE_TTL_MS
       ) {
         return;
@@ -297,7 +304,6 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
               setRefreshing(false);
               return;
             }
-            // If backend says unconfigured, check if browser has a custom override URL
             if (!data.configured && !effectiveConfig.rssUrl) {
               applyFeedData(channelId, data);
               setLoading(false);
@@ -307,10 +313,9 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
           }
         }
       } catch {
-        // Fall through cleanly to direct browser RSS fetch on static/Vercel deployments
+        // Fall through cleanly to direct browser RSS fetch on static deployments
       }
 
-      // 2. If no RSS URL is configured for this channel yet, show clean preparing state
       if (!effectiveConfig.rssUrl) {
         applyFeedData(channelId, {
           success: true,
@@ -327,7 +332,7 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
         return;
       }
 
-      // 3. Direct browser RSS fetch with cache-busting param to bypass Anchor/Fastly stale edge caches
+      // 2. Direct browser RSS fetch with cache-busting param
       try {
         const sep = effectiveConfig.rssUrl.includes('?') ? '&' : '?';
         const rssUrl = `${effectiveConfig.rssUrl}${sep}_t=${
@@ -407,8 +412,18 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
     () => episodes.find((ep) => ep.guid === activeGuid) || null,
     [episodes, activeGuid]
   );
+  const activeEpisodeRef = useRef<PodcastEpisode | null>(activeEpisode);
+  activeEpisodeRef.current = activeEpisode;
 
   const activeProgress = activeEpisode ? localState.episodes[activeEpisode.guid] : undefined;
+
+  const updateLocalPreferences = useCallback((patch: Partial<PodcastLocalState>) => {
+    setLocalState((prev) => {
+      const next: PodcastLocalState = { ...prev, ...patch };
+      writeLocalState(next);
+      return next;
+    });
+  }, []);
 
   const updateEpisodeProgress = useCallback(
     (
@@ -447,6 +462,114 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
     []
   );
 
+  // Flush exact playback position synchronously to localStorage on unmount / tab hide / page close
+  const flushCurrentPosition = useCallback(() => {
+    const ep = activeEpisodeRef.current;
+    const audio = audioRef.current;
+    if (!ep || !audio) return;
+    const pos = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+    const dur = getSafeAudioDuration(audio, ep.durationSec);
+    if (pos <= 0 && !localStateRef.current.episodes[ep.guid]) return;
+
+    const latest = readLocalState();
+    const existing = latest.episodes[ep.guid] || {
+      positionSec: 0,
+      durationSec: dur,
+      completed: false,
+      updatedAt: new Date().toISOString()
+    };
+    const autoCompleted = dur > 15 && pos / dur >= 0.95;
+    const nextState: PodcastLocalState = {
+      ...latest,
+      lastPlayedGuid: ep.guid,
+      lastPlayedByChannel: {
+        ...(latest.lastPlayedByChannel || {}),
+        [activeChannelRef.current]: ep.guid
+      },
+      episodes: {
+        ...latest.episodes,
+        [ep.guid]: {
+          ...existing,
+          positionSec: pos,
+          durationSec: dur || existing.durationSec,
+          completed: existing.completed || autoCompleted,
+          updatedAt: new Date().toISOString()
+        }
+      }
+    };
+    writeLocalState(nextState);
+  }, []);
+
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        flushCurrentPosition();
+      }
+    };
+    window.addEventListener('pagehide', flushCurrentPosition);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.removeEventListener('pagehide', flushCurrentPosition);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      flushCurrentPosition();
+    };
+  }, [flushCurrentPosition]);
+
+  // Sorted and filtered episode lists
+  const sortedEpisodes = useMemo(() => {
+    if (sortOrder === 'newest') return episodes;
+    // Oldest-first (episode order): prefer explicit episodeNumber asc, else pubDate asc, else reversed feed order
+    return [...episodes].reverse().sort((a, b) => {
+      if (a.episodeNumber !== null && b.episodeNumber !== null && a.episodeNumber !== b.episodeNumber) {
+        return a.episodeNumber - b.episodeNumber;
+      }
+      if (a.pubDateIso && b.pubDateIso && a.pubDateIso !== b.pubDateIso) {
+        return a.pubDateIso.localeCompare(b.pubDateIso);
+      }
+      return 0;
+    });
+  }, [episodes, sortOrder]);
+
+  const availableCategories = useMemo(() => {
+    const cats = Array.from(new Set(episodes.map((e) => e.category)));
+    return ['Tümü', ...cats];
+  }, [episodes]);
+
+  const filteredEpisodes = useMemo(() => {
+    const q = toTrLower(searchQuery.trim());
+    return sortedEpisodes.filter((ep) => {
+      if (selectedCategory !== 'Tümü' && ep.category !== selectedCategory) return false;
+      const prog = localState.episodes[ep.guid];
+      if (statusFilter === 'completed' && !prog?.completed) return false;
+      if (statusFilter === 'in_progress' && (!prog || prog.completed || prog.positionSec < 3)) return false;
+      if (!q) return true;
+      return (
+        toTrLower(ep.title).includes(q) ||
+        toTrLower(ep.descriptionText).includes(q) ||
+        toTrLower(ep.category).includes(q)
+      );
+    });
+  }, [sortedEpisodes, searchQuery, selectedCategory, statusFilter, localState.episodes]);
+
+  // Navigation queue follows the visible filtered list when active episode is inside it, else full sorted channel list
+  const playbackQueue = useMemo(() => {
+    if (activeEpisode && filteredEpisodes.some((ep) => ep.guid === activeEpisode.guid)) {
+      return filteredEpisodes;
+    }
+    return sortedEpisodes;
+  }, [activeEpisode, filteredEpisodes, sortedEpisodes]);
+
+  const currentQueueIndex = useMemo(() => {
+    if (!activeEpisode) return -1;
+    return playbackQueue.findIndex((ep) => ep.guid === activeEpisode.guid);
+  }, [playbackQueue, activeEpisode]);
+
+  const prevEpisode = currentQueueIndex > 0 ? playbackQueue[currentQueueIndex - 1] : null;
+  const nextEpisode =
+    currentQueueIndex >= 0 && currentQueueIndex < playbackQueue.length - 1
+      ? playbackQueue[currentQueueIndex + 1]
+      : null;
+
   const handleSelectChannel = (nextChannelId: PodcastChannelId) => {
     if (nextChannelId === activeChannelId) return;
 
@@ -455,8 +578,8 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
         updateEpisodeProgress(
           activeEpisode.guid,
           {
-            positionSec: audioRef.current.currentTime,
-            durationSec: audioRef.current.duration || activeEpisode.durationSec
+            positionSec: Number.isFinite(audioRef.current.currentTime) ? audioRef.current.currentTime : 0,
+            durationSec: getSafeAudioDuration(audioRef.current, activeEpisode.durationSec)
           },
           true,
           activeChannelId
@@ -465,7 +588,9 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
       audioRef.current.pause();
     }
 
+    autoPlayPendingRef.current = false;
     setIsPlaying(false);
+    setIsBuffering(false);
     setAudioError(null);
     setShowSpotifyEmbed(false);
     setSearchQuery('');
@@ -482,145 +607,196 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
     setActiveChannelId(nextChannelId);
   };
 
+  const selectEpisode = useCallback(
+    (ep: PodcastEpisode, autoPlay = false) => {
+      const currentEp = activeEpisodeRef.current;
+      if (currentEp && currentEp.guid !== ep.guid && audioRef.current) {
+        updateEpisodeProgress(currentEp.guid, {
+          positionSec: Number.isFinite(audioRef.current.currentTime) ? audioRef.current.currentTime : 0,
+          durationSec: getSafeAudioDuration(audioRef.current, currentEp.durationSec)
+        });
+      }
+
+      const saved = localStateRef.current.episodes[ep.guid];
+      const savedPos = saved?.positionSec || 0;
+      const savedDone = saved?.completed || false;
+      const resumeFrom = !savedDone && savedPos > 2 ? savedPos : 0;
+
+      pendingSeekRef.current = resumeFrom;
+      autoPlayPendingRef.current = autoPlay;
+      setActiveGuid(ep.guid);
+      setCurrentTime(resumeFrom);
+      setAudioDuration(ep.durationSec || 0);
+      setAudioError(null);
+      setShowSpotifyEmbed(false);
+      setIsBuffering(autoPlay);
+      if (!autoPlay) {
+        setIsPlaying(false);
+      }
+
+      setLocalState((prev) => {
+        const next: PodcastLocalState = {
+          ...prev,
+          lastPlayedGuid: ep.guid,
+          lastPlayedByChannel: {
+            ...(prev.lastPlayedByChannel || {}),
+            [activeChannelRef.current]: ep.guid
+          }
+        };
+        writeLocalState(next);
+        return next;
+      });
+    },
+    [updateEpisodeProgress]
+  );
+
+  // Sync audio element settings & load new source cleanly whenever activeEpisode changes
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio || !activeEpisode) return;
+
+    audio.playbackRate = localStateRef.current.playbackRate;
+    audio.volume = localStateRef.current.volume ?? 1;
+    audio.muted = localStateRef.current.isMuted ?? false;
+
+    const saved = localStateRef.current.episodes[activeEpisode.guid];
+    const startSec = saved && !saved.completed && saved.positionSec > 2 ? saved.positionSec : 0;
+    if (pendingSeekRef.current === null) {
+      pendingSeekRef.current = startSec;
+    }
+    setCurrentTime(pendingSeekRef.current);
+    setAudioDuration(activeEpisode.durationSec || 0);
+    setAudioError(null);
+
+    // Ensure browser initiates fresh load for the new src; autoplay triggers reliably on onCanPlay
+    audio.load();
+  }, [activeEpisode?.guid]);
+
+  const attemptSafePlay = useCallback(async (audio: HTMLAudioElement) => {
+    try {
+      audio.playbackRate = localStateRef.current.playbackRate;
+      audio.volume = localStateRef.current.volume ?? 1;
+      audio.muted = localStateRef.current.isMuted ?? false;
+      await audio.play();
+      setIsPlaying(true);
+      setIsBuffering(false);
+      setAudioError(null);
+    } catch (err: any) {
+      // Ignore AbortError caused by rapid next/prev track switches
+      if (err?.name === 'AbortError') return;
+      setIsPlaying(false);
+      setIsBuffering(false);
+      setAudioError(
+        'Ses tarayıcıda başlatılamadı. Tekrar deneyin veya "Spotify’da Aç" bağlantısını kullanın.'
+      );
+    }
+  }, []);
+
+  const togglePlayPause = useCallback(async () => {
+    const audio = audioRef.current;
+    const ep = activeEpisodeRef.current;
+    if (!audio || !ep) return;
+    setAudioError(null);
+
+    if (audio.paused) {
+      autoPlayPendingRef.current = false;
+      setIsBuffering(audio.readyState < 3);
+      await attemptSafePlay(audio);
+    } else {
+      autoPlayPendingRef.current = false;
+      audio.pause();
+      setIsPlaying(false);
+      setIsBuffering(false);
+      updateEpisodeProgress(ep.guid, {
+        positionSec: Number.isFinite(audio.currentTime) ? audio.currentTime : 0,
+        durationSec: getSafeAudioDuration(audio, ep.durationSec)
+      });
+    }
+  }, [attemptSafePlay, updateEpisodeProgress]);
+
+  const seekToSeconds = useCallback(
+    (targetSec: number) => {
+      const audio = audioRef.current;
+      const ep = activeEpisodeRef.current;
+      if (!ep) return;
+      const total = getSafeAudioDuration(audio, ep.durationSec);
+      const clamped = Math.max(0, total > 0 ? Math.min(total, targetSec) : targetSec);
+      setCurrentTime(clamped);
+      if (audio) {
+        if (audio.readyState >= 1) {
+          audio.currentTime = clamped;
+        } else {
+          pendingSeekRef.current = clamped;
+        }
+      }
+      updateEpisodeProgress(ep.guid, {
+        positionSec: clamped,
+        durationSec: total
+      });
+    },
+    [updateEpisodeProgress]
+  );
+
+  const skipBySeconds = useCallback(
+    (delta: number) => {
+      const audio = audioRef.current;
+      const ep = activeEpisodeRef.current;
+      if (!audio || !ep) return;
+      const base = Number.isFinite(audio.currentTime) ? audio.currentTime : currentTime;
+      seekToSeconds(base + delta);
+    },
+    [currentTime, seekToSeconds]
+  );
+
+  const handleSelectPrevious = useCallback(() => {
+    if (!prevEpisode) return;
+    selectEpisode(prevEpisode, isPlaying);
+  }, [prevEpisode, selectEpisode, isPlaying]);
+
+  const handleSelectNext = useCallback(() => {
+    if (!nextEpisode) return;
+    selectEpisode(nextEpisode, isPlaying);
+  }, [nextEpisode, selectEpisode, isPlaying]);
+
   const handlePlaybackRateChange = (rate: number) => {
     if (audioRef.current) {
       audioRef.current.playbackRate = rate;
     }
-    setLocalState((prev) => {
-      const next = { ...prev, playbackRate: rate };
-      writeLocalState(next);
-      return next;
-    });
+    updateLocalPreferences({ playbackRate: rate });
   };
 
-  const selectEpisode = (ep: PodcastEpisode, autoPlay = false) => {
-    if (activeEpisode && audioRef.current) {
-      updateEpisodeProgress(activeEpisode.guid, {
-        positionSec: audioRef.current.currentTime,
-        durationSec: audioRef.current.duration || activeEpisode.durationSec
-      });
-    }
-
-    const savedPos = localState.episodes[ep.guid]?.positionSec || 0;
-    const savedDone = localState.episodes[ep.guid]?.completed || false;
-    const resumeFrom = !savedDone && savedPos > 2 ? savedPos : 0;
-
-    pendingSeekRef.current = resumeFrom;
-    setActiveGuid(ep.guid);
-    setCurrentTime(resumeFrom);
-    setAudioDuration(ep.durationSec || 0);
-    setAudioError(null);
-    setShowSpotifyEmbed(false);
-
-    setLocalState((prev) => {
-      const next: PodcastLocalState = {
-        ...prev,
-        lastPlayedGuid: ep.guid,
-        lastPlayedByChannel: {
-          ...(prev.lastPlayedByChannel || {}),
-          [activeChannelId]: ep.guid
-        }
-      };
-      writeLocalState(next);
-      return next;
-    });
-
-    if (autoPlay) {
-      setTimeout(() => {
-        audioRef.current?.play().catch(() => {
-          setIsPlaying(false);
-        });
-      }, 60);
-    } else {
-      setIsPlaying(false);
-    }
-  };
-
-  // Sync audio element playback rate & initial resume position when activeEpisode changes
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio || !activeEpisode) return;
-    audio.playbackRate = localState.playbackRate;
-    const saved = localState.episodes[activeEpisode.guid];
-    const startSec = saved && !saved.completed && saved.positionSec > 2 ? saved.positionSec : 0;
-    pendingSeekRef.current = startSec;
-    setCurrentTime(startSec);
-    setAudioDuration(activeEpisode.durationSec || 0);
-    setAudioError(null);
-  }, [activeEpisode?.guid]);
-
-  const togglePlayPause = async () => {
-    const audio = audioRef.current;
-    if (!audio || !activeEpisode) return;
-    setAudioError(null);
-
-    if (audio.paused) {
-      try {
-        audio.playbackRate = localState.playbackRate;
-        await audio.play();
-        setIsPlaying(true);
-      } catch {
-        setIsPlaying(false);
-        setAudioError(
-          'Ses tarayıcıda başlatılamadı. Tekrar deneyin veya "Spotify’da Aç" bağlantısını kullanın.'
-        );
-      }
-    } else {
-      audio.pause();
-      setIsPlaying(false);
-      updateEpisodeProgress(activeEpisode.guid, {
-        positionSec: audio.currentTime,
-        durationSec: audio.duration || activeEpisode.durationSec
-      });
-    }
-  };
-
-  const skipBySeconds = (delta: number) => {
-    const audio = audioRef.current;
-    if (!audio || !activeEpisode) return;
-    const total = audio.duration || activeEpisode.durationSec || 0;
-    const target = Math.max(0, Math.min(total > 0 ? total : audio.currentTime + delta, audio.currentTime + delta));
-    audio.currentTime = target;
-    setCurrentTime(target);
-    updateEpisodeProgress(activeEpisode.guid, {
-      positionSec: target,
-      durationSec: total
-    });
-  };
-
-  const handleScrub = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const nextSec = Number(e.target.value);
-    setCurrentTime(nextSec);
+  const handleVolumeChange = (nextVol: number) => {
+    const clamped = Math.max(0, Math.min(1, nextVol));
     if (audioRef.current) {
-      audioRef.current.currentTime = nextSec;
+      audioRef.current.volume = clamped;
+      audioRef.current.muted = clamped === 0;
     }
-    if (activeEpisode) {
-      updateEpisodeProgress(activeEpisode.guid, {
-        positionSec: nextSec,
-        durationSec: audioDuration || activeEpisode.durationSec
-      });
-    }
+    updateLocalPreferences({ volume: clamped, isMuted: clamped === 0 });
   };
 
-  const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const nextVol = Number(e.target.value);
-    setVolume(nextVol);
-    setIsMuted(nextVol === 0);
-    if (audioRef.current) {
-      audioRef.current.volume = nextVol;
-      audioRef.current.muted = nextVol === 0;
-    }
-  };
-
-  const toggleMute = () => {
+  const handleToggleMute = () => {
     const nextMuted = !isMuted;
-    setIsMuted(nextMuted);
     if (audioRef.current) {
       audioRef.current.muted = nextMuted;
+      if (!nextMuted && volume === 0) {
+        audioRef.current.volume = 0.8;
+      }
     }
+    updateLocalPreferences({
+      isMuted: nextMuted,
+      ...(nextMuted === false && volume === 0 ? { volume: 0.8 } : {})
+    });
   };
 
-  const toggleCompleted = (ep: PodcastEpisode) => {
+  const handleToggleAutoPlayNext = () => {
+    updateLocalPreferences({ autoPlayNext: !autoPlayNext });
+  };
+
+  const handleToggleSortOrder = () => {
+    updateLocalPreferences({ sortOrder: sortOrder === 'newest' ? 'oldest' : 'newest' });
+  };
+
+  const handleToggleCompleted = (ep: PodcastEpisode) => {
     const currentlyDone = Boolean(localState.episodes[ep.guid]?.completed);
     updateEpisodeProgress(
       ep.guid,
@@ -633,47 +809,145 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
     );
   };
 
-  const insertTimestampToNote = () => {
-    if (!activeEpisode) return;
-    const stamp = `[${formatDurationClock(currentTime)}] `;
-    const existing = activeProgress?.personalNote || '';
-    const prefix = existing && !existing.endsWith('\n') ? `${existing}\n` : existing;
-    updateEpisodeProgress(activeEpisode.guid, { personalNote: `${prefix}${stamp}` }, false);
-    setDetailTab('personal');
-  };
+  const handleSaveNote = useCallback(
+    (guid: string, note: string) => {
+      updateEpisodeProgress(guid, { personalNote: note }, false);
+    },
+    [updateEpisodeProgress]
+  );
 
-  // Dynamic categories extracted from feed episodes
-  const availableCategories = useMemo(() => {
-    const cats = Array.from(new Set(episodes.map((e) => e.category)));
-    return ['Tümü', ...cats];
-  }, [episodes]);
+  // Media Session API: lock-screen, Bluetooth headphone & OS media controls
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator) || !activeEpisode) return;
+    const ms = navigator.mediaSession;
 
-  const filteredEpisodes = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return episodes.filter((ep) => {
-      if (selectedCategory !== 'Tümü' && ep.category !== selectedCategory) return false;
-      const prog = localState.episodes[ep.guid];
-      if (statusFilter === 'completed' && !prog?.completed) return false;
-      if (statusFilter === 'in_progress' && (!prog || prog.completed || prog.positionSec < 3)) return false;
-      if (!q) return true;
-      return (
-        ep.title.toLowerCase().includes(q) ||
-        ep.descriptionText.toLowerCase().includes(q) ||
-        ep.category.toLowerCase().includes(q)
-      );
+    try {
+      if (typeof MediaMetadata !== 'undefined') {
+        ms.metadata = new MediaMetadata({
+          title: activeEpisode.title,
+          artist: show?.author || 'Şişli Etfal Anestezi & Reanimasyon',
+          album: show?.title || activeChannelDef.title,
+          artwork: activeEpisode.coverImage
+            ? [{ src: activeEpisode.coverImage, sizes: '512x512', type: 'image/jpeg' }]
+            : []
+        });
+      }
+    } catch {
+      // ignore unsupported MediaMetadata errors
+    }
+
+    const safeSetHandler = (
+      action: MediaSessionAction,
+      handler: MediaSessionActionHandler | null
+    ) => {
+      try {
+        ms.setActionHandler(action, handler);
+      } catch {
+        // unsupported action in this browser
+      }
+    };
+
+    safeSetHandler('play', () => {
+      const audio = audioRef.current;
+      if (audio && audio.paused) void attemptSafePlay(audio);
     });
-  }, [episodes, searchQuery, selectedCategory, statusFilter, localState.episodes]);
+    safeSetHandler('pause', () => {
+      const audio = audioRef.current;
+      if (audio && !audio.paused) {
+        audio.pause();
+        setIsPlaying(false);
+        flushCurrentPosition();
+      }
+    });
+    safeSetHandler('seekbackward', (details) => {
+      skipBySeconds(-(details?.seekOffset || 15));
+    });
+    safeSetHandler('seekforward', (details) => {
+      skipBySeconds(details?.seekOffset || 30);
+    });
+    safeSetHandler('seekto', (details) => {
+      if (typeof details?.seekTime === 'number' && Number.isFinite(details.seekTime)) {
+        seekToSeconds(details.seekTime);
+      }
+    });
+    safeSetHandler('previoustrack', prevEpisode ? () => selectEpisode(prevEpisode, isPlaying) : null);
+    safeSetHandler('nexttrack', nextEpisode ? () => selectEpisode(nextEpisode, isPlaying) : null);
+
+    return () => {
+      safeSetHandler('play', null);
+      safeSetHandler('pause', null);
+      safeSetHandler('seekbackward', null);
+      safeSetHandler('seekforward', null);
+      safeSetHandler('seekto', null);
+      safeSetHandler('previoustrack', null);
+      safeSetHandler('nexttrack', null);
+    };
+  }, [
+    activeEpisode,
+    show,
+    activeChannelDef.title,
+    prevEpisode,
+    nextEpisode,
+    isPlaying,
+    attemptSafePlay,
+    flushCurrentPosition,
+    skipBySeconds,
+    seekToSeconds,
+    selectEpisode
+  ]);
+
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+    try {
+      navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
+    } catch {
+      // ignore
+    }
+  }, [isPlaying]);
+
+  // Keyboard shortcuts when not focused on form fields
+  useEffect(() => {
+    if (!activeEpisode) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (e.code === 'Space' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        void togglePlayPause();
+      } else if (e.key === 'ArrowLeft' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
+        e.preventDefault();
+        skipBySeconds(-15);
+      } else if (e.key === 'ArrowRight' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
+        e.preventDefault();
+        skipBySeconds(30);
+      } else if (e.shiftKey && (e.key === 'N' || e.key === 'n')) {
+        if (nextEpisode) {
+          e.preventDefault();
+          selectEpisode(nextEpisode, isPlaying);
+        }
+      } else if (e.shiftKey && (e.key === 'P' || e.key === 'p')) {
+        if (prevEpisode) {
+          e.preventDefault();
+          selectEpisode(prevEpisode, isPlaying);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activeEpisode, togglePlayPause, skipBySeconds, prevEpisode, nextEpisode, selectEpisode, isPlaying]);
 
   const effectiveDuration = audioDuration || activeEpisode?.durationSec || 0;
-  const spotifyExternalUrl =
-    activeEpisode?.spotifyUrl || config?.spotifyShowUrl || activeEpisode?.episodeLink || '';
-  const spotifyEmbedSrc = extractSpotifyEmbedUrl(
-    activeEpisode?.spotifyUrl || config?.spotifyShowUrl || ''
-  );
-  const googleDocEmbeds = useMemo(
-    () => (activeEpisode ? extractGoogleDocEmbedsFromEpisode(activeEpisode) : []),
-    [activeEpisode]
-  );
 
   return (
     <div className="space-y-5">
@@ -715,7 +989,8 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
                 <>
                   <span aria-hidden="true">·</span>
                   <span className="font-mono tabular-nums">
-                    Son eşitleme: {new Date(cachedAt).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}
+                    Son eşitleme:{' '}
+                    {new Date(cachedAt).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}
                   </span>
                 </>
               )}
@@ -751,11 +1026,7 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
       </div>
 
       {/* Dual Podcast Channel Selector (Çömez & İleri Düzey) */}
-      <div
-        role="tablist"
-        aria-label="Podcast kanalları"
-        className="grid grid-cols-1 sm:grid-cols-2 gap-3"
-      >
+      <div role="tablist" aria-label="Podcast kanalları" className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {PODCAST_CHANNELS.map((ch) => {
           const isSelected = activeChannelId === ch.id;
           const isComez = ch.id === 'comez';
@@ -867,7 +1138,7 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
         </div>
       )}
 
-      {/* Channel Not Yet Connected (Clean Preparing State — No Setup Prompt for End Users) */}
+      {/* Channel Not Yet Connected */}
       {!loading && !channelConfigured && (
         <div
           className={`rounded-xl border p-8 text-center space-y-4 ${
@@ -964,721 +1235,167 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* ZONE 1: Active Player Stage + Show Notes / Personal Notes */}
           <section className="lg:col-span-7 space-y-4 min-w-0">
-            <div
-              className={`rounded-xl border p-5 space-y-5 ${
-                isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
-              }`}
-            >
-              {/* Hidden native audio engine */}
-              <audio
-                ref={audioRef}
-                src={activeEpisode.audioUrl}
-                preload="metadata"
-                onLoadedMetadata={(e) => {
-                  const el = e.currentTarget;
-                  el.playbackRate = localState.playbackRate;
-                  el.volume = volume;
-                  el.muted = isMuted;
-                  if (Number.isFinite(el.duration) && el.duration > 0) {
-                    setAudioDuration(el.duration);
-                  }
-                  if (pendingSeekRef.current !== null && pendingSeekRef.current > 0) {
-                    const seekTo =
-                      el.duration > 0
-                        ? Math.min(pendingSeekRef.current, Math.max(0, el.duration - 2))
-                        : pendingSeekRef.current;
-                    el.currentTime = seekTo;
-                    setCurrentTime(seekTo);
-                    pendingSeekRef.current = null;
-                  }
-                }}
-                onTimeUpdate={(e) => {
-                  const el = e.currentTarget;
-                  const t = el.currentTime;
-                  const d = el.duration || activeEpisode.durationSec || 0;
-                  setCurrentTime(t);
-                  const now = Date.now();
-                  if (now - lastSavedTickRef.current >= 2500) {
-                    lastSavedTickRef.current = now;
-                    const autoCompleted = d > 15 && t / d >= 0.95;
-                    updateEpisodeProgress(activeEpisode.guid, {
-                      positionSec: t,
-                      durationSec: d,
-                      ...(autoCompleted ? { completed: true } : {})
+            <PodcastPlayerCard
+              isDark={isDark}
+              activeChannelId={activeChannelId}
+              activeChannelDef={activeChannelDef}
+              config={config}
+              activeEpisode={activeEpisode}
+              activeProgress={activeProgress}
+              prevEpisode={prevEpisode}
+              nextEpisode={nextEpisode}
+              currentIndex={currentQueueIndex}
+              totalInQueue={playbackQueue.length}
+              audioRef={audioRef}
+              isPlaying={isPlaying}
+              isBuffering={isBuffering}
+              currentTime={currentTime}
+              effectiveDuration={effectiveDuration}
+              playbackRate={localState.playbackRate}
+              volume={volume}
+              isMuted={isMuted}
+              autoPlayNext={autoPlayNext}
+              audioError={audioError}
+              showSpotifyEmbed={showSpotifyEmbed}
+              isImageBroken={Boolean(brokenImages[activeEpisode.guid])}
+              onImageError={(guid) => setBrokenImages((prev) => ({ ...prev, [guid]: true }))}
+              onTogglePlayPause={togglePlayPause}
+              onSkipBySeconds={skipBySeconds}
+              onSelectPrevious={handleSelectPrevious}
+              onSelectNext={handleSelectNext}
+              onSeekCommit={seekToSeconds}
+              onPlaybackRateChange={handlePlaybackRateChange}
+              onVolumeChange={handleVolumeChange}
+              onToggleMute={handleToggleMute}
+              onToggleAutoPlayNext={handleToggleAutoPlayNext}
+              onToggleSpotifyEmbed={() => setShowSpotifyEmbed((v) => !v)}
+              onToggleCompleted={handleToggleCompleted}
+              onAudioLoadedMetadata={(e) => {
+                const el = e.currentTarget;
+                el.playbackRate = localStateRef.current.playbackRate;
+                el.volume = localStateRef.current.volume ?? 1;
+                el.muted = localStateRef.current.isMuted ?? false;
+
+                const validDur = getSafeAudioDuration(el, activeEpisode.durationSec);
+                if (validDur > 0) {
+                  setAudioDuration(validDur);
+                }
+
+                if (pendingSeekRef.current !== null && pendingSeekRef.current > 0) {
+                  const seekTo =
+                    Number.isFinite(el.duration) && el.duration > 0
+                      ? Math.min(pendingSeekRef.current, Math.max(0, el.duration - 2))
+                      : pendingSeekRef.current;
+                  el.currentTime = seekTo;
+                  setCurrentTime(seekTo);
+                  pendingSeekRef.current = null;
+                }
+              }}
+              onAudioCanPlay={(e) => {
+                setIsBuffering(false);
+                if (autoPlayPendingRef.current) {
+                  autoPlayPendingRef.current = false;
+                  void attemptSafePlay(e.currentTarget);
+                }
+              }}
+              onAudioWaiting={() => {
+                if (isPlaying || autoPlayPendingRef.current) {
+                  setIsBuffering(true);
+                }
+              }}
+              onAudioPlaying={() => {
+                setIsBuffering(false);
+                setIsPlaying(true);
+              }}
+              onAudioTimeUpdate={(e) => {
+                const el = e.currentTarget;
+                const t = Number.isFinite(el.currentTime) ? el.currentTime : 0;
+                const d = getSafeAudioDuration(el, activeEpisode.durationSec);
+                setCurrentTime(t);
+
+                if (typeof navigator !== 'undefined' && 'mediaSession' in navigator && d > 0) {
+                  try {
+                    navigator.mediaSession.setPositionState({
+                      duration: d,
+                      playbackRate: el.playbackRate || 1,
+                      position: Math.min(t, d)
                     });
+                  } catch {
+                    // ignore position state errors in unsupported browsers
                   }
-                }}
-                onPlay={() => setIsPlaying(true)}
-                onPause={() => setIsPlaying(false)}
-                onEnded={() => {
-                  setIsPlaying(false);
+                }
+
+                const now = Date.now();
+                if (now - lastSavedTickRef.current >= 2500) {
+                  lastSavedTickRef.current = now;
+                  const autoCompleted = d > 15 && t / d >= 0.95;
                   updateEpisodeProgress(activeEpisode.guid, {
-                    positionSec: audioDuration || activeEpisode.durationSec,
-                    durationSec: audioDuration || activeEpisode.durationSec,
-                    completed: true
+                    positionSec: t,
+                    durationSec: d,
+                    ...(autoCompleted ? { completed: true } : {})
                   });
-                }}
-                onError={() => {
-                  setIsPlaying(false);
-                  setAudioError(
-                    'Ses dosyası doğrudan yüklenemedi. Aşağıdan "Spotify’da Aç" veya "Spotify Embed" seçeneğini kullanabilirsiniz.'
-                  );
-                }}
-              />
+                }
+              }}
+              onAudioPlay={() => setIsPlaying(true)}
+              onAudioPause={() => {
+                setIsPlaying(false);
+                setIsBuffering(false);
+              }}
+              onAudioEnded={() => {
+                setIsPlaying(false);
+                setIsBuffering(false);
+                const finalDur = getSafeAudioDuration(audioRef.current, activeEpisode.durationSec);
+                updateEpisodeProgress(activeEpisode.guid, {
+                  positionSec: finalDur,
+                  durationSec: finalDur,
+                  completed: true
+                });
+                if (autoPlayNext && nextEpisode) {
+                  selectEpisode(nextEpisode, true);
+                }
+              }}
+              onAudioError={() => {
+                autoPlayPendingRef.current = false;
+                setIsPlaying(false);
+                setIsBuffering(false);
+                setAudioError(
+                  'Ses dosyası doğrudan yüklenemedi. Aşağıdan "Spotify’da Aç" veya "Spotify Embed" seçeneğini kullanabilirsiniz.'
+                );
+              }}
+            />
 
-              {/* Episode Header with Cover Art & Unboxed Metadata */}
-              <div className="flex flex-col sm:flex-row gap-4 items-start">
-                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden shrink-0 border border-slate-200 dark:border-slate-800 bg-gradient-to-br from-violet-600/20 via-teal-500/10 to-slate-900/20 flex items-center justify-center">
-                  {activeEpisode.coverImage && !brokenImages[activeEpisode.guid] ? (
-                    <img
-                      src={activeEpisode.coverImage}
-                      alt={activeEpisode.title}
-                      referrerPolicy="no-referrer"
-                      onError={() =>
-                        setBrokenImages((prev) => ({ ...prev, [activeEpisode.guid]: true }))
-                      }
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex flex-col items-center justify-center p-2 text-center">
-                      <Headphones className="w-8 h-8 text-violet-500" />
-                    </div>
-                  )}
-                </div>
-
-                <div className="min-w-0 flex-1 space-y-1.5">
-                  <div className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                    <span className={activeChannelId === 'comez' ? 'font-semibold text-emerald-600 dark:text-emerald-400' : 'font-semibold text-violet-600 dark:text-violet-400'}>
-                      {activeChannelDef.shortTitle}
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    {activeEpisode.episodeNumber !== null && (
-                      <>
-                        <span className="font-mono tabular-nums font-semibold">
-                          Bölüm #{activeEpisode.episodeNumber}
-                        </span>
-                        <span aria-hidden="true">·</span>
-                      </>
-                    )}
-                    {activeEpisode.pubDateIso && (
-                      <>
-                        <span>{formatPubDateTr(activeEpisode.pubDateIso)}</span>
-                        <span aria-hidden="true">·</span>
-                      </>
-                    )}
-                    <span className="font-mono tabular-nums">{formatDurationShortTr(effectiveDuration)}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{activeEpisode.category}</span>
-                    {activeProgress?.completed && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span className="inline-flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400">
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          <span>Tamamlandı</span>
-                        </span>
-                      </>
-                    )}
-                  </div>
-
-                  <h3 className={`text-lg sm:text-xl font-bold leading-snug text-balance ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                    {activeEpisode.title}
-                  </h3>
-
-                  {activeProgress && !activeProgress.completed && activeProgress.positionSec > 3 && (
-                    <div className={`text-[11px] font-mono tabular-nums flex items-center gap-1.5 ${isDark ? 'text-teal-400' : 'text-teal-700'}`}>
-                      <Clock className="w-3.5 h-3.5" />
-                      <span>Kaldığı yer: {formatDurationClock(activeProgress.positionSec)}</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Audio Timeline Scrubber */}
-              <div className="space-y-1.5">
-                <input
-                  type="range"
-                  aria-label="Ses oynatma konumu"
-                  min={0}
-                  max={effectiveDuration > 0 ? effectiveDuration : 100}
-                  step={1}
-                  value={Math.min(currentTime, effectiveDuration > 0 ? effectiveDuration : 100)}
-                  onChange={handleScrub}
-                  className="w-full h-2 accent-violet-600 cursor-pointer"
-                />
-                <div className={`flex items-center justify-between text-xs font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                  <span>{formatDurationClock(currentTime)}</span>
-                  <span>{formatDurationClock(effectiveDuration)}</span>
-                </div>
-              </div>
-
-              {/* Transport Controls + Speed + Volume */}
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => skipBySeconds(-15)}
-                    title="15 saniye geri sar"
-                    className={`inline-flex items-center gap-1 px-3 py-2 min-h-[40px] text-xs font-mono font-semibold rounded-lg border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                      isDark
-                        ? 'bg-slate-950 border-slate-800 text-slate-200 hover:bg-slate-800'
-                        : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
-                    }`}
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    <span>15s</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={togglePlayPause}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] text-xs font-bold rounded-lg bg-violet-600 hover:bg-violet-700 text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                  >
-                    {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-                    <span>{isPlaying ? 'Duraklat' : activeProgress && activeProgress.positionSec > 3 && !activeProgress.completed ? 'Devam Et' : 'Oynat'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => skipBySeconds(30)}
-                    title="30 saniye ileri sar"
-                    className={`inline-flex items-center gap-1 px-3 py-2 min-h-[40px] text-xs font-mono font-semibold rounded-lg border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                      isDark
-                        ? 'bg-slate-950 border-slate-800 text-slate-200 hover:bg-slate-800'
-                        : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
-                    }`}
-                  >
-                    <span>30s</span>
-                    <RotateCw className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-
-                {/* Speed & Volume */}
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <div
-                    role="group"
-                    aria-label="Oynatma hızı"
-                    className={`inline-flex items-center p-0.5 rounded-lg border ${
-                      isDark ? 'bg-slate-950 border-slate-800' : 'bg-slate-100 border-slate-200'
-                    }`}
-                  >
-                    {PLAYBACK_RATES.map((rate) => {
-                      const activeRate = localState.playbackRate === rate;
-                      return (
-                        <button
-                          key={rate}
-                          type="button"
-                          onClick={() => handlePlaybackRateChange(rate)}
-                          className={`px-2 py-1 text-[11px] font-mono tabular-nums font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                            activeRate
-                              ? isDark
-                                ? 'bg-violet-600 text-white'
-                                : 'bg-white text-slate-900 shadow-2xs'
-                              : isDark
-                                ? 'text-slate-400 hover:text-slate-200'
-                                : 'text-slate-600 hover:text-slate-900'
-                          }`}
-                        >
-                          {String(rate).replace('.', ',')}x
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={toggleMute}
-                      aria-label={isMuted ? 'Sesi aç' : 'Sesi kapat'}
-                      className={`p-2 rounded-lg border transition-colors cursor-pointer ${
-                        isDark
-                          ? 'bg-slate-950 border-slate-800 text-slate-300 hover:text-white'
-                          : 'bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900'
-                      }`}
-                    >
-                      {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
-                    </button>
-                    <input
-                      type="range"
-                      aria-label="Ses seviyesi"
-                      min={0}
-                      max={1}
-                      step={0.05}
-                      value={isMuted ? 0 : volume}
-                      onChange={handleVolumeChange}
-                      className="w-16 h-1.5 accent-violet-600 cursor-pointer"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {audioError && (
-                <div
-                  className={`rounded-lg border px-3 py-2 text-xs flex items-center gap-2 ${
-                    isDark ? 'bg-amber-950/30 border-amber-800 text-amber-200' : 'bg-amber-50 border-amber-200 text-amber-900'
-                  }`}
-                >
-                  <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
-                  <span>{audioError}</span>
-                </div>
-              )}
-
-              {/* Hybrid Actions Row */}
-              <div
-                className={`pt-3 border-t flex flex-wrap items-center justify-between gap-2 ${
-                  isDark ? 'border-slate-800' : 'border-slate-200'
-                }`}
-              >
-                <div className="flex flex-wrap items-center gap-2">
-                  {spotifyExternalUrl && (
-                    <a
-                      href={spotifyExternalUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
-                        isDark
-                          ? 'bg-emerald-950/40 border-emerald-800/70 text-emerald-300 hover:bg-emerald-900/50'
-                          : 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100'
-                      }`}
-                    >
-                      <ExternalLink className="w-3.5 h-3.5" />
-                      <span>Spotify&apos;da Aç</span>
-                    </a>
-                  )}
-
-                  {spotifyEmbedSrc && (
-                    <button
-                      type="button"
-                      onClick={() => setShowSpotifyEmbed((v) => !v)}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                        showSpotifyEmbed
-                          ? isDark
-                            ? 'bg-slate-800 border-slate-600 text-white'
-                            : 'bg-slate-900 border-slate-900 text-white'
-                          : isDark
-                            ? 'bg-slate-950 border-slate-800 text-slate-300 hover:bg-slate-800'
-                            : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
-                      }`}
-                    >
-                      <span>{showSpotifyEmbed ? 'Spotify Embed Gizle' : 'Spotify Embed Oynatıcı'}</span>
-                    </button>
-                  )}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => toggleCompleted(activeEpisode)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                    activeProgress?.completed
-                      ? isDark
-                        ? 'bg-emerald-950/40 border-emerald-800 text-emerald-300'
-                        : 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                      : isDark
-                        ? 'bg-slate-950 border-slate-800 text-slate-300 hover:bg-slate-800'
-                        : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-                  }`}
-                >
-                  <BookmarkCheck className="w-3.5 h-3.5" />
-                  <span>{activeProgress?.completed ? 'Tamamlandı İşaretli' : 'Tamamlandı İşaretle'}</span>
-                </button>
-              </div>
-
-              {/* Optional Collapsible Spotify Embed */}
-              {showSpotifyEmbed && spotifyEmbedSrc && (
-                <div className="pt-1">
-                  <iframe
-                    title="Spotify Podcast Embed"
-                    src={spotifyEmbedSrc}
-                    width="100%"
-                    height="152"
-                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                    loading="lazy"
-                    className="rounded-xl border-0"
-                  />
-                </div>
-              )}
-            </div>
-
-            {/* Episode Show Notes & Personal Clinical Notes Card */}
-            <div
-              className={`rounded-xl border p-5 space-y-4 ${
-                isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
-              }`}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div
-                  className={`inline-flex items-center p-1 rounded-lg border ${
-                    isDark ? 'bg-slate-950 border-slate-800' : 'bg-slate-100 border-slate-200'
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setDetailTab('notes')}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                      detailTab === 'notes'
-                        ? isDark
-                          ? 'bg-slate-800 text-white'
-                          : 'bg-white text-slate-900 shadow-2xs'
-                        : isDark
-                          ? 'text-slate-400 hover:text-slate-200'
-                          : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    <FileText className="w-3.5 h-3.5" />
-                    <span>Bölüm Notları &amp; Kaynaklar</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setDetailTab('personal')}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                      detailTab === 'personal'
-                        ? isDark
-                          ? 'bg-slate-800 text-white'
-                          : 'bg-white text-slate-900 shadow-2xs'
-                        : isDark
-                          ? 'text-slate-400 hover:text-slate-200'
-                          : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    <NotebookPen className="w-3.5 h-3.5" />
-                    <span>Kişisel Klinik Notum</span>
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={insertTimestampToNote}
-                  className={`text-xs font-mono tabular-nums px-2.5 py-1 rounded-lg border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                    isDark
-                      ? 'bg-slate-950 border-slate-800 text-violet-300 hover:bg-slate-800'
-                      : 'bg-violet-50 border-violet-200 text-violet-800 hover:bg-violet-100'
-                  }`}
-                >
-                  + Zaman Damgası ({formatDurationClock(currentTime)})
-                </button>
-              </div>
-
-              {detailTab === 'notes' ? (
-                <div className="space-y-4">
-                  {activeEpisode.descriptionText ? (
-                    <div className={`text-xs sm:text-[13px] leading-relaxed space-y-2.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                      {activeEpisode.descriptionText.split(/\n{2,}/).map((para, idx) => (
-                        <p key={idx} className="whitespace-pre-line">
-                          {para}
-                        </p>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className={`text-xs ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
-                      Bu bölüm için RSS açıklamasında metin yer almıyor.
-                    </p>
-                  )}
-
-                  {googleDocEmbeds.length > 0 && (
-                    <div className={`pt-3 border-t space-y-3 ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
-                      {googleDocEmbeds.map((docItem) => {
-                        const isCollapsed = Boolean(collapsedDocs[docItem.docId]);
-                        return (
-                          <div
-                            key={docItem.docId}
-                            className={`rounded-xl border overflow-hidden ${
-                              isDark ? 'bg-slate-950 border-slate-800' : 'bg-slate-50 border-slate-200'
-                            }`}
-                          >
-                            <div
-                              className={`px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b ${
-                                isDark ? 'border-slate-800 bg-slate-900/70' : 'border-slate-200 bg-white'
-                              }`}
-                            >
-                              <div className="flex items-center gap-2 min-w-0">
-                                <FileText className="w-4 h-4 text-sky-500 shrink-0" />
-                                <span className={`text-xs font-bold truncate ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
-                                  {docItem.label}
-                                </span>
-                              </div>
-
-                              <div className="flex items-center gap-2 shrink-0">
-                                <a
-                                  href={docItem.openUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold rounded-md border transition-colors whitespace-nowrap ${
-                                    isDark
-                                      ? 'bg-slate-900 border-slate-700 text-sky-300 hover:bg-slate-800'
-                                      : 'bg-slate-50 border-slate-200 text-sky-700 hover:bg-slate-100'
-                                  }`}
-                                >
-                                  <ExternalLink className="w-3 h-3" />
-                                  <span>Yeni Sekmede Aç</span>
-                                </a>
-
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setCollapsedDocs((prev) => ({
-                                      ...prev,
-                                      [docItem.docId]: !prev[docItem.docId]
-                                    }))
-                                  }
-                                  className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold rounded-md border transition-colors cursor-pointer whitespace-nowrap ${
-                                    isDark
-                                      ? 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800'
-                                      : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-                                  }`}
-                                >
-                                  {isCollapsed ? (
-                                    <>
-                                      <ChevronDown className="w-3 h-3" />
-                                      <span>Önizlemeyi Aç</span>
-                                    </>
-                                  ) : (
-                                    <>
-                                      <ChevronUp className="w-3 h-3" />
-                                      <span>Gizle</span>
-                                    </>
-                                  )}
-                                </button>
-                              </div>
-                            </div>
-
-                            {!isCollapsed && (
-                              <>
-                                <iframe
-                                  title={docItem.label}
-                                  src={docItem.embedUrl}
-                                  className="w-full h-[540px] border-0 bg-white"
-                                  loading="lazy"
-                                  allow="clipboard-read; clipboard-write"
-                                />
-                                <div
-                                  className={`px-3.5 py-2 text-[11px] border-t ${
-                                    isDark ? 'border-slate-800 text-slate-400' : 'border-slate-200 text-slate-500'
-                                  }`}
-                                >
-                                  Doküman görüntülenemiyorsa Google Drive paylaşım ayarının &ldquo;Bağlantıya sahip herkes görüntüleyebilir&rdquo; olduğundan emin olun.
-                                </div>
-                              </>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-
-                  {activeEpisode.links.length > 0 && (
-                    <div className={`pt-3 border-t space-y-2 ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
-                      <div className={`text-xs font-bold flex items-center gap-1.5 ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
-                        <Link2 className="w-3.5 h-3.5 text-teal-500" />
-                        <span>Bölüm İçi Bağlantılar</span>
-                      </div>
-                      <ul className="space-y-1.5">
-                        {activeEpisode.links.map((lnk) => (
-                          <li key={lnk.url}>
-                            <a
-                              href={lnk.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className={`inline-flex items-center gap-1.5 text-xs underline underline-offset-2 ${
-                                isDark ? 'text-teal-400 hover:text-teal-300' : 'text-teal-700 hover:text-teal-900'
-                              }`}
-                            >
-                              <ExternalLink className="w-3 h-3 shrink-0" />
-                              <span className="break-all">{lnk.label}</span>
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  <textarea
-                    rows={5}
-                    placeholder="Dinlerken öne çıkan dozlar, kılavuz eşikleri veya klinik özet notlarınızı buraya yazabilirsiniz..."
-                    value={activeProgress?.personalNote || ''}
-                    onChange={(e) =>
-                      updateEpisodeProgress(activeEpisode.guid, { personalNote: e.target.value }, false)
-                    }
-                    className={`w-full px-3 py-2.5 text-xs leading-relaxed rounded-lg border focus:outline-none focus:ring-2 focus:ring-violet-500/50 ${
-                      isDark
-                        ? 'bg-slate-950 border-slate-800 text-slate-100 placeholder:text-slate-600'
-                        : 'bg-slate-50 border-slate-300 text-slate-900 placeholder:text-slate-400'
-                    }`}
-                  />
-                  <div className={`text-[11px] ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
-                    Notlarınız bölüm bazında bu tarayıcıda otomatik saklanır.
-                  </div>
-                </div>
-              )}
-            </div>
+            <PodcastNotesPanel
+              isDark={isDark}
+              activeEpisode={activeEpisode}
+              savedNote={activeProgress?.personalNote || ''}
+              currentTime={currentTime}
+              detailTab={detailTab}
+              onDetailTabChange={setDetailTab}
+              onSaveNote={handleSaveNote}
+              onSeekTo={seekToSeconds}
+            />
           </section>
 
           {/* ZONE 2: Episode Library & Filtering Deck */}
-          <aside
-            className={`lg:col-span-5 rounded-xl border p-4 space-y-3.5 ${
-              isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
-            }`}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <h3 className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                Bölüm Kitaplığı ({activeChannelDef.shortTitle})
-              </h3>
-              <span className={`text-xs font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                {filteredEpisodes.length} / {episodes.length}
-              </span>
-            </div>
-
-            {/* Search Input */}
-            <div className="relative">
-              <Search className={`w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 ${isDark ? 'text-slate-500' : 'text-slate-400'}`} />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Bölüm veya konuda ara..."
-                className={`w-full pl-8 pr-3 py-2 text-xs rounded-lg border focus:outline-none focus:ring-2 focus:ring-violet-500/50 ${
-                  isDark
-                    ? 'bg-slate-950 border-slate-800 text-slate-100 placeholder:text-slate-600'
-                    : 'bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400'
-                }`}
-              />
-            </div>
-
-            {/* Status Segmented Tabs */}
-            <div
-              className={`grid grid-cols-3 gap-1 p-1 rounded-lg border ${
-                isDark ? 'bg-slate-950 border-slate-800' : 'bg-slate-100 border-slate-200'
-              }`}
-            >
-              {(
-                [
-                  { id: 'all', label: 'Tümü' },
-                  { id: 'in_progress', label: 'Devam Eden' },
-                  { id: 'completed', label: 'Tamamlanan' }
-                ] as { id: StatusFilter; label: string }[]
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setStatusFilter(tab.id)}
-                  className={`px-2 py-1.5 text-[11px] font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap truncate ${
-                    statusFilter === tab.id
-                      ? isDark
-                        ? 'bg-slate-800 text-white'
-                        : 'bg-white text-slate-900 shadow-2xs'
-                      : isDark
-                        ? 'text-slate-400 hover:text-slate-200'
-                        : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Category Interactive Filter Strip */}
-            {availableCategories.length > 2 && (
-              <div className="flex flex-wrap gap-1.5">
-                {availableCategories.map((cat) => {
-                  const active = selectedCategory === cat;
-                  return (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => setSelectedCategory(cat)}
-                      className={`px-2.5 py-1 text-[11px] font-medium rounded-md border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                        active
-                          ? isDark
-                            ? 'bg-violet-600/25 border-violet-500 text-violet-200 font-semibold'
-                            : 'bg-violet-50 border-violet-400 text-violet-900 font-semibold'
-                          : isDark
-                            ? 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
-                            : 'bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900'
-                      }`}
-                    >
-                      {cat}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            {/* Episode List */}
-            <div className="space-y-2 max-h-[540px] overflow-y-auto pr-0.5">
-              {filteredEpisodes.length === 0 ? (
-                <div className={`py-8 text-center text-xs ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
-                  Seçili filtrelere uygun bölüm bulunamadı.
-                </div>
-              ) : (
-                filteredEpisodes.map((ep) => {
-                  const isActive = ep.guid === activeEpisode.guid;
-                  const prog = localState.episodes[ep.guid];
-                  const totalSec = prog?.durationSec || ep.durationSec || 0;
-                  const pct =
-                    prog && totalSec > 0 ? Math.min(100, Math.round((prog.positionSec / totalSec) * 100)) : 0;
-
-                  return (
-                    <button
-                      key={ep.guid}
-                      type="button"
-                      onClick={() => selectEpisode(ep, false)}
-                      className={`w-full text-left rounded-xl border p-3.5 transition-colors cursor-pointer space-y-2 ${
-                        isActive
-                          ? isDark
-                            ? 'bg-violet-950/30 border-violet-500/70'
-                            : 'bg-violet-50/70 border-violet-400'
-                          : isDark
-                            ? 'bg-slate-950/60 border-slate-800 hover:border-slate-700'
-                            : 'bg-slate-50/70 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
-                      }`}
-                    >
-                      <div className={`flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                        {ep.episodeNumber !== null && (
-                          <>
-                            <span className="font-mono tabular-nums font-semibold">#{ep.episodeNumber}</span>
-                            <span aria-hidden="true">·</span>
-                          </>
-                        )}
-                        {ep.pubDateIso && (
-                          <>
-                            <span>{formatPubDateTr(ep.pubDateIso)}</span>
-                            <span aria-hidden="true">·</span>
-                          </>
-                        )}
-                        <span className="font-mono tabular-nums">{formatDurationShortTr(ep.durationSec)}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{ep.category}</span>
-                      </div>
-
-                      <div className="flex items-start justify-between gap-2">
-                        <div className={`text-xs sm:text-[13px] font-bold leading-snug line-clamp-2 ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
-                          {ep.title}
-                        </div>
-                        {prog?.completed && (
-                          <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" aria-label="Tamamlandı" />
-                        )}
-                      </div>
-
-                      {prog && !prog.completed && pct > 0 && (
-                        <div className="space-y-1">
-                          <div className={`h-1 w-full rounded-full overflow-hidden ${isDark ? 'bg-slate-800' : 'bg-slate-200'}`}>
-                            <div
-                              className="h-full bg-violet-500 rounded-full"
-                              style={{ width: `${pct}%` }}
-                            />
-                          </div>
-                          <div className={`text-[10.5px] font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                            %{pct} dinlendi ({formatDurationClock(prog.positionSec)})
-                          </div>
-                        </div>
-                      )}
-                    </button>
-                  );
-                })
-              )}
-            </div>
-          </aside>
+          <PodcastEpisodeList
+            isDark={isDark}
+            channelShortTitle={activeChannelDef.shortTitle}
+            episodesCount={episodes.length}
+            filteredEpisodes={filteredEpisodes}
+            activeEpisodeGuid={activeEpisode.guid}
+            isPlaying={isPlaying}
+            episodeProgressMap={localState.episodes}
+            searchQuery={searchQuery}
+            selectedCategory={selectedCategory}
+            availableCategories={availableCategories}
+            statusFilter={statusFilter}
+            sortOrder={sortOrder}
+            onSearchChange={setSearchQuery}
+            onCategoryChange={setSelectedCategory}
+            onStatusFilterChange={setStatusFilter}
+            onToggleSortOrder={handleToggleSortOrder}
+            onSelectEpisode={(ep) => selectEpisode(ep, false)}
+          />
         </div>
       )}
     </div>

@@ -686,13 +686,53 @@ function getDefaultChannelConfig(channelId: ServerPodcastChannelId): PodcastConf
   };
 }
 
+const PODCAST_ADMIN_SHA256 =
+  process.env.PODCAST_ADMIN_SHA256 ||
+  'd573b859ce4ac0f94627b690c261f23a5fecc429ec4098dc80646c0ead8ccd8a';
+
+function isPrivateOrLocalHostname(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  if (!host || host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host.endsWith('.internal')) {
+    return true;
+  }
+  // IPv6 loopback / unique local / link-local
+  if (host === '::1' || host === '::' || host.startsWith('fc') || host.startsWith('fd') || host.startsWith('fe80:')) {
+    return true;
+  }
+  // IPv4 literal checks
+  const ipv4Match = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (ipv4Match) {
+    const [a, b] = [Number(ipv4Match[1]), Number(ipv4Match[2])];
+    if (
+      a === 0 ||
+      a === 10 ||
+      a === 127 ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 100 && b >= 64 && b <= 127)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function isValidHttpUrl(rawUrl: string): boolean {
   try {
     const parsed = new URL(rawUrl.trim());
-    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return false;
+    }
+    return !isPrivateOrLocalHostname(parsed.hostname);
   } catch {
     return false;
   }
+}
+
+function isAuthorizedPodcastAdmin(req: express.Request): boolean {
+  const headerHash = String(req.headers['x-admin-password-sha256'] || '').trim().toLowerCase();
+  return Boolean(headerHash && headerHash === PODCAST_ADMIN_SHA256.toLowerCase());
 }
 
 function readAllPodcastConfigs(): Record<ServerPodcastChannelId, PodcastConfig> {
@@ -709,21 +749,23 @@ function readAllPodcastConfigs(): Record<ServerPodcastChannelId, PodcastConfig> 
       if (parsed && parsed.channels && typeof parsed.channels === 'object') {
         (['comez', 'ileri'] as ServerPodcastChannelId[]).forEach((cid) => {
           const entry = parsed.channels[cid];
-          if (entry && typeof entry.rssUrl === 'string' && entry.rssUrl.trim()) {
+          if (entry && typeof entry.rssUrl === 'string' && isValidHttpUrl(entry.rssUrl)) {
             result[cid] = {
               rssUrl: entry.rssUrl.trim(),
               spotifyShowUrl:
-                typeof entry.spotifyShowUrl === 'string' ? entry.spotifyShowUrl.trim() : '',
+                typeof entry.spotifyShowUrl === 'string' && isValidHttpUrl(entry.spotifyShowUrl)
+                  ? entry.spotifyShowUrl.trim()
+                  : '',
               updatedAt: entry.updatedAt
             };
           }
         });
-      } else if (parsed && typeof parsed.rssUrl === 'string' && parsed.rssUrl.trim()) {
+      } else if (parsed && typeof parsed.rssUrl === 'string' && isValidHttpUrl(parsed.rssUrl)) {
         // Migrate legacy single-channel config to 'ileri'
         result.ileri = {
           rssUrl: parsed.rssUrl.trim(),
           spotifyShowUrl:
-            typeof parsed.spotifyShowUrl === 'string' && parsed.spotifyShowUrl.trim()
+            typeof parsed.spotifyShowUrl === 'string' && isValidHttpUrl(parsed.spotifyShowUrl)
               ? parsed.spotifyShowUrl.trim()
               : DEFAULT_PODCAST_SPOTIFY_URL,
           updatedAt: parsed.updatedAt
@@ -771,6 +813,10 @@ async function fetchPodcastFeed(
   fromCache: boolean;
   staleWarning?: string;
 }> {
+  if (!isValidHttpUrl(config.rssUrl)) {
+    throw new Error('Geçersiz veya izin verilmeyen RSS adresi');
+  }
+
   const now = Date.now();
   const cached = podcastFeedCaches[channelId];
   if (
@@ -788,9 +834,9 @@ async function fetchPodcastFeed(
     };
   }
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 12000);
   try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 12000);
     const fetchUrlObj = new URL(config.rssUrl);
     fetchUrlObj.searchParams.set('_t', String(Date.now()));
     const response = await fetch(fetchUrlObj.toString(), {
@@ -801,7 +847,6 @@ async function fetchPodcastFeed(
       cache: 'no-store',
       signal: controller.signal
     });
-    clearTimeout(timeoutId);
 
     if (!response.ok) {
       throw new Error(`RSS sunucusu HTTP ${response.status} döndü`);
@@ -839,6 +884,8 @@ async function fetchPodcastFeed(
       };
     }
     throw err;
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 
@@ -856,6 +903,13 @@ app.get('/api/podcast/config', (req, res) => {
 });
 
 app.post('/api/podcast/config', async (req, res) => {
+  if (!isAuthorizedPodcastAdmin(req)) {
+    return res.status(401).json({
+      success: false,
+      error: 'Podcast yapılandırmasını değiştirmek için yönetici yetkisi gereklidir.'
+    });
+  }
+
   try {
     const channelId = normalizeChannelId(req.body?.channelId);
     const rssUrl = String(req.body?.rssUrl || '').trim();
@@ -864,7 +918,7 @@ app.post('/api/podcast/config', async (req, res) => {
     if (!rssUrl || !isValidHttpUrl(rssUrl)) {
       return res.status(400).json({
         success: false,
-        error: 'Lütfen geçerli bir https:// Spotify for Podcasters RSS feed adresi girin.'
+        error: 'Lütfen geçerli ve herkese açık bir https:// Spotify for Podcasters RSS feed adresi girin.'
       });
     }
 
@@ -909,6 +963,13 @@ app.post('/api/podcast/config', async (req, res) => {
 });
 
 app.delete('/api/podcast/config', (req, res) => {
+  if (!isAuthorizedPodcastAdmin(req)) {
+    return res.status(401).json({
+      success: false,
+      error: 'Podcast yapılandırmasını silmek için yönetici yetkisi gereklidir.'
+    });
+  }
+
   try {
     const channelId = normalizeChannelId(req.query.channel || req.body?.channelId);
     delete podcastFeedCaches[channelId];
