@@ -13,7 +13,8 @@ import {
   FileText,
   Download,
   ExternalLink,
-  X
+  X,
+  RefreshCw
 } from 'lucide-react';
 import { WeeklyWorkSchedule, UnitAssignmentRow, WeekOption } from '../../types/weeklySchedule';
 import { 
@@ -23,6 +24,7 @@ import {
   fetchServerWeeklySchedule,
   getIstanbulDateInfo,
   getAvailableWeekOptions,
+  getUnsyncedWeeklyKeys,
   setActiveWeekKey,
   toTrUpper
 } from '../../services/weeklyScheduleService';
@@ -40,7 +42,9 @@ export const WeeklyScheduleToolView: React.FC<WeeklyScheduleToolViewProps> = ({ 
   const [availableWeeks, setAvailableWeeks] = useState<WeekOption[]>(() => getAvailableWeekOptions());
   const [searchDoctor, setSearchDoctor] = useState<string>('');
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'ameliyathane' | 'yogun_bakim' | 'poliklinik' | 'diger'>('all');
-  const [syncState, setSyncState] = useState<'synced' | 'saving' | 'offline'>('synced');
+  const [syncState, setSyncState] = useState<'synced' | 'saving' | 'offline'>(() =>
+    getUnsyncedWeeklyKeys().includes(getSavedWeeklySchedule().weekKey) ? 'offline' : 'synced'
+  );
   
   // Admin & Edit Mode
   const [isAdminUnlocked, setIsAdminUnlocked] = useState<boolean>(() => isRosterAdminUnlocked());
@@ -129,12 +133,12 @@ export const WeeklyScheduleToolView: React.FC<WeeklyScheduleToolViewProps> = ({ 
     });
 
     const handleUpdated = (e: any) => {
-      if (e.detail && Array.isArray(e.detail.days) && Array.isArray(e.detail.rows)) {
-        setSchedule(e.detail);
-      } else {
-        setSchedule(getSavedWeeklySchedule());
-      }
-      setSyncState('synced');
+      const next =
+        e.detail && Array.isArray(e.detail.days) && Array.isArray(e.detail.rows)
+          ? e.detail
+          : getSavedWeeklySchedule();
+      setSchedule(next);
+      setSyncState(getUnsyncedWeeklyKeys().includes(next.weekKey) ? 'offline' : 'synced');
       refreshWeekOptions();
     };
 
@@ -144,6 +148,7 @@ export const WeeklyScheduleToolView: React.FC<WeeklyScheduleToolViewProps> = ({ 
         const fresh = getSavedWeeklySchedule(wk);
         if (fresh && Array.isArray(fresh.days)) {
           setSchedule(fresh);
+          setSyncState(getUnsyncedWeeklyKeys().includes(fresh.weekKey) ? 'offline' : 'synced');
         }
         refreshWeekOptions();
       }
@@ -532,26 +537,43 @@ export const WeeklyScheduleToolView: React.FC<WeeklyScheduleToolViewProps> = ({ 
               {searchResultsCount} görev bulundu
             </span>
           )}
-          <span
-            className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md border whitespace-nowrap ml-auto sm:ml-0 ${
-              syncState === 'saving'
-                ? 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20'
-                : syncState === 'offline'
-                  ? 'text-rose-600 dark:text-rose-400 bg-rose-500/10 border-rose-500/20'
-                  : 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20'
-            }`}
-          >
+          {syncState === 'offline' ? (
+            <button
+              type="button"
+              onClick={async () => {
+                setSyncState('saving');
+                const res = await saveWeeklyScheduleToServer(safeSchedule, true);
+                setSyncState(res.ok ? 'synced' : 'offline');
+                refreshWeekOptions();
+                setNotification({
+                  type: res.ok ? 'success' : 'error',
+                  message: res.ok
+                    ? `${safeSchedule.title} başarıyla Firestore bulutuna eşitlendi!`
+                    : `Bulut eşitlemesi tamamlanamadı.${res.error ? ` (${res.error})` : ''}`
+                });
+              }}
+              title="Bu haftanın programını Firestore bulutuna tekrar göndermek için tıklayın"
+              className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-md border whitespace-nowrap ml-auto sm:ml-0 text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border-rose-500/30 transition-colors cursor-pointer"
+            >
+              <RefreshCw className="w-3 h-3" />
+              <span>Yerel Kayıt · Buluta Eşitle</span>
+            </button>
+          ) : (
             <span
-              className={`w-1.5 h-1.5 rounded-full ${
+              className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md border whitespace-nowrap ml-auto sm:ml-0 ${
                 syncState === 'saving'
-                  ? 'bg-amber-500 animate-ping'
-                  : syncState === 'offline'
-                    ? 'bg-rose-500'
-                    : 'bg-emerald-500 animate-pulse'
+                  ? 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20'
+                  : 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20'
               }`}
-            ></span>
-            {syncState === 'saving' ? 'Kaydediliyor...' : syncState === 'offline' ? 'Yerel Kayıt' : 'Senkronize'}
-          </span>
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  syncState === 'saving' ? 'bg-amber-500 animate-ping' : 'bg-emerald-500 animate-pulse'
+                }`}
+              ></span>
+              {syncState === 'saving' ? 'Kaydediliyor...' : 'Senkronize'}
+            </span>
+          )}
         </div>
       </div>
 

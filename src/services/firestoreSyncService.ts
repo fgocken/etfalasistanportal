@@ -27,6 +27,7 @@ import {
   getActiveWeekKey, 
   setActiveWeekKey,
   pruneWeeklyScheduleRegistry,
+  markWeeklySyncStatus,
   MAX_RETAINED_WEEKS
 } from './weeklyScheduleService';
 
@@ -110,6 +111,7 @@ export function initFirestoreRealtimeSync(): void {
       snapshot.docChanges().forEach((change) => {
         if (change.type === 'removed') {
           const removedId = change.doc.id;
+          markWeeklySyncStatus(removedId, true);
           if (localRegistry[removedId]) {
             delete localRegistry[removedId];
             hasNewData = true;
@@ -120,6 +122,7 @@ export function initFirestoreRealtimeSync(): void {
         const data = change.doc.data() as WeeklyWorkSchedule;
         if (data && data.weekKey && data.days && data.rows) {
           localRegistry[data.weekKey] = data;
+          markWeeklySyncStatus(data.weekKey, true);
           hasNewData = true;
           console.log(`[Firestore] Güncel haftalık program alındı: ${data.weekKey} (${data.title})`);
         }
@@ -168,6 +171,14 @@ export function initFirestoreRealtimeSync(): void {
 }
 
 /**
+ * Removes any undefined values recursively from plain JSON-serializable objects
+ * so Firestore setDoc() never throws "Unsupported field value: undefined".
+ */
+function stripUndefinedDeep<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
+/**
  * Pushes a single month's duty roster to Firestore so all visitors see it immediately
  */
 export async function pushDutyRosterToFirestore(roster: MonthDutyRoster): Promise<boolean> {
@@ -176,13 +187,12 @@ export async function pushDutyRosterToFirestore(roster: MonthDutyRoster): Promis
   const path = `duty_rosters/${roster.monthKey}`;
   try {
     const docRef = doc(db, 'duty_rosters', roster.monthKey);
-    const cleanDays = JSON.parse(JSON.stringify(roster.days || {}));
     const payload = {
       id: roster.monthKey,
       monthKey: roster.monthKey,
       monthName: roster.monthName || roster.monthKey,
       lastUpdated: roster.lastUpdated || new Date().toISOString(),
-      days: cleanDays,
+      days: stripUndefinedDeep(roster.days || {}),
       pdfUrl: roster.pdfUrl || '',
       updatedAt: new Date().toISOString(),
       serverTimestamp: serverTimestamp()
@@ -241,8 +251,8 @@ export async function pushWeeklyScheduleToFirestore(schedule: WeeklyWorkSchedule
       weekKey: schedule.weekKey,
       title: schedule.title || schedule.weekKey,
       dateRangeText: schedule.dateRangeText || '',
-      days: schedule.days || [],
-      rows: schedule.rows || [],
+      days: stripUndefinedDeep(schedule.days || []),
+      rows: stripUndefinedDeep(schedule.rows || []),
       pdfUrl: safePdfUrl,
       pdfFileName: schedule.pdfFileName || '',
       updatedAt: new Date().toISOString(),

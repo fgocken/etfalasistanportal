@@ -1076,10 +1076,39 @@ export function saveWeeklyScheduleLocally(schedule: WeeklyWorkSchedule, cleanOve
   }
 }
 
+const UNSYNCED_WEEKLY_KEYS_STORAGE_KEY = 'etfal_unsynced_weekly_keys_v1';
+
+export function getUnsyncedWeeklyKeys(): string[] {
+  try {
+    const raw = localStorage.getItem(UNSYNCED_WEEKLY_KEYS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((k) => typeof k === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+export function markWeeklySyncStatus(weekKey: string, synced: boolean): void {
+  if (!weekKey) return;
+  try {
+    const current = new Set(getUnsyncedWeeklyKeys());
+    if (synced) {
+      current.delete(weekKey);
+    } else {
+      current.add(weekKey);
+    }
+    localStorage.setItem(UNSYNCED_WEEKLY_KEYS_STORAGE_KEY, JSON.stringify(Array.from(current)));
+  } catch {
+    // ignore storage write errors
+  }
+}
+
 export interface SaveWeeklyScheduleResult {
   ok: boolean;
   cloudSynced: boolean;
   prunedWeeks: string[];
+  error?: string;
 }
 
 /**
@@ -1094,6 +1123,7 @@ export async function saveWeeklyScheduleToServer(
 
   let firestoreOk = false;
   let apiOk = false;
+  let lastError: string | undefined;
 
   // Push to Firebase Firestore for permanent real-time cloud sync with clean overwrite
   try {
@@ -1107,12 +1137,14 @@ export async function saveWeeklyScheduleToServer(
     for (const oldKey of prunedWeeks) {
       try {
         await deleteWeeklyScheduleFromFirestore(oldKey);
+        markWeeklySyncStatus(oldKey, true);
         console.log('[Firestore] 2 haftadan eski program otomatik silindi:', oldKey);
       } catch (pruneErr) {
         console.warn('[Firestore] Eski hafta silinirken uyarı:', oldKey, pruneErr);
       }
     }
-  } catch (fsErr) {
+  } catch (fsErr: any) {
+    lastError = fsErr?.message || String(fsErr);
     console.warn('[Firestore] Haftalık program kaydında Firestore uyarısı:', fsErr);
   }
 
@@ -1133,10 +1165,14 @@ export async function saveWeeklyScheduleToServer(
     console.warn('Network error saving weekly schedule to server, locally preserved:', e);
   }
 
+  const ok = firestoreOk || apiOk;
+  markWeeklySyncStatus(schedule.weekKey, ok);
+
   return {
-    ok: firestoreOk || apiOk,
+    ok,
     cloudSynced: firestoreOk,
-    prunedWeeks
+    prunedWeeks,
+    error: ok ? undefined : lastError
   };
 }
 
@@ -1710,7 +1746,7 @@ export async function parseWeeklyScheduleExcel(file: File): Promise<WeeklyWorkSc
             dateFormatted,
             dayName: dayNames[i],
             isHoliday,
-            holidayNote
+            ...(holidayNote ? { holidayNote } : {})
           });
         }
 
@@ -1830,7 +1866,7 @@ export async function parseWeeklyScheduleExcel(file: File): Promise<WeeklyWorkSc
               unitId: normalized.unitId,
               unitName: normalized.unitName,
               category: normalized.category,
-              isPostOp: normalized.isPostOp,
+              ...(normalized.isPostOp ? { isPostOp: normalized.isPostOp } : {}),
               assignments
             });
 

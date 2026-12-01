@@ -715,7 +715,7 @@ export function buildOfficialOctoberRoster(): MonthDutyRoster {
       isWeekend: item.isWeekend,
       seyrantepeStaff,
       cayirbasiStaff,
-      notes: item.notes
+      ...(item.notes ? { notes: item.notes } : {})
     };
   });
 
