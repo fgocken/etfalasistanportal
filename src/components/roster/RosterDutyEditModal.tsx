@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { UserCheck, Check, X, Calendar, Building2, Trash2 } from 'lucide-react';
-import { sanitizeDoctorName } from './DutyRosterService';
+import { sanitizeDoctorName, toTrUpper } from './DutyRosterService';
 
 interface RosterDutyEditModalProps {
   isOpen: boolean;
@@ -31,6 +31,18 @@ export const RosterDutyEditModal: React.FC<RosterDutyEditModalProps> = ({
     setNameInput(currentName);
   }, [currentName, isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -49,6 +61,9 @@ export const RosterDutyEditModal: React.FC<RosterDutyEditModalProps> = ({
     <div 
       className="fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150"
       onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Nöbetçi Hekim Değişimi"
     >
       <div 
         className={`w-full max-w-sm rounded-2xl border p-5 sm:p-6 shadow-2xl space-y-4 transition-all ${
@@ -79,6 +94,7 @@ export const RosterDutyEditModal: React.FC<RosterDutyEditModalProps> = ({
           <button
             type="button"
             onClick={onClose}
+            aria-label="Kapat"
             className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
               isDark ? 'text-slate-400 hover:text-white hover:bg-slate-800' : 'text-slate-400 hover:text-slate-900 hover:bg-slate-100'
             }`}
@@ -116,9 +132,9 @@ export const RosterDutyEditModal: React.FC<RosterDutyEditModalProps> = ({
               type="text"
               autoFocus
               value={nameInput}
-              onChange={(e) => setNameInput(e.target.value.toUpperCase())}
-              placeholder="Örn: FATMA, AHMET..."
-              className={`w-full px-3 py-2 text-xs font-bold uppercase rounded-xl border focus:outline-none focus:ring-2 focus:ring-teal-500 transition-colors ${
+              onChange={(e) => setNameInput(toTrUpper(e.target.value))}
+              placeholder="Örn: FATMA, İBRAHİM..."
+              className={`w-full px-3 py-2 text-xs font-bold rounded-xl border focus:outline-none focus:ring-2 focus:ring-teal-500 transition-colors ${
                 isDark 
                   ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' 
                   : 'bg-white border-slate-300 text-slate-900 placeholder-slate-400'

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronRight, Clock } from 'lucide-react';
 import { MonthDutyRoster } from './DutyRosterTypes';
-import { getSavedRoster, getCurrentShiftStatus, CurrentShiftStatus, fetchServerRosters, getActiveMonthKey } from './DutyRosterService';
+import { getSavedRoster, getCurrentShiftStatus, CurrentShiftStatus, fetchServerRosters } from './DutyRosterService';
 
 interface DutyRosterTickerBarProps {
   isDark: boolean;
@@ -45,6 +45,7 @@ export const DutyRosterTickerBar: React.FC<DutyRosterTickerBarProps> = ({
     window.addEventListener('storage', handleStorageChange);
     window.addEventListener('focus', checkShift);
     window.addEventListener('etfal-rosters-updated', handleStorageChange);
+    window.addEventListener('etfal-roster-updated', handleStorageChange);
     window.addEventListener('etfal-active-month-changed', handleStorageChange);
 
     return () => {
@@ -52,24 +53,31 @@ export const DutyRosterTickerBar: React.FC<DutyRosterTickerBarProps> = ({
       window.removeEventListener('storage', handleStorageChange);
       window.removeEventListener('focus', checkShift);
       window.removeEventListener('etfal-rosters-updated', handleStorageChange);
+      window.removeEventListener('etfal-roster-updated', handleStorageChange);
       window.removeEventListener('etfal-active-month-changed', handleStorageChange);
     };
   }, []);
 
   const schedule = shiftStatus.schedule;
 
-  // Extract staff names
-  const seyrantepeText = schedule?.seyrantepeStaff && schedule.seyrantepeStaff.length > 0
-    ? schedule.seyrantepeStaff.map((s) => s.name).join(' · ')
-    : 'Girilmedi';
+  // Extract non-empty staff names defensively
+  const seyrantepeNames = (schedule?.seyrantepeStaff || [])
+    .map((s) => (s?.name || '').trim())
+    .filter(Boolean);
+  const seyrantepeText = seyrantepeNames.length > 0 ? seyrantepeNames.join(' · ') : 'Girilmedi';
 
-  const cayirbasiText = schedule?.cayirbasiStaff && schedule.cayirbasiStaff.length > 0
-    ? schedule.cayirbasiStaff.map((s) => s.name).join(' · ')
-    : 'Girilmedi';
+  const cayirbasiNames = (schedule?.cayirbasiStaff || [])
+    .map((s) => (s?.name || '').trim())
+    .filter(Boolean);
+  const cayirbasiText = cayirbasiNames.length > 0 ? cayirbasiNames.join(' · ') : 'Girilmedi';
 
   // Single unit of ticker content to be duplicated for seamless infinite scroll
-  const renderTickerContent = (keyPrefix: string) => (
-    <div key={keyPrefix} className="inline-flex items-center gap-5 px-4 shrink-0 font-medium text-xs">
+  const renderTickerContent = (keyPrefix: string, isDuplicate = false) => (
+    <div
+      key={keyPrefix}
+      aria-hidden={isDuplicate || undefined}
+      className="inline-flex items-center gap-5 px-4 shrink-0 font-medium text-xs"
+    >
       
       {/* Seyrantepe Campus */}
       <div className="inline-flex items-center gap-1.5 shrink-0">
@@ -117,6 +125,11 @@ export const DutyRosterTickerBar: React.FC<DutyRosterTickerBarProps> = ({
         }
         .duty-ticker-track:hover {
           animation-play-state: paused;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .duty-ticker-track {
+            animation: none;
+          }
         }
       `}</style>
 
@@ -183,8 +196,8 @@ export const DutyRosterTickerBar: React.FC<DutyRosterTickerBarProps> = ({
 
           {/* Scrolling track: content duplicated twice for seamless loop */}
           <div className="duty-ticker-track">
-            {renderTickerContent('copy-1')}
-            {renderTickerContent('copy-2')}
+            {renderTickerContent('copy-1', false)}
+            {renderTickerContent('copy-2', true)}
           </div>
         </div>
 

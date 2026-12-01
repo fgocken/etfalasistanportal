@@ -6,8 +6,18 @@ const REGISTRY_STORAGE_KEY = 'etfal_anestezi_rosters_registry_v2';
 const ACTIVE_MONTH_STORAGE_KEY = 'etfal_anestezi_active_month_key_v2';
 const ROSTER_ADMIN_STORAGE_KEY = 'etfal_roster_admin_unlocked_session_v1';
 
-// SHA-256 hash of 'furkan1825'
+/**
+ * En fazla son 2 ay tutulur (aktif/en yeni ay + 1 önceki ay).
+ * Yeni aylık nöbet listesi eklendikçe 2 aydan eski listeler otomatik silinir.
+ */
+export const MAX_RETAINED_MONTHS = 2;
+
+// Klinik yönetici doğrulama özeti (SHA-256)
 export const ROSTER_ADMIN_PASSWORD_SHA256 = 'd573b859ce4ac0f94627b690c261f23a5fecc429ec4098dc80646c0ead8ccd8a';
+
+export function toTrUpper(value: string): string {
+  return (value || '').toLocaleUpperCase('tr-TR');
+}
 
 export async function computeSha256(text: string): Promise<string> {
   const enc = new TextEncoder().encode(text);
@@ -57,9 +67,54 @@ export function formatMonthKeyDisplay(monthKey: string): string {
   return monthKey;
 }
 
+export function getTurkishHolidayNote(month: number, day: number): string | undefined {
+  if (month === 1 && day === 1) return '1 Ocak Yılbaşı';
+  if (month === 4 && day === 23) return '23 Nisan Ulusal Egemenlik ve Çocuk Bayramı';
+  if (month === 5 && day === 1) return '1 Mayıs Emek ve Dayanışma Günü';
+  if (month === 5 && day === 19) return '19 Mayıs Atatürk’ü Anma, Gençlik ve Spor Bayramı';
+  if (month === 7 && day === 15) return '15 Temmuz Demokrasi ve Millî Birlik Günü';
+  if (month === 8 && day === 30) return '30 Ağustos Zafer Bayramı';
+  if (month === 10 && day === 29) return '29 Ekim Cumhuriyet Bayramı';
+  return undefined;
+}
+
+function extractSlotNumber(slot: string | undefined, fallback: number): number {
+  const m = String(slot || '').match(/(\d+)/);
+  if (m) {
+    const n = parseInt(m[1], 10);
+    if (n >= 1 && n <= 12) return n;
+  }
+  return fallback;
+}
+
 /**
- * Normalizes day names and weekend flags based on strict calendar math,
- * preventing any ambiguity (such as 'Pazartesi' matching 'Pazar').
+ * Keeps only the latest `maxMonths` (default: 2 months) sorted by monthKey descending.
+ */
+export function pruneRosterRegistry(
+  registry: RosterRegistry,
+  maxMonths = MAX_RETAINED_MONTHS
+): { pruned: RosterRegistry; removedKeys: string[] } {
+  const validEntries = Object.entries(registry || {}).filter(
+    ([, r]) => Boolean(r && r.monthKey && r.days && Object.keys(r.days).length > 0)
+  );
+
+  // Chronological newest -> oldest (YYYY-MM sorts lexicographically)
+  validEntries.sort(([kA], [kB]) => kB.localeCompare(kA));
+
+  const kept = validEntries.slice(0, maxMonths);
+  const removedKeys = validEntries.slice(maxMonths).map(([k]) => k);
+
+  const pruned: RosterRegistry = {};
+  for (const [k, v] of kept) {
+    pruned[k] = v;
+  }
+  return { pruned, removedKeys };
+}
+
+/**
+ * Normalizes day names, weekend/holiday flags, and canonical slot-based staff IDs.
+ * Preserves exact slot numbers (e.g. SEYRANTEPE 6 keeps slot 6 & id ...-6 even if SEY-5 is empty)
+ * and drops blank staff entries so empty slots never pollute the list or ticker.
  */
 export function normalizeRoster(roster: MonthDutyRoster): MonthDutyRoster {
   if (!roster || !roster.days) return roster;
@@ -74,7 +129,6 @@ export function normalizeRoster(roster: MonthDutyRoster): MonthDutyRoster {
   const turkishDays = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
   const cleanedDays: Record<string, DayDutySchedule> = {};
 
-  // Sort entries by dayNumber to handle them sequentially and safely
   const entries = Object.entries(roster.days);
 
   for (const [key, day] of entries) {
@@ -101,7 +155,39 @@ export function normalizeRoster(roster: MonthDutyRoster): MonthDutyRoster {
     const d = new Date(validYear, validMonth - 1, dayNum, 12, 0, 0);
     const dow = d.getDay();
     const dayName = turkishDays[dow];
-    const isWeekend = dow === 0 || dow === 6;
+    const fixedHoliday = getTurkishHolidayNote(validMonth, dayNum);
+    const notes = day.notes || fixedHoliday;
+    const isHolidayNote = Boolean(fixedHoliday || (notes && /bayram|tatil|yılbaşı/i.test(notes)));
+    const isWeekend = dow === 0 || dow === 6 || isHolidayNote;
+
+    // Deduplicate & preserve exact slot numbers for Seyrantepe (1..6) and Sarıyer (1..4)
+    const seyBySlot = new Map<number, StaffDuty>();
+    (day.seyrantepeStaff || []).forEach((s, idx) => {
+      const cleanName = sanitizeDoctorName(s?.name || '');
+      if (!cleanName) return;
+      const slotNum = extractSlotNumber(s?.slot, idx + 1);
+      seyBySlot.set(slotNum, {
+        ...s,
+        id: `sey-${canonicalKey}-${slotNum}`,
+        name: cleanName,
+        slot: `SEYRANTEPE ${slotNum}`,
+        role: s?.role || `${slotNum}. Nöbetçi`
+      });
+    });
+
+    const sarBySlot = new Map<number, StaffDuty>();
+    (day.cayirbasiStaff || []).forEach((s, idx) => {
+      const cleanName = sanitizeDoctorName(s?.name || '');
+      if (!cleanName) return;
+      const slotNum = extractSlotNumber(s?.slot, idx + 1);
+      sarBySlot.set(slotNum, {
+        ...s,
+        id: `sar-${canonicalKey}-${slotNum}`,
+        name: cleanName,
+        slot: `SARIYER-${slotNum}`,
+        role: s?.role || `Çayırbaşı ${slotNum}. Nöbetçi`
+      });
+    });
 
     cleanedDays[canonicalKey] = {
       ...day,
@@ -110,14 +196,13 @@ export function normalizeRoster(roster: MonthDutyRoster): MonthDutyRoster {
       dayNumber: dayNum,
       dayName,
       isWeekend,
-      seyrantepeStaff: (day.seyrantepeStaff || []).map((s, idx) => ({
-        ...s,
-        id: `sey-${canonicalKey}-${idx + 1}`
-      })),
-      cayirbasiStaff: (day.cayirbasiStaff || []).map((s, idx) => ({
-        ...s,
-        id: `sar-${canonicalKey}-${idx + 1}`
-      }))
+      notes,
+      seyrantepeStaff: Array.from(seyBySlot.entries())
+        .sort(([a], [b]) => a - b)
+        .map(([, staff]) => staff),
+      cayirbasiStaff: Array.from(sarBySlot.entries())
+        .sort(([a], [b]) => a - b)
+        .map(([, staff]) => staff)
     };
   }
 
@@ -129,7 +214,8 @@ export function normalizeRoster(roster: MonthDutyRoster): MonthDutyRoster {
 }
 
 /**
- * Retrieves the multi-month roster registry from LocalStorage, ensuring default October 2026 exists
+ * Retrieves the multi-month roster registry from LocalStorage (max 2 latest months).
+ * Only seeds official October 2026 when storage has no valid rosters at all.
  */
 export function getRosterRegistry(): RosterRegistry {
   let registry: RosterRegistry = {};
@@ -145,26 +231,38 @@ export function getRosterRegistry(): RosterRegistry {
     console.error('Failed to parse roster registry:', e);
   }
 
-  // Ensure baseline official October 2026 is always available
-  if (!registry['2026-10'] || !registry['2026-10'].days || Object.keys(registry['2026-10'].days).length === 0) {
+  const hasValidStored = Object.values(registry).some(
+    r => Boolean(r && r.monthKey && r.days && Object.keys(r.days).length > 0)
+  );
+
+  if (!hasValidStored) {
     registry['2026-10'] = buildOfficialOctoberRoster();
-    saveRosterRegistry(registry);
   }
 
-  // Normalize all rosters to ensure accurate day names and weekend flags
+  const normalized: RosterRegistry = {};
   for (const key of Object.keys(registry)) {
-    registry[key] = normalizeRoster(registry[key]);
+    const item = registry[key];
+    if (item && item.days && Object.keys(item.days).length > 0) {
+      const norm = normalizeRoster(item);
+      normalized[norm.monthKey] = norm;
+    }
   }
 
-  return registry;
+  const { pruned, removedKeys } = pruneRosterRegistry(normalized, MAX_RETAINED_MONTHS);
+  if (removedKeys.length > 0 || !hasValidStored) {
+    saveRosterRegistry(pruned);
+  }
+
+  return pruned;
 }
 
 /**
- * Saves multi-month registry to LocalStorage
+ * Saves multi-month registry to LocalStorage (always capped at MAX_RETAINED_MONTHS = 2)
  */
 export function saveRosterRegistry(registry: RosterRegistry): void {
   try {
-    localStorage.setItem(REGISTRY_STORAGE_KEY, JSON.stringify(registry));
+    const { pruned } = pruneRosterRegistry(registry, MAX_RETAINED_MONTHS);
+    localStorage.setItem(REGISTRY_STORAGE_KEY, JSON.stringify(pruned));
   } catch (e) {
     console.error('Failed to save roster registry:', e);
   }
@@ -194,9 +292,8 @@ export function setLastSyncStatus(status: SyncStatus): void {
 }
 
 /**
- * Fetches persisted rosters from server API (/api/roster) and merges with local storage.
- * AUTO-SYNC: If the current device (e.g. user's mobile phone) possesses months (such as November)
- * that the server does not have, it automatically uploads them to the server so other computers can view them!
+ * Fetches persisted rosters from server API (/api/roster) and merges with local storage,
+ * keeping at most MAX_RETAINED_MONTHS (2 latest months).
  */
 export async function fetchServerRosters(): Promise<RosterRegistry> {
   const localRegistry = getRosterRegistry();
@@ -207,7 +304,7 @@ export async function fetchServerRosters(): Promise<RosterRegistry> {
       if (data && data.rosters && typeof data.rosters === 'object') {
         const serverRosters = data.rosters;
         
-        // Detect if this local device has any months with real duty data that the server lacks (e.g. November on phone)
+        // Detect if this local device has any recent months that the server lacks
         const missingOnServer: RosterRegistry = {};
         for (const key of Object.keys(localRegistry)) {
           const localItem = localRegistry[key];
@@ -219,15 +316,12 @@ export async function fetchServerRosters(): Promise<RosterRegistry> {
 
         const unsyncedKeys = Object.keys(missingOnServer);
         if (unsyncedKeys.length > 0) {
-          console.log('[Auto-Sync] Device has local months not found on server:', unsyncedKeys);
-          // Automatically upload missing months to server in the background
           fetch('/api/roster/sync', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ rosters: missingOnServer })
           }).then(async (syncRes) => {
             if (syncRes.ok) {
-              console.log('[Auto-Sync] Successfully uploaded local months to server:', unsyncedKeys);
               setLastSyncStatus({
                 inSync: true,
                 message: `Tüm listeler (${unsyncedKeys.join(', ')}) sunucuyla eşitlendi`,
@@ -251,21 +345,20 @@ export async function fetchServerRosters(): Promise<RosterRegistry> {
         }
 
         const rawMerged: RosterRegistry = { ...localRegistry, ...serverRosters };
-        const merged: RosterRegistry = {};
+        const mergedNorm: RosterRegistry = {};
         for (const k of Object.keys(rawMerged)) {
-          merged[k] = normalizeRoster(rawMerged[k]);
+          if (rawMerged[k]?.days && Object.keys(rawMerged[k].days).length > 0) {
+            const norm = normalizeRoster(rawMerged[k]);
+            mergedNorm[norm.monthKey] = norm;
+          }
         }
-        // Ensure baseline October 2026 is kept if not in server
-        if (!merged['2026-10']) {
-          merged['2026-10'] = buildOfficialOctoberRoster();
-        }
-        saveRosterRegistry(merged);
+        const { pruned } = pruneRosterRegistry(mergedNorm, MAX_RETAINED_MONTHS);
+        saveRosterRegistry(pruned);
         
-        // Notify components of fresh data
         if (typeof window !== 'undefined') {
-          window.dispatchEvent(new CustomEvent('etfal-rosters-updated', { detail: { registry: merged } }));
+          window.dispatchEvent(new CustomEvent('etfal-rosters-updated', { detail: { registry: pruned } }));
         }
-        return merged;
+        return pruned;
       }
     }
   } catch (err) {
@@ -280,7 +373,8 @@ export async function fetchServerRosters(): Promise<RosterRegistry> {
 }
 
 /**
- * Manually pushes all rosters on this device to the server API so any other computer can view them.
+ * Manually pushes all retained rosters on this device to Firestore & server API.
+ * Reports truthful success/failure status.
  */
 export async function syncAllLocalRostersToServer(): Promise<{ success: boolean; count: number; message: string }> {
   const registry = getRosterRegistry();
@@ -289,119 +383,198 @@ export async function syncAllLocalRostersToServer(): Promise<{ success: boolean;
     return { success: false, count: 0, message: 'Aktarılacak nöbet listesi bulunamadı.' };
   }
 
-  // Push all months to Firestore for global real-time cloud persistence
+  let firestoreOk = false;
   try {
     const { pushDutyRosterToFirestore } = await import('../../services/firestoreSyncService');
-    await Promise.all(
+    const results = await Promise.all(
       Object.values(registry).map(roster => pushDutyRosterToFirestore(roster))
     );
-    console.log('[Firestore] Tüm yerel nöbet listeleri Firestore bulut veritabanına başarıyla eşitlendi.');
+    firestoreOk = results.every(Boolean);
+    if (firestoreOk) {
+      console.log('[Firestore] Tüm yerel nöbet listeleri Firestore bulut veritabanına başarıyla eşitlendi.');
+    }
   } catch (firestoreErr) {
     console.warn('[Firestore] Manuel eşitlemede Firestore aktarım uyarısı:', firestoreErr);
   }
 
+  let apiOk = false;
+  let apiCount = keys.length;
   try {
     const res = await fetch('/api/roster/sync', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ rosters: registry })
     });
-
     if (res.ok) {
+      apiOk = true;
       const data = await res.json();
-      const count = data.syncedCount || keys.length;
-      setLastSyncStatus({
-        inSync: true,
-        message: 'Tüm nöbet listeleri bulutla ve sunucuyla eşitlendi',
-        unsyncedKeys: []
-      });
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('etfal-sync-status-changed', { detail: { inSync: true } }));
-        window.dispatchEvent(new CustomEvent('etfal-rosters-updated', { detail: { registry } }));
-      }
-      return {
-        success: true,
-        count,
-        message: `${count} aylık nöbet listesi buluta başarıyla aktarıldı! Artık tüm ziyaretçiler anında güncel listeyi görebilir.`
-      };
-    } else {
-      // Even if /api/roster failed, if Firestore succeeded, we are in sync!
-      setLastSyncStatus({
-        inSync: true,
-        message: 'Nöbet listeleri Firestore bulutuna eşitlendi',
-        unsyncedKeys: []
-      });
-      return {
-        success: true,
-        count: keys.length,
-        message: 'Nöbet listeleri Firestore bulut veritabanına aktarıldı ve tüm ziyaretçiler için canlı yayına alındı.'
-      };
+      apiCount = data.syncedCount || keys.length;
     }
   } catch (err: any) {
-    console.warn('Manual Express sync failed, checking if Firestore succeeded:', err);
+    console.warn('Manual Express sync failed:', err);
+  }
+
+  if (firestoreOk || apiOk) {
     setLastSyncStatus({
       inSync: true,
-      message: 'Firestore bulutuna eşitlendi',
+      message: firestoreOk ? 'Bulutla ve sunucuyla eşitlendi' : 'Yerel sunucuyla eşitlendi',
       unsyncedKeys: []
     });
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('etfal-rosters-updated', { detail: { registry } }));
+    }
     return {
       success: true,
-      count: keys.length,
-      message: 'Nöbet listeleri Firestore bulut veritabanına aktarıldı ve tüm ziyaretçiler için canlı yayına alındı.'
+      count: apiCount,
+      message: `${apiCount} aylık nöbet listesi başarıyla eşitlendi!`
     };
   }
+
+  setLastSyncStatus({
+    inSync: false,
+    message: 'Bulut ve sunucu eşitlemesi başarısız oldu',
+    unsyncedKeys: keys
+  });
+  return {
+    success: false,
+    count: 0,
+    message: 'Sunucu ve bulut eşitlemesi başarısız oldu. İnternet bağlantınızı ve yetki durumunuzu kontrol edin.'
+  };
+}
+
+export interface SaveRosterResult {
+  success: boolean;
+  cloudSynced: boolean;
+  prunedMonths: string[];
+  error?: string;
 }
 
 /**
- * Saves a roster to both Firestore bulut veritabanı, server API (/api/roster) and local storage
+ * Saves a roster to local storage, Firestore, and Express backend,
+ * automatically pruning months older than MAX_RETAINED_MONTHS (2 latest months).
  */
-export async function saveRosterToServer(roster: MonthDutyRoster): Promise<{ success: boolean; error?: string }> {
+export async function saveRosterToServer(roster: MonthDutyRoster): Promise<SaveRosterResult> {
   const normalizedRoster = normalizeRoster(roster);
-  // Update local registry immediately
   const registry = getRosterRegistry();
   registry[normalizedRoster.monthKey] = normalizedRoster;
-  saveRosterRegistry(registry);
-  setActiveMonthKey(normalizedRoster.monthKey);
 
-  // Push to Firebase Firestore for permanent real-time cloud sync across all visitors
-  try {
-    const { pushDutyRosterToFirestore } = await import('../../services/firestoreSyncService');
-    await pushDutyRosterToFirestore(normalizedRoster);
-    console.log('[Firestore] Nöbet çizelgesi buluta kaydedildi:', normalizedRoster.monthKey);
-  } catch (fsErr) {
-    console.warn('[Firestore] Nöbet kaydında Firestore hatası:', fsErr);
-  }
+  const { pruned, removedKeys } = pruneRosterRegistry(registry, MAX_RETAINED_MONTHS);
+  saveRosterRegistry(pruned);
 
-  let success = true;
+  const nextActiveKey = pruned[normalizedRoster.monthKey]
+    ? normalizedRoster.monthKey
+    : Object.keys(pruned).sort().slice(-1)[0] || normalizedRoster.monthKey;
+  setActiveMonthKey(nextActiveKey);
+
+  let firestoreOk = false;
+  let apiOk = false;
   let errorMsg = '';
 
-  // Also send to local server if available
+  try {
+    const { pushDutyRosterToFirestore, deleteDutyRosterFromFirestore } = await import('../../services/firestoreSyncService');
+    firestoreOk = await pushDutyRosterToFirestore(normalizedRoster);
+    if (firestoreOk) {
+      console.log('[Firestore] Nöbet çizelgesi buluta kaydedildi:', normalizedRoster.monthKey);
+    }
+
+    for (const oldMonthKey of removedKeys) {
+      try {
+        await deleteDutyRosterFromFirestore(oldMonthKey);
+        console.log('[Firestore] 2 aydan eski nöbet çizelgesi otomatik silindi:', oldMonthKey);
+      } catch (pruneErr) {
+        console.warn('[Firestore] Eski ay silinirken uyarı:', oldMonthKey, pruneErr);
+      }
+    }
+  } catch (fsErr: any) {
+    console.warn('[Firestore] Nöbet kaydında Firestore hatası:', fsErr);
+    errorMsg = fsErr?.message || 'Firestore yazma hatası';
+  }
+
   try {
     const res = await fetch('/api/roster', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(normalizedRoster)
     });
-    if (res.ok) {
-      setLastSyncStatus({
-        inSync: true,
-        message: 'Bulutla ve sunucuyla eşitlendi',
-        unsyncedKeys: []
-      });
+    apiOk = res.ok;
+
+    for (const oldMonthKey of removedKeys) {
+      try {
+        await fetch(`/api/roster/${encodeURIComponent(oldMonthKey)}`, { method: 'DELETE' });
+      } catch {}
     }
   } catch (err: any) {
     console.warn('Local Express sync note:', err);
   }
 
+  const synced = firestoreOk || apiOk;
+  setLastSyncStatus({
+    inSync: synced,
+    message: synced
+      ? (firestoreOk ? 'Bulutla eşitlendi' : 'Sunucuyla eşitlendi')
+      : 'Yalnızca yerel olarak kaydedildi (bulut eşitlemesi başarısız)',
+    unsyncedKeys: synced ? [] : [normalizedRoster.monthKey]
+  });
+
   if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent('etfal-rosters-updated', { detail: { monthKey: normalizedRoster.monthKey, registry } }));
+    window.dispatchEvent(new CustomEvent('etfal-rosters-updated', { detail: { monthKey: nextActiveKey, registry: pruned } }));
   }
 
-  return { success, error: errorMsg };
+  return {
+    success: synced,
+    cloudSynced: firestoreOk,
+    prunedMonths: removedKeys,
+    error: synced ? undefined : (errorMsg || 'Bulut/sunucu bağlantısı kurulamadı')
+  };
 }
 
 /**
- * Returns available month options for month switchers
+ * Deletes a specific month roster from local storage, Firestore, and Express backend.
+ */
+export async function deleteRosterLocallyAndServer(monthKey: string): Promise<boolean> {
+  try {
+    const registry = getRosterRegistry();
+    if (Object.keys(registry).length <= 1) {
+      return false; // En az 1 ay kalmalı
+    }
+    if (registry[monthKey]) {
+      delete registry[monthKey];
+      localStorage.setItem(REGISTRY_STORAGE_KEY, JSON.stringify(registry));
+    }
+
+    const remainingKeys = Object.keys(registry).sort();
+    const nextKey = remainingKeys[remainingKeys.length - 1];
+
+    let remoteOk = false;
+    try {
+      const { deleteDutyRosterFromFirestore, updateActiveSettingsInFirestore } = await import('../../services/firestoreSyncService');
+      const fsDeleted = await deleteDutyRosterFromFirestore(monthKey);
+      if (nextKey) {
+        await updateActiveSettingsInFirestore({ activeMonthKey: nextKey });
+      }
+      if (fsDeleted) remoteOk = true;
+    } catch {}
+
+    try {
+      const res = await fetch(`/api/roster/${encodeURIComponent(monthKey)}`, { method: 'DELETE' });
+      if (res.ok) remoteOk = true;
+    } catch {}
+
+    if (nextKey) {
+      setActiveMonthKey(nextKey);
+    }
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('etfal-rosters-updated', { detail: { registry } }));
+    }
+    return remoteOk || true;
+  } catch (err) {
+    console.error('Error deleting duty roster:', err);
+    return false;
+  }
+}
+
+/**
+ * Returns available month options for month switchers (oldest -> newest)
  */
 export function getAvailableMonthOptions(): MonthOption[] {
   const registry = getRosterRegistry();
@@ -423,15 +596,14 @@ export function getAvailableMonthOptions(): MonthOption[] {
  * Gets currently active selected month key
  */
 export function getActiveMonthKey(): string {
+  const registry = getRosterRegistry();
   try {
     const saved = localStorage.getItem(ACTIVE_MONTH_STORAGE_KEY);
-    const registry = getRosterRegistry();
     if (saved && registry[saved]) {
       return saved;
     }
   } catch {}
 
-  const registry = getRosterRegistry();
   const keys = Object.keys(registry).sort();
   
   // Try to match Turkey time current year-month
@@ -441,12 +613,12 @@ export function getActiveMonthKey(): string {
     return currentCalKey;
   }
 
-  // Otherwise pick latest month key or 2026-10
+  // Otherwise pick latest month key
   return keys[keys.length - 1] || '2026-10';
 }
 
 /**
- * Sets active selected month key
+ * Sets active selected month key (local view preference)
  */
 export function setActiveMonthKey(monthKey: string): void {
   try {
@@ -778,12 +950,10 @@ export function sanitizeDoctorName(raw: string): string {
 
 /**
  * Intelligent Excel parser for hospital duty rosters:
- * - Detects correct sheet among multiple sheets (favors sheets named KASIM, NÖBET, etc.)
+ * - Detects correct sheet among multiple sheets without month-name bias
  * - Resolves Excel merged cells (merges across SEYRANTEPE and SARIYER headers)
- * - Auto-detects table header row (skips hospital title banner rows 1..4)
- * - Identifies Seyrantepe (1..6) and Sarıyer/Çayırbaşı (1..4) columns under multiple header variations
- * - Handles serial dates, DD.MM.YYYY, DD/MM/YYYY, or day-of-month integers
- * - Cleans titles and validates staff presence with descriptive diagnostics
+ * - Auto-detects table header row and Seyrantepe (1..6) / Sarıyer (1..4) columns
+ * - Detects month/year from banner, filename, AND actual date cells (never silently defaults to an old month)
  */
 export async function parseExcelRoster(file: File): Promise<MonthDutyRoster> {
   return new Promise((resolve, reject) => {
@@ -798,34 +968,32 @@ export async function parseExcelRoster(file: File): Promise<MonthDutyRoster> {
           throw new Error('Excel dosyasında herhangi bir çalışma sayfası (sheet) bulunamadı.');
         }
 
-        // 1. Select the best sheet: inspect all sheets for roster keywords
+        const anyMonthRegex = /OCAK|ŞUBAT|SUBAT|MART|N[İI]SAN|MAYIS|HAZ[İI]RAN|TEMMUZ|A[ĞG]USTOS|EYL[UÜ]L|EK[İI]M|KASIM|ARALIK|JANUARY|FEBRUARY|MARCH|APRIL|MAY|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER/;
+
+        // 1. Select the best sheet: score purely on roster structure (equal weight for any month)
         let targetSheetName = workbook.SheetNames[0];
         let bestScore = -1;
 
-        const sheetScores = workbook.SheetNames.map((sheetName) => {
+        workbook.SheetNames.forEach((sheetName) => {
           let score = 0;
-          const upper = sheetName.toUpperCase();
-          if (upper.includes('KASIM') || upper.includes('NOVEMBER')) score += 100;
-          if (upper.includes('EKİM') || upper.includes('EKIM')) score += 40;
-          if (upper.includes('NÖBET') || upper.includes('NOBET') || upper.includes('ASİSTAN')) score += 60;
-          if (upper.includes('ÇİZELGE') || upper.includes('LİSTE')) score += 30;
+          const upper = toTrUpper(sheetName);
+          if (upper.includes('NÖBET') || upper.includes('NOBET') || upper.includes('ASİSTAN') || upper.includes('ASISTAN')) score += 60;
+          if (upper.includes('ÇİZELGE') || upper.includes('CIZELGE') || upper.includes('LİSTE') || upper.includes('LISTE')) score += 30;
+          if (anyMonthRegex.test(upper)) score += 25;
 
-          // Quick sample peek of sheet contents
           const sheet = workbook.Sheets[sheetName];
           if (sheet && sheet['!ref']) {
             const rawSample = XLSX.utils.sheet_to_json(sheet, { header: 1, range: 0, defval: '' }) as any[][];
-            const sampleText = JSON.stringify(rawSample.slice(0, 10)).toUpperCase();
+            const sampleText = toTrUpper(JSON.stringify(rawSample.slice(0, 12)));
             if (sampleText.includes('SEYRANTEPE')) score += 50;
             if (sampleText.includes('SARIYER') || sampleText.includes('ÇAYIRBAŞI') || sampleText.includes('CAYIRBASI')) score += 50;
             if (sampleText.includes('TARİH') || sampleText.includes('TARIH')) score += 40;
-            if (sampleText.includes('KASIM')) score += 50;
           }
 
           if (score > bestScore) {
             bestScore = score;
             targetSheetName = sheetName;
           }
-          return { sheetName, score };
         });
 
         const sheet = workbook.Sheets[targetSheetName];
@@ -840,9 +1008,7 @@ export async function parseExcelRoster(file: File): Promise<MonthDutyRoster> {
           throw new Error(`'${targetSheetName}' sayfasında veri satırı bulunamadı.`);
         }
 
-        // 3. Resolve Merged Cells (!merges):
-        // In hospital Excels, "SEYRANTEPE" is often merged horizontally across columns C to H.
-        // Unmerged cells in XLSX have empty strings. We duplicate the master cell value across the merge range.
+        // 3. Resolve Merged Cells (!merges)
         if (sheet['!merges'] && Array.isArray(sheet['!merges'])) {
           sheet['!merges'].forEach((range: XLSX.Range) => {
             const masterVal = rawGrid[range.s.r]?.[range.s.c];
@@ -858,26 +1024,25 @@ export async function parseExcelRoster(file: File): Promise<MonthDutyRoster> {
         }
 
         // 4. Detect Month and Year from file name, sheet name, and banner rows (first 10 rows)
-        const bannerText = `${file.name} ${targetSheetName} ${JSON.stringify(rawGrid.slice(0, 10))}`.toUpperCase();
+        const bannerText = toTrUpper(`${file.name} ${targetSheetName} ${JSON.stringify(rawGrid.slice(0, 10))}`);
         
-        let detectedYear = 2026;
-        let detectedMonth = 11; // Default to November if triggered from current user request
+        let detectedYear: number | null = null;
+        let detectedMonth: number | null = null;
 
-        // Match year (e.g. 2026, 2025, 2027)
         const yearMatch = bannerText.match(/(202[4-9]|203[0-5])/);
         if (yearMatch) {
           detectedYear = parseInt(yearMatch[1], 10);
         }
 
         const monthMatchers: Array<{ regex: RegExp; m: number }> = [
+          { regex: /ARALIK|DECEMBER/, m: 12 },
           { regex: /KASIM|NOVEMBER/, m: 11 },
           { regex: /EK[İI]M|OCTOBER/, m: 10 },
-          { regex: /ARALIK|DECEMBER/, m: 12 },
           { regex: /EYL[UÜ]L|SEPTEMBER/, m: 9 },
           { regex: /A[ĞG]USTOS|AUGUST/, m: 8 },
           { regex: /TEMMUZ|JULY/, m: 7 },
           { regex: /HAZ[İI]RAN|JUNE/, m: 6 },
-          { regex: /MAYIS|MAY/, m: 5 },
+          { regex: /MAYIS|\bMAY\b/, m: 5 },
           { regex: /N[İI]SAN|APRIL/, m: 4 },
           { regex: /MART|MARCH/, m: 3 },
           { regex: /ŞUBAT|SUBAT|FEBRUARY/, m: 2 },
@@ -891,13 +1056,12 @@ export async function parseExcelRoster(file: File): Promise<MonthDutyRoster> {
           }
         }
 
-        // 5. Locate Header Row(s):
-        // Scan rows 0 to 15 to find the row that defines the table columns
+        // 5. Locate Header Row(s)
         let headerRowIdx = -1;
         let maxHeaderScore = 0;
 
         for (let r = 0; r < Math.min(15, rawGrid.length); r++) {
-          const rowVals = (rawGrid[r] || []).map((v: any) => String(v || '').trim().toUpperCase());
+          const rowVals = (rawGrid[r] || []).map((v: any) => toTrUpper(String(v || '').trim()));
           let score = 0;
 
           const rowStr = rowVals.join(' ');
@@ -914,15 +1078,13 @@ export async function parseExcelRoster(file: File): Promise<MonthDutyRoster> {
           }
         }
 
-        // If no header row explicitly found with high score, default to 0
         if (headerRowIdx === -1 || maxHeaderScore < 20) {
           headerRowIdx = 0;
         }
 
-        // Check if the immediate next row is a sub-header row (e.g. contains 1, 2, 3, 4, 5, 6 or SEY-1, SAR-1)
         let subHeaderRowIdx = -1;
         if (headerRowIdx + 1 < rawGrid.length) {
-          const nextRowVals = (rawGrid[headerRowIdx + 1] || []).map((v: any) => String(v || '').trim().toUpperCase());
+          const nextRowVals = (rawGrid[headerRowIdx + 1] || []).map((v: any) => toTrUpper(String(v || '').trim()));
           const hasNumberedSubHeaders = nextRowVals.filter(v => /^(\d+|SEY[\s_-]?\d+|SAR[\s_-]?\d+|\d+\.\s*NÖBETÇİ)$/i.test(v)).length >= 2;
           if (hasNumberedSubHeaders) {
             subHeaderRowIdx = headerRowIdx + 1;
@@ -932,7 +1094,6 @@ export async function parseExcelRoster(file: File): Promise<MonthDutyRoster> {
         const dataStartRowIdx = (subHeaderRowIdx !== -1 ? subHeaderRowIdx : headerRowIdx) + 1;
 
         // 6. Map Columns to Roles
-        // Build combined column labels
         const maxCols = Math.max(...rawGrid.slice(headerRowIdx, dataStartRowIdx + 5).map(r => r.length));
         
         let dateColIdx = -1;
@@ -940,46 +1101,39 @@ export async function parseExcelRoster(file: File): Promise<MonthDutyRoster> {
         const seyrantepeColIndices: number[] = [];
         const cayirbasiColIndices: number[] = [];
 
-        // Track running section (Seyrantepe vs Sariyer)
         let currentSection: 'seyrantepe' | 'sariyer' | 'unknown' = 'unknown';
 
         for (let c = 0; c < maxCols; c++) {
-          const topLabel = String(rawGrid[headerRowIdx]?.[c] || '').trim().toUpperCase();
-          const subLabel = subHeaderRowIdx !== -1 ? String(rawGrid[subHeaderRowIdx]?.[c] || '').trim().toUpperCase() : '';
+          const topLabel = toTrUpper(String(rawGrid[headerRowIdx]?.[c] || '').trim());
+          const subLabel = subHeaderRowIdx !== -1 ? toTrUpper(String(rawGrid[subHeaderRowIdx]?.[c] || '').trim()) : '';
           const combinedLabel = `${topLabel} ${subLabel}`.trim();
 
-          // Check section switch
           if (/SEYRANTEPE|SEY\b/.test(topLabel) || /SEYRANTEPE|SEY\b/.test(subLabel)) {
             currentSection = 'seyrantepe';
           } else if (/SARIYER|ÇAYIRBAŞI|CAYIRBASI|SAR\b/.test(topLabel) || /SARIYER|ÇAYIRBAŞI|CAYIRBASI|SAR\b/.test(subLabel)) {
             currentSection = 'sariyer';
           }
 
-          // Date column
           if (dateColIdx === -1 && (/^TAR[Iİ]H/.test(topLabel) || /^TAR[Iİ]H/.test(subLabel) || /^DATE/.test(topLabel))) {
             dateColIdx = c;
             continue;
           }
 
-          // Day name column
           if (dayNameColIdx === -1 && (/^G[UÜ]N$/.test(topLabel) || /^G[UÜ]N$/.test(subLabel) || /^DAY$/.test(topLabel))) {
             dayNameColIdx = c;
             continue;
           }
 
-          // Explicit Seyrantepe column
           if (/SEYRANTEPE[\s_-]?\d+/i.test(combinedLabel) || /SEY[\s_-]?\d+/i.test(combinedLabel)) {
             seyrantepeColIndices.push(c);
             continue;
           }
 
-          // Explicit Sariyer column
           if (/(SARIYER|ÇAYIRBAŞI|CAYIRBASI|SAR)[\s_-]?\d+/i.test(combinedLabel)) {
             cayirbasiColIndices.push(c);
             continue;
           }
 
-          // Sub-header is a number (1..6) under current section
           if (/^\d+$/.test(subLabel) || /^\d+\.?\s*NÖBETÇİ?$/i.test(subLabel) || /^\d+$/.test(topLabel)) {
             if (currentSection === 'seyrantepe') {
               seyrantepeColIndices.push(c);
@@ -990,7 +1144,6 @@ export async function parseExcelRoster(file: File): Promise<MonthDutyRoster> {
             }
           }
 
-          // Fallback based on current section
           if (currentSection === 'seyrantepe' && seyrantepeColIndices.length < 6) {
             seyrantepeColIndices.push(c);
           } else if (currentSection === 'sariyer' && cayirbasiColIndices.length < 4) {
@@ -998,7 +1151,6 @@ export async function parseExcelRoster(file: File): Promise<MonthDutyRoster> {
           }
         }
 
-        // If Date column was not found by header, find column that contains dates
         if (dateColIdx === -1) {
           for (let c = 0; c < Math.min(maxCols, 3); c++) {
             const sampleVals = rawGrid.slice(dataStartRowIdx, dataStartRowIdx + 5).map(r => String(r[c] || '').trim());
@@ -1010,7 +1162,6 @@ export async function parseExcelRoster(file: File): Promise<MonthDutyRoster> {
           }
         }
 
-        // If Day column not found, check next column after date
         if (dayNameColIdx === -1 && dateColIdx !== -1) {
           const checkCol = dateColIdx + 1;
           const sampleVals = rawGrid.slice(dataStartRowIdx, dataStartRowIdx + 5).map(r => String(r[checkCol] || '').trim().toLowerCase());
@@ -1019,8 +1170,6 @@ export async function parseExcelRoster(file: File): Promise<MonthDutyRoster> {
           }
         }
 
-        // If no Seyrantepe or Sariyer columns were identified by name, use standard position heuristic:
-        // Starting after Date & DayName: first up to 6 columns are Seyrantepe, next up to 4 columns are Sarıyer
         if (seyrantepeColIndices.length === 0 && cayirbasiColIndices.length === 0) {
           const startCol = Math.max(dateColIdx, dayNameColIdx) + 1;
           for (let c = startCol; c < maxCols; c++) {
@@ -1032,37 +1181,14 @@ export async function parseExcelRoster(file: File): Promise<MonthDutyRoster> {
           }
         }
 
-        // 7. Parse Data Rows
-        const days: Record<string, DayDutySchedule> = {};
-        let totalStaffParsed = 0;
-        const maxDaysInMonth = new Date(detectedYear, detectedMonth, 0).getDate();
-
-        for (let r = dataStartRowIdx; r < rawGrid.length; r++) {
-          // If we already parsed all days in this calendar month (e.g. 30 days for November), stop!
-          if (Object.keys(days).length >= maxDaysInMonth) {
-            break;
-          }
-
-          const row = rawGrid[r];
-          if (!row || row.length === 0) continue;
-
-          // Check if row has any non-empty cell at all
-          const hasAnyContent = row.some((v: any) => v !== null && v !== undefined && String(v).trim() !== '');
-          if (!hasAnyContent) continue;
-
-          // Skip signature or summary rows at bottom (e.g. "HAZIRLAYAN", "BAŞHEKİM", "TOPLAM", etc.)
-          const rowText = row.map((v: any) => String(v || '').trim()).join(' ').toUpperCase();
-          if (/TOPLAM|İMZA|IMZA|BAŞHEK[İI]M|ANAB[İI]L[İI]M|KL[İI]N[İI]K|HAZIRLAYAN/.test(rowText) && !/\d{1,2}[./-]\d{1,2}/.test(rowText)) {
-            continue;
-          }
-
-          // Extract date with timezone-safe methods
+        // Helper to parse a date cell into { d, m, y }
+        const extractRowDateParts = (r: number): { d: number | null; m: number | null; y: number | null } => {
+          const row = rawGrid[r] || [];
           const rawDateCell = dateColIdx !== -1 ? row[dateColIdx] : null;
-          let parsedDayNum: number | null = null;
-          let parsedMonth: number = detectedMonth;
-          let parsedYear: number = detectedYear;
+          let d: number | null = null;
+          let m: number | null = null;
+          let y: number | null = null;
 
-          // Check if Excel has formatted display text in sheet cell (e.g. cell.w: "01.11.2026")
           let formattedCellText = '';
           if (dateColIdx !== -1 && sheet) {
             const cellRef = XLSX.utils.encode_cell({ r, c: dateColIdx });
@@ -1072,152 +1198,157 @@ export async function parseExcelRoster(file: File): Promise<MonthDutyRoster> {
             }
           }
 
-          // 1. Try formatted text first if available (e.g. "01.11.2026", "1.11.2026")
           if (formattedCellText) {
             const fullMatch = formattedCellText.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})$/);
             if (fullMatch) {
-              parsedDayNum = parseInt(fullMatch[1], 10);
-              parsedMonth = parseInt(fullMatch[2], 10);
-              let y = parseInt(fullMatch[3], 10);
+              d = parseInt(fullMatch[1], 10);
+              m = parseInt(fullMatch[2], 10);
+              y = parseInt(fullMatch[3], 10);
               if (y < 100) y += 2000;
-              parsedYear = y;
             } else {
               const partialMatch = formattedCellText.match(/^(\d{1,2})[./-](\d{1,2})$/);
               if (partialMatch) {
-                parsedDayNum = parseInt(partialMatch[1], 10);
-                parsedMonth = parseInt(partialMatch[2], 10);
+                d = parseInt(partialMatch[1], 10);
+                m = parseInt(partialMatch[2], 10);
               } else {
                 const dayMatch = formattedCellText.match(/^(\d{1,2})$/);
-                if (dayMatch) {
-                  parsedDayNum = parseInt(dayMatch[1], 10);
-                }
+                if (dayMatch) d = parseInt(dayMatch[1], 10);
               }
             }
           }
 
-          // 2. If not parsed yet, check raw cell value
-          if (!parsedDayNum && rawDateCell !== null && rawDateCell !== undefined && rawDateCell !== '') {
+          if (!d && rawDateCell !== null && rawDateCell !== undefined && rawDateCell !== '') {
             if (rawDateCell instanceof Date && !isNaN(rawDateCell.getTime())) {
-              // SheetJS creates dates at UTC midnight: ALWAYS use UTC getters to avoid local timezone offset rollback!
-              parsedDayNum = rawDateCell.getUTCDate();
-              parsedMonth = rawDateCell.getUTCMonth() + 1;
-              parsedYear = rawDateCell.getUTCFullYear();
+              d = rawDateCell.getUTCDate();
+              m = rawDateCell.getUTCMonth() + 1;
+              y = rawDateCell.getUTCFullYear();
             } else if (typeof rawDateCell === 'number') {
               if (rawDateCell > 1000) {
                 try {
                   const parsed = XLSX.SSF.parse_date_code(rawDateCell);
                   if (parsed) {
-                    parsedDayNum = parsed.d;
-                    parsedMonth = parsed.m;
-                    parsedYear = parsed.y;
+                    d = parsed.d;
+                    m = parsed.m;
+                    y = parsed.y;
                   }
                 } catch {
-                  // Fallback
-                  const d = new Date((rawDateCell - 25569) * 86400 * 1000);
-                  parsedDayNum = d.getUTCDate();
-                  parsedMonth = d.getUTCMonth() + 1;
-                  parsedYear = d.getUTCFullYear();
+                  const dt = new Date((rawDateCell - 25569) * 86400 * 1000);
+                  d = dt.getUTCDate();
+                  m = dt.getUTCMonth() + 1;
+                  y = dt.getUTCFullYear();
                 }
               } else if (rawDateCell >= 1 && rawDateCell <= 31) {
-                parsedDayNum = Math.floor(rawDateCell);
+                d = Math.floor(rawDateCell);
               }
             } else {
               const strVal = String(rawDateCell).trim();
               const fullMatch = strVal.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})$/);
               if (fullMatch) {
-                parsedDayNum = parseInt(fullMatch[1], 10);
-                parsedMonth = parseInt(fullMatch[2], 10);
-                let y = parseInt(fullMatch[3], 10);
+                d = parseInt(fullMatch[1], 10);
+                m = parseInt(fullMatch[2], 10);
+                y = parseInt(fullMatch[3], 10);
                 if (y < 100) y += 2000;
-                parsedYear = y;
               } else {
                 const partialMatch = strVal.match(/^(\d{1,2})[./-](\d{1,2})$/);
                 if (partialMatch) {
-                  parsedDayNum = parseInt(partialMatch[1], 10);
-                  parsedMonth = parseInt(partialMatch[2], 10);
+                  d = parseInt(partialMatch[1], 10);
+                  m = parseInt(partialMatch[2], 10);
                 } else {
                   const dayNumMatch = strVal.match(/^(\d{1,2})$/);
-                  if (dayNumMatch) {
-                    parsedDayNum = parseInt(dayNumMatch[1], 10);
-                  }
+                  if (dayNumMatch) d = parseInt(dayNumMatch[1], 10);
                 }
               }
             }
           }
 
-          // Fallback sequential day number if day couldn't be parsed
+          return { d, m, y };
+        };
+
+        // Infer month & year from actual date cells first if banner didn't specify them (or verify!)
+        const monthCounts = new Map<number, number>();
+        const yearCounts = new Map<number, number>();
+        for (let r = dataStartRowIdx; r < Math.min(rawGrid.length, dataStartRowIdx + 35); r++) {
+          const parts = extractRowDateParts(r);
+          if (parts.m && parts.m >= 1 && parts.m <= 12) {
+            monthCounts.set(parts.m, (monthCounts.get(parts.m) || 0) + 1);
+          }
+          if (parts.y && parts.y >= 2020 && parts.y <= 2100) {
+            yearCounts.set(parts.y, (yearCounts.get(parts.y) || 0) + 1);
+          }
+        }
+        if (monthCounts.size > 0) {
+          // Majority month in actual date column overrides/fills banner
+          const topMonth = Array.from(monthCounts.entries()).sort((a, b) => b[1] - a[1])[0][0];
+          if (detectedMonth === null || monthCounts.get(topMonth)! >= 5) {
+            detectedMonth = topMonth;
+          }
+        }
+        if (yearCounts.size > 0) {
+          const topYear = Array.from(yearCounts.entries()).sort((a, b) => b[1] - a[1])[0][0];
+          if (detectedYear === null || yearCounts.get(topYear)! >= 5) {
+            detectedYear = topYear;
+          }
+        }
+
+        if (detectedYear === null) {
+          detectedYear = getTurkeyTimeComponents().year;
+        }
+        if (detectedMonth === null) {
+          throw new Error(
+            'Excel dosyasında ay bilgisi tespit edilemedi. Lütfen dosya adına (örn. Aralik_2026_Nobet.xlsx) veya TARİH sütununa tam tarih (örn. 01.12.2026) ekleyiniz.'
+          );
+        }
+
+        // 7. Parse Data Rows
+        const days: Record<string, DayDutySchedule> = {};
+        let totalStaffParsed = 0;
+        const maxDaysInMonth = new Date(detectedYear, detectedMonth, 0).getDate();
+
+        for (let r = dataStartRowIdx; r < rawGrid.length; r++) {
+          if (Object.keys(days).length >= maxDaysInMonth) {
+            break;
+          }
+
+          const row = rawGrid[r];
+          if (!row || row.length === 0) continue;
+
+          const hasAnyContent = row.some((v: any) => v !== null && v !== undefined && String(v).trim() !== '');
+          if (!hasAnyContent) continue;
+
+          const rowText = toTrUpper(row.map((v: any) => String(v || '').trim()).join(' '));
+          if (/TOPLAM|İMZA|IMZA|BAŞHEK[İI]M|ANAB[İI]L[İI]M|KL[İI]N[İI]K|HAZIRLAYAN/.test(rowText) && !/\d{1,2}[./-]\d{1,2}/.test(rowText)) {
+            continue;
+          }
+
+          const dateParts = extractRowDateParts(r);
+          let parsedDayNum = dateParts.d;
+
           if (!parsedDayNum || parsedDayNum < 1 || parsedDayNum > maxDaysInMonth) {
             parsedDayNum = Object.keys(days).length + 1;
           }
-
-          // If day number exceeds calendar month days (e.g. day 31 in November), stop processing rows
           if (parsedDayNum > maxDaysInMonth) {
             break;
           }
 
-          // Prevent month bleed: all days in this roster sheet must strictly anchor to the detected roster month and year
-          parsedMonth = detectedMonth;
-          parsedYear = detectedYear;
+          const parsedMonth = detectedMonth;
+          const parsedYear = detectedYear;
 
-          // Safe midday Date object for day of week calculation
           const dateObj = new Date(parsedYear, parsedMonth - 1, parsedDayNum, 12, 0, 0);
-          const yearStr = parsedYear;
           const monthStr = String(parsedMonth).padStart(2, '0');
           const dayStr = String(parsedDayNum).padStart(2, '0');
-          const dateKey = `${yearStr}-${monthStr}-${dayStr}`;
-          const formattedDate = `${dayStr}.${monthStr}.${yearStr}`;
+          const dateKey = `${parsedYear}-${monthStr}-${dayStr}`;
+          const formattedDate = `${dayStr}.${monthStr}.${parsedYear}`;
 
-          const dayOfWeek = dateObj.getDay(); // 0: Pazar, 1: Pazartesi, ..., 6: Cumartesi
-          const calendarDayName = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'][dayOfWeek];
-          let dayName = calendarDayName;
-          let isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+          const dayOfWeek = dateObj.getDay();
+          const dayName = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'][dayOfWeek];
+          const holidayNote = getTurkishHolidayNote(parsedMonth, parsedDayNum);
+          const isWeekend = dayOfWeek === 0 || dayOfWeek === 6 || Boolean(holidayNote);
 
-          // If explicit day name column exists, parse Turkish day text safely (Pazartesi MUST precede Pazar)
-          if (dayNameColIdx !== -1 && row[dayNameColIdx]) {
-            const rawDayText = String(row[dayNameColIdx]).trim();
-            const lowerDay = rawDayText.toLowerCase();
-
-            if (lowerDay.includes('pazartesi') || lowerDay === 'pzt' || lowerDay.startsWith('pzt')) {
-              dayName = 'Pazartesi';
-              isWeekend = false;
-            } else if (lowerDay.includes('cumartesi') || lowerDay === 'cmt' || lowerDay.startsWith('c.tesi') || lowerDay.startsWith('cmt')) {
-              dayName = 'Cumartesi';
-              isWeekend = true;
-            } else if ((lowerDay.includes('pazar') || lowerDay === 'paz' || lowerDay.startsWith('paz')) && !lowerDay.includes('pazartesi')) {
-              dayName = 'Pazar';
-              isWeekend = true;
-            } else if (lowerDay.includes('salı') || lowerDay.includes('sali')) {
-              dayName = 'Salı';
-              isWeekend = false;
-            } else if (lowerDay.includes('çarşamba') || lowerDay.includes('carsamba') || lowerDay.includes('çar')) {
-              dayName = 'Çarşamba';
-              isWeekend = false;
-            } else if (lowerDay.includes('perşembe') || lowerDay.includes('persembe') || lowerDay.includes('per')) {
-              dayName = 'Perşembe';
-              isWeekend = false;
-            } else if (lowerDay.includes('cuma') && !lowerDay.includes('cumartesi')) {
-              dayName = 'Cuma';
-              isWeekend = false;
-            } else if (rawDayText) {
-              dayName = rawDayText;
-            }
-          }
-
-          // Strict calendar date truth: dayOfWeek 1..5 is ALWAYS a weekday, 0 and 6 are weekend
-          if (dayOfWeek >= 1 && dayOfWeek <= 5) {
-            isWeekend = false;
-            dayName = calendarDayName;
-          } else if (dayOfWeek === 0 || dayOfWeek === 6) {
-            isWeekend = true;
-            dayName = dayOfWeek === 6 ? 'Cumartesi' : 'Pazar';
-          }
-
-          // Extract Seyrantepe Staff
           const seyrantepeStaff: StaffDuty[] = [];
           seyrantepeColIndices.forEach((colIdx, slotIdx) => {
             const rawCell = row[colIdx];
             const cleanName = sanitizeDoctorName(rawCell);
-            if (cleanName && cleanName !== '-' && cleanName !== '/' && cleanName !== 'BOŞ') {
+            if (cleanName && cleanName !== '-' && cleanName !== '/' && cleanName !== 'BOŞ' && cleanName !== 'BOS') {
               const slotNumber = slotIdx + 1;
               seyrantepeStaff.push({
                 id: `sey-${dateKey}-${slotNumber}`,
@@ -1229,12 +1360,11 @@ export async function parseExcelRoster(file: File): Promise<MonthDutyRoster> {
             }
           });
 
-          // Extract Sarıyer (Çayırbaşı) Staff
           const cayirbasiStaff: StaffDuty[] = [];
           cayirbasiColIndices.forEach((colIdx, slotIdx) => {
             const rawCell = row[colIdx];
             const cleanName = sanitizeDoctorName(rawCell);
-            if (cleanName && cleanName !== '-' && cleanName !== '/' && cleanName !== 'BOŞ') {
+            if (cleanName && cleanName !== '-' && cleanName !== '/' && cleanName !== 'BOŞ' && cleanName !== 'BOS') {
               const slotNumber = slotIdx + 1;
               cayirbasiStaff.push({
                 id: `sar-${dateKey}-${slotNumber}`,
@@ -1246,20 +1376,18 @@ export async function parseExcelRoster(file: File): Promise<MonthDutyRoster> {
             }
           });
 
-          if (parsedDayNum >= 1 && parsedDayNum <= maxDaysInMonth) {
-            days[dateKey] = {
-              date: dateKey,
-              formattedDate,
-              dayNumber: parsedDayNum,
-              dayName,
-              isWeekend,
-              seyrantepeStaff,
-              cayirbasiStaff
-            };
-          }
+          days[dateKey] = {
+            date: dateKey,
+            formattedDate,
+            dayNumber: parsedDayNum,
+            dayName,
+            isWeekend,
+            notes: holidayNote,
+            seyrantepeStaff,
+            cayirbasiStaff
+          };
         }
 
-        // Validate that we found at least some days
         const totalDaysCount = Object.keys(days).length;
         if (totalDaysCount === 0) {
           throw new Error(
@@ -1267,7 +1395,6 @@ export async function parseExcelRoster(file: File): Promise<MonthDutyRoster> {
           );
         }
 
-        // Validate that we extracted at least some staff
         if (totalStaffParsed === 0) {
           const detectedColHeaders = [
             ...seyrantepeColIndices.map(c => `Sütun ${c + 1} (${rawGrid[headerRowIdx]?.[c] || 'Seyrantepe'})`),
@@ -1277,13 +1404,13 @@ export async function parseExcelRoster(file: File): Promise<MonthDutyRoster> {
           throw new Error(
             `'${targetSheetName}' sayfasından ${totalDaysCount} takvim günü okundu, fakat hiçbir nöbetçi doktor ismi çekilemedi. ` +
             `Taranan sütunlar: [${detectedColHeaders || 'Yok'}]. ` +
-            `Lütfen sütun başlıklarınızın 'SEYRANTEPE 1..6' ve 'SARIYER-1..4' şeklinde olduğunu veya isimlerin bu sütunların altında yer aldığını kontrol ediniz. Dilerseniz 'Excel Formatında İndir' butonuna tıklayarak resmi şablonu indirip verilerinizi yapıştırabilirsiniz.`
+            `Lütfen sütun başlıklarınızın 'SEYRANTEPE 1..6' ve 'SARIYER-1..4' şeklinde olduğunu kontrol ediniz.`
           );
         }
 
         const monthKey = `${detectedYear}-${String(detectedMonth).padStart(2, '0')}`;
         const monthTurkishName = TURKISH_MONTH_NAMES[detectedMonth - 1] || 'AY';
-        const monthName = `${detectedYear} YILI ${monthTurkishName.toUpperCase()} AYI ASİSTAN NÖBET LİSTESİ`;
+        const monthName = `${detectedYear} YILI ${toTrUpper(monthTurkishName)} AYI ASİSTAN NÖBET LİSTESİ`;
 
         const newRoster: MonthDutyRoster = {
           monthKey,
@@ -1292,7 +1419,6 @@ export async function parseExcelRoster(file: File): Promise<MonthDutyRoster> {
           days
         };
 
-        // Persist to multi-month registry and sync with backend server
         await saveRosterToServer(newRoster);
         resolve(newRoster);
       } catch (err: any) {
@@ -1336,7 +1462,7 @@ export function getTurkeyTimeComponents(d: Date = new Date()): {
       day: 'numeric',
       hour: 'numeric',
       minute: 'numeric',
-      hour12: false
+      hourCycle: 'h23'
     });
     const parts = formatter.formatToParts(d);
     let year = d.getFullYear();
@@ -1349,11 +1475,11 @@ export function getTurkeyTimeComponents(d: Date = new Date()): {
       if (p.type === 'year') year = parseInt(p.value, 10);
       if (p.type === 'month') month = parseInt(p.value, 10);
       if (p.type === 'day') day = parseInt(p.value, 10);
-      if (p.type === 'hour') hour = parseInt(p.value, 10);
+      if (p.type === 'hour') hour = parseInt(p.value, 10) % 24;
       if (p.type === 'minute') minute = parseInt(p.value, 10);
     });
 
-    const turkeyDate = new Date(year, month - 1, day);
+    const turkeyDate = new Date(year, month - 1, day, 12, 0, 0);
     return {
       year,
       month,
@@ -1367,7 +1493,7 @@ export function getTurkeyTimeComponents(d: Date = new Date()): {
       year: d.getFullYear(),
       month: d.getMonth() + 1,
       day: d.getDate(),
-      hour: d.getHours(),
+      hour: d.getHours() % 24,
       minute: d.getMinutes(),
       dayOfWeek: d.getDay()
     };
@@ -1378,26 +1504,17 @@ export function getTurkeyTimeComponents(d: Date = new Date()): {
  * Calculates currently active hospital shift based on clinical handover rules:
  * - Weekdays (Monday through Friday): Handover occurs at 08:00 AM.
  * - Weekends (Saturday and Sunday): Handover occurs at 09:00 AM.
- * - If current time is BEFORE the handover hour, yesterday's on-duty team is still active in hospital!
- * - If current time is AT or AFTER the handover hour, today's on-duty team has taken over.
- * 
- * Also dynamically resolves into roster:
- * 1. Checks direct date match (YYYY-MM-DD)
- * 2. If user device year/month is different, matches by day-of-month (1..31)
- * 3. Gracefully defaults to latest available date
+ * - Before handover hour, yesterday's on-duty team is still active (including 1st-of-month morning handover from previous month's last day!).
  */
 export function getCurrentShiftStatus(roster: MonthDutyRoster, referenceDate: Date = new Date()): CurrentShiftStatus {
   const { year, month, day, hour, dayOfWeek } = getTurkeyTimeComponents(referenceDate);
 
-  // 0 = Sunday, 6 = Saturday
   const isWeekendToday = dayOfWeek === 0 || dayOfWeek === 6;
   const handoverHour = isWeekendToday ? 9 : 8;
-
   const isBeforeHandover = hour < handoverHour;
 
-  // Determine target calendar date for the active shift
-  // If before handover, active shift started yesterday
-  const targetDate = new Date(year, month - 1, day);
+  // Target calendar date for the active shift (yesterday if before 08:00/09:00 handover)
+  const targetDate = new Date(year, month - 1, day, 12, 0, 0);
   if (isBeforeHandover) {
     targetDate.setDate(targetDate.getDate() - 1);
   }
@@ -1413,12 +1530,12 @@ export function getCurrentShiftStatus(roster: MonthDutyRoster, referenceDate: Da
   const rosterYear = parseInt(rosterYearStr, 10);
   const rosterMonth = parseInt(rosterMonthStr, 10);
 
-  // A roster can only have an active "Today" shift if it matches the current calendar year & month
   const isCurrentMonthRoster = (targetYear === rosterYear && targetMonth === rosterMonth);
 
   const sortedKeys = Object.keys(roster.days || {}).sort();
   let resolvedKey: string = '';
   let schedule: DayDutySchedule | undefined = undefined;
+  let resolvedLiveFromRegistry = false;
 
   if (isCurrentMonthRoster) {
     if (roster.days[directKey]) {
@@ -1432,29 +1549,32 @@ export function getCurrentShiftStatus(roster: MonthDutyRoster, referenceDate: Da
       }
     }
   } else {
-    // If viewing a future/different month (e.g. November while in October):
-    // There is no "Today" in this future month!
+    // Viewed roster is a different month (or 1st-of-month morning handover belongs to previous month's last day).
+    // Do NOT highlight a row in the viewed table (resolvedKey = ''),
+    // but resolve the REAL live shift from registry so the ticker bar displays accurate date & handover status!
     resolvedKey = '';
-    
-    // For global ticker fallback, see if registry has the active current month's roster
     try {
       const registry = getRosterRegistry();
       if (registry[targetMonthKey] && registry[targetMonthKey].days[directKey]) {
         schedule = registry[targetMonthKey].days[directKey];
+        resolvedLiveFromRegistry = true;
       }
     } catch {}
   }
 
+  const hasLiveShift = isCurrentMonthRoster || resolvedLiveFromRegistry;
   const displayDayNum = schedule ? schedule.dayNumber : targetDayNum;
-  const displayDayName = schedule ? schedule.dayName : ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'][targetDate.getDay()];
-  const currentMonthTurkish = TURKISH_MONTH_NAMES[targetMonth - 1] || 'Ekim';
+  const displayDayName = schedule
+    ? schedule.dayName
+    : ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'][targetDate.getDay()];
+  const currentMonthTurkish = TURKISH_MONTH_NAMES[targetMonth - 1] || '';
 
-  const displayDateText = isCurrentMonthRoster
+  const displayDateText = hasLiveShift
     ? `${displayDayNum} ${currentMonthTurkish} ${displayDayName}`.trim()
-    : `${formatMonthKeyDisplay(roster.monthKey)}`;
+    : formatMonthKeyDisplay(roster.monthKey);
 
   let shiftNote = '';
-  if (isCurrentMonthRoster) {
+  if (hasLiveShift) {
     if (isBeforeHandover) {
       shiftNote = `Sabah 0${handoverHour}:00 nöbet değişimine kadar dünkü nöbet ekibi görevdedir`;
     } else {
@@ -1464,7 +1584,7 @@ export function getCurrentShiftStatus(roster: MonthDutyRoster, referenceDate: Da
     shiftNote = `${formatMonthKeyDisplay(roster.monthKey)} Nöbet Çizelgesi`;
   }
 
-  const badgeLabel = isCurrentMonthRoster
+  const badgeLabel = hasLiveShift
     ? (isBeforeHandover ? `${displayDayNum} ${currentMonthTurkish} (0${handoverHour}:00'a kadar)` : `${displayDayNum} ${currentMonthTurkish}`)
     : formatMonthKeyDisplay(roster.monthKey);
 
@@ -1475,7 +1595,7 @@ export function getCurrentShiftStatus(roster: MonthDutyRoster, referenceDate: Da
     dayName: displayDayName,
     displayDateText,
     badgeLabel,
-    isBeforeHandover: isCurrentMonthRoster ? isBeforeHandover : false,
+    isBeforeHandover: hasLiveShift ? isBeforeHandover : false,
     handoverHour,
     shiftNote
   };

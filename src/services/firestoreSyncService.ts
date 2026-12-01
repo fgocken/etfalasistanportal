@@ -17,7 +17,9 @@ import {
   setLastSyncStatus, 
   getActiveMonthKey, 
   setActiveMonthKey,
-  normalizeRoster
+  normalizeRoster,
+  pruneRosterRegistry,
+  MAX_RETAINED_MONTHS
 } from '../components/roster/DutyRosterService';
 import { 
   getWeeklyScheduleRegistry, 
@@ -56,23 +58,34 @@ export function initFirestoreRealtimeSync(): void {
       let hasNewData = false;
 
       snapshot.docChanges().forEach((change) => {
+        if (change.type === 'removed') {
+          const removedId = change.doc.id;
+          if (localRegistry[removedId]) {
+            delete localRegistry[removedId];
+            hasNewData = true;
+            console.log(`[Firestore] Nöbet çizelgesi silindi (bulut senkron): ${removedId}`);
+          }
+          return;
+        }
         const data = change.doc.data() as MonthDutyRoster;
         if (data && data.monthKey && data.days) {
           const normalized = normalizeRoster(data);
-          localRegistry[data.monthKey] = normalized;
+          localRegistry[normalized.monthKey] = normalized;
           hasNewData = true;
-          console.log(`[Firestore] Güncel nöbet alındı: ${data.monthKey} (${data.monthName || data.monthKey})`);
+          console.log(`[Firestore] Güncel nöbet alındı: ${normalized.monthKey} (${normalized.monthName || normalized.monthKey})`);
         }
       });
 
       if (hasNewData) {
-        saveRosterRegistry(localRegistry);
+        const { pruned } = pruneRosterRegistry(localRegistry, MAX_RETAINED_MONTHS);
+        saveRosterRegistry(pruned);
         setLastSyncStatus({
           inSync: true,
           message: 'Buluttan canlı eşitlendi (Firestore)',
           unsyncedKeys: []
         });
-        window.dispatchEvent(new CustomEvent('etfal-roster-updated', { detail: { registry: localRegistry } }));
+        // Dispatch canonical plural event (matching ToolView, TickerBar, Modal)
+        window.dispatchEvent(new CustomEvent('etfal-rosters-updated', { detail: { registry: pruned } }));
       }
     }, (error) => {
       console.warn('[Firestore] Nöbet çizelgesi dinleme hatası:', error);
@@ -132,8 +145,11 @@ export function initFirestoreRealtimeSync(): void {
       if (docSnap.exists()) {
         const data = docSnap.data();
         if (data.activeMonthKey && data.activeMonthKey !== getActiveMonthKey()) {
-          console.log('[Firestore] Genel aktif ay güncellendi:', data.activeMonthKey);
-          setActiveMonthKey(data.activeMonthKey);
+          const localRosterReg = getRosterRegistry();
+          if (localRosterReg[data.activeMonthKey]) {
+            console.log('[Firestore] Genel aktif ay güncellendi:', data.activeMonthKey);
+            setActiveMonthKey(data.activeMonthKey);
+          }
         }
         if (data.activeWeekKey && data.activeWeekKey !== getActiveWeekKey()) {
           const localReg = getWeeklyScheduleRegistry();
@@ -160,7 +176,6 @@ export async function pushDutyRosterToFirestore(roster: MonthDutyRoster): Promis
   const path = `duty_rosters/${roster.monthKey}`;
   try {
     const docRef = doc(db, 'duty_rosters', roster.monthKey);
-    // Sanitize days and staffList before saving
     const payload = {
       id: roster.monthKey,
       monthKey: roster.monthKey,
@@ -172,7 +187,8 @@ export async function pushDutyRosterToFirestore(roster: MonthDutyRoster): Promis
       serverTimestamp: serverTimestamp()
     };
 
-    await setDoc(docRef, payload, { merge: true });
+    // Replace document cleanly so cleared/empty slots don't linger via merge
+    await setDoc(docRef, payload, { merge: false });
 
     // Also update active settings if this is the active month
     await updateActiveSettingsInFirestore({ activeMonthKey: roster.monthKey });
@@ -181,6 +197,23 @@ export async function pushDutyRosterToFirestore(roster: MonthDutyRoster): Promis
     return true;
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
+    return false;
+  }
+}
+
+/**
+ * Completely removes a month's duty roster from Firestore
+ */
+export async function deleteDutyRosterFromFirestore(monthKey: string): Promise<boolean> {
+  if (!monthKey) return false;
+  const path = `duty_rosters/${monthKey}`;
+  try {
+    const docRef = doc(db, 'duty_rosters', monthKey);
+    await deleteDoc(docRef);
+    console.log(`[Firestore] Nöbet çizelgesi buluttan silindi: ${monthKey}`);
+    return true;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
     return false;
   }
 }

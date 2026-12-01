@@ -62,9 +62,10 @@ function sanitizeRoster(roster: any): any {
       const d = new Date(expectedYear, expectedMonth - 1, dayNum, 12, 0, 0);
       const dow = d.getDay();
       const dayName = turkishDays[dow];
-      const isWeekend = dow === 0 || dow === 6;
-
       const oldDay = roster.days[oldKey];
+      const hasHolidayNote = Boolean(oldDay?.notes && /bayram|tatil|yılbaşı/i.test(String(oldDay.notes)));
+      const isWeekend = dow === 0 || dow === 6 || hasHolidayNote;
+
       days[newKey] = {
         ...oldDay,
         date: newKey,
@@ -72,14 +73,18 @@ function sanitizeRoster(roster: any): any {
         dayNumber: dayNum,
         dayName,
         isWeekend,
-        seyrantepeStaff: (oldDay.seyrantepeStaff || []).map((s: any) => ({
-          ...s,
-          id: String(s.id).replace(/sey-[^-]+-[^-]+-/, `sey-${newKey}-`)
-        })),
-        cayirbasiStaff: (oldDay.cayirbasiStaff || []).map((s: any) => ({
-          ...s,
-          id: String(s.id).replace(/sar-[^-]+-[^-]+-/, `sar-${newKey}-`)
-        }))
+        seyrantepeStaff: (oldDay.seyrantepeStaff || [])
+          .filter((s: any) => s && typeof s.name === 'string' && s.name.trim().length > 0)
+          .map((s: any) => ({
+            ...s,
+            id: String(s.id).replace(/^sey-\d{4}-\d{2}-\d{2}-/, `sey-${newKey}-`)
+          })),
+        cayirbasiStaff: (oldDay.cayirbasiStaff || [])
+          .filter((s: any) => s && typeof s.name === 'string' && s.name.trim().length > 0)
+          .map((s: any) => ({
+            ...s,
+            id: String(s.id).replace(/^sar-\d{4}-\d{2}-\d{2}-/, `sar-${newKey}-`)
+          }))
       };
     });
   } else {
@@ -90,15 +95,48 @@ function sanitizeRoster(roster: any): any {
         if (parts.length === 3) {
           const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10), 12, 0, 0);
           const dow = d.getDay();
+          const hasHolidayNote = Boolean(day.notes && /bayram|tatil|yılbaşı/i.test(String(day.notes)));
           day.dayName = turkishDays[dow];
-          day.isWeekend = dow === 0 || dow === 6;
+          day.isWeekend = dow === 0 || dow === 6 || hasHolidayNote;
         }
       }
+      day.seyrantepeStaff = (day.seyrantepeStaff || []).filter(
+        (s: any) => s && typeof s.name === 'string' && s.name.trim().length > 0
+      );
+      day.cayirbasiStaff = (day.cayirbasiStaff || []).filter(
+        (s: any) => s && typeof s.name === 'string' && s.name.trim().length > 0
+      );
       days[dateKey] = day;
     }
   }
 
   return { ...roster, days };
+}
+
+// Keep at most the latest 2 monthly duty rosters on server (auto-prune older months)
+const MAX_SERVER_RETAINED_MONTHS = 2;
+
+function pruneServerRosters(rosters: Record<string, any>): {
+  pruned: Record<string, any>;
+  removedKeys: string[];
+} {
+  const keys = Object.keys(rosters)
+    .filter((k) => /^\d{4}-\d{2}$/.test(k) && rosters[k]?.days)
+    .sort((a, b) => b.localeCompare(a));
+
+  const keepSet = new Set(keys.slice(0, MAX_SERVER_RETAINED_MONTHS));
+  const pruned: Record<string, any> = {};
+  const removedKeys: string[] = [];
+
+  for (const key of Object.keys(rosters)) {
+    if (keepSet.has(key)) {
+      pruned[key] = rosters[key];
+    } else {
+      removedKeys.push(key);
+    }
+  }
+
+  return { pruned, removedKeys };
 }
 
 // Read rosters from JSON file
@@ -133,11 +171,17 @@ function saveRosters(rosters: Record<string, any>): boolean {
 
 // API Routes
 app.get('/api/roster', (req, res) => {
-  const rosters = readRosters();
+  const rawRosters = readRosters();
+  const { pruned: rosters, removedKeys } = pruneServerRosters(rawRosters);
+  if (removedKeys.length > 0) {
+    saveRosters(rosters);
+    console.log(`[Roster API] Auto-pruned old roster months: ${removedKeys.join(', ')}`);
+  }
   res.json({
     success: true,
     rosters,
-    monthKeys: Object.keys(rosters).sort()
+    monthKeys: Object.keys(rosters).sort(),
+    prunedMonths: removedKeys
   });
 });
 
@@ -157,14 +201,16 @@ app.post('/api/roster', (req, res) => {
           rosters[key] = sanitizeRoster(item);
         }
       }
-      const saved = saveRosters(rosters);
+      const { pruned, removedKeys } = pruneServerRosters(rosters);
+      const saved = saveRosters(pruned);
       if (!saved) {
         return res.status(500).json({ success: false, error: 'Sunucuya kayıt yazılamadı' });
       }
       return res.json({
         success: true,
-        monthKeys: Object.keys(rosters).sort(),
-        rosters
+        monthKeys: Object.keys(pruned).sort(),
+        prunedMonths: removedKeys,
+        rosters: pruned
       });
     }
 
@@ -176,18 +222,20 @@ app.post('/api/roster', (req, res) => {
     const sanitized = sanitizeRoster(roster);
     const rosters = readRosters();
     rosters[sanitized.monthKey] = sanitized;
-    const saved = saveRosters(rosters);
+    const { pruned, removedKeys } = pruneServerRosters(rosters);
+    const saved = saveRosters(pruned);
 
     if (!saved) {
       return res.status(500).json({ success: false, error: 'Sunucuya kayıt yazılamadı' });
     }
 
-    console.log(`[Roster API] Successfully saved month ${sanitized.monthKey} to server data.`);
+    console.log(`[Roster API] Successfully saved month ${sanitized.monthKey} to server data.${removedKeys.length > 0 ? ` Pruned: ${removedKeys.join(', ')}` : ''}`);
 
     res.json({
       success: true,
       monthKey: roster.monthKey,
-      monthKeys: Object.keys(rosters).sort(),
+      monthKeys: Object.keys(pruned).sort(),
+      prunedMonths: removedKeys,
       roster: sanitized
     });
   } catch (err: any) {
@@ -214,18 +262,20 @@ app.post('/api/roster/sync', (req, res) => {
       }
     }
 
-    const saved = saveRosters(rosters);
+    const { pruned, removedKeys } = pruneServerRosters(rosters);
+    const saved = saveRosters(pruned);
     if (!saved) {
       return res.status(500).json({ success: false, error: 'Sunucuya kayıt yazılamadı' });
     }
 
-    console.log(`[Roster Sync] Successfully synced ${syncedCount} rosters from client.`);
+    console.log(`[Roster Sync] Successfully synced ${syncedCount} rosters from client.${removedKeys.length > 0 ? ` Pruned: ${removedKeys.join(', ')}` : ''}`);
 
     res.json({
       success: true,
       syncedCount,
-      monthKeys: Object.keys(rosters).sort(),
-      rosters
+      monthKeys: Object.keys(pruned).sort(),
+      prunedMonths: removedKeys,
+      rosters: pruned
     });
   } catch (err: any) {
     console.error('[Roster Sync Error]', err);

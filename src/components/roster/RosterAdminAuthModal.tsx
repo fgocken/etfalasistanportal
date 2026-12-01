@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Lock, Unlock, KeyRound, AlertCircle, Eye, EyeOff, X } from 'lucide-react';
 import { verifyRosterAdminPassword, setRosterAdminUnlocked } from './DutyRosterService';
 import { signInAdminWithGoogle } from '../../firebase';
@@ -24,6 +24,18 @@ export const RosterAdminAuthModal: React.FC<RosterAdminAuthModalProps> = ({
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [isVerifying, setIsVerifying] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string>('');
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -75,6 +87,9 @@ export const RosterAdminAuthModal: React.FC<RosterAdminAuthModalProps> = ({
     <div 
       className="fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150"
       onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={actionTitle}
     >
       <div 
         className={`w-full max-w-sm rounded-2xl border p-5 sm:p-6 shadow-2xl space-y-4 transition-all ${
@@ -103,6 +118,7 @@ export const RosterAdminAuthModal: React.FC<RosterAdminAuthModalProps> = ({
           <button
             type="button"
             onClick={onClose}
+            aria-label="Kapat"
             className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
               isDark ? 'text-slate-400 hover:text-white hover:bg-slate-800' : 'text-slate-400 hover:text-slate-900 hover:bg-slate-100'
             }`}
@@ -171,6 +187,7 @@ export const RosterAdminAuthModal: React.FC<RosterAdminAuthModalProps> = ({
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? 'Şifreyi gizle' : 'Şifreyi göster'}
                 className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-300 cursor-pointer"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
