@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anestezi ve Yoğun Bakımda Kalsiyum Bozukluklarına Yaklaşım</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+
+      --blue: #1d4ed8;
+      --blue-bg: #eff6ff;
+      --blue-border: #bfdbfe;
+
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+
+      --green: #047857;
+      --green-bg: #ecfdf5;
+      --green-border: #a7f3d0;
+
+      --red: #b91c1c;
+      --red-bg: #fef2f2;
+      --red-border: #fecaca;
+
+      --radius: 10px;
+      --radius-sm: 6px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    /* Header */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+      margin-bottom: 26px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 14.5px;
+      max-width: 840px;
+    }
+
+    /* Navigation pills */
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    .nav-link:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+      background: var(--surface-alt);
+    }
+
+    /* Sections */
+    section {
+      margin-bottom: 36px;
+      scroll-margin-top: 20px;
+    }
+
+    h2 {
+      font-size: 19.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    h3 {
+      font-size: 15.5px;
+      font-weight: 700;
+      margin: 20px 0 8px;
+      color: var(--text);
+    }
+
+    p { margin-bottom: 10px; color: var(--text-muted); }
+    p strong, li strong, td strong { color: var(--text); }
+
+    ul, ol {
+      padding-left: 20px;
+      margin-bottom: 12px;
+    }
+
+    li {
+      margin-bottom: 6px;
+      color: var(--text-muted);
+    }
+
+    /* Grids & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card.accent-blue { border-top: 3px solid var(--blue); }
+    .card.accent-amber { border-top: 3px solid var(--amber); }
+    .card.accent-green { border-top: 3px solid var(--green); }
+    .card.accent-red { border-top: 3px solid var(--red); }
+
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .tag-blue { background: var(--blue-bg); color: var(--blue); border-color: var(--blue-border); }
+    .tag-amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
+    .tag-green { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
+    .tag-red { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
+
+    .callout {
+      border-radius: var(--radius-sm);
+      padding: 12px 15px;
+      margin: 12px 0;
+      font-size: 14px;
+      border-left: 3px solid var(--blue);
+      background: var(--blue-bg);
+      color: #1e3a8a;
+    }
+
+    .callout.warn {
+      border-left-color: var(--amber);
+      background: var(--amber-bg);
+      color: #78350f;
+    }
+
+    .callout.danger {
+      border-left-color: var(--red);
+      background: var(--red-bg);
+      color: #7f1d1d;
+    }
+
+    .callout.success {
+      border-left-color: var(--green);
+      background: var(--green-bg);
+      color: #064e3b;
+    }
+
+    .callout strong { color: inherit; }
+
+    .metric {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--surface-alt);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin: 12px 0 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 13px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 600;
+      color: var(--text);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    td { color: var(--text-muted); }
+
+    /* Interactive Decision Tree */
+    .tree-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .tree-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 8px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1);
+    }
+
+    .step-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--surface-alt); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .step-indicator {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-soft);
+      font-family: var(--mono);
+      min-width: 58px;
+      text-align: center;
+    }
+
+    .tree-body {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+    }
+
+    .flow-col {
+      padding: 20px;
+      border-right: 1px solid var(--border);
+    }
+
+    .detail-col {
+      padding: 20px;
+      background: #fcfdff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .flow-list { display: flex; flex-direction: column; }
+    .node-wrap { display: flex; flex-direction: column; align-items: stretch; }
+
+    .connector {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 24px;
+      position: relative;
+    }
+
+    .connector::before {
+      content: "";
+      position: absolute;
+      width: 2px;
+      height: 100%;
+      background: var(--border-strong);
+    }
+
+    .connector-label {
+      position: relative;
+      z-index: 1;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-soft);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+
+    .node-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-left-width: 4px;
+      border-radius: 8px;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: box-shadow 0.15s, border-color 0.15s, background 0.15s;
+      font-family: var(--font);
+    }
+
+    .node-btn:hover { border-color: var(--border-strong); background: #f8fafc; }
+    .node-btn.cat-dx { border-left-color: var(--blue); }
+    .node-btn.cat-decision { border-left-color: var(--amber); }
+    .node-btn.cat-tx { border-left-color: var(--green); }
+    .node-btn.cat-warn { border-left-color: var(--red); }
+
+    .node-btn.active { box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.10); }
+    .node-btn.cat-dx.active { border-color: var(--blue); background: var(--blue-bg); }
+    .node-btn.cat-decision.active { border-color: var(--amber); background: var(--amber-bg); }
+    .node-btn.cat-tx.active { border-color: var(--green); background: var(--green-bg); }
+    .node-btn.cat-warn.active { border-color: var(--red); background: var(--red-bg); }
+
+    .node-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 2px;
+    }
+
+    .node-title { font-size: 13.5px; font-weight: 700; color: var(--text); }
+    .node-sub { font-size: 12.5px; color: var(--text-muted); }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-dx { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-border); }
+    .badge-decision { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+    .badge-tx { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+    .badge-warn { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+
+    .detail-header {
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .detail-step {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+
+    .detail-title { font-size: 17.5px; font-weight: 700; color: var(--text); }
+    .detail-block { margin-bottom: 14px; }
+    .detail-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-soft);
+      margin-bottom: 4px;
+    }
+    .detail-text { font-size: 13.8px; color: var(--text); line-height: 1.55; }
+    .detail-dose {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    /* Mini Interactive Tools */
+    .tool-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin: 12px 0 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .tool-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 140px;
+    }
+
+    .tool-field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-soft);
+    }
+
+    .tool-field input {
+      font-family: var(--mono);
+      font-size: 14px;
+      padding: 7px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      width: 145px;
+      color: var(--text);
+    }
+
+    .tool-result {
+      flex: 1;
+      min-width: 240px;
+      background: var(--surface-alt);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    /* Indications list */
+    .ind-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .ind-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .ind-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--text);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 7px;
+      flex-shrink: 0;
+    }
+
+    .ind-head {
+      display: flex;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .ind-body { font-size: 13.5px; color: var(--text-muted); margin-bottom: 6px; }
+    .ind-dose {
+      font-size: 12.8px;
+      color: var(--text);
+      background: var(--surface-alt);
+      padding: 6px 9px;
+      border-radius: 5px;
+      font-weight: 500;
+    }
+
+    footer {
+      margin-top: 40px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-soft);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    @media (max-width: 840px) {
+      .tree-body { grid-template-columns: 1fr; }
+      .flow-col { border-right: none; border-bottom: 1px solid var(--border); }
+      .grid-2, .grid-3, .ind-grid { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      body { background: #fff; font-size: 13px; }
+      .container { max-width: 100%; padding: 0; }
+      .nav-bar, .step-controls, .tool-box { display: none; }
+      .card, .table-wrap, .tree-shell, .ind-card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="eyebrow">Anesteziyoloji &amp; Yoğun Bakım Klinik Referans • Miller, Stoelting, Morgan–Mikhail, Marino, Irwin–Rippe</div>
+      <h1>Anestezi ve Yoğun Bakımda Kalsiyum Bozukluklarına Yaklaşım</h1>
+      <p class="subtitle">
+        Perioperatif anestezi yönetimi (anestezik etkileşimler, ventilasyon, NMB/TOF, cerrahi pozisyonlama) ile yoğun bakım yaklaşımını (sepsis paradoksu, RCA-CRRT, basamaklı tedavi) ve Türkiye preparatlarının 7 temel klinik endikasyonunu birleştiren bütüncül rehber.
+      </p>
+      <nav class="nav-bar" aria-label="Bölümler">
+        <a class="nav-link" href="#algoritma">Karar Ağacı</a>
+        <a class="nav-link" href="#fizyoloji">1. Fizyoloji &amp; pH</a>
+        <a class="nav-link" href="#semptomatik">2. Semptomatik Hipokalsemi</a>
+        <a class="nav-link" href="#hipokalsemi">3. Hipokalsemi Yönetimi</a>
+        <a class="nav-link" href="#hiperkalsemi">4. Hiperkalsemi Yönetimi</a>
+        <a class="nav-link" href="#karsilastirma">5. Anestezi vs. YBÜ</a>
+        <a class="nav-link" href="#preparatlar">6. TR Preparatları &amp; Endikasyonlar</a>
+      </nav>
+    </header>
+
+    <!-- INTERACTIVE DECISION TREE -->
+    <section id="algoritma">
+      <h2>Etkileşimli Klinik Karar Ağacı (Perioperatif &amp; YBÜ)</h2>
+      <div class="tree-shell">
+        <div class="tree-toolbar">
+          <div class="segmented" role="tablist" aria-label="Yolak seçimi">
+            <button class="seg-btn active" id="tab-hipo" role="tab" aria-selected="true" onclick="switchPathway('hipokalsemi')">
+              Hipokalsemi Yolağı
+            </button>
+            <button class="seg-btn" id="tab-hiper" role="tab" aria-selected="false" onclick="switchPathway('hiperkalsemi')">
+              Hiperkalsemi Yolağı
+            </button>
+          </div>
+          <div class="step-controls">
+            <button class="btn" id="btn-prev" onclick="stepMove(-1)">← Önceki</button>
+            <span class="step-indicator" id="step-counter">1 / 6</span>
+            <button class="btn" id="btn-next" onclick="stepMove(1)">Sonraki →</button>
+          </div>
+        </div>
+
+        <div class="tree-body">
+          <div class="flow-col">
+            <div class="flow-list" id="flow-list"></div>
+          </div>
+          <div class="detail-col">
+            <div id="detail-content"></div>
+            <div class="legend">
+              <span class="legend-item"><span class="dot" style="background: var(--blue)"></span>Tanı / Ölçüm</span>
+              <span class="legend-item"><span class="dot" style="background: var(--amber)"></span>Klinik Karar</span>
+              <span class="legend-item"><span class="dot" style="background: var(--green)"></span>Aktif Tedavi</span>
+              <span class="legend-item"><span class="dot" style="background: var(--red)"></span>Uyarı / Kurtarma</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. PHYSIOLOGY -->
+    <section id="fizyoloji">
+      <h2>1. Fizyoloji ve Ölçüm İlkeleri (Anestezi &amp; YBÜ Ortak Temel)</h2>
+      <p>Kalsiyum; miyokardiyal eksitasyon-kontraksiyon eşleşmesi, vasküler düz kas tonusu, nöromüsküler kavşakta presinaptik asetilkolin salınımı ve koagülasyon kaskadının (Faktör IV) temel düzenleyicisidir.</p>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title">Plazma Fraksiyonları</div>
+          <p><strong>%45–50</strong> İyonize (serbest, biyolojik aktif)<br/>
+             <strong>%40</strong> Albümine bağlı<br/>
+             <strong>%10–15</strong> Anyonlarla kompleks (sitrat, fosfat, laktat, HCO₃⁻)</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Altın Standart: Doğrudan iCa²⁺</div>
+          <p>Normal aralık: <span class="metric">1,10–1,30 mmol/L</span>. Hem ameliyathanede hem YBÜ’de tanı ve titrasyon yalnızca kan gazından ölçülen <strong>iCa²⁺</strong> ile yapılır.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Düzeltilmiş Kalsiyum Tuzağı</div>
+          <p>Klasik albümin düzeltme formülü kritik ve cerrahi hastalarda <strong>güvenilmezdir</strong>. Hipoalbüminemi, pH kaymaları ve sitrat yükü gerçek tabloyu maskeler.</p>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>Asit-Baz ve Ventilasyon İlişkisi:</strong> Hidrojen iyonları albümin bağlanma bölgeleri için kalsiyumla yarışır. Kan pH’sındaki her <strong>+0,1 birimlik artış</strong> (alkaloz), iCa²⁺ düzeyini yaklaşık <strong>0,04–0,05 mmol/L düşürür</strong>; asidozda aynı oranda yükselir. Bu nedenle mekanik ventilasyon ayarları iCa²⁺’yı doğrudan etkiler.
+      </div>
+
+      <div class="tool-box" aria-label="pH değişimine göre yaklaşık iCa²⁺ tahmini">
+        <div class="tool-field">
+          <label for="inp-ica">Mevcut iCa²⁺ (mmol/L)</label>
+          <input type="number" id="inp-ica" step="0.01" value="1.05" />
+        </div>
+        <div class="tool-field">
+          <label for="inp-ph1">Mevcut pH</label>
+          <input type="number" id="inp-ph1" step="0.01" value="7.25" />
+        </div>
+        <div class="tool-field">
+          <label for="inp-ph2">Hedef / Yeni pH</label>
+          <input type="number" id="inp-ph2" step="0.01" value="7.40" />
+        </div>
+        <div class="tool-result" id="ph-output"></div>
+      </div>
+    </section>
+
+    <!-- 2. SYMPTOMATIC HYPOCALCEMIA -->
+    <section id="semptomatik">
+      <h2>2. Semptomatik Hipokalsemi Nedir?</h2>
+      <p>Ekstraselüler iCa²⁺ düştüğünde voltaj kapılı sodyum kanallarının eşik potansiyeli dinlenim potansiyeline yaklaşır ve <strong>nöromüsküler uyarılabilirlik aşırı artar</strong>; eşzamanlı olarak miyokardiyal aktin-miyozin etkileşimi zayıflar. Bu durumun klinik veya elektrokardiyografik bulgu vermesine <strong>semptomatik hipokalsemi</strong> denir.</p>
+
+      <div class="grid-2">
+        <div class="card accent-blue">
+          <div class="card-title">
+            Uyanık Hastada (Klasik Nöromüsküler Tablo)
+            <span class="tag tag-blue">Servis / Post-op</span>
+          </div>
+          <ul>
+            <li><strong>Erken bulgular:</strong> Ağız çevresinde (perioral), el ve ayak parmak uçlarında uyuşma/karıncalanma (parestezi), kas krampları.</li>
+            <li><strong>Tetani:</strong> Karpopedal spazm (ebelik eli), <strong>Chvostek</strong> (fasiyal sinir perküsyonuyla yüz seğirmesi) ve <strong>Trousseau</strong> (manşon sistolik +20 mmHg’de 3 dk şişirilince karpopedal spazm) pozitifliği.</li>
+            <li><strong>Hayatı tehdit eden bulgular:</strong> <strong>Laringospazm</strong> (stridor, üst hava yolu obstrüksiyonu), bronkospazm, jeneralize tonik-klonik nöbetler, konfüzyon/deliryum.</li>
+          </ul>
+        </div>
+        <div class="card accent-red">
+          <div class="card-title">
+            Anestezili / Sedatize Hastada (Maskelenmiş Tablo)
+            <span class="tag tag-red">Ameliyathane / YBÜ</span>
+          </div>
+          <p style="font-size: 13.5px; margin-bottom: 8px;">Kas gevşeticiler ve sedatifler parestezi ile tetaniyi tamamen gizler. Bu hastalarda semptomatik hipokalsemi şu bulgularla tanınır:</p>
+          <ul>
+            <li><strong>Kardiyovasküler:</strong> <strong>Vazopresörlere dirençli hipotansiyon</strong>, kardiyak debi düşüklüğü, bradikardi.</li>
+            <li><strong>EKG:</strong> ST segment uzamasına bağlı <strong>QTc uzaması</strong> (&gt; 450–470 ms) ve <em>Torsades de Pointes</em> riski.</li>
+            <li><strong>Hava yolu:</strong> Ekstübasyon sonrası açıklanamayan <strong>laringospazm / stridor</strong>.</li>
+            <li><strong>Hemostaz:</strong> Ağır hipokalsemide (<span class="metric">iCa²⁺ &lt; 0,80 mmol/L</span>) koagülopatiye yatkınlık.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. HYPOCALCEMIA MANAGEMENT -->
+    <section id="hipokalsemi">
+      <h2>3. Hipokalsemi Yönetimi (Perioperatif Anestezi &amp; YBÜ)</h2>
+
+      <div class="grid-2">
+        <div class="card accent-amber">
+          <div class="card-title">
+            Perioperatif Anestezi Yönetimi
+            <span class="tag tag-amber">Miller • Stoelting • Morgan</span>
+          </div>
+          <ul>
+            <li><strong>Preoperatif Erteleme:</strong> Semptomatik hipokalsemi, QTc uzaması veya <span class="metric">iCa²⁺ &lt; 0,90 mmol/L</span> varsa elektif cerrahi ertelenip IV optimize edilir.</li>
+            <li><strong>Anestezik Ajanlar:</strong> Volatiller ve propofolün <strong>negatif inotropik etkisi şiddetlenir</strong>; derin hipotansiyon gelişebilir.</li>
+            <li><strong>NMB &amp; TOF:</strong> Presinaptik ACh salınımı azaldığından <strong>non-depolarizan NMB etkisi potansiyalize olur ve uzar</strong>. Kantitatif TOF monitörizasyonu şarttır.</li>
+            <li><strong>Ventilasyon:</strong> <strong>Hiperventilasyondan (alkaloz) kesinlikle kaçınılır</strong>; normokapni (EtCO₂ 35–40 mmHg) korunur.</li>
+            <li><strong>Post-op (Tiroid/Paratiroid):</strong> İlk 24–72 saatte paratiroid iskemisi veya "aç kemik sendromu"; ekstübasyon sonrası stridor/laringospazm ayırıcı tanısında ilk sıradadır.</li>
+          </ul>
+        </div>
+
+        <div class="card accent-blue">
+          <div class="card-title">
+            Yoğun Bakım (YBÜ) Özel Kuralları
+            <span class="tag tag-blue">Marino • Irwin–Rippe</span>
+          </div>
+          <ul>
+            <li><strong>Etiyoloji:</strong> Sepsis (sitokin aracılı PTH baskılanması/direnci), şelasyon (masif transfüzyon, RCA-CRRT, akut pankreatit, rabdomiyoliz, tümör lizis), hipomagnezemi, hızlı NaHCO₃.</li>
+            <li><strong>Sepsis Paradoksu:</strong> Semptomatik hasta veya <span class="metric">iCa²⁺ &lt; 0,80–0,90 mmol/L</span> kesin tedavi edilir. Sepsiste <span class="metric">iCa²⁺ &gt; 0,80 mmol/L</span> iken rutin agresif replasman mortaliteyi azaltmaz, hücre içi Ca yüklenmesiyle hasarı artırabilir.</li>
+            <li><strong>Sitratlı CRRT (RCA):</strong> Filtre iCa²⁺ <span class="metric">0,25–0,35 mmol/L</span>, sistemik iCa²⁺ <span class="metric">1,10–1,20 mmol/L</span> hedeflenir. <strong>Total Ca / iCa²⁺ &gt; 2,5</strong> ise sitrat birikimi tanısı konur.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Adım Adım Hipokalsemi Replasman Protokolü (Türkiye Ampulleriyle)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Aşama</th>
+              <th>Doz ve Hazırlama (TR Standart Ampul: ~95 mg elementel Ca)</th>
+              <th>Uygulama &amp; Takip</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Akut IV Bolus</strong><br/>(Semptomatik veya iCa²⁺ &lt; 0,80–0,90)</td>
+              <td><strong>100–200 mg elementel Ca</strong> → <strong>1–2 ampul TR</strong><br/>(Ağır şok / arrestte <strong>3 ampul TR</strong> ≈ 1 g CaCl₂)</td>
+              <td>50–100 mL %0,9 NaCl veya %5 D içinde <strong>10–15 dk</strong> yavaş IV (EKG altında). <strong>15–30 dk sonra</strong> kontrol iCa²⁺.</td>
+            </tr>
+            <tr>
+              <td><strong>2. Sürekli IV İnfüzyon</strong><br/>(Masif transfüzyon, CRRT, pankreatit, aç kemik)</td>
+              <td><strong>10 ampul (100 mL) + 100 mL</strong> %0,9 NaCl/%5 D = <strong>200 mL</strong> (~4,75 mg/mL elementel Ca)</td>
+              <td><strong>0,5–1,5 mg/kg/saat</strong> elementel Ca (70 kg için ~7–22 mL/saat). 30–60 dakikada bir kan gazıyla titre edilir.</td>
+            </tr>
+            <tr>
+              <td><strong>3. Eşlik Eden Hipomagnezemi</strong></td>
+              <td>Serum Mg²⁺ &lt; 2,0 mg/dL ise <strong>1–2 g MgSO₄ IV</strong> (15–30 dk)</td>
+              <td>Mg düzeltilmeden hipokalsemi dirençli kalır. Kalsiyum ile <strong>farklı IV hattan</strong> verilir.</td>
+            </tr>
+            <tr>
+              <td><strong>4. Oral İdame Geçişi</strong><br/>(Stabil YBÜ / Post-op)</td>
+              <td><strong>1.000–3.000 mg/gün elementel Ca</strong> (bölünmüş dozlarda)<br/>Hipoparatiroidide <strong>Kalsitriol 0,25–1 mcg/gün</strong></td>
+              <td>Kalsiyum karbonat yemekle; PPI kullanan veya aklorhidrik hastada Kalsiyum sitrat tercih edilir.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tool-box" aria-label="Sürekli kalsiyum infüzyonu hız hesaplayıcı">
+        <div class="tool-field">
+          <label for="inp-kg">Hasta Kilosu (kg)</label>
+          <input type="number" id="inp-kg" step="1" min="20" max="200" value="70" />
+        </div>
+        <div class="tool-result" id="inf-output"></div>
+      </div>
+
+      <div class="callout danger">
+        <strong>İlaç Geçimsizliği ve Güvenlik:</strong> Kan ürünleri (sitratla pıhtılaşma), <strong>sodyum bikarbonat</strong> (çökelme), <strong>seftriakson</strong> ve fosfat/magnezyum solüsyonlarıyla <strong>aynı IV hattan kesinlikle verilmez</strong>. Hızlı IV puşe (&lt; 2 dk) bradikardi, vazodilatasyon ve hipotansiyon yapar.
+      </div>
+    </section>
+
+    <!-- 4. HYPERCALCEMIA MANAGEMENT -->
+    <section id="hiperkalsemi">
+      <h2>4. Hiperkalsemi Yönetimi (Perioperatif Anestezi &amp; YBÜ)</h2>
+      <p>Olguların %90’ından fazlası <strong>malignite</strong> (PTHrP veya osteolitik metastaz) ve <strong>primer hiperparatiroidizm</strong> kaynaklıdır. Klinik şiddeti düzeyden çok <strong>yükselme hızı</strong> belirler (Total Ca &gt; 14 mg/dL veya bilinç değişikliği/aritmi = <strong>hiperkalsemik kriz</strong>).</p>
+
+      <div class="grid-2">
+        <div class="card accent-amber">
+          <div class="card-title">
+            Perioperatif Anestezi Yönetimi
+            <span class="tag tag-amber">Stoelting • Miller • Barash</span>
+          </div>
+          <ul>
+            <li><strong>Preoperatif Erteleme:</strong> Total Ca &gt; 12 mg/dL veya semptomatik hiperkalsemi <strong>elektif cerrahi için kontrendikasyondur</strong>. Önce %0,9 NaCl ile övolemi sağlanır, K⁺/Mg²⁺ düzeltilir.</li>
+            <li><strong>Pozisyonlama:</strong> Osteopeni ve litik lezyonlar nedeniyle transfer ve masada pozisyonlamada <strong>patolojik kırık</strong> riskine dikkat edilir.</li>
+            <li><strong>Sıvı Seçimi:</strong> <strong>%0,9 NaCl</strong> kullanılır; <strong>Ringer Laktat kalsiyum içerdiği için kullanılmaz</strong>. İdrar çıkışı &gt; 100 mL/saat tutulur.</li>
+            <li><strong>Ventilasyon:</strong> <strong>Hipoventilasyondan (asidoz) kesinlikle kaçınılır</strong>; asidoz serbest iCa²⁺’yı tehlikeli biçimde yükseltir.</li>
+            <li><strong>NMB &amp; Kardiyak:</strong> Non-depolarizan NMB yanıtı <strong>öngörülemez</strong> (TOF ile titre et). Digoksin kullananlarda <strong>digoksin toksisitesi</strong> riski çok yüksektir.</li>
+          </ul>
+        </div>
+
+        <div class="card accent-red">
+          <div class="card-title">
+            Klinik &amp; EKG Bulguları
+            <span class="tag tag-red">Hiperkalsemik Kriz</span>
+          </div>
+          <ul>
+            <li><strong>Nörolojik:</strong> Konfüzyon, letarji, deliryum, stupor ve koma.</li>
+            <li><strong>Renal:</strong> Nefrojenik diabetes insipidus → yoğun poliüri → <strong>ağır hipovolemi</strong> ve akut böbrek hasarı.</li>
+            <li><strong>Kardiyak / EKG:</strong> ST kısalmasına bağlı <strong>QTc kısalması</strong>, PR uzaması, QRS genişlemesi, Osborn (J) dalgaları, bradikardi ve AV bloklar.</li>
+            <li><strong>GİS:</strong> Bulantı, kusma, paralitik ileus, akut pankreatit.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Basamaklı YBÜ Hiperkalsemi Tedavi Protokolü</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Basamak</th>
+              <th>Ajan ve Doz</th>
+              <th>Etki Başlangıcı / Süresi</th>
+              <th>Klinik Rol ve Kritik Uyarılar</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. İlk Müdahale</strong></td>
+              <td><strong>%0,9 NaCl</strong><br/>200–300 mL/saat IV</td>
+              <td>Saatler içinde</td>
+              <td><strong>En önemli adım.</strong> Hipovolemiyi düzeltir, GFR’yi artırır ve kalsiürez sağlar. Hedef idrar çıkışı: <strong>100–150 mL/saat</strong>.</td>
+            </tr>
+            <tr>
+              <td><strong>2. Seçilmiş Vaka</strong></td>
+              <td><strong>Furosemid</strong><br/>(Loop diüretik)</td>
+              <td>1–2 saat</td>
+              <td><strong>Rutin kullanılmaz.</strong> Erken verilirse hipovolemiyi ağırlaştırır. Yalnızca övolemi sonrası sıvı yükü / kalp yetmezliğinde eklenir.</td>
+            </tr>
+            <tr>
+              <td><strong>3. Hızlı Köprü</strong></td>
+              <td><strong>Kalsitonin</strong><br/>4–8 IU/kg SC/IM (12 saatte bir)</td>
+              <td>4–6 saat / ~48 saat</td>
+              <td>Osteoklastları hızla baskılar. <strong>48 saatte taşifilaksi</strong> gelişir; bifosfonat etkisi başlayana kadar köprü tedavisi olarak kullanılır.</td>
+            </tr>
+            <tr>
+              <td><strong>4. Kalıcı Kontrol</strong></td>
+              <td><strong>Zoledronik asit 4 mg IV</strong><br/>(veya Pamidronat 60–90 mg IV)</td>
+              <td>24–72 saat / 2–4 hafta</td>
+              <td>Malignite hiperkalsemisinin temel tedavisidir. Ağır böbrek yetmezliğinde (CrCl &lt; 30 mL/dk) <strong>Denosumab 120 mg SC</strong> tercih edilir.</td>
+            </tr>
+            <tr>
+              <td><strong>5. Özel Etiyoloji</strong></td>
+              <td><strong>Glukokortikoidler</strong><br/>Hidrokortizon 200–400 mg/gün IV veya Prednizon 40–60 mg PO</td>
+              <td>2–5 gün</td>
+              <td>Yalnızca kalsitriol aracılı durumlarda (lenfoma, sarkoidoz, D vitamini toksisitesi) etkilidir.</td>
+            </tr>
+            <tr>
+              <td><strong>6. Kurtarma</strong></td>
+              <td><strong>Hemodiyaliz / CRRT</strong><br/>(Düşük veya sıfır Ca diyalizat)</td>
+              <td>Dakikalar–saatler</td>
+              <td>Total Ca &gt; 18 mg/dL, koma, ciddi aritmi veya sıvı yüklenmesine izin vermeyen kalp/böbrek yetmezliğinde en hızlı kesin çözümdür.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. COMPARISON MATRIX -->
+    <section id="karsilastirma">
+      <h2>5. Ameliyathane (Anestezi) vs. Yoğun Bakım Özet Karşılaştırma</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Parametre</th>
+              <th>Hipokalsemi (iCa²⁺ &lt; 1,10 mmol/L)</th>
+              <th>Hiperkalsemi (iCa²⁺ &gt; 1,35 mmol/L)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Kritik Ventilasyon Kuralı</strong></td>
+              <td><strong>Hiperventilasyondan kaçın</strong> (Alkaloz iCa²⁺’yı düşürür)</td>
+              <td><strong>Hipoventilasyondan kaçın</strong> (Asidoz iCa²⁺’yı yükseltir)</td>
+            </tr>
+            <tr>
+              <td><strong>IV Sıvı Seçimi</strong></td>
+              <td>Dengeli kristalloidler (NaHCO₃ ve hızlı albümine dikkat)</td>
+              <td><strong>%0,9 NaCl</strong> (Ringer Laktat kullanılmaz)</td>
+            </tr>
+            <tr>
+              <td><strong>NMB Etkileşimi (Anestezi)</strong></td>
+              <td>Non-depolarizan NMB etkisi <strong>potansiyalize olur / uzar</strong></td>
+              <td>Yanıt <strong>öngörülemez</strong> (direnç veya kas güçsüzlüğünde duyarlılık)</td>
+            </tr>
+            <tr>
+              <td><strong>EKG / Kardiyak Risk</strong></td>
+              <td><strong>QTc uzaması</strong>, <em>Torsades</em>, volatillerle ağır hipotansiyon</td>
+              <td><strong>QTc kısalması</strong>, AV blok, <strong>digoksin toksisitesi</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Özel Perioperatif Risk</strong></td>
+              <td>Ekstübasyon sonrası <strong>laringospazm</strong>, masif transfüzyon sitratı</td>
+              <td>Pozisyonlamada <strong>patolojik kırık</strong>, ağır hipovolemi / ABH</td>
+            </tr>
+            <tr>
+              <td><strong>YBÜ Spesifik Kuralı</strong></td>
+              <td>Sepsiste iCa²⁺ &gt; 0,80 rutin bolus yok; <strong>Mg²⁺ kontrol et</strong></td>
+              <td><strong>Furosemid rutin değil</strong>; krizde düşük Ca diyalizatlı HD/CRRT</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. TR PREPARATIONS & 7 INDICATIONS -->
+    <section id="preparatlar">
+      <h2>6. Türkiye’deki Kalsiyum Preparatları ve 7 Temel Klinik Endikasyon</h2>
+
+      <h3>Türkiye Preparatları ve Yurtdışı Eşdeğerlik Tablosu</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Preparat Türü</th>
+              <th>Ticari / Standart Form</th>
+              <th>Tuz İçeriği</th>
+              <th>Elementel Kalsiyum &amp; Eşdeğerlik</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>TR Standart IV Ampul (%10, 10 mL)</strong></td>
+              <td><em>Calcium Picken, Calciosel, Calciles, Calpines</em></td>
+              <td>225 mg Ca-glukonat monohidrat + 572 mg Ca-levülinat dihidrat</td>
+              <td><strong>~95 mg</strong> (2,37 mmol / 4,74 mEq). Periferik IV yavaş uygulama için güvenli.</td>
+            </tr>
+            <tr>
+              <td><strong>Yurtdışı %10 Ca-Glukonat (10 mL)</strong></td>
+              <td>ABD / AB standart glukonat (+ eser Ca-sakkarat)</td>
+              <td>1.000 mg Ca-glukonat monohidrat</td>
+              <td><strong>~90–93 mg</strong> (2,25–2,32 mmol). <strong>1:1 oranında 1 ampul TR ile eşdeğer.</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Yurtdışı %10 Ca-Klorür (10 mL)</strong></td>
+              <td>ABD / AB ACLS standart CaCl₂</td>
+              <td>1.000 mg Ca-klorür dihidrat</td>
+              <td><strong>~272 mg</strong> (6,8 mmol). <strong>≈ 3 ampul TR ile eşdeğer.</strong> Santral hat gerektirir.</td>
+            </tr>
+            <tr>
+              <td><strong>Oral Tablet / Efervesan (TR)</strong></td>
+              <td><em>Calcimax-D3, Cal-D-Vita, Calcium Sandoz Forte</em></td>
+              <td>Ca-karbonat (%40 elementel) veya Ca-laktat glukonat ± D3</td>
+              <td><strong>500–1.000 mg</strong> elementel Ca / tablet (yemekle alınır).</td>
+            </tr>
+            <tr>
+              <td><strong>Oral Kalsiyum Sitrat</strong></td>
+              <td>Sitrat formları (%21 elementel)</td>
+              <td>Kalsiyum sitrat</td>
+              <td><strong>200–500 mg</strong> / tablet (mide asidinden bağımsız; PPI kullananlarda tercih).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>IV Kalsiyum Preparatlarının 7 Temel Klinik Kullanım Endikasyonu</h3>
+      <div class="ind-grid">
+        <div class="ind-card">
+          <div class="ind-head"><span class="ind-num">1</span>Semptomatik veya Ağır Hipokalsemi</div>
+          <div class="ind-body">Tetani, laringospazm, nöbet, QTc uzaması, vazopresöre dirençli hipotansiyon veya iCa²⁺ &lt; 0,80–0,90 mmol/L.</div>
+          <div class="ind-dose">Doz: 1–2 ampul TR (ağır şokta 3 ampul) 10–15 dk yavaş IV; devamında gerekirse 0,5–1,5 mg/kg/saat infüzyon.</div>
+        </div>
+
+        <div class="ind-card">
+          <div class="ind-head"><span class="ind-num">2</span>Hiperkalemi Acilleri (Membran Stabilizasyonu)</div>
+          <div class="ind-body">Potasyumu düşürmez; miyokardın eşik potansiyelini yükselterek 1–3 dk içinde aritmiyi önler (etki süresi 30–60 dk).</div>
+          <div class="ind-dose">Doz: Sivri T / PR uzamasında 1–2 ampul (3–5 dk); QRS geniş / sine-wave / arrestte 3 ampul (5–10 dk). Digoksinde 20–30 dk yavaş infüzyon.</div>
+        </div>
+
+        <div class="ind-card">
+          <div class="ind-head"><span class="ind-num">3</span>Masif Transfüzyon (Sitrat Toksisitesi)</div>
+          <div class="ind-body">Özellikle TDP ve trombositlerdeki sitratın bağladığı kalsiyumu yerine koyarak koagülasyon ve hemodinamiyi korur.</div>
+          <div class="ind-dose">Doz: Hedef iCa²⁺ &gt; 0,90 mmol/L (tercihen 1,10–1,30). Ampirik her 4–6 ünite kan ürününde 1–2 ampul veya sürekli infüzyon.</div>
+        </div>
+
+        <div class="ind-card">
+          <div class="ind-head"><span class="ind-num">4</span>Sitratlı CRRT (RCA-CRRT)</div>
+          <div class="ind-body">Filtre öncesinde sitratla şelatlanan kalsiyumu sistemik dolaşıma geri vererek antikoagülasyon güvenliğini sağlar.</div>
+          <div class="ind-dose">Doz: Sistemik iCa²⁺ 1,10–1,20 mmol/L hedeflenecek şekilde ayrı santral/venöz hattan sürekli IV infüzyon.</div>
+        </div>
+
+        <div class="ind-card">
+          <div class="ind-head"><span class="ind-num">5</span>Kalsiyum Kanal Blokörü (KKB) &amp; Beta Blokör Toksisitesi</div>
+          <div class="ind-body">L-tipi kalsiyum kanal blokajını yüksek ekstraselüler Ca gradyanıyla aşarak miyokardiyal kontraktiliteyi ve SVR’yi destekler.</div>
+          <div class="ind-dose">Doz: Yüksek doz bolus (2–3 ampul TR, 10 dk’da bir tekrarlanabilir) ardından yüksek doz sürekli infüzyon (iCa²⁺ takibiyle).</div>
+        </div>
+
+        <div class="ind-card">
+          <div class="ind-head"><span class="ind-num">6</span>Hipermagnezemi (Magnezyum Toksisitesi)</div>
+          <div class="ind-body">Özellikle preeklampsi/eklampsi MgSO₄ tedavisinde solunum depresyonu, DTR kaybı veya kardiyak arrestte fizyolojik antagonist.</div>
+          <div class="ind-dose">Doz: 1–3 ampul TR preparatı 5–10 dakikada yavaş IV (EKG monitörizasyonu altında).</div>
+        </div>
+
+        <div class="ind-card" style="grid-column: 1 / -1;">
+          <div class="ind-head"><span class="ind-num">7</span>Hidroflorik Asit (HF) Yanıkları ve İntoksikasyonu</div>
+          <div class="ind-body">Florür iyonlarının doku ve plazmada hızla kalsiyumu bağlayarak ölümcül hipokalsemi, hiperkalemi ve ventriküler fibrilasyon oluşturmasını önlemek için şelasyon tedavisi.</div>
+          <div class="ind-dose">Doz: Sistemik toksisitede agresif IV kalsiyum bolusu/infüzyonu; lokal yanıklarda topikal kalsiyum glukonat jeli veya seçilmiş olgularda subkutan/intraarteriyel uygulama.</div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Referanslar: Miller’s <em>Anesthesia</em> • Stoelting’s <em>Anesthesia and Coexisting Disease</em> • Morgan &amp; Mikhail • Marino’s <em>The ICU Book</em> • Irwin &amp; Rippe</span>
+      <span>Anestezi &amp; YBÜ Klinik Karar Destek Özeti (v2)</span>
+    </footer>
+  </div>
+
+  <script>
+    const PATHWAYS = {
+      hipokalsemi: [
+        {
+          id: "hypo-1",
+          title: "1. Doğrudan iCa²⁺ Ölçümü & pH Kontrolü",
+          subtitle: "Kan gazında iCa²⁺ < 1,10 mmol/L doğrulaması",
+          category: "dx",
+          badge: "Tanı / Ölçüm",
+          edge: "Başlangıç",
+          threshold: "Normal: 1,10–1,30 mmol/L | Hipokalsemi: < 1,10 mmol/L",
+          rationale: "Ameliyathane ve YBÜ’de albüminle düzeltilmiş kalsiyum güvenilmezdir. Her +0,1 pH artışı (alkaloz) iCa²⁺’yı ~0,04–0,05 mmol/L düşürür.",
+          action: "Kan gazında iCa²⁺ ve eşzamanlı pH’ı değerlendir. Mekanik ventilasyonda hiperventilasyondan (respiratuar alkaloz) derhal kaçın."
+        },
+        {
+          id: "hypo-2",
+          title: "2. Semptomatik Tablo & Perioperatif Risk",
+          subtitle: "Uyanıkta tetani; anestezili/YBÜ’de hemodinami & QTc",
+          category: "decision",
+          badge: "Klinik Karar",
+          edge: "Değerlendir",
+          threshold: "Kritik eşik: Semptom, QTc uzaması veya iCa²⁺ < 0,80–0,90 mmol/L",
+          rationale: "Anestezili/sedatize hastada tetani maskelenir; vazopresöre dirençli hipotansiyon, QTc uzaması ve ekstübasyon sonrası laringospazm semptomatik hipokalsemi göstergesidir. Non-depolarizan NMB etkisi uzar.",
+          action: "Elektif cerrahiyi iCa²⁺ < 0,90 veya semptom/QTc uzaması varsa ertele. İntraoperatif TOF monitörizasyonu yap; volatillerin negatif inotropik etkisine karşı dikkatli ol."
+        },
+        {
+          id: "hypo-3",
+          title: "3. Asemptomatik Hafif Tablo (Sepsis Paradoksu)",
+          subtitle: "iCa²⁺ > 0,80 mmol/L ve stabil YBÜ hastası (Marino Kuralı)",
+          category: "warn",
+          badge: "Sepsis Kuralı",
+          edge: "Semptom Yok & > 0,80",
+          threshold: "iCa²⁺ 0,80–1,09 mmol/L, normal QTc, stabil hemodinami",
+          rationale: "Sepsis hastalarında iCa²⁺ > 0,80 mmol/L iken rutin agresif kalsiyum replasmanının mortalite yararı yoktur; hücre içi kalsiyum yüklenmesini artırabilir.",
+          action: "Rutin bolus replasmandan kaçın. Sepsisi, alkalozu ve iCa²⁺ trendini yakından izle."
+        },
+        {
+          id: "hypo-4",
+          title: "4. Akut IV Kalsiyum Replasmanı (TR Ampul)",
+          subtitle: "Semptomatik hasta veya iCa²⁺ < 0,80–0,90 mmol/L",
+          category: "tx",
+          badge: "Aktif Tedavi",
+          edge: "Semptomatik / < 0,80",
+          threshold: "Hedef: Semptom kontrolü ve iCa²⁺ > 0,90–1,00 mmol/L",
+          rationale: "TR standart ampul (~95 mg elementel Ca) 1 g Ca-glukonat ile 1:1, 1 g CaCl₂ ile 3:1 eşdeğerdir ve periferik venden seyreltilerek güvenle verilir.",
+          action: "1–2 ampul TR (ağır şok/arrestte 3 ampul) 50–100 mL izotonik/%5 D içinde 10–15 dk yavaş IV (EKG altında). Kan ürünü, NaHCO₃ ve seftriaksonla aynı hattan verme."
+        },
+        {
+          id: "hypo-5",
+          title: "5. Eşlik Eden Hipomagnezemi Kontrolü",
+          subtitle: "Serum Mg²⁺ < 2,0 mg/dL ise eşzamanlı replasman",
+          category: "decision",
+          badge: "Kritik Kontrol",
+          edge: "Eşzamanlı",
+          threshold: "Hedef serum Mg²⁺ ≥ 2,0 mg/dL",
+          rationale: "Hipomagnezemi PTH salınımını durdurur ve hedef organ PTH direnci yaratır; düzeltilmeden hipokalsemi kalıcı olarak toparlamaz.",
+          action: "Serum Mg²⁺ < 2,0 mg/dL ise 1–2 g MgSO₄ IV (15–30 dk, ayrı IV hattan) replase et."
+        },
+        {
+          id: "hypo-6",
+          title: "6. Titrasyon, Sürekli İnfüzyon & Oral Geçiş",
+          subtitle: "15–30 dk kontrol; devam eden şelasyonda infüzyon",
+          category: "tx",
+          badge: "İdame / Titrasyon",
+          edge: "15–30 dk sonra",
+          threshold: "İnfüzyon: 0,5–1,5 mg/kg/saat | RCA-CRRT Total/iCa²⁺ ≤ 2,5",
+          rationale: "Bolus pik etkisi 30–60 dk içinde redistribüsyonla geriler. Masif transfüzyon, RCA-CRRT, pankreatit ve aç kemik sendromunda sürekli infüzyon gerekir.",
+          action: "10 ampul TR + 100 mL izotonik (200 mL; ~4,75 mg/mL) → 70 kg için 7–22 mL/saat başla, 30–60 dk’da bir iCa²⁺ ile titre et. Stabilleşince 1.000–3.000 mg/gün oral Ca ± Kalsitriol’e geç."
+        }
+      ],
+      hiperkalsemi: [
+        {
+          id: "hyper-1",
+          title: "1. Doğrulama, Şiddet & Preoperatif Karar",
+          subtitle: "iCa²⁺ > 1,35 mmol/L veya Total Ca > 10,5 mg/dL",
+          category: "dx",
+          badge: "Tanı / Ölçüm",
+          edge: "Başlangıç",
+          threshold: "Elektif cerrahi erteleme: Total Ca > 12 mg/dL | Kriz: > 14 mg/dL",
+          rationale: "Olguların > %90’ı malignite veya primer hiperparatiroidizmdir. Nefrojenik Dİ nedeniyle ağır hipovolemi eşlik eder. EKG’de QTc kısalması, PR uzaması ve digoksin toksisitesi riski vardır.",
+          action: "Elektif cerrahiyi ertele. EKG ve digoksin kullanımını sorgula. Ameliyatta patolojik kırık riskine karşı dikkatli pozisyonla; hipoventilasyondan (asidoz) kaçın ve NMB’yi TOF ile titre et."
+        },
+        {
+          id: "hyper-2",
+          title: "2. 1. Basamak: Agresif %0,9 NaCl Hidrasyonu",
+          subtitle: "Volüm resüsitasyonu ve kalsiürez (Ringer Laktat YOK)",
+          category: "tx",
+          badge: "İlk Müdahale",
+          edge: "Hemen Başla",
+          threshold: "Hedef idrar çıkışı: 100–150 mL/saat",
+          rationale: "En önemli ilk adımdır. GFR’yi artırır ve proksimal tübülde sodyumla birlikte kalsiyum geri emilimini azaltır. Ringer Laktat kalsiyum içerdiği için kullanılmaz.",
+          action: "%0,9 NaCl 200–300 mL/saat IV başla. Furosemidi RUTİN VERME; yalnızca övolemi sağlandıktan sonra sıvı yükü veya kalp yetmezliği gelişirse ekle."
+        },
+        {
+          id: "hyper-3",
+          title: "3. 2. Basamak: Hızlı Köprü (Kalsitonin)",
+          subtitle: "Osteoklast inhibisyonu (etki 4–6 saat)",
+          category: "tx",
+          badge: "Hızlı Köprü",
+          edge: "Ağır / Semptomatik",
+          threshold: "Etki başlangıcı: 4–6 saat | Taşifilaksi: ~48 saat",
+          rationale: "Bifosfonat etkisi 24–72 saatte başladığından erken düşüş sağlamak için köprü tedavi olarak kullanılır.",
+          action: "Kalsitonin 4–8 IU/kg SC veya IM, 12 saatte bir uygula. 48 saatte taşifilaksi gelişeceği için uzun süreli tek başına kullanma."
+        },
+        {
+          id: "hyper-4",
+          title: "4. 3. Basamak: Kalıcı Kontrol (Bifosfonat / Denosumab)",
+          subtitle: "Kemik rezorpsiyonunun kalıcı blokajı",
+          category: "tx",
+          badge: "Kalıcı Tedavi",
+          edge: "Eşzamanlı Başla",
+          threshold: "Etki: 24–72 saat | Süre: 2–4 hafta",
+          rationale: "Malignite hiperkalsemisinin temel tedavisidir; böbrek fonksiyonuna göre ajan seçilir.",
+          action: "CrCl ≥ 30 mL/dk: Zoledronik asit 4 mg IV (≥ 15 dk) veya Pamidronat 60–90 mg IV. CrCl < 30 mL/dk: Denosumab 120 mg SC tercih et."
+        },
+        {
+          id: "hyper-5",
+          title: "5. Etiyolojiye Özgü Tedavi (Glukokortikoidler)",
+          subtitle: "Kalsitriol aracılı hiperkalsemide 1-α-hidroksilaz blokajı",
+          category: "decision",
+          badge: "Özel Etiyoloji",
+          edge: "Lenfoma / Sarkoidoz",
+          threshold: "Etki başlangıcı: 2–5 gün",
+          rationale: "Lenfoma, sarkoidoz ve D vitamini toksisitesinde ekstrarenal kalsitriol sentezini ve bağırsak Ca emilimini baskılar.",
+          action: "Hidrokortizon 200–400 mg/gün IV veya Prednizon 40–60 mg/gün PO ekle."
+        },
+        {
+          id: "hyper-6",
+          title: "6. Kurtarma Tedavisi: Hemodiyaliz / CRRT",
+          subtitle: "Düşük veya sıfır kalsiyumlu diyalizat ile hızlı klirens",
+          category: "warn",
+          badge: "Kurtarma",
+          edge: "Dirençli / Kriz",
+          threshold: "Total Ca > 18 mg/dL, koma, aritmi veya sıvı intoleransı",
+          rationale: "Sıvı yüklenmesine izin vermeyen kalp/böbrek yetmezliğinde veya hayatı tehdit eden toksisitede en hızlı kesin çözümdür.",
+          action: "Düşük/sıfır Ca diyalizat ile acil hemodiyaliz veya CRRT başlat; sık iCa²⁺ ve EKG takibi yap."
+        }
+      ]
+    };
+
+    let currentPathway = "hipokalsemi";
+    let currentIndex = 0;
+
+    function renderTree() {
+      const steps = PATHWAYS[currentPathway];
+      const flowList = document.getElementById("flow-list");
+      flowList.innerHTML = "";
+
+      steps.forEach((step, idx) => {
+        const wrap = document.createElement("div");
+        wrap.className = "node-wrap";
+
+        if (idx > 0) {
+          const conn = document.createElement("div");
+          conn.className = "connector";
+          conn.innerHTML = `<span class="connector-label">${step.edge}</span>`;
+          wrap.appendChild(conn);
+        }
+
+        const btn = document.createElement("button");
+        btn.className = `node-btn cat-${step.category} ${idx === currentIndex ? "active" : ""}`;
+        btn.onclick = () => {
+          currentIndex = idx;
+          renderTree();
+        };
+        btn.innerHTML = `
+          <div class="node-top">
+            <span class="node-title">${step.title}</span>
+            <span class="badge badge-${step.category}">${step.badge}</span>
+          </div>
+          <div class="node-sub">${step.subtitle}</div>
+        `;
+        wrap.appendChild(btn);
+        flowList.appendChild(wrap);
+      });
+
+      const active = steps[currentIndex];
+      document.getElementById("step-counter").textContent = `${currentIndex + 1} / ${steps.length}`;
+      document.getElementById("btn-prev").disabled = currentIndex === 0;
+      document.getElementById("btn-next").disabled = currentIndex === steps.length - 1;
+
+      document.getElementById("detail-content").innerHTML = `
+        <div class="detail-header">
+          <div class="detail-step">${currentPathway === "hipokalsemi" ? "Hipokalsemi Yolağı" : "Hiperkalsemi Yolağı"} • Adım ${currentIndex + 1}</div>
+          <div class="detail-title">${active.title}</div>
+        </div>
+        <div class="detail-block">
+          <div class="detail-label">Eşik Değer / Hedef</div>
+          <div class="detail-text"><strong>${active.threshold}</strong></div>
+        </div>
+        <div class="detail-block">
+          <div class="detail-label">Textbook Gerekçesi</div>
+          <div class="detail-text">${active.rationale}</div>
+        </div>
+        <div class="detail-block">
+          <div class="detail-label">Pratik Uygulama ve Doz</div>
+          <div class="detail-dose">${active.action}</div>
+        </div>
+      `;
+    }
+
+    function switchPathway(name) {
+      currentPathway = name;
+      currentIndex = 0;
+      document.getElementById("tab-hipo").classList.toggle("active", name === "hipokalsemi");
+      document.getElementById("tab-hiper").classList.toggle("active", name === "hiperkalsemi");
+      document.getElementById("tab-hipo").setAttribute("aria-selected", name === "hipokalsemi");
+      document.getElementById("tab-hiper").setAttribute("aria-selected", name === "hiperkalsemi");
+      renderTree();
+    }
+
+    function stepMove(delta) {
+      const steps = PATHWAYS[currentPathway];
+      const next = currentIndex + delta;
+      if (next >= 0 && next < steps.length) {
+        currentIndex = next;
+        renderTree();
+      }
+    }
+
+    function fmtTR(num, digits = 2) {
+      return num.toFixed(digits).replace(".", ",");
+    }
+
+    function updatePhTool() {
+      const ica = parseFloat(document.getElementById("inp-ica").value);
+      const ph1 = parseFloat(document.getElementById("inp-ph1").value);
+      const ph2 = parseFloat(document.getElementById("inp-ph2").value);
+      const out = document.getElementById("ph-output");
+
+      if (isNaN(ica) || isNaN(ph1) || isNaN(ph2)) {
+        out.textContent = "Geçerli sayısal değerler giriniz.";
+        return;
+      }
+
+      const dPh = ph2 - ph1;
+      const dCaLow = -dPh * 0.40;
+      const dCaHigh = -dPh * 0.50;
+      const estMid = ica + (-dPh * 0.45);
+      const minEst = Math.min(ica + dCaLow, ica + dCaHigh);
+      const maxEst = Math.max(ica + dCaLow, ica + dCaHigh);
+      const dir = dPh > 0 ? "düşüş" : (dPh < 0 ? "artış" : "değişim yok");
+
+      out.innerHTML = `
+        <strong>pH Değişimi (${dPh >= 0 ? "+" : ""}${fmtTR(dPh, 2)}):</strong> Beklenen iCa²⁺ eğilimi: <strong>${dir}</strong>.<br/>
+        Tahmini yeni iCa²⁺: <span class="metric">${fmtTR(minEst, 2)}–${fmtTR(maxEst, 2)} mmol/L</span> (ort. ~${fmtTR(estMid, 2)} mmol/L).
+      `;
+    }
+
+    function updateInfusionTool() {
+      const kg = parseFloat(document.getElementById("inp-kg").value);
+      const out = document.getElementById("inf-output");
+      if (isNaN(kg) || kg <= 0) {
+        out.textContent = "Geçerli bir kilo değeri giriniz.";
+        return;
+      }
+      // 10 ampul TR (~950 mg elemental Ca) in 200 mL total -> 4.75 mg/mL
+      const conc = 4.75;
+      const mgLow = kg * 0.5;
+      const mgHigh = kg * 1.5;
+      const mlLow = mgLow / conc;
+      const mlHigh = mgHigh / conc;
+
+      out.innerHTML = `
+        <strong>Standart İnfüzyon Çözeltisi (10 ampul TR + 100 mL = 200 mL; 4,75 mg/mL):</strong><br/>
+        <strong>0,5–1,5 mg/kg/saat</strong> aralığı (${fmtTR(mgLow, 1)}–${fmtTR(mgHigh, 1)} mg/saat) →
+        <span class="metric">${fmtTR(mlLow, 1)}–${fmtTR(mlHigh, 1)} mL/saat</span>
+      `;
+    }
+
+    ["inp-ica", "inp-ph1", "inp-ph2"].forEach(id => {
+      document.getElementById(id).addEventListener("input", updatePhTool);
+    });
+    document.getElementById("inp-kg").addEventListener("input", updateInfusionTool);
+
+    document.addEventListener("keydown", (e) => {
+      if (document.activeElement.tagName === "INPUT") return;
+      if (e.key === "ArrowRight") stepMove(1);
+      if (e.key === "ArrowLeft") stepMove(-1);
+    });
+
+    renderTree();
+    updatePhTool();
+    updateInfusionTool();
+  </script>
+</body>
+</html>

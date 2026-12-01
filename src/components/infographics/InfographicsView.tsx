@@ -33,6 +33,7 @@ import { DiureticsNephronInfographic } from './DiureticsNephronInfographic';
 import { SurgicalCancellationMatrixInfographic } from './SurgicalCancellationMatrixInfographic';
 import { PerioperativeAntithromboticMatrixInfographic } from './PerioperativeAntithromboticMatrixInfographic';
 import { PONVInfographic } from './PONVInfographic';
+import { CalciumDisordersInfographic } from './CalciumDisordersInfographic';
 import { ShareLinkButton } from '../common/ShareLinkButton';
 import { PortalLink } from '../common/PortalLink';
 import { buildHashHref, parseHashRoute, updateHashRoute } from '../../utils/deepLink';
@@ -389,6 +390,23 @@ const INFOGRAPHIC_COLLECTION: InfographicCardItem[] = [
       { label: 'TR Matris', rate: '19 Ajan · TR ✓', colorClass: 'text-emerald-600 dark:text-emerald-400', bgClass: 'bg-emerald-500/10', borderClass: 'border-emerald-500/30' },
       { label: 'Kurtarma', rate: 'Farklı Sınıf', colorClass: 'text-rose-600 dark:text-rose-400', bgClass: 'bg-rose-500/10', borderClass: 'border-rose-500/30' },
       { label: 'Pediatri', rate: 'POVOC · kg Doz', colorClass: 'text-amber-600 dark:text-amber-400', bgClass: 'bg-amber-500/10', borderClass: 'border-amber-500/30' },
+    ],
+    accentColor: 'teal'
+  },
+  {
+    id: 'calcium-disorders-icu',
+    title: 'Kalsiyum Bozukluklarına Yaklaşım',
+    source: 'Miller · Stoelting · Morgan–Mikhail · Marino · Irwin–Rippe',
+    sourceBadge: 'Anestezi & YBÜ',
+    category: 'Sıvı, Elektrolit & YBÜ',
+    shortDesc: '6+6 adımlı etkileşimli Hipokalsemi/Hiperkalsemi karar ağacı, canlı SVG EKG (QTc/Osborn) ve pH–iCa²⁺ simülatörü, TR ampul/infüzyon/RCA-CRRT hesaplayıcıları, IV hat geçimsizlik matrisi ve 5 klinik senaryo.',
+    pillsHeader: 'İnteraktif Kalsiyum Stüdyosu:',
+    publisher: 'Miller / Stoelting / Marino',
+    riskPills: [
+      { label: 'Karar Ağacı', rate: '2×6 Adım', colorClass: 'text-sky-600 dark:text-sky-400', bgClass: 'bg-sky-500/10', borderClass: 'border-sky-500/30' },
+      { label: 'EKG & pH', rate: 'Canlı SVG', colorClass: 'text-teal-600 dark:text-teal-400', bgClass: 'bg-teal-500/10', borderClass: 'border-teal-500/30' },
+      { label: 'TR Doz & Hat', rate: '7 Endikasyon', colorClass: 'text-amber-600 dark:text-amber-400', bgClass: 'bg-amber-500/10', borderClass: 'border-amber-500/30' },
+      { label: 'Simülatör', rate: '5 Vaka', colorClass: 'text-rose-600 dark:text-rose-400', bgClass: 'bg-rose-500/10', borderClass: 'border-rose-500/30' },
     ],
     accentColor: 'teal'
   }
@@ -751,6 +769,11 @@ export const InfographicsView: React.FC<InfographicsViewProps> = ({ isDark, init
       {/* VIEW: PONV Prevention & Rescue Management Interactive Infographic */}
       {activeInfographicId === 'ponv-management' && (
         <PONVInfographic isDark={isDark} />
+      )}
+
+      {/* VIEW: Calcium Disorders in Anesthesia & ICU Interactive Studio */}
+      {activeInfographicId === 'calcium-disorders-icu' && (
+        <CalciumDisordersInfographic isDark={isDark} />
       )}
 
       {/* VIEW 2B: ESC 2022 Surgical Risk Infographic */}

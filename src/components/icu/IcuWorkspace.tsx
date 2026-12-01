@@ -206,6 +206,48 @@ export const IcuWorkspace: React.FC<IcuWorkspaceProps> = ({ isDark, initialSubId
               </span>
             </div>
           </PortalLink>
+
+          {/* Card 3: Anestezi & YBÜ Kalsiyum Bozuklukları İnteraktif Stüdyosu */}
+          <PortalLink
+            href="#infografik=calcium-disorders-icu"
+            className={`group rounded-2xl border p-5 sm:p-6 flex flex-col justify-between transition-all duration-200 cursor-pointer hover:shadow-lg hover:-translate-y-0.5 md:col-span-2 ${
+              isDark
+                ? 'bg-slate-800/40 hover:bg-slate-800/70 border-slate-800 hover:border-sky-500/50'
+                : 'bg-white hover:bg-sky-50/30 border-slate-200 hover:border-sky-300 shadow-2xs'
+            }`}
+          >
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${
+                  isDark ? 'bg-sky-500/15 text-sky-400' : 'bg-sky-100 text-sky-700'
+                }`}>
+                  <Activity className="w-5 h-5" />
+                </div>
+                <span className="text-[11px] font-semibold text-sky-600 dark:text-sky-400">
+                  Miller · Stoelting · Marino · RCA-CRRT
+                </span>
+              </div>
+
+              <div>
+                <h4 className="text-base font-black text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
+                  Kalsiyum Bozukluklarına Yaklaşım
+                </h4>
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mt-1">
+                  Hipokalsemi ve hiperkalsemi karar ağacı, canlı SVG EKG (QTc) ve pH–iCa²⁺ simülatörü, TR ampul/infüzyon ve RCA-CRRT sitrat birikimi (&gt;2,5) hesaplayıcıları, IV geçimsizlik matrisi ve 5 klinik vaka.
+                </p>
+              </div>
+            </div>
+
+            <div className="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <span className="text-xs font-bold text-sky-600 dark:text-sky-400 flex items-center gap-1">
+                Kalsiyum İnfografik Stüdyosunu Aç
+                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+              </span>
+              <span className="text-[11px] text-slate-400 font-medium">
+                İnteraktif İnfografik &amp; Hesaplayıcı
+              </span>
+            </div>
+          </PortalLink>
         </div>
 
         {/* Info banner at bottom */}

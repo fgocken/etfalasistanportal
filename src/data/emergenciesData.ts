@@ -1800,6 +1800,9 @@ export const ANESTHESIA_EMERGENCIES_DATA: Record<string, EmergencyProtocol> = {
         year: '2021',
         relevance: 'Laringospazma ikincil gelişen NPPE tanı kriterleri, PEEP desteği ve yoğun bakım izlemi.'
       }
+    ],
+    relatedLinks: [
+      { label: 'Anestezi & YBÜ Kalsiyum Bozuklukları İnfografiği (Post-tiroidektomi Laringospazm)', href: '#infografik=calcium-disorders-icu', badge: 'İnfografik' }
     ]
   },
 
@@ -5145,6 +5148,9 @@ export const ANESTHESIA_EMERGENCIES_DATA: Record<string, EmergencyProtocol> = {
         year: '2018',
         relevance: 'Laparoskopi, nöroaksiyel blok, hava embolisi, LAST, anafilaksi ve prone pozisyonda perioperatif arrest yönetimi.'
       }
+    ],
+    relatedLinks: [
+      { label: 'Anestezi & YBÜ Kalsiyum Bozuklukları İnfografiği (Hiperkalemi & TR Ampul 3:1 Eşdeğerlik)', href: '#infografik=calcium-disorders-icu', badge: 'İnfografik' }
     ]
   },
 
@@ -5609,6 +5615,9 @@ export const ANESTHESIA_EMERGENCIES_DATA: Record<string, EmergencyProtocol> = {
         year: '2015 / 2018',
         relevance: 'Hemorajik şok sınıflaması, perioperatif transfüzyon eşikleri, sıcaklık koruma ve masif transfüzyon komplikasyon yönetimi.'
       }
+    ],
+    relatedLinks: [
+      { label: 'Anestezi & YBÜ Kalsiyum Bozuklukları İnfografiği (Sitrat Toksisitesi & TR İnfüzyon)', href: '#infografik=calcium-disorders-icu', badge: 'İnfografik' }
     ]
   },
 

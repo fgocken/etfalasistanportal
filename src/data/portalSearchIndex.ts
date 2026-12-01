@@ -2271,6 +2271,26 @@ export const PORTAL_SEARCH_ITEMS: PortalSearchItem[] = [
     subId: 'diuretics-nephron',
     popular: true
   },
+  {
+    id: 'info-calcium-disorders-icu',
+    title: 'Kalsiyum Bozukluklarına Yaklaşım',
+    category: 'Klinik İnfografikler',
+    badge: 'İnteraktif Stüdyo · Miller / Marino',
+    description: '6+6 adımlı Hipokalsemi & Hiperkalsemi karar ağacı, canlı SVG EKG (QTc/Osborn) ve pH–iCa²⁺ simülatörü, TR ampul (~95 mg) / sürekli infüzyon / RCA-CRRT sitrat hesaplayıcıları, IV hat geçimsizlik matrisi, 7 endikasyon ve 5 klinik vaka simülatörü.',
+    keywords: [
+      'kalsiyum', 'hipokalsemi', 'hiperkalsemi', 'iyonize kalsiyum', 'ica', 'ica2+', 'düzeltilmiş kalsiyum',
+      'ph kalsiyum', 'alkaloz', 'hiperventilasyon', 'qtc uzaması', 'qtc kısalması', 'osborn dalgası',
+      'torsades', 'chvostek', 'trousseau', 'tetani', 'laringospazm', 'aç kemik sendromu', 'tiroidektomi',
+      'sepsis paradoksu', 'marino', 'rca-crrt', 'sitrat birikimi', 'sitrat toksisitesi', 'masif transfüzyon',
+      'calcium picken', 'calciosel', 'calciles', 'calpines', 'kalsiyum glukonat', 'kalsiyum klorür', 'cacl2',
+      'kalsiyum levülinat', 'kalsitonin', 'zoledronik asit', 'pamidronat', 'denosumab', 'hiperkalsemik kriz',
+      'digoksin toksisitesi', 'hiperkalemi membran stabilizasyonu', 'hidroflorik asit', 'seftriakson geçimsizliği',
+      'sodyum bikarbonat çökelme', 'infografik', 'yoğun bakım'
+    ],
+    tabId: 'infographics',
+    subId: 'calcium-disorders-icu',
+    popular: true
+  },
 
   // 4. Rehber & Nöbet
   {

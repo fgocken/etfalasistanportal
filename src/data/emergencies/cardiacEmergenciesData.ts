@@ -949,7 +949,8 @@ export const CARDIAC_EMERGENCIES_DATA: Record<string, EmergencyProtocol> = {
       { label: 'İntraoperatif Bradikardi & AV Blok', href: '#arac=emergencies&sub=intraop-bradycardia', badge: 'Bradikardi / Pacing' },
       { label: 'LAST (Lokal Anestezik Toksisitesi)', href: '#arac=emergencies&sub=last', badge: 'Lipid Kurtarma' },
       { label: 'Magnezyum Sülfat (MgSO₄) İlaç Monografı', href: '#tedavi=magnesium', badge: 'İlaç Kartı' },
-      { label: 'Potasyum Klorür (KCl) & Elektrolit Tedavisi', href: '#tedavi=potassium', badge: 'İlaç Kartı' }
+      { label: 'Potasyum Klorür (KCl) & Elektrolit Tedavisi', href: '#tedavi=potassium', badge: 'İlaç Kartı' },
+      { label: 'Anestezi & YBÜ Kalsiyum Bozuklukları (QTc / Torsades / Hiperkalemi)', href: '#infografik=calcium-disorders-icu', badge: 'İnfografik' }
     ]
   },
 
