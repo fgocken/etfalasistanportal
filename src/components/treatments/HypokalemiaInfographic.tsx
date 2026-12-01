@@ -51,7 +51,7 @@ export const HypokalemiaInfographic: React.FC<Props> = ({ isDark }) => {
           "T dalgasında düzleşme veya hafif bifazik görünüm",
           "Hafif ST segment depresyonu"
         ],
-        mechanism: "Hücre dışı K⁺ düşüşü, istirahat membran potansiyelini hiperpolarize eder ancak membran eksitabilitesini artırır ve faz 3 repolarizasyonunu uzatır.",
+        mechanism: "Hücre dışı K⁺ düşüşü istirahat membran potansiyelini hiperpolarize eder (iskelet kasında uyarılabilirliği azaltır); kardiyak miyositlerde ise IKr ve Kir2.1 kanallarını inhibe ederek faz 3 repolarizasyonunu uzatır, erken ard-depolarizasyonları (EAD) ve artmış otomatizmayı tetikler.",
         ecgLab: "EKG: T dalgasında düzleşme, hafif ST depresyonu, erken ventriküler atımlar (PVC)"
       },
       severe: {
@@ -88,7 +88,7 @@ export const HypokalemiaInfographic: React.FC<Props> = ({ isDark }) => {
           "Asendan flask paralizi (bacaklardan kollara doğru yayılan felç)",
           "Solunum kas yetmezliği ve diyafram paralizisi (mekanik ventilatör gereksinimi)",
           "Rabdomiyoliz (akut kas nekrozu ve miyoglobinüri)",
-          "Areflaksi (DTR'lerin tamamen kaybı)"
+          "Arefleksi (DTR'lerin tamamen kaybı)"
         ],
         mechanism: "Şiddetli hiperpolarizasyon kas hücresi membranının depolarize olmasını engeller; iskemik kas hasarı ve masif rabdomiyoliz tetiklenir.",
         ecgLab: "Laboratuvar / Klinik: CK (kreatin kinaz) ve miyoglobin artışı, solunum asidozu, quadriparezi tablosu"
@@ -172,7 +172,7 @@ export const HypokalemiaInfographic: React.FC<Props> = ({ isDark }) => {
         <div className={`px-3 py-1.5 rounded-lg border text-xs font-mono font-bold self-start sm:self-auto ${
           isDark ? 'bg-slate-800/80 border-slate-700 text-slate-300' : 'bg-slate-50 border-slate-200 text-slate-700'
         }`}>
-          Normal Referans: 3.5 – 5.1 mEq/L
+          Normal Referans: 3.5 – 5.0 mEq/L
         </div>
       </div>
 

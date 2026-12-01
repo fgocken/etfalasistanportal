@@ -46,7 +46,7 @@ export const HypomagnesemiaInfographic: React.FC<Props> = ({ isDark }) => {
         badge: "< 1.5 mg/dL • Hafif / Orta Hipomagnezemi",
         findings: [
           "Atriyal Fibrilasyon",
-          "Prematür Ventriküler Kılavuzlar (PVC)",
+          "Prematür Ventriküler Kontraksiyonlar (PVC)",
           "T Dalgası Düzleşmesi / İnversiyonu"
         ],
         mechanism: "Magnezyum eksikliği, Na+/K+-ATPaz pompasını inhibe ederek istirahat membran potansiyelini instabil hale getirir ve miyokardiyal eksitabiliteyi artırır.",
@@ -60,7 +60,7 @@ export const HypomagnesemiaInfographic: React.FC<Props> = ({ isDark }) => {
           "Belirgin U Dalgası",
           "Ventriküler Taşikardi (VT) / Fibrilasyon"
         ],
-        mechanism: "Şiddetli eksiklik potasyum akımını bozar, repolarizasyonu belirgin geciktirir ve erken sonrası depolarizasyonlara (EAD) neden olarak fatal ventricular aritmileri tetikler.",
+        mechanism: "Şiddetli eksiklik potasyum akımını bozar, repolarizasyonu belirgin geciktirir ve erken ard-depolarizasyonlara (EAD) neden olarak ölümcül ventriküler aritmileri tetikler.",
         ecgLab: "EKG: Belirgin QTc uzaması (>480 ms), Polimorfik VT (Torsades de Pointes), Belirgin U dalgaları"
       }
     },
@@ -129,7 +129,7 @@ export const HypomagnesemiaInfographic: React.FC<Props> = ({ isDark }) => {
           "Depresif Ruh Hali",
           "Anoreksi / İştahsızlık"
         ],
-        mechanism: "NMDA reseptörlerinin presinaptik Mg2+ blokajının azalması ile merkezi sinir sisteminde ılımlı nöronal eksitotoksisite ve nörotransmitter dengesizliği gelişir.",
+        mechanism: "NMDA reseptörlerinin postsinaptik voltaj-bağımlı Mg²⁺ blokajının azalması ile merkezi sinir sisteminde ılımlı nöronal eksitotoksisite ve nörotransmitter dengesizliği gelişir.",
         ecgLab: "Klinik / EEG: Yaygın non-spesifik EEG yavaşlaması veya nöropsikiyatrik belirtiler"
       },
       severe: {

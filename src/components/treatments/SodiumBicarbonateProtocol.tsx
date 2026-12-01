@@ -48,6 +48,7 @@ export const SodiumBicarbonateProtocol: React.FC<{ isDark: boolean }> = ({ isDar
 
   // Tab 1: Metabolik Asidoz / Bikarbonat Açığı & BICAR-ICU
   const [acidWeightKg, setAcidWeightKg] = useState<number>(70);
+  const [acidWeightDraft, setAcidWeightDraft] = useState<string>('70');
   const [currentHco3, setCurrentHco3] = useState<number>(10);
   const [targetHco3, setTargetHco3] = useState<number>(16);
   const [vdFactor, setVdFactor] = useState<number>(0.5);
@@ -55,6 +56,7 @@ export const SodiumBicarbonateProtocol: React.FC<{ isDark: boolean }> = ({ isDar
   // Tab 2: Toksikoloji & İdrar Alkalinizasyonu
   const [toxScenario, setToxScenario] = useState<ToxScenario>('tca_na_blocker');
   const [toxWeightKg, setToxWeightKg] = useState<number>(75);
+  const [toxWeightDraft, setToxWeightDraft] = useState<string>('75');
   const [toxBolusMeqKg, setToxBolusMeqKg] = useState<number>(1.5);
 
   // Tab 3: Hiperkalemi + Asidoz & Lokal Anestezik Tamponlama
@@ -65,6 +67,7 @@ export const SodiumBicarbonateProtocol: React.FC<{ isDark: boolean }> = ({ isDar
 
   // Tab 4: Pediatrik & Yenidoğan (%4,2 Yarı-Molar Güvenlik Modu)
   const [pedWeightKg, setPedWeightKg] = useState<number>(12);
+  const [pedWeightDraft, setPedWeightDraft] = useState<string>('12');
   const [pedDoseMeqKg, setPedDoseMeqKg] = useState<number>(1.0);
   const [pedForceHalfMolar, setPedForceHalfMolar] = useState<boolean>(true);
 
@@ -87,12 +90,13 @@ export const SodiumBicarbonateProtocol: React.FC<{ isDark: boolean }> = ({ isDar
   // --- HESAPLAMALAR ---
   // Tab 1: Bikarbonat Açığı (HCO3 Deficit)
   const hco3Diff = Math.max(0, targetHco3 - currentHco3);
+  const hasBicarbDeficit = hco3Diff > 0;
   const totalDeficitMeq = Math.round(vdFactor * acidWeightKg * hco3Diff);
   const initialHalfMeq = Math.round(totalDeficitMeq * 0.5);
   const initialHalfAmpules10 = Number((initialHalfMeq / AMPULE_MEQ).toFixed(1));
   const totalAmpules10 = Number((totalDeficitMeq / AMPULE_MEQ).toFixed(1));
   const initialSodiumGrams = Number(((initialHalfMeq * 23) / 1000).toFixed(2));
-  const initialCo2Liters = Number(((initialHalfMeq * 22.4) / 1000).toFixed(2)); // 1 mmol HCO3- -> ~22.4 mL CO2 (STP)
+  const initialCo2Liters = Number(((initialHalfMeq * 25.4) / 1000).toFixed(2)); // 1 mmol HCO3- -> ~22.4 mL STP (0°C) / ~25.4 mL BTPS (37°C)
   const isOverTarget = targetHco3 > 20;
 
   // Tab 2: Toksikoloji & İdrar Alkalinizasyonu
@@ -124,6 +128,9 @@ export const SodiumBicarbonateProtocol: React.FC<{ isDark: boolean }> = ({ isDar
   const buildCopySummary = (): string => {
     const activeOrder = (() => {
       if (activeTab === 'acidosis') {
+        if (!hasBicarbDeficit) {
+          return `• Aktif Order (Metabolik Asidoz / Bikarbonat Açığı · ${acidWeightKg} kg · Mevcut HCO₃⁻: ${currentHco3} ≥ Hedef: ${targetHco3} mEq/L): Ek bikarbonat açığı yok — parenteral NaHCO₃ replasmanı gerekmemektedir.`;
+        }
         return [
           `• Aktif Order (Metabolik Asidoz / Bikarbonat Açığı · ${acidWeightKg} kg · Mevcut HCO₃⁻: ${currentHco3} → Hedef: ${targetHco3} mEq/L · Vd: ${vdFactor
             .toFixed(1)
@@ -139,7 +146,7 @@ export const SodiumBicarbonateProtocol: React.FC<{ isDark: boolean }> = ({ isDar
             .toString()
             .replace('.', ',')} g Na⁺ ve ~${initialCo2Liters
             .toString()
-            .replace('.', ',')} L CO₂ üretimi → etkin dakika ventilasyonu + 2–4 sa AKG/K⁺/iCa²⁺ kontrolü ZORUNLU!`,
+            .replace('.', ',')} L CO₂ (BTPS 37 °C) üretimi → etkin dakika ventilasyonu + 2–4 sa AKG/K⁺/iCa²⁺ kontrolü ZORUNLU!`,
         ].join('\n');
       }
 
@@ -263,7 +270,7 @@ export const SodiumBicarbonateProtocol: React.FC<{ isDark: boolean }> = ({ isDar
           'EKSTREM HİPEROZMOLARİTE (~2.000 mOsm/L) & EKSTRAVAZASYON NEKROZU: %8,4 Sodyum Bikarbonat %3 hipertonik salinin neredeyse 2 katı ozmolaritededir! Küçük periferik venden hızlı veya tekrarlayan seyreltilmemiş bolus ekstravaze olursa ağır kimyasal selülit, doku ülserasyonu ve cilt nekrozu yapar. Sürekli infüzyon mutlaka izotonik seyreltmeyle (150 mEq + 850 mL D5W) veya santral hattan uygulanmalıdır!',
           'KALSİYUM ÇÖKELTİSİ (CaCO₃) & KATEKOLAMİN İNAKTİVASYONU: Kalsiyum Klorür / Kalsiyum Glukonat ile aynı hattan verildiğinde saniyeler içinde beyaz Kalsiyum Karbonat çökeltisi oluşur! Adrenalin, Noradrenalin, Dopamin ve Dobutamin alkali ortamda kimyasal olarak inaktive olur — daima ayrı lümen veya öncesi/sonrası bol SF yıkama şarttır!',
           'İZOTONİK İNFÜZYONDA %0,9 NaCl (SF) TUZAĞI: 150 mEq %8,4 NaHCO₃ çözeltisi ASLA 850 mL %0,9 NaCl içine eklenmez — toplam Na⁺ ~300 mEq/L (~600 mOsm/L) olup ağır HİPERNATREMİ ve pulmoner ödeme yol açar! İzotonik bikarbonat infüzyonu daima %5 Dekstroz (D5W) veya Steril Enjeksiyonluk Su ile (150 mEq + 850 mL D5W) hazırlanır!',
-          'VENTİLASYON ŞARTI & PARADOKSAL HÜCRE İÇİ ASİDOZ: Her 1 mEq HCO₃⁻ tamponlamada ~22,4 mL CO₂ üretir (HCO₃⁻ + H⁺ ↔ H₂CO₃ ↔ CO₂ + H₂O). Yetersiz dakika ventilasyonu olan veya hipoventile hastada üretilen CO₂ atılamaz, hızla hücre ve BOS zarından geçerek PARADOKSAL HÜCRE İÇİ & BOS ASİDOZUNU derinleştirir!',
+          'VENTİLASYON ŞARTI & PARADOKSAL HÜCRE İÇİ ASİDOZ: Her 1 mEq HCO₃⁻ tamponlamada ~25,4 mL CO₂ (37 °C BTPS; 22,4 mL STP) üretir (HCO₃⁻ + H⁺ ↔ H₂CO₃ ↔ CO₂ + H₂O). Yetersiz dakika ventilasyonu olan veya hipoventile hastada üretilen CO₂ atılamaz, hızla hücre ve BOS zarından geçerek PARADOKSAL HÜCRE İÇİ & BOS ASİDOZUNU derinleştirir!',
           'YENİDOĞAN & PREMATÜREDE %8,4 YASAK → %4,2 (1:1 SEYRELTME) ZORUNLU: Hiperozmolar %8,4 hızlı puşe yenidoğan/prematürelerde ani serum ozmolarite sıçraması ile ölümcül İNTRAVENTRİKÜLER HEMORAJİ (İVH) yapar — mutlaka 1:1 steril su ile %4,2’ye (0,5 mEq/mL) seyreltilip ≥20–30 dk yavaş verilmelidir!',
         ]}
         antidoteOrRescue="Spesifik kimyasal antidotu yoktur. Aşırı doz / iyatrojenik metabolik alkaloz, hipernatremi, hipokalemi ve iyonize hipokalsemide: (1) İnfüzyonu derhal kesin; (2) Hipokalemiyi IV KCl ile düzeltin (alkalozda K⁺ hızla hücre içine girer!); (3) Tetani/laringospazm/QT uzaması gelişirse AYRI HATTAN %10 Kalsiyum Glukonat 10–20 mL IV verin; (4) Ağır volüm/Na⁺ yüklenmesinde loop diüretik (Furosemid) veya oligürik/anürik hastada acil hemodiyaliz/CRRT uygulayın; (5) Ekstravazasyonda hattı kapatın, hafif aspirasyon deneyin, ekstremiteyi eleve edin, sıcak/soğuk lokal protokol ve şiddetli doku hasarında plastik cerrahi değerlendirmesi isteyin (bazı merkezlerde lokal hyaluronidaz kullanılır)."
@@ -402,7 +409,7 @@ export const SodiumBicarbonateProtocol: React.FC<{ isDark: boolean }> = ({ isDar
                     isDark ? 'bg-cyan-500/15 text-cyan-300' : 'bg-cyan-50 text-cyan-700'
                   }`}
                 >
-                  IV Onset: Saniyeler · Vd: ~0,4–0,5 L/kg · 1 mEq → ~22,4 mL CO₂ · Atılım: Akciğer + Böbrek
+                  IV Onset: Saniyeler · Vd: ~0,4–0,5 L/kg · 1 mEq → ~25,4 mL CO₂ (BTPS) · Atılım: Akciğer + Böbrek
                 </span>
               </h2>
               <p className={`text-xs mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
@@ -463,7 +470,7 @@ export const SodiumBicarbonateProtocol: React.FC<{ isDark: boolean }> = ({ isDar
                 <span className={`text-base font-bold font-mono mt-1 block ${isDark ? 'text-amber-400' : 'text-amber-600'}`}>
                   1 mEq = 23 mg Na⁺
                 </span>
-                <span className="text-[10px] text-slate-400">+ ~22,4 mL CO₂ / mEq HCO₃⁻</span>
+                <span className="text-[10px] text-slate-400">+ ~25,4 mL CO₂ (37°C BTPS) / mEq</span>
               </div>
 
               <div
@@ -809,8 +816,21 @@ export const SodiumBicarbonateProtocol: React.FC<{ isDark: boolean }> = ({ isDar
                         type="number"
                         min={30}
                         max={180}
-                        value={acidWeightKg}
-                        onChange={(e) => setAcidWeightKg(Math.max(30, Math.min(180, Number(e.target.value) || 70)))}
+                        value={acidWeightDraft}
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          setAcidWeightDraft(raw);
+                          const parsed = Number(raw);
+                          if (raw !== '' && !isNaN(parsed) && parsed >= 30 && parsed <= 180) {
+                            setAcidWeightKg(parsed);
+                          }
+                        }}
+                        onBlur={() => {
+                          const parsed = Number(acidWeightDraft);
+                          const clamped = !isNaN(parsed) && acidWeightDraft !== '' ? Math.max(30, Math.min(180, parsed)) : 70;
+                          setAcidWeightKg(clamped);
+                          setAcidWeightDraft(String(clamped));
+                        }}
                         className={`w-16 px-2 py-1 text-right font-mono text-xs font-bold rounded-lg border ${
                           isDark ? 'bg-slate-900 border-slate-600 text-white' : 'bg-white border-slate-300 text-slate-900'
                         }`}
@@ -822,9 +842,13 @@ export const SodiumBicarbonateProtocol: React.FC<{ isDark: boolean }> = ({ isDar
                     id={acidWeightSliderId}
                     type="range"
                     min={30}
-                    max={150}
+                    max={180}
                     value={acidWeightKg}
-                    onChange={(e) => setAcidWeightKg(Number(e.target.value))}
+                    onChange={(e) => {
+                      const v = Number(e.target.value);
+                      setAcidWeightKg(v);
+                      setAcidWeightDraft(String(v));
+                    }}
                     className="w-full accent-cyan-500 cursor-pointer"
                   />
                 </div>
@@ -917,60 +941,75 @@ export const SodiumBicarbonateProtocol: React.FC<{ isDark: boolean }> = ({ isDar
 
               {/* Çıktılar */}
               <div className="grid grid-cols-2 gap-3 content-start">
-                <div
-                  className={`p-3.5 rounded-xl border ${
-                    isDark ? 'bg-cyan-500/10 border-cyan-500/30' : 'bg-cyan-50/70 border-cyan-200'
-                  }`}
-                >
-                  <span className="text-[10px] font-bold uppercase text-slate-500">İlk 4–8 Saatte (%50 Düzeltme)</span>
-                  <div className={`text-2xl font-black font-mono mt-1 tabular-nums ${isDark ? 'text-cyan-300' : 'text-cyan-700'}`}>
-                    {initialHalfMeq} mEq
+                {!hasBicarbDeficit ? (
+                  <div
+                    className={`p-4 rounded-xl border col-span-2 text-xs leading-relaxed ${
+                      isDark
+                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
+                        : 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                    }`}
+                  >
+                    <strong className="block text-sm mb-1">Ek Bikarbonat Açığı Yok (0 mEq / 0 Ampul)</strong>
+                    Mevcut HCO₃⁻ ({currentHco3} mEq/L), hedeflenen HCO₃⁻ ({targetHco3} mEq/L) düzeyinde veya üzerinde olduğu için parenteral Sodyum Bikarbonat replasmanı gerekmemektedir.
                   </div>
-                  <span className="text-[11px] font-mono text-slate-500 block mt-0.5">
-                    ≈ {initialHalfAmpules10.toString().replace('.', ',')} × 10 mL %8,4 ampul
-                  </span>
-                  <span className="text-[10px] text-slate-500 block">
-                    Toplam açık: {totalDeficitMeq} mEq ({totalAmpules10.toString().replace('.', ',')} amp)
-                  </span>
-                </div>
+                ) : (
+                  <>
+                    <div
+                      className={`p-3.5 rounded-xl border ${
+                        isDark ? 'bg-cyan-500/10 border-cyan-500/30' : 'bg-cyan-50/70 border-cyan-200'
+                      }`}
+                    >
+                      <span className="text-[10px] font-bold uppercase text-slate-500">İlk 4–8 Saatte (%50 Düzeltme)</span>
+                      <div className={`text-2xl font-black font-mono mt-1 tabular-nums ${isDark ? 'text-cyan-300' : 'text-cyan-700'}`}>
+                        {initialHalfMeq} mEq
+                      </div>
+                      <span className="text-[11px] font-mono text-slate-500 block mt-0.5">
+                        ≈ {initialHalfAmpules10.toString().replace('.', ',')} × 10 mL %8,4 ampul
+                      </span>
+                      <span className="text-[10px] text-slate-500 block">
+                        Toplam açık: {totalDeficitMeq} mEq ({totalAmpules10.toString().replace('.', ',')} amp)
+                      </span>
+                    </div>
 
-                <div
-                  className={`p-3.5 rounded-xl border ${
-                    isDark ? 'bg-amber-500/10 border-amber-500/30' : 'bg-amber-50/70 border-amber-200'
-                  }`}
-                >
-                  <span className="text-[10px] font-bold uppercase text-slate-500">Metabolik Yük (İlk %50)</span>
-                  <div className={`text-xl font-black font-mono mt-1 tabular-nums ${isDark ? 'text-amber-300' : 'text-amber-700'}`}>
-                    +{initialSodiumGrams.toString().replace('.', ',')} g Na⁺
-                  </div>
-                  <span className="text-[11px] font-mono text-slate-500 block mt-0.5">
-                    ~{initialCo2Liters.toString().replace('.', ',')} L CO₂ üretimi!
-                  </span>
-                  <span className="text-[10px] text-rose-500 font-semibold block">
-                    Ventilasyon &amp; AKG / K⁺ / iCa²⁺ izle!
-                  </span>
-                </div>
+                    <div
+                      className={`p-3.5 rounded-xl border ${
+                        isDark ? 'bg-amber-500/10 border-amber-500/30' : 'bg-amber-50/70 border-amber-200'
+                      }`}
+                    >
+                      <span className="text-[10px] font-bold uppercase text-slate-500">Metabolik Yük (İlk %50)</span>
+                      <div className={`text-xl font-black font-mono mt-1 tabular-nums ${isDark ? 'text-amber-300' : 'text-amber-700'}`}>
+                        +{initialSodiumGrams.toString().replace('.', ',')} g Na⁺
+                      </div>
+                      <span className="text-[11px] font-mono text-slate-500 block mt-0.5">
+                        ~{initialCo2Liters.toString().replace('.', ',')} L CO₂ (BTPS 37 °C)!
+                      </span>
+                      <span className="text-[10px] text-rose-500 font-semibold block">
+                        Ventilasyon &amp; AKG / K⁺ / iCa²⁺ izle!
+                      </span>
+                    </div>
 
-                <div
-                  className={`p-3.5 rounded-xl border col-span-2 text-xs leading-relaxed space-y-1.5 ${
-                    isDark ? 'bg-slate-800/60 border-slate-700 text-slate-300' : 'bg-slate-50 border-slate-200 text-slate-700'
-                  }`}
-                >
-                  <div>
-                    <strong className={isDark ? 'text-white' : 'text-slate-900'}>
-                      İzotonik İnfüzyon Hazırlama (SF İLE DEĞİL!):
-                    </strong>{' '}
-                    <strong>150 mEq</strong> (15 adet 10 mL %8,4 ampul = 150 mL) +{' '}
-                    <strong>850 mL %5 Dekstroz (D5W)</strong> = 1000 mL (<strong>150 mEq/L</strong>). İlk %50 açık (
-                    <strong>{initialHalfMeq} mEq</strong> ≈{' '}
-                    <strong>{Math.round((initialHalfMeq / ISOTONIC_BAG_MEQ) * 1000)} mL</strong> bu izotonik çözeltiden)
-                    4–8 saatte infüze edilir; 2–4 saatte bir AKG, K⁺, iCa²⁺ ve Na⁺ tekrarlanır.
-                  </div>
-                  <div className={isDark ? 'text-cyan-300' : 'text-cyan-800'}>
-                    <strong>BICAR-ICU (Lancet 2018 · AKIN 2–3 ABH + pH ≤7,20):</strong> 125–250 mL %4,2 (62,5–125 mEq)
-                    30 dk infüzyon → hedef arter pH ≥7,30 (24 saatte maks 1000 mL %4,2 = 500 mEq).
-                  </div>
-                </div>
+                    <div
+                      className={`p-3.5 rounded-xl border col-span-2 text-xs leading-relaxed space-y-1.5 ${
+                        isDark ? 'bg-slate-800/60 border-slate-700 text-slate-300' : 'bg-slate-50 border-slate-200 text-slate-700'
+                      }`}
+                    >
+                      <div>
+                        <strong className={isDark ? 'text-white' : 'text-slate-900'}>
+                          İzotonik İnfüzyon Hazırlama (SF İLE DEĞİL!):
+                        </strong>{' '}
+                        <strong>150 mEq</strong> (15 adet 10 mL %8,4 ampul = 150 mL) +{' '}
+                        <strong>850 mL %5 Dekstroz (D5W)</strong> = 1000 mL (<strong>150 mEq/L</strong>). İlk %50 açık (
+                        <strong>{initialHalfMeq} mEq</strong> ≈{' '}
+                        <strong>{Math.round((initialHalfMeq / ISOTONIC_BAG_MEQ) * 1000)} mL</strong> bu izotonik çözeltiden)
+                        4–8 saatte infüze edilir; 2–4 saatte bir AKG, K⁺, iCa²⁺ ve Na⁺ tekrarlanır.
+                      </div>
+                      <div className={isDark ? 'text-cyan-300' : 'text-cyan-800'}>
+                        <strong>BICAR-ICU (Lancet 2018 · AKIN 2–3 ABH + pH ≤7,20):</strong> 125–250 mL %4,2 (62,5–125 mEq)
+                        30 dk infüzyon → hedef arter pH ≥7,30 (24 saatte maks 1000 mL %4,2 = 500 mEq).
+                      </div>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -1034,8 +1073,21 @@ export const SodiumBicarbonateProtocol: React.FC<{ isDark: boolean }> = ({ isDar
                         type="number"
                         min={30}
                         max={160}
-                        value={toxWeightKg}
-                        onChange={(e) => setToxWeightKg(Math.max(30, Math.min(160, Number(e.target.value) || 75)))}
+                        value={toxWeightDraft}
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          setToxWeightDraft(raw);
+                          const parsed = Number(raw);
+                          if (raw !== '' && !isNaN(parsed) && parsed >= 30 && parsed <= 160) {
+                            setToxWeightKg(parsed);
+                          }
+                        }}
+                        onBlur={() => {
+                          const parsed = Number(toxWeightDraft);
+                          const clamped = !isNaN(parsed) && toxWeightDraft !== '' ? Math.max(30, Math.min(160, parsed)) : 75;
+                          setToxWeightKg(clamped);
+                          setToxWeightDraft(String(clamped));
+                        }}
                         className={`w-16 px-2 py-1 text-right font-mono text-xs font-bold rounded-lg border ${
                           isDark ? 'bg-slate-900 border-slate-600 text-white' : 'bg-white border-slate-300 text-slate-900'
                         }`}
@@ -1047,9 +1099,13 @@ export const SodiumBicarbonateProtocol: React.FC<{ isDark: boolean }> = ({ isDar
                     id={toxWeightSliderId}
                     type="range"
                     min={30}
-                    max={140}
+                    max={160}
                     value={toxWeightKg}
-                    onChange={(e) => setToxWeightKg(Number(e.target.value))}
+                    onChange={(e) => {
+                      const v = Number(e.target.value);
+                      setToxWeightKg(v);
+                      setToxWeightDraft(String(v));
+                    }}
                     className="w-full accent-rose-500 cursor-pointer"
                   />
                 </div>
@@ -1369,8 +1425,21 @@ export const SodiumBicarbonateProtocol: React.FC<{ isDark: boolean }> = ({ isDar
                       min={1}
                       max={40}
                       step={0.5}
-                      value={pedWeightKg}
-                      onChange={(e) => setPedWeightKg(Math.max(1, Math.min(40, Number(e.target.value) || 10)))}
+                      value={pedWeightDraft}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        setPedWeightDraft(raw);
+                        const parsed = Number(raw);
+                        if (raw !== '' && !isNaN(parsed) && parsed >= 1 && parsed <= 40) {
+                          setPedWeightKg(parsed);
+                        }
+                      }}
+                      onBlur={() => {
+                        const parsed = Number(pedWeightDraft);
+                        const clamped = !isNaN(parsed) && pedWeightDraft !== '' ? Math.max(1, Math.min(40, parsed)) : 12;
+                        setPedWeightKg(clamped);
+                        setPedWeightDraft(String(clamped));
+                      }}
                       className={`w-16 px-2 py-1 text-right font-mono text-xs font-bold rounded-lg border ${
                         isDark ? 'bg-slate-900 border-slate-600 text-white' : 'bg-white border-slate-300 text-slate-900'
                       }`}
@@ -1385,7 +1454,11 @@ export const SodiumBicarbonateProtocol: React.FC<{ isDark: boolean }> = ({ isDar
                   max={40}
                   step={0.5}
                   value={pedWeightKg}
-                  onChange={(e) => setPedWeightKg(Number(e.target.value))}
+                  onChange={(e) => {
+                    const v = Number(e.target.value);
+                    setPedWeightKg(v);
+                    setPedWeightDraft(String(v));
+                  }}
                   className="w-full accent-amber-500 cursor-pointer"
                 />
                 {isNeonateOrInfant && (
@@ -1482,12 +1555,25 @@ export const SodiumBicarbonateProtocol: React.FC<{ isDark: boolean }> = ({ isDar
                   isDark ? 'bg-slate-800/60 border-slate-700 text-slate-300' : 'bg-slate-50 border-slate-200 text-slate-700'
                 }`}
               >
-                <strong>Pratik Hazırlık:</strong> Enjektöre{' '}
-                <strong>{pedVolume84Ml.toString().replace('.', ',')} mL %8,4 Sodyum Bikarbonat</strong> çekip üzerine{' '}
-                <strong>{pedVolume84Ml.toString().replace('.', ',')} mL Steril Enjeksiyonluk Su</strong> (1:1) ekleyin →
-                toplam <strong>{pedVolume42Ml.toString().replace('.', ',')} mL %4,2 (0,5 mEq/mL)</strong> çözelti elde
-                edilir. Yenidoğanda dakikada ≤1 mEq/kg (tercihen ≥20–30 dk) hızda verin; pediatrik DKA&apos;da serebral
-                ödem riski nedeniyle rutin kullanmayın!
+                {useHalfMolar ? (
+                  <>
+                    <strong>Pratik Hazırlık (%4,2 Yarı-Molar):</strong> Enjektöre{' '}
+                    <strong>{pedVolume84Ml.toString().replace('.', ',')} mL %8,4 Sodyum Bikarbonat</strong> çekip üzerine{' '}
+                    <strong>{pedVolume84Ml.toString().replace('.', ',')} mL Steril Enjeksiyonluk Su</strong> (1:1) ekleyin →
+                    toplam <strong>{pedVolume42Ml.toString().replace('.', ',')} mL %4,2 (0,5 mEq/mL)</strong> çözelti elde
+                    edilir. Yenidoğanda <strong>saatte ≤1 mEq/kg hızda</strong> (1–2 mEq/kg dozunu{' '}
+                    <strong>≥20–30 dk yavaş IV infüzyonla</strong>; İVH riski nedeniyle asla hızlı puşe yapmadan) verin;
+                    pediatrik DKA&apos;da serebral ödem riski nedeniyle rutin kullanmayın!
+                  </>
+                ) : (
+                  <>
+                    <strong>Pratik Hazırlık (%8,4 Molar — Yalnızca Santral Hat!):</strong> Enjektöre doğrudan{' '}
+                    <strong>{pedVolume84Ml.toString().replace('.', ',')} mL %8,4 (1,0 mEq/mL) Sodyum Bikarbonat</strong>{' '}
+                    çekiniz ve <strong>yalnızca Santral Venöz Kateterden (SVK)</strong> en az <strong>≥10–15 dk</strong>{' '}
+                    yavaş IV infüzyonla uygulayınız (periferik yol için 1:1 steril su ile %4,2&apos;ye seyreltmeniz
+                    önerilir). Pediatrik DKA&apos;da serebral ödem riski nedeniyle rutin kullanmayın!
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -1655,7 +1741,7 @@ export const SodiumBicarbonateProtocol: React.FC<{ isDark: boolean }> = ({ isDar
             title: 'Paradoksal Hücre İçi & BOS Asidozu (CO₂ Difüzyon Paradoksu)',
             incidenceOrSeverity: 'Hipoventilasyon · Kritik',
             detail:
-              'Tamponlama sonucu oluşan CO₂ (1 mEq → 22,4 mL CO₂) hücre ve kan-beyin bariyerini serbestçe geçerken polar HCO₃⁻ geçemez. Dakika ventilasyonu artırılmazsa miyokard kontraktilitesi düşer ve intrakraniyal/BOS asidozu derinleşir!',
+              'Tamponlama sonucu oluşan CO₂ (1 mEq → ~25,4 mL CO₂ BTPS / 22,4 mL STP) hücre ve kan-beyin bariyerini serbestçe geçerken polar HCO₃⁻ geçemez. Dakika ventilasyonu artırılmazsa miyokard kontraktilitesi düşer ve intrakraniyal/BOS asidozu derinleşir!',
             tone: 'rose',
           },
           {
@@ -1792,7 +1878,7 @@ export const SodiumBicarbonateProtocol: React.FC<{ isDark: boolean }> = ({ isDar
             tissueTarget: 'Alveoler CO₂ Eliminasyonu · Hemoglobin Bohr Etkisi',
             accent: 'sky',
             points: [
-              'Her 1 mEq HCO₃⁻ tamponlamada ~22,4 mL CO₂ açığa çıkar; mekanik ventilatördeki hastada EtCO₂ artışı izlenip dakika ventilasyonu buna paralel ayarlanmalıdır.',
+              'Her 1 mEq HCO₃⁻ tamponlamada ~25,4 mL CO₂ (37 °C BTPS; 22,4 mL STP) açığa çıkar; mekanik ventilatördeki hastada EtCO₂ artışı izlenip dakika ventilasyonu buna paralel ayarlanmalıdır.',
               'Alkalemi (pH >7,50) Hb-O₂ eğrisini sola kaydırarak periferik doku oksijen sunumunu azaltır ve hipoksik solunum dürtüsünü baskılar.',
             ],
           },

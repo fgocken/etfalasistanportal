@@ -47,22 +47,38 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
   const [showCalculationSteps, setShowCalculationSteps] = useState<boolean>(false);
   const [activeHoverTooltip, setActiveHoverTooltip] = useState<string | null>(null);
 
-  // Parse girdiler
-  const curK = parseFloat(currentK) || 3.0;
-  const tarK = parseFloat(targetK) || 4.0;
-  const ptWeight = parseFloat(weight) || 70;
-  const baseBagVolume = isCustomBag ? (parseFloat(customBagVolume) || 500) : bagVolumePreset;
+  // Parse girdiler (boş / sıfır / negatif koruma)
+  const rawCurK = parseFloat(currentK);
+  const rawTarK = parseFloat(targetK);
+  const rawPtWeight = parseFloat(weight);
+  const rawCustomBag = parseFloat(customBagVolume);
 
-  // Delta K
-  const deltaK = Math.max(0, tarK - curK);
+  const hasValidInputs = !isNaN(rawCurK) && !isNaN(rawTarK) && rawCurK > 0 && rawTarK > 0;
+  const curK = hasValidInputs ? rawCurK : 0;
+  const tarK = hasValidInputs ? rawTarK : 0;
+  const ptWeight = !isNaN(rawPtWeight) && rawPtWeight > 0 ? Math.min(250, Math.max(20, rawPtWeight)) : 70;
+  const baseBagVolume = isCustomBag
+    ? (!isNaN(rawCustomBag) && rawCustomBag > 0 ? rawCustomBag : 500)
+    : bagVolumePreset;
+  const safeBagVolume = Math.max(10, baseBagVolume);
 
-  // Potasyum açığı hesabı:
+  // Delta K ve klinik durum kontrolleri
+  const deltaK = hasValidInputs ? Math.max(0, tarK - curK) : 0;
+  const isHyperkalemic = hasValidInputs && curK > 5.0;
+  const isAtOrAboveTarget = hasValidInputs && curK >= tarK && !isHyperkalemic;
+  const needsReplacement = hasValidInputs && deltaK > 0 && !isHyperkalemic;
+
+  // Potasyum açığı hesabı (Non-lineer Sterns-Rose + Kilo Ölçekli Total Havuz):
   // Fizyolojik Temel:
-  // Vücut potasyumunun %98'i hücre içindedir (~140-150 mEq/L); ekstraselülerde sadece %2 (~4 mEq/L) bulunur.
-  // Hücre içi ve dışı arasındaki difüzyon dengesi nedeniyle serumdaki her 0.1 mEq/L düşüş
-  // total vücut deposunda ortalama 15-30 mEq (ortalama 20 mEq) gerçek kayba karşılık gelir.
-  // Sterns & Rose klinik kuralı: DeltaK * 200 mEq (veya DeltaK * Kilo * 0.4)
-  const estimatedDeficitTotal = Math.round(deltaK * 200);
+  // Vücut potasyumunun %98'i hücre içindedir (~50 mEq/kg); ekstraselülerde sadece %2 bulunur.
+  // 4.0 -> 3.0 mEq/L arası her 1 mEq/L düşüş 70 kg erişkinde ~200–400 mEq (baz: 200 mEq),
+  // < 3.0 mEq/L altında non-lineer artarak her 1 mEq/L düşüş ~400–600 mEq (baz: 400 mEq) kayba karşılık gelir.
+  const weightScale = ptWeight / 70;
+  const deltaAbove3 = needsReplacement ? Math.max(0, tarK - Math.max(curK, 3.0)) : 0;
+  const deltaBelow3 = needsReplacement ? Math.max(0, Math.min(tarK, 3.0) - curK) : 0;
+  const estimatedDeficitTotal = needsReplacement
+    ? Math.round(((deltaAbove3 * 200) + (deltaBelow3 * 400)) * weightScale)
+    : 0;
 
   // Güvenli tek seans / ilk basamak dozu:
   // eGFR'ye göre düzeltme (Böbrek yetmezliğinde potasyum retansiyonu ve sahte pik riski)
@@ -70,10 +86,10 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
   if (renalStatus === 'mild_moderate') renalFactor = 0.8;
   if (renalStatus === 'severe') renalFactor = 0.5;
 
-  // İlk etap seansı için hedeflenen mEq:
-  // Hafif hipokalemide (3.0-3.5): 20-40 mEq
-  // Ağır hipokalemide (<3.0): 40-60 mEq (seanslara bölünerek)
-  const initialSessionMeqTarget = Math.min(80, Math.max(10, Math.round(estimatedDeficitTotal * 0.4 * renalFactor)));
+  // İlk etap seansı için hedeflenen mEq (yalnızca replasman gerektiğinde):
+  const initialSessionMeqTarget = needsReplacement
+    ? Math.min(80, Math.max(10, Math.round(estimatedDeficitTotal * 0.4 * renalFactor)))
+    : 0;
 
   // İlaç parametreleri:
   // KCl: 10 mL ampul = 10 mEq K+ (1 mEq/mL)
@@ -90,18 +106,21 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
     ampLabel = 'Kaliphos® (10 mL = 30 mEq K⁺ + 60 mEq Fosfat)';
   }
 
-  // Gereken ampul hesabı (en az 1 ampul)
-  const rawAmpCount = initialSessionMeqTarget / kPerAmp;
-  const suggestedAmpCount = Math.max(1, Math.round(rawAmpCount));
+  // Gereken ampul hesabı (replasman gerekmiyorsa 0 ampul!)
+  const rawAmpCount = needsReplacement ? initialSessionMeqTarget / kPerAmp : 0;
+  const suggestedAmpCount = needsReplacement ? Math.max(1, Math.round(rawAmpCount)) : 0;
   const totalKDeliveredMeq = suggestedAmpCount * kPerAmp;
   const totalPDeliveredMeq = suggestedAmpCount * pPerAmp;
   const totalAmpVolumeMl = suggestedAmpCount * mlPerAmp;
 
-  // Çözelti hacmi
-  const finalVolumeMl = drainBagVolume ? baseBagVolume : (baseBagVolume + totalAmpVolumeMl);
+  // Çözelti hacmi ve fiziksel drenaj imkansızlığı kontrolü
+  const isDrainImpossible = needsReplacement && drainBagVolume && (totalAmpVolumeMl >= safeBagVolume);
+  const finalVolumeMl = (drainBagVolume && !isDrainImpossible) ? safeBagVolume : (safeBagVolume + totalAmpVolumeMl);
 
   // Derişim hesabı (mEq/L)
-  const concentrationMeqL = (totalKDeliveredMeq / finalVolumeMl) * 1000;
+  const concentrationMeqL = (needsReplacement && finalVolumeMl > 0)
+    ? (totalKDeliveredMeq / finalVolumeMl) * 1000
+    : 0;
 
   // Derişim güvenlik değerlendirmesi:
   // Periferik yolda: ideal <= 40 mEq/L, sınır 40–60 mEq/L, aşırı/tehlike > 60 mEq/L (venöz yanma/flebit)
@@ -132,9 +151,11 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
   // Periferik yolda: Maks 10 mEq/saat (yakın monitörizasyonla maks 20 mEq/saat)
   // Santral yolda: Maks 20 mEq/saat (yoğun bakım sürekli EKG ile acilde maks 40 mEq/saat)
   const maxSafeInfusionRateMeqHr = isPeripheral ? 10 : 20;
-  const minInfusionHours = (totalKDeliveredMeq / maxSafeInfusionRateMeqHr);
-  const suggestedInfusionHoursRounded = Math.max(1, Math.ceil(minInfusionHours));
-  const pumpRateMlHr = Math.round(finalVolumeMl / suggestedInfusionHoursRounded);
+  const minInfusionHours = needsReplacement ? (totalKDeliveredMeq / maxSafeInfusionRateMeqHr) : 0;
+  const suggestedInfusionHoursRounded = needsReplacement ? Math.max(1, Math.ceil(minInfusionHours)) : 0;
+  const pumpRateMlHr = (needsReplacement && suggestedInfusionHoursRounded > 0)
+    ? Math.round(finalVolumeMl / suggestedInfusionHoursRounded)
+    : 0;
 
   // Sıfırla
   const handleReset = () => {
@@ -538,6 +559,8 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
               <div className="flex items-center gap-2">
                 <input
                   type="number"
+                  min="10"
+                  max="3000"
                   placeholder="Torba hacmi (cc / mL)"
                   value={customBagVolume}
                   onChange={(e) => setCustomBagVolume(e.target.value)}
@@ -545,7 +568,7 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
                     isDark ? 'bg-slate-800 border-slate-700 text-white' : 'bg-slate-50 border-slate-300 text-slate-900'
                   }`}
                 />
-                <span className="text-xs text-slate-400">mL (cc)</span>
+                <span className="text-xs text-slate-400">mL (cc) · Min 10 mL</span>
               </div>
             )}
 
@@ -560,43 +583,54 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
             )}
 
             {/* Torbadan Sıvı Boşaltma Toggle */}
-            <div className={`p-3 rounded-xl border flex items-center justify-between gap-3 ${
+            <div className={`p-3 rounded-xl border space-y-2 ${
               isDark ? 'bg-slate-800/40 border-slate-800' : 'bg-slate-50 border-slate-200'
             }`}>
-              <div>
-                <div className="text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-                  <Droplet className="w-3.5 h-3.5 text-teal-500" />
-                  <span>Torbadan Ampul Hacmi Boşaltılsın mı?</span>
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+                    <Droplet className="w-3.5 h-3.5 text-teal-500" />
+                    <span>Torbadan Ampul Hacmi Boşaltılsın mı?</span>
+                  </div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                    Hemşire {totalAmpVolumeMl} mL ampul için torbadan {totalAmpVolumeMl} mL çekip atsın mı?
+                  </div>
                 </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                  Hemşire {totalAmpVolumeMl} mL ampul için torbadan {totalAmpVolumeMl} mL çekip atsın mı?
+
+                <div className="flex gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setDrainBagVolume(false)}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                      !drainBagVolume
+                        ? isDark ? 'bg-slate-700 text-white' : 'bg-white text-slate-900 shadow-2xs border border-slate-300'
+                        : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    Hayır (Üzerine Ekle)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDrainBagVolume(true)}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                      drainBagVolume
+                        ? isDark ? 'bg-teal-600 text-white' : 'bg-teal-600 text-white shadow-2xs'
+                        : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    Evet (Boşalt)
+                  </button>
                 </div>
               </div>
 
-              <div className="flex gap-1">
-                <button
-                  type="button"
-                  onClick={() => setDrainBagVolume(false)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                    !drainBagVolume
-                      ? isDark ? 'bg-slate-700 text-white' : 'bg-white text-slate-900 shadow-2xs border border-slate-300'
-                      : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  Hayır (Üzerine Ekle)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDrainBagVolume(true)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                    drainBagVolume
-                      ? isDark ? 'bg-teal-600 text-white' : 'bg-teal-600 text-white shadow-2xs'
-                      : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  Evet (Boşalt)
-                </button>
-              </div>
+              {isDrainImpossible && (
+                <div className="p-2 rounded-lg text-[11px] bg-rose-500/15 text-rose-800 dark:text-rose-200 border border-rose-500/40 flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-rose-500" />
+                  <span>
+                    <strong>Fiziksel Hacim Hatası:</strong> {safeBagVolume} mL torbadan/perfüzörden {totalAmpVolumeMl} mL çekip atılamaz! Hesaplama güvenli şekilde <strong>doğrudan ekleme ({finalVolumeMl} mL)</strong> üzerinden yapılmıştır; torba hacmini büyütünüz veya dozu bölünüz.
+                  </span>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -654,10 +688,13 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
 
                 {/* Matematiksel Hesaplama Adımları */}
                 <div className="text-[11px] text-slate-600 dark:text-slate-300 space-y-1">
-                  <div className="font-semibold text-slate-800 dark:text-slate-200">Matematiksel Hesaplama:</div>
+                  <div className="font-semibold text-slate-800 dark:text-slate-200">Matematiksel Hesaplama (Non-Lineer + Kilo Ölçekli):</div>
                   <div>• Serum Farkı (ΔK) = Hedef ({tarK}) - Mevcut ({curK}) = <strong>{deltaK.toFixed(1)} mEq/L</strong></div>
-                  <div>• Standart Sterns-Rose Formülü = ΔK × 200 mEq/L = <strong>{deltaK.toFixed(1)} × 200 = ~{estimatedDeficitTotal} mEq K⁺</strong></div>
-                  <div>• Alternatif Kilo Bazlı Formül = ΔK × Kilo ({ptWeight} kg) × 0.4 = <strong>~{Math.round(deltaK * ptWeight * 0.4)} mEq K⁺</strong></div>
+                  <div>• 3.0–4.0 mEq/L arası (~200 mEq/L): <strong>{deltaAbove3.toFixed(1)} × 200 = {Math.round(deltaAbove3 * 200)} mEq</strong> · &lt;3.0 mEq/L altı (~400 mEq/L): <strong>{deltaBelow3.toFixed(1)} × 400 = {Math.round(deltaBelow3 * 400)} mEq</strong></div>
+                  <div>• Kilo Ölçeği ({ptWeight} kg / 70 kg = {weightScale.toFixed(2)}×) → Toplam Tahmini Açık = <strong>~{estimatedDeficitTotal} mEq K⁺</strong></div>
+                  <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                    Not: Potasyum açığı lineer değildir; 4.0→3.0 mEq/L arası ~200–400 mEq iken, &lt;3.0 mEq/L altında her 1 mEq/L düşüş ~400–600 mEq kayba karşılık gelir.
+                  </div>
                 </div>
 
                 {/* Bilimsel Kaynaklar & Literatür */}
@@ -714,7 +751,7 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
                   <span className="font-mono text-[10px]">(K⁺ / Hacim) × 1000</span>
                 </div>
                 <div className="text-[11px] text-slate-600 dark:text-slate-300">
-                  Toplam Hacim = {finalVolumeMl} mL {drainBagVolume ? '(Torbadan boşaltıldı)' : `(${baseBagVolume} mL baz + ${totalAmpVolumeMl} mL ampul)`}:
+                  Toplam Hacim = {finalVolumeMl} mL {drainBagVolume && !isDrainImpossible ? '(Torbadan boşaltıldı)' : `(${safeBagVolume} mL baz + ${totalAmpVolumeMl} mL ampul)`}:
                 </div>
                 <div className="font-mono font-bold text-teal-700 dark:text-teal-300 text-[11px]">
                   ({totalKDeliveredMeq} mEq / {finalVolumeMl} mL) × 1000 = {concentrationMeqL.toFixed(1)} mEq/L
@@ -751,10 +788,53 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 ÖNERİLEN REPLASMAN PLANI
               </span>
-              <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-teal-500/15 text-teal-700 dark:text-teal-300">
-                1. Seans Dozu
+              <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded ${
+                isHyperkalemic
+                  ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                  : !needsReplacement
+                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                    : 'bg-teal-500/15 text-teal-700 dark:text-teal-300'
+              }`}>
+                {isHyperkalemic ? 'Kontrendike' : !needsReplacement ? 'Replasman Yok' : '1. Seans Dozu'}
               </span>
             </div>
+
+            {!hasValidInputs ? (
+              <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-200 text-xs flex items-start gap-2.5">
+                <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                <div>
+                  <strong className="block font-bold mb-0.5">Geçerli Serum K⁺ Değerleri Giriniz</strong>
+                  Hesaplama için mevcut ve hedef serum potasyum değerleri 0&apos;dan büyük olmalıdır.
+                </div>
+              </div>
+            ) : isHyperkalemic ? (
+              <div className="p-4 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-900 dark:text-rose-200 text-xs flex items-start gap-2.5">
+                <ShieldAlert className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                <div className="space-y-1">
+                  <strong className="block font-bold text-sm">⛔ HİPERKALEMİ UYARISI (Mevcut K⁺: {curK.toFixed(1)} mEq/L &gt; 5.0)</strong>
+                  <p className="leading-relaxed">
+                    Potasyum replasmanı <strong>KESİNLİKLE KONTRENDİKEDİR</strong> (0 Ampul). Tüm potasyum içeren infüzyonları durdurunuz, acil 12 derivasyonlu EKG çekiniz ve hiperkalemi tedavi protokolünü (IV Kalsiyum glukonat, İnsülin+Dekstroz, beta-2 agonist, diüretik/diyaliz) değerlendiriniz.
+                  </p>
+                </div>
+              </div>
+            ) : isAtOrAboveTarget ? (
+              <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-200 text-xs flex items-start gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                <div>
+                  <strong className="block font-bold mb-0.5">Replasman Gerekmez (0 Ampul)</strong>
+                  Mevcut serum K⁺ ({curK.toFixed(1)} mEq/L), hedeflenen düzeyde veya üzerinde ({tarK.toFixed(1)} mEq/L). Ek parenteral potasyum replasmanı gerekmemektedir.
+                </div>
+              </div>
+            ) : (
+            <>
+            {isDrainImpossible && (
+              <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-900 dark:text-rose-200 text-xs flex items-start gap-2">
+                <ShieldAlert className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+                <div>
+                  <strong>İmkansız Torba Boşaltma:</strong> {safeBagVolume} mL torbadan {totalAmpVolumeMl} mL çekilemez; hesaplama güvenli biçimde doğrudan ekleme ({finalVolumeMl} mL) üzerinden yapıldı.
+                </div>
+              </div>
+            )}
 
             {/* Ampul Sayısı ve Toplam K+ (Üzerine Gelince Canlı Formül) */}
             <div 
@@ -972,6 +1052,8 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
                 <strong>Refrakter Hipokalemi &amp; Mg İlişkisi:</strong> Serum Magnezyum düzeyi kontrol edilmelidir (Hedef ≥ 2.0 mg/dL). Mg eksikliği varsa böbrek ROMK kanallarından potasyum kaçağı durdurulamaz; potasyumla birlikte veya öncesinde Magnezyum replasmanı yapılmalıdır.
               </div>
             </div>
+            </>
+            )}
           </div>
 
           {/* Seans Rasyoneli Butonu */}

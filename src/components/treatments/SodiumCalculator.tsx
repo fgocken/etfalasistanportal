@@ -120,6 +120,7 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
   const [customInfusateNa, setCustomInfusateNa] = useState<string>('513');
   const [addedKcl, setAddedKcl] = useState<number>(0); // 0, 20, 40 mEq/L
   const [targetHours, setTargetHours] = useState<string>('24');
+  const [highOdsRisk, setHighOdsRisk] = useState<boolean>(false);
 
   // Akordeonlar & Ek Modüller
   const [showGlucoseCorrect, setShowGlucoseCorrect] = useState<boolean>(false);
@@ -130,21 +131,24 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
   const [showCalculationSteps, setShowCalculationSteps] = useState<boolean>(false);
 
   // Parse Girdiler
-  const curNa = parseFloat(currentNa) || 120;
-  const tarNa = parseFloat(targetNa) || 128;
-  const ptWeight = parseFloat(weight) || 70;
+  const rawCurNa = parseFloat(currentNa);
+  const rawTarNa = parseFloat(targetNa);
+  const hasValidNa = !isNaN(rawCurNa) && !isNaN(rawTarNa) && rawCurNa > 0 && rawTarNa > 0;
+  const curNa = hasValidNa ? rawCurNa : 120;
+  const tarNa = hasValidNa ? rawTarNa : 128;
+  const ptWeight = Math.max(1, parseFloat(weight) || 70);
   const hours = Math.max(1, parseFloat(targetHours) || 24);
 
   // Otomatik Bozukluk Modu Kararı (Kullanıcının girdiği sodyum değerine göre otomatik karar verilir)
-  // Eğer curNa >= 145 veya (curNa >= 140 ve tarNa < curNa) ise Hipernatremi; aksi halde Hiponatremi
-  const isHypernatremia = curNa >= 145 || (curNa >= 140 && tarNa < curNa);
+  const isNormonatremia = hasValidNa && curNa > 135 && curNa < 145;
+  const isHypernatremia = curNa >= 145 || (isNormonatremia && tarNa < curNa);
   const disorderMode: DisorderMode = isHypernatremia ? 'hypernatremia' : 'hyponatremia';
 
-  // Sodyum Girdisi Değişimi: Kullanıcı 128 girdiğinde hiponatremi, 168 girdiğinde hipernatremi sıvısına otomatik adapte olur
+  // Sodyum Girdisi Değişimi: Yalnızca geçerli fizyolojik aralıkta (80–220 mEq/L) otomatik adapte olur (yazarken basamak bozulmasını önler)
   const handleCurrentNaChange = (val: string) => {
     setCurrentNa(val);
     const parsed = parseFloat(val);
-    if (!isNaN(parsed)) {
+    if (!isNaN(parsed) && parsed >= 80 && parsed <= 220) {
       if (parsed >= 145) {
         // Hipernatremi: daha önce hiponatremi sıvısı seçiliyse otomatik D5W'ye al
         if (selectedInfusate === 'nacl_3' || selectedInfusate === 'ringer') {
@@ -162,8 +166,9 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
         }
         // Hedef sodyum mevcut değerden küçükse mantıklı hedef ata
         const targetParsed = parseFloat(targetNa);
+        const autoStep = parsed <= 105 ? 6 : 8;
         if (isNaN(targetParsed) || targetParsed <= parsed) {
-          setTargetNa(Math.min(135, parsed + 8).toString());
+          setTargetNa(Math.min(135, parsed + autoStep).toString());
         }
       }
     }
@@ -183,41 +188,64 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
     ? (parseFloat(customInfusateNa) || 154) 
     : chosenInfusate.na;
   const infusateK = chosenInfusate.k + addedKcl;
+  const totalInfusateCations = infusateNa + infusateK;
 
-  // Adrogué-Madias Formülü:
+  // Adrogué-Madias Formülü (1 Litre İnfüzat için):
   // Delta Na per 1L infusate = ((Infusate Na + Infusate K) - Serum Na) / (TBW + 1)
-  const deltaNaPerLiter = ((infusateNa + infusateK) - curNa) / (tbwLitres + 1);
+  const deltaNaPerLiter = (totalInfusateCations - curNa) / (tbwLitres + 1);
 
   // İstenen Toplam Değişim (mEq/L)
   const desiredDeltaNa = tarNa - curNa;
   const isHyponatremiaCorrection = desiredDeltaNa > 0;
   const isHypernatremiaCorrection = desiredDeltaNa < 0;
+  const isNoChangeRequested = Math.abs(desiredDeltaNa) < 0.01;
 
-  // Toplam Gereken Sıvı Hacmi (Litre ve mL)
+  // Ters yönlü veya hedefe ulaşamayacak sıvı kontrolleri
+  const isWrongDirectionFluid =
+    (isHyponatremiaCorrection && deltaNaPerLiter <= 0.001) ||
+    (isHypernatremiaCorrection && deltaNaPerLiter >= -0.001);
+  const isTargetUnreachableFluid =
+    !isWrongDirectionFluid && (
+      (isHyponatremiaCorrection && totalInfusateCations <= tarNa) ||
+      (isHypernatremiaCorrection && totalInfusateCations >= tarNa)
+    );
+  const hasValidPrescription = hasValidNa && !isNoChangeRequested && !isWrongDirectionFluid && !isTargetUnreachableFluid;
+
+  // Toplam Gereken Sıvı Hacmi (Kapalı Sistem Tam Kütle Dengesi Çözümü):
+  // (Na0 * TBW + C_inf * V) / (TBW + V) = Na_target  ==>  V = TBW * (Na_target - Na0) / (C_inf - Na_target)
   let requiredLiters = 0;
   let requiredMl = 0;
   let hourlyRateMl = 0;
   let dropsPerMin = 0; // Standart infüzyon seti (20 damla/mL)
 
-  if (Math.abs(deltaNaPerLiter) > 0.001) {
-    requiredLiters = desiredDeltaNa / deltaNaPerLiter;
-    if (requiredLiters > 0) {
-      requiredMl = requiredLiters * 1000;
-      hourlyRateMl = requiredMl / hours;
-      dropsPerMin = (hourlyRateMl * 20) / 60;
+  if (hasValidPrescription) {
+    const exactDenominator = totalInfusateCations - tarNa;
+    if (Math.abs(exactDenominator) > 0.001) {
+      requiredLiters = (tbwLitres * desiredDeltaNa) / exactDenominator;
+      if (requiredLiters > 0) {
+        requiredMl = requiredLiters * 1000;
+        hourlyRateMl = requiredMl / hours;
+        dropsPerMin = (hourlyRateMl * 20) / 60;
+      }
     }
   }
 
   // 24 Saatlik Değişim Hızı Değerlendirmesi ve ODS / Serebral Ödem Uyarısı
   const deltaNaPer24Hours = (desiredDeltaNa / hours) * 24;
 
+  // Yüksek ODS Riski: Na <= 105 otomatik yüksek risktir veya kullanıcı ek risk faktörü seçebilir
+  const isAutoHighOdsRisk = isHyponatremiaCorrection && curNa <= 105;
+  const isEffectiveHighOdsRisk = highOdsRisk || isAutoHighOdsRisk;
+  const odsSafeLimit = isEffectiveHighOdsRisk ? 6.0 : 8.0;
+  const odsHardLimit = isEffectiveHighOdsRisk ? 8.0 : 10.0;
+
   // Hiponatremi ODS Güvenlik Eşikleri:
-  const isOdsSafe = isHyponatremiaCorrection && deltaNaPer24Hours <= 8.0;
-  const isOdsBorderline = isHyponatremiaCorrection && deltaNaPer24Hours > 8.0 && deltaNaPer24Hours <= 10.0;
-  const isOdsHazard = isHyponatremiaCorrection && deltaNaPer24Hours > 10.0;
+  const isOdsSafe = hasValidPrescription && isHyponatremiaCorrection && deltaNaPer24Hours <= odsSafeLimit;
+  const isOdsBorderline = hasValidPrescription && isHyponatremiaCorrection && deltaNaPer24Hours > odsSafeLimit && deltaNaPer24Hours <= odsHardLimit;
+  const isOdsHazard = hasValidPrescription && isHyponatremiaCorrection && deltaNaPer24Hours > odsHardLimit;
 
   // Hipernatremide Serebral Ödem Uyarısı:
-  const isCerebralEdemaRisk = isHypernatremiaCorrection && Math.abs(deltaNaPer24Hours) > 12.0;
+  const isCerebralEdemaRisk = hasValidPrescription && isHypernatremiaCorrection && Math.abs(deltaNaPer24Hours) > 12.0;
 
   // Glukoz Düzeltmeli Sodyum
   const parsedGlucose = parseFloat(measuredGlucose) || 100;
@@ -226,13 +254,16 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
   const correctedNaKatz = parsedGlucoseRawNa + (0.016 * glucoseExcess);
   const correctedNaHillier = parsedGlucoseRawNa + (0.024 * glucoseExcess);
 
-  // Serbest Su Açığı (Free Water Deficit) - Hipernatremi için
+  // Serbest Su Açığı (Free Water Deficit) - Hipernatremi için dinamik güvenli süre (<= 10 mEq/L/24sa)
   const freeWaterDeficitLitres = curNa > 140 ? tbwLitres * ((curNa / 140) - 1) : 0;
   const freeWaterDeficitMl = freeWaterDeficitLitres * 1000;
-  const freeWaterHourlyRate48h = freeWaterDeficitMl / 48;
+  const recommendedFwdHours = curNa > 140 ? Math.max(48, Math.ceil((curNa - 140) / 10) * 24) : 48;
+  const recommendedFwdDays = recommendedFwdHours / 24;
+  const freeWaterHourlyRateSafe = freeWaterDeficitMl / recommendedFwdHours;
 
   // Sıfırlama Fonksiyonu
   const handleReset = () => {
+    setHighOdsRisk(false);
     if (isHypernatremia) {
       setCurrentNa('158');
       setTargetNa('148');
@@ -303,14 +334,18 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-3">
           <div className="flex items-center gap-2">
             <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${
-              isHypernatremia 
-                ? isDark ? 'bg-cyan-950/60 text-cyan-300 border border-cyan-800/60' : 'bg-cyan-50 text-cyan-800 border border-cyan-200'
-                : isDark ? 'bg-teal-950/60 text-teal-300 border border-teal-800/60' : 'bg-teal-50 text-teal-800 border border-teal-200'
+              isNormonatremia
+                ? isDark ? 'bg-slate-800 text-slate-200 border border-slate-700' : 'bg-slate-100 text-slate-800 border border-slate-300'
+                : isHypernatremia
+                  ? isDark ? 'bg-cyan-950/60 text-cyan-300 border border-cyan-800/60' : 'bg-cyan-50 text-cyan-800 border border-cyan-200'
+                  : isDark ? 'bg-teal-950/60 text-teal-300 border border-teal-800/60' : 'bg-teal-50 text-teal-800 border border-teal-200'
             }`}>
-              <span className={`w-1.5 h-1.5 rounded-full ${isHypernatremia ? 'bg-cyan-400' : 'bg-teal-400'}`} />
-              {isHypernatremia 
-                ? 'Hipernatremi Modu (Girilen Na⁺ > 145 mEq/L Otomatik Algılandı)' 
-                : 'Hiponatremi Modu (Girilen Na⁺ < 135 mEq/L Otomatik Algılandı)'}
+              <span className={`w-1.5 h-1.5 rounded-full ${isNormonatremia ? 'bg-slate-400' : isHypernatremia ? 'bg-cyan-400' : 'bg-teal-400'}`} />
+              {isNormonatremia
+                ? `Normonatremi Aralığı (Girilen Na⁺: ${curNa} mEq/L · 135–145 Normal)`
+                : isHypernatremia
+                  ? 'Hipernatremi Modu (Girilen Na⁺ ≥ 145 mEq/L Otomatik Algılandı)'
+                  : 'Hiponatremi Modu (Girilen Na⁺ ≤ 135 mEq/L Otomatik Algılandı)'}
             </span>
           </div>
           <span className="text-[11px] text-slate-500">
@@ -398,7 +433,7 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
               <div className="flex items-center justify-between font-bold text-slate-800 dark:text-slate-200">
                 <span className="flex items-center gap-1.5">
                   <Activity className="w-3.5 h-3.5 text-teal-500" />
-                  Hiperglisemi Yalancı Hiponatremi Düzeltmesi (Pseudohyponatremia)
+                  Hiperglisemi — Translokasyonel (Hipertonik) Hiponatremi Düzeltmesi
                 </span>
                 <button
                   type="button"
@@ -408,6 +443,9 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
                   ✕
                 </button>
               </div>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                Hiperglisemi ozmotik su geçişiyle <strong>translokasyonel (hipertonik) hiponatremi</strong> yapar (plazma ozmolalitesi yüksektir; normal ozmolaliteli hiperlipidemi/hiperproteinemi kaynaklı <em>psödohiponatremi</em> ile karıştırılmamalıdır).
+              </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block mb-1 text-slate-600 dark:text-slate-400 font-medium">Laboratuvardaki Ham Na⁺ (mEq/L)</label>
@@ -435,9 +473,13 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                <div className="p-2 rounded bg-white/60 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                <div className={`p-2 rounded border flex items-center justify-between ${
+                  parsedGlucose <= 400
+                    ? 'bg-teal-500/10 border-teal-500/40'
+                    : 'bg-white/60 dark:bg-slate-900/60 border-slate-200 dark:border-slate-700'
+                }`}>
                   <div>
-                    <div className="font-semibold text-slate-700 dark:text-slate-300">Katz Formülü (1.6)</div>
+                    <div className="font-semibold text-slate-700 dark:text-slate-300">Katz (1.6) · Glukoz ≤400</div>
                     <div className="text-base font-bold font-mono text-teal-600 dark:text-teal-400">{correctedNaKatz.toFixed(1)} mEq/L</div>
                   </div>
                   <button
@@ -448,9 +490,13 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
                     Aktar
                   </button>
                 </div>
-                <div className="p-2 rounded bg-white/60 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                <div className={`p-2 rounded border flex items-center justify-between ${
+                  parsedGlucose > 400
+                    ? 'bg-teal-500/10 border-teal-500/40'
+                    : 'bg-white/60 dark:bg-slate-900/60 border-slate-200 dark:border-slate-700'
+                }`}>
                   <div>
-                    <div className="font-semibold text-slate-700 dark:text-slate-300">Hillier Formülü (2.4)</div>
+                    <div className="font-semibold text-slate-700 dark:text-slate-300">Hillier (2.4) · Glukoz &gt;400</div>
                     <div className="text-base font-bold font-mono text-teal-600 dark:text-teal-400">{correctedNaHillier.toFixed(1)} mEq/L</div>
                   </div>
                   <button
@@ -655,6 +701,32 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
               </div>
             </div>
           </div>
+
+          {/* 5. Yüksek ODS Riski Seçimi (Hiponatremi için) */}
+          {!isHypernatremia && (
+            <div className={`p-3 rounded-lg border text-xs flex items-start gap-2.5 ${
+              isEffectiveHighOdsRisk
+                ? isDark ? 'bg-amber-950/30 border-amber-700/70 text-amber-200' : 'bg-amber-50 border-amber-300 text-amber-950'
+                : isDark ? 'bg-slate-800/60 border-slate-700 text-slate-300' : 'bg-slate-50 border-slate-200 text-slate-700'
+            }`}>
+              <input
+                type="checkbox"
+                id="high-ods-risk-toggle"
+                checked={isEffectiveHighOdsRisk}
+                disabled={isAutoHighOdsRisk}
+                onChange={(e) => setHighOdsRisk(e.target.checked)}
+                className="mt-0.5 accent-amber-500 cursor-pointer disabled:cursor-not-allowed"
+              />
+              <label htmlFor="high-ods-risk-toggle" className="cursor-pointer leading-relaxed">
+                <strong className="block">
+                  Yüksek ODS Riski {isAutoHighOdsRisk ? '(Na ≤ 105 mEq/L — Otomatik Aktif!)' : '(Alkolizm, Malnütrisyon, Siroz, Hipokalemi)'}
+                </strong>
+                <span className="text-[11px] opacity-85">
+                  Aktifken güvenli hedef <strong>≤ 4–6 mEq/L/24 sa</strong>, sert üst sınır <strong>8 mEq/L/24 sa</strong> olarak uygulanır.
+                </span>
+              </label>
+            </div>
+          )}
         </div>
 
         {/* SAĞ KOLON: Sonuçlar, Saatlik İnfüzyon Hızı & ODS / Serebral Ödem Güvenlik Kartı (5 Kolon) */}
@@ -721,61 +793,77 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
             </div>
           </div>
 
-          {/* ODS / Aşırı Hızlı Düzeltme & Serebral Ödem Güvenlik Değerlendirmesi */}
+          {/* ODS / Aşırı Hızlı Düzeltme, Uyumsuz Sıvı & Serebral Ödem Güvenlik Değerlendirmesi */}
           <div className={`p-4 rounded-xl border space-y-2.5 transition-all ${
-            isOdsHazard || isCerebralEdemaRisk
+            isWrongDirectionFluid || isTargetUnreachableFluid || isOdsHazard || isCerebralEdemaRisk
               ? isDark ? 'bg-rose-950/30 border-rose-800 text-rose-200' : 'bg-rose-50 border-rose-300 text-rose-900'
               : isOdsBorderline
                 ? isDark ? 'bg-amber-950/30 border-amber-800 text-amber-200' : 'bg-amber-50 border-amber-300 text-amber-900'
-                : isDark ? 'bg-emerald-950/20 border-emerald-800/80 text-emerald-200' : 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                : isNoChangeRequested || !hasValidNa
+                  ? isDark ? 'bg-slate-800/70 border-slate-700 text-slate-200' : 'bg-slate-100 border-slate-300 text-slate-800'
+                  : isDark ? 'bg-emerald-950/20 border-emerald-800/80 text-emerald-200' : 'bg-emerald-50 border-emerald-300 text-emerald-900'
           }`}>
             <div className="flex items-center gap-2">
-              {isOdsHazard || isCerebralEdemaRisk ? (
+              {isWrongDirectionFluid || isTargetUnreachableFluid || isOdsHazard || isCerebralEdemaRisk ? (
                 <ShieldAlert className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" />
               ) : isOdsBorderline ? (
                 <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
+              ) : isNoChangeRequested || !hasValidNa ? (
+                <Info className="w-5 h-5 text-slate-500 shrink-0" />
               ) : (
                 <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
               )}
               <h4 className="font-bold text-xs uppercase tracking-wider">
-                {isOdsHazard 
-                  ? 'Aşırı Hızlı Düzeltme & ODS Riski!' 
-                  : isCerebralEdemaRisk 
-                    ? 'Aşırı Hızlı Düşüş & Serebral Ödem Riski!'
-                    : isOdsBorderline
-                      ? 'Dikkat: Üst Güvenlik Sınırına Yakın (8–10 mEq/L/gün)'
-                      : !isHypernatremia
-                        ? 'Güvenli Düzeltme Aralığı (≤8 mEq/L / 24 saat)'
-                        : 'Güvenli Düşüş Aralığı (≤10–12 mEq/L / 24 saat)'}
+                {isWrongDirectionFluid
+                  ? '⛔ Uyumsuz Sıvı: Hedefin Ters Yönünde Etkiler!'
+                  : isTargetUnreachableFluid
+                    ? '⛔ Seçilen Sıvı Hedef Sodyuma Ulaşamaz!'
+                    : isNoChangeRequested
+                      ? 'Mevcut ve Hedef Sodyum Eşit (Düzeltme Yok)'
+                      : isOdsHazard
+                        ? `Aşırı Hızlı Düzeltme & ODS Riski! (> ${odsHardLimit.toFixed(0)} mEq/L/gün)`
+                        : isCerebralEdemaRisk
+                          ? 'Aşırı Hızlı Düşüş & Serebral Ödem Riski!'
+                          : isOdsBorderline
+                            ? `Dikkat: Üst Güvenlik Sınırına Yakın (${odsSafeLimit.toFixed(0)}–${odsHardLimit.toFixed(0)} mEq/L/gün)`
+                            : !isHypernatremia
+                              ? `Güvenli Düzeltme Aralığı (≤ ${odsSafeLimit.toFixed(0)} mEq/L / 24 saat)`
+                              : 'Güvenli Düşüş Aralığı (≤ 10–12 mEq/L / 24 saat)'}
               </h4>
             </div>
 
             <p className="text-xs leading-relaxed">
-              {isOdsHazard ? (
+              {isWrongDirectionFluid ? (
                 <>
-                  Planlanan 24 saatlik yükseliş ({deltaNaPer24Hours.toFixed(1)} mEq/L), uluslararası kılavuzların önerdiği <strong>maksimum 8 mEq/L/gün</strong> sınırını aşmaktadır. 
-                  Kronik hiponatremide aşırı hızlı yükseltme <strong>Osmotik Demiyelinizasyon Sendromuna (ODS / Santral Pontin Miyelinozis)</strong> yol açabilir. 
-                  İnfüzyon hızını azaltınız veya hedef süreyi uzatınız.
+                  Seçilen sıvının efektif katyon derişimi (<strong>{totalInfusateCations} mEq/L</strong>), mevcut serum sodyumuyla ({curNa} mEq/L) karşılaştırıldığında sodyumu <strong>istenilen yönün tersine</strong> itmektedir (1L ile ΔNa: {deltaNaPerLiter.toFixed(2)} mEq/L). Lütfen {isHyponatremiaCorrection ? 'daha hipertonik (örn. %3 NaCl)' : 'daha hipotonik (örn. D5W veya %0.45 NaCl)'} bir sıvı seçiniz.
+                </>
+              ) : isTargetUnreachableFluid ? (
+                <>
+                  Seçilen sıvının toplam katyon içeriği (<strong>{totalInfusateCations} mEq/L</strong>), hedeflenen <strong>{tarNa} mEq/L</strong> düzeyine ulaşmak için fiziksel olarak yetersizdir (sonsuz hacim gerekir). Lütfen {isHyponatremiaCorrection ? 'daha yüksek Na⁺ içeren' : 'daha düşük Na⁺ içeren (hipotonik)'} bir sıvı seçiniz.
+                </>
+              ) : isNoChangeRequested ? (
+                <>
+                  Mevcut serum Na⁺ ({curNa} mEq/L) ile hedef Na⁺ ({tarNa} mEq/L) arasında fark bulunmadığından düzeltme infüzyonu hesaplanmamıştır.
+                </>
+              ) : isOdsHazard ? (
+                <>
+                  Planlanan 24 saatlik yükseliş ({deltaNaPer24Hours.toFixed(1)} mEq/L), {isEffectiveHighOdsRisk ? 'yüksek ODS riskli hastalardaki sert üst sınırı (maksimum 8 mEq/L/gün; hedef 4–6)' : 'uluslararası kılavuzların güvenli üst sınırını (maksimum 8–10 mEq/L/gün)'} aşmaktadır. Kronik hiponatremide aşırı hızlı yükseltme <strong>Osmotik Demiyelinizasyon Sendromuna (ODS)</strong> yol açabilir. İnfüzyon hızını azaltınız veya süreyi uzatınız.
                 </>
               ) : isCerebralEdemaRisk ? (
                 <>
-                  Hipernatremi düşüş hızı ({Math.abs(deltaNaPer24Hours).toFixed(1)} mEq/L/gün), önerilen maksimum 10–12 mEq/L/gün (saatte ~0.5 mEq/L) sınırını aşmaktadır. 
-                  Hücre içine ani serbest su hücumu sonucu <strong>akut beyin ödemi, herniasyon ve fatal konvülziyon</strong> riski bulunur.
+                  Hipernatremi düşüş hızı ({Math.abs(deltaNaPer24Hours).toFixed(1)} mEq/L/gün), önerilen maksimum 10–12 mEq/L/gün (saatte ~0.5 mEq/L) sınırını aşmaktadır. Hücre içine ani serbest su hücumu sonucu <strong>akut beyin ödemi, herniasyon ve fatal konvülziyon</strong> riski bulunur.
                 </>
               ) : isOdsBorderline ? (
                 <>
-                  24 saatlik değişim {deltaNaPer24Hours.toFixed(1)} mEq/L düzeyindedir. Standart olgularda tolere edilebilir olsa da, malnütrisyon, alkolizm, 
-                  karaciğer sirozu ve başlangıç Na &lt; 105 mEq/L olan yüksek ODS riskli hastalarda <strong>maksimum 4–6 mEq/L/gün</strong> hedeflenmelidir.
+                  24 saatlik değişim {deltaNaPer24Hours.toFixed(1)} mEq/L düzeyindedir. {isEffectiveHighOdsRisk ? 'Yüksek ODS riski (Na ≤ 105, alkolizm, malnütrisyon, siroz, hipokalemi) nedeniyle hedef ≤ 4–6 mEq/L/gün tutulmalıdır!' : 'Yüksek ODS risk faktörleri varsa ≤ 4–6 mEq/L/gün hedeflenmelidir.'}
                 </>
               ) : !isHypernatremia ? (
                 <>
-                  Planlanan hız uluslararası kılavuzların güvenli penceresindedir (≤ 6–8 mEq/L/24 saat). 
-                  Serum sodyumu ilk 24 saatte her 2–4 saatte bir kontrol edilmeli ve idrar çıkışı yakından izlenmelidir.
+                  Planlanan hız kılavuzların güvenli penceresindedir (≤ {odsSafeLimit.toFixed(0)} mEq/L/24 saat{isEffectiveHighOdsRisk ? ' · Yüksek ODS Risk Modu' : ''}). Serum sodyumu ilk 24 saatte her 2–4 saatte bir kontrol edilmelidir.
                 </>
               ) : (
                 <>
-                  Hipernatremi düşüş hızı güvenli sınırdadır (≤ 10–12 mEq/L / 24 saat veya saatte ≤ 0.5 mEq/L). 
-                  Beyin hücrelerinin hacim dengesini koruyabilmesi için serbest su açığı en az 48 saate yayılarak kapatılmalıdır.
+                  Hipernatremi düşüş hızı güvenli sınırdadır (≤ 10–12 mEq/L / 24 saat veya saatte ≤ 0.5 mEq/L). Beyin hücrelerinin hacim dengesini koruyabilmesi için serbest su açığı en az {recommendedFwdHours} saate yayılarak kapatılmalıdır.
                 </>
               )}
             </p>
@@ -784,7 +872,7 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
               {!isHypernatremia ? (
                 <>
                   <span>Standart Hedef: ≤ 6–8 mEq/L / 24 saat</span>
-                  <span>Yüksek ODS Riskinde: ≤ 4–6 mEq/L / 24 saat</span>
+                  <span>Yüksek ODS Riskinde: ≤ 4–6 (Sert Tavan 8)</span>
                 </>
               ) : (
                 <>
@@ -792,6 +880,16 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
                   <span>Hedef Hız: ~0.5 mEq/L / saat</span>
                 </>
               )}
+            </div>
+          </div>
+
+          {/* Kapalı Sistem & Akuarez / İdrar Kaybı Uyarısı */}
+          <div className={`p-3 rounded-xl border text-[11px] leading-relaxed flex items-start gap-2 ${
+            isDark ? 'bg-blue-950/20 border-blue-800/50 text-blue-200' : 'bg-blue-50 border-blue-200 text-blue-950'
+          }`}>
+            <Info className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
+            <div>
+              <strong>Kapalı Sistem &amp; Akuarez Uyarısı:</strong> Adrogué-Madias ve kütle dengesi denklemi <strong>devam eden idrar/insensible sıvı kayıplarını hesaba katmaz</strong>. Özellikle hipovolemik hiponatremide ADH baskılanmasıyla gelişen spontan su diürezi (akuarez) veya hipernatremide diyabetes insipidus (DI) sodyumu beklenenden çok daha hızlı değiştirebilir — ilk 24 saatte <strong>2–4 saatte bir serum Na⁺</strong> ve <strong>saatlik idrar çıkışı (&gt;100 mL/saat → dDAVP düşün)</strong> mutlaka takip edilmelidir.
             </div>
           </div>
         </div>
@@ -837,22 +935,22 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
                   </div>
 
                   <div className={`p-3 rounded-lg border ${isDark ? 'bg-slate-800/60 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
-                    <div className="text-slate-500 dark:text-slate-400">Önerilen 48 Saatlik D5W Hızı</div>
+                    <div className="text-slate-500 dark:text-slate-400">Güvenli {recommendedFwdHours} Saatlik D5W Hızı</div>
                     <div className="text-xl font-bold font-mono text-slate-800 dark:text-slate-200 mt-1">
-                      {freeWaterHourlyRate48h > 0 ? `${freeWaterHourlyRate48h.toFixed(1)} mL/saat` : '0 mL/saat'}
+                      {freeWaterHourlyRateSafe > 0 ? `${freeWaterHourlyRateSafe.toFixed(1)} mL/saat` : '0 mL/saat'}
                     </div>
                     <div className="text-[11px] text-slate-400 mt-0.5">
-                      İdame sıvı kaybı hariç net su açığı
+                      ≤10 mEq/L/gün sınırı ({recommendedFwdDays} gün) · İdame hariç
                     </div>
                   </div>
 
                   <div className={`p-3 rounded-lg border ${isDark ? 'bg-slate-800/60 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
                     <div className="text-slate-500 dark:text-slate-400">Oral / Nazogastrik Su Seçeneği</div>
                     <div className="text-xl font-bold font-mono text-teal-600 dark:text-teal-400 mt-1">
-                      {freeWaterDeficitLitres > 0 ? `Günde ~${Math.round(freeWaterDeficitMl / 2)} mL` : 'Gerek yok'}
+                      {freeWaterDeficitLitres > 0 ? `Günde ~${Math.round(freeWaterDeficitMl / recommendedFwdDays)} mL` : 'Gerek yok'}
                     </div>
                     <div className="text-[11px] text-slate-400 mt-0.5">
-                      Hastanın bilinci açık ve GIS toleransı varsa
+                      {recommendedFwdDays} güne yayılı · Bilinç açık &amp; GIS tolereyse
                     </div>
                   </div>
                 </div>
@@ -967,10 +1065,24 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
 
                 <div className="pt-1 border-t border-slate-200 dark:border-slate-700">
                   <div className="text-teal-600 dark:text-teal-400 font-bold">
-                    Adım 5: Hedef Değişim için Gereken Toplam Sıvı:
+                    Adım 5: Hedef Değişim için Gereken Toplam Sıvı (Kapalı Sistem Tam Kütle Dengesi):
                   </div>
-                  <div className="text-slate-700 dark:text-slate-300 mt-0.5">
-                    Gereken Hacim = Hedef ΔNa ({desiredDeltaNa.toFixed(1)} mEq) / 1L ile ΔNa ({deltaNaPerLiter.toFixed(3)}) = <strong className="text-slate-900 dark:text-white">{requiredLiters.toFixed(2)} Litre ({Math.round(requiredMl)} mL)</strong>
+                  <div className="text-slate-700 dark:text-slate-300 mt-0.5 space-y-0.5">
+                    {hasValidPrescription ? (
+                      <>
+                        <div>
+                          V<sub>tam</sub> = TBW × (Na<sub>hedef</sub> − Na<sub>0</sub>) / (C<sub>inf</sub> − Na<sub>hedef</sub>) = {tbwLitres.toFixed(1)} × ({desiredDeltaNa.toFixed(1)}) / ({totalInfusateCations} − {tarNa}) ={' '}
+                          <strong className="text-slate-900 dark:text-white">{requiredLiters.toFixed(2)} Litre ({Math.round(requiredMl)} mL)</strong>
+                        </div>
+                        <div className="text-[10px] text-slate-500 dark:text-slate-400 font-sans">
+                          (Büyük hacimlerde TBW artışı hesaba katıldığı için lineer ΔNa / ΔNa₁L ekstrapolasyonunun yarattığı sapma önlenir.)
+                        </div>
+                      </>
+                    ) : (
+                      <div className="text-rose-500 font-sans font-semibold">
+                        Geçerli bir reçete hesaplanamadı (uyumsuz sıvı seçimi veya ΔNa = 0).
+                      </div>
+                    )}
                   </div>
                 </div>
 

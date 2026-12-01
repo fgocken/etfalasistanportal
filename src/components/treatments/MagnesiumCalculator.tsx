@@ -66,14 +66,19 @@ export const MagnesiumCalculator: React.FC<Props> = ({ isDark }) => {
     return valMgDl;
   };
 
-  const parsedCurrent = parseFloat(currentVal) || 0;
-  const parsedTarget = parseFloat(targetVal) || 0;
+  const rawCurrent = parseFloat(currentVal);
+  const rawTarget = parseFloat(targetVal);
+  const hasValidInputs = !isNaN(rawCurrent) && !isNaN(rawTarget) && rawCurrent > 0 && rawTarget > 0;
 
-  const currentInMgDl = toMgDl(parsedCurrent, unit);
-  const targetInMgDl = toMgDl(parsedTarget, unit);
+  const currentInMgDl = hasValidInputs ? toMgDl(rawCurrent, unit) : 0;
+  const targetInMgDl = hasValidInputs ? toMgDl(rawTarget, unit) : 0;
+  const isCurrentHypermagnesemic = hasValidInputs && currentInMgDl > 2.5;
 
   // Delta Mg (mg/dL)
-  const deltaMgDl = Math.max(0, targetInMgDl - currentInMgDl);
+  const deltaMgDl = hasValidInputs && !isCurrentHypermagnesemic
+    ? Math.max(0, targetInMgDl - currentInMgDl)
+    : 0;
+  const needsReplacement = hasValidInputs && !isCurrentHypermagnesemic && deltaMgDl > 0;
 
   // Mathews et al. 2022 Artış Katsayıları
   // 1 Ampul = 10 mL %15 MgSO4 = 1.5 g (1500 mg) MgSO4 (~12.16 mEq, ~6.08 mmol)
@@ -82,30 +87,30 @@ export const MagnesiumCalculator: React.FC<Props> = ({ isDark }) => {
       label: 'Normal Böbrek Fonksiyonu (eGFR ≥ 90 mL/dk)',
       short: 'Normal (≥90)',
       risePerGram: 0.10, // mg/dL per 1g
-      risePerAmpule: 0.15, // mg/dL per 1.5g ampul
+      risePerAmpule: 0.15, // 0.10 * 1.5g
       badgeColor: 'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800'
     },
     moderate: {
       label: 'Hafif / Orta Böbrek Yetmezliği (eGFR 30 – 89 mL/dk)',
       short: 'Hafif-Orta (30–89)',
       risePerGram: 0.15, // mg/dL per 1g
-      risePerAmpule: 0.22, // mg/dL per 1.5g ampul
+      risePerAmpule: 0.225, // 0.15 * 1.5g
       badgeColor: 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800'
     },
     severe: {
       label: 'Ağır Böbrek Yetmezliği (eGFR < 30 mL/dk)',
       short: 'Ağır (<30)',
-      risePerGram: 0.19, // mg/dL per 1g
-      risePerAmpule: 0.28, // mg/dL per 1.5g ampul
+      risePerGram: 0.19, // mg/dL per 1g (Mathews et al. 2022: n=2 alt grup)
+      risePerAmpule: 0.285, // 0.19 * 1.5g
       badgeColor: 'text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800'
     }
   };
 
   const activeTier = tierConfig[egfrTier];
 
-  // Hesaplama
-  const exactAmpulesNeeded = deltaMgDl > 0 ? deltaMgDl / activeTier.risePerAmpule : 0;
-  const recommendedAmpules = Math.max(1, Math.round(exactAmpulesNeeded));
+  // Hesaplama (replasman gerekmiyorsa 0 ampul!)
+  const exactAmpulesNeeded = needsReplacement ? deltaMgDl / activeTier.risePerAmpule : 0;
+  const recommendedAmpules = needsReplacement ? Math.max(1, Math.round(exactAmpulesNeeded)) : 0;
   const totalGramsMgSo4 = recommendedAmpules * 1.5;
   const totalMgMgSo4 = recommendedAmpules * 1500;
   const totalMeqElemental = recommendedAmpules * 12.16; // ~12 mEq
@@ -124,7 +129,7 @@ export const MagnesiumCalculator: React.FC<Props> = ({ isDark }) => {
   // Torbadan sıvı boşaltma durumu:
   // Eğer drainBagVolume === true ise, torbadan ampuleVolumeMl çekilir ve atılır.
   // Ancak ampul hacmi torba hacminden büyük veya eşitse (örn. 100 mL torbadan 100 veya 120 mL çekilemez)
-  const isDrainImpossible = drainBagVolume && (ampuleVolumeMl >= safeBagVolume);
+  const isDrainImpossible = needsReplacement && drainBagVolume && (ampuleVolumeMl >= safeBagVolume);
 
   let totalSolutionVolumeMl = safeBagVolume;
   if (drainBagVolume && !isDrainImpossible) {
@@ -138,51 +143,63 @@ export const MagnesiumCalculator: React.FC<Props> = ({ isDark }) => {
   }
 
   // TEK VE KESİN NİHAİ ÇÖZELTİ DERİŞİMİ (mg/mL ve %):
-  const concentrationMgPerMl = totalSolutionVolumeMl > 0 ? (totalMgMgSo4 / totalSolutionVolumeMl) : 0;
+  const concentrationMgPerMl = (needsReplacement && totalSolutionVolumeMl > 0) ? (totalMgMgSo4 / totalSolutionVolumeMl) : 0;
   const concentrationPercent = concentrationMgPerMl / 10;
 
   // İnfüzyon Süresi ve Hızı
   // Kural: 1.5g ampul başına min 1.5 - 2 saat yavaş infüzyon
   const totalInfusionHours = recommendedAmpules * infusionPaceMultiplier;
-  const infusionRateMlPerHour = totalInfusionHours > 0 ? Math.round(totalSolutionVolumeMl / totalInfusionHours) : 0;
+  const infusionRateMlPerHour = (needsReplacement && totalInfusionHours > 0)
+    ? Math.round(totalSolutionVolumeMl / totalInfusionHours)
+    : 0;
 
   // Damar Yolu Güvenlik & Flebit Değerlendirmesi
-  // Kural (Klinik Standart):
-  // - Periferik Damar Yolu: Maksimum konsantrasyon <%20 (200 mg/mL)
-  // - Santral Venöz Kateter (CVP/SVK): Maksimum güvenli konsantrasyon sınırı <%50 (500 mg/mL)
-  const isPeripheralLimitExceeded = concentrationPercent > 20.0;
-  const isCentralLimitExceeded = concentrationPercent > 50.0;
-  
-  // Ampul hacminin torba hacmini aşma durumu (fiziksel hacim tutarsızlığı)
-  const isAmpuleVolumeExceedsBag = ampuleVolumeMl > safeBagVolume;
+  // Klinik Standart:
+  // - Periferik Damar Yolu (PIV): İdeal ≤ %2.0 (20 mg/mL), sınırda %2.0–%4.0 (20–40 mg/mL), > %4.0 yüksek flebit riski!
+  // - Santral Venöz Kateter (CVP/SVK): Rutin ≤ %10.0 (100 mg/mL), FDA/DailyMed IV üst tavanı ≤ %20.0 (200 mg/mL).
+  //   (%50 çözelti yalnızca derin IM içindir; santralden dahi sulandırılmadan IV verilmez!)
+  const isPeripheralBorderline = concentrationPercent > 2.0 && concentrationPercent <= 4.0;
+  const isPeripheralLimitExceeded = concentrationPercent > 4.0;
+  const isCentralHigh = concentrationPercent > 10.0 && concentrationPercent <= 20.0;
+  const isCentralLimitExceeded = concentrationPercent > 20.0;
 
-  let lineSafetyStatus: 'safe' | 'danger' = 'safe';
+  // Ampul hacminin torba hacmini aşma durumu (fiziksel hacim tutarsızlığı)
+  const isAmpuleVolumeExceedsBag = needsReplacement && ampuleVolumeMl > safeBagVolume;
+
+  let lineSafetyStatus: 'safe' | 'caution' | 'danger' = 'safe';
   let lineSafetyMessage = '';
 
   if (lineType === 'peripheral') {
-    if (!isPeripheralLimitExceeded) {
+    if (!isPeripheralBorderline && !isPeripheralLimitExceeded) {
       lineSafetyStatus = 'safe';
-      lineSafetyMessage = `Periferik Damar Yolu İçin Güvenli (< %20 / < 200 mg/mL). Çözelti derişimi: %${concentrationPercent.toFixed(1)} (${concentrationMgPerMl.toFixed(0)} mg/mL).`;
+      lineSafetyMessage = `Periferik Damar Yolu İçin İdeal (≤ %2.0 / ≤ 20 mg/mL). Çözelti derişimi: %${concentrationPercent.toFixed(2)} (${concentrationMgPerMl.toFixed(0)} mg/mL).`;
+    } else if (isPeripheralBorderline) {
+      lineSafetyStatus = 'caution';
+      lineSafetyMessage = `Sınırda Periferik Derişim (%2.0–%4.0 / 20–40 mg/mL). Çözelti derişimi: %${concentrationPercent.toFixed(2)} (${concentrationMgPerMl.toFixed(0)} mg/mL). Geniş kalibreli ven kullanınız, yanma/flebit takibi yapınız veya torba hacmini (≥250 mL) artırınız.`;
     } else {
       lineSafetyStatus = 'danger';
-      lineSafetyMessage = `DİKKAT: Periferik sınır (%20 / 200 mg/mL) aşıldı! Çözelti derişimi %${concentrationPercent.toFixed(1)} (${concentrationMgPerMl.toFixed(0)} mg/mL). Venöz irritasyon ve flebit riski nedeniyle Santral Venöz Kateter (CVP) kullanınız veya taşıyıcı torba hacmini artırınız.`;
+      lineSafetyMessage = `DİKKAT: Periferik flebit sınırı (> %4.0 / > 40 mg/mL) aşıldı! Çözelti derişimi %${concentrationPercent.toFixed(2)} (${concentrationMgPerMl.toFixed(0)} mg/mL). Venöz irritasyon ve flebit riski nedeniyle taşıyıcı torba hacmini artırınız, dozu bölünüz veya Santral Venöz Kateter (SVK) kullanınız.`;
     }
   } else {
     // Santral Hat (CVP/SVK)
-    if (!isCentralLimitExceeded) {
+    if (!isCentralHigh && !isCentralLimitExceeded) {
       lineSafetyStatus = 'safe';
-      lineSafetyMessage = `Santral Venöz Kateter (CVP) İçin Güvenli (< %50 / < 500 mg/mL). Çözelti derişimi: %${concentrationPercent.toFixed(1)} (${concentrationMgPerMl.toFixed(0)} mg/mL).`;
+      lineSafetyMessage = `Santral Venöz Kateter (CVP/SVK) İçin Güvenli (≤ %10 / ≤ 100 mg/mL). Çözelti derişimi: %${concentrationPercent.toFixed(2)} (${concentrationMgPerMl.toFixed(0)} mg/mL).`;
+    } else if (isCentralHigh) {
+      lineSafetyStatus = 'caution';
+      lineSafetyMessage = `Yüksek Santral Konsantrasyon (%10–%20; FDA/DailyMed IV üst sınırı %20). Çözelti derişimi: %${concentrationPercent.toFixed(2)} (${concentrationMgPerMl.toFixed(0)} mg/mL). Yalnızca SVK üzerinden infüzyon pompası ve yakın monitörizasyonla uygulayınız.`;
     } else {
       lineSafetyStatus = 'danger';
-      lineSafetyMessage = `DİKKAT: Santral sınır (%50 / 500 mg/mL) aşıldı! Çözelti derişimi %${concentrationPercent.toFixed(1)} (${concentrationMgPerMl.toFixed(0)} mg/mL). Çözeltiyi daha fazla sıvı ile sulandırınız.`;
+      lineSafetyMessage = `DİKKAT: Maksimum IV derişim sınırı (%20 / 200 mg/mL) aşıldı! Çözelti derişimi %${concentrationPercent.toFixed(2)} (${concentrationMgPerMl.toFixed(0)} mg/mL). Daha fazla sıvı ile sulandırınız (%50 yalnızca derin IM içindir, IV verilmez).`;
     }
   }
 
   // Klinik Akılcılık ve Sanity Sınırları
-  const isTargetHypermagnesemic = targetInMgDl > 2.5;
-  const isTargetToxicLevel = targetInMgDl >= 3.5;
-  const isExtremeDose = recommendedAmpules > 8; // > 12 gram MgSO4
-  const isVeryHighDose = recommendedAmpules >= 4 && recommendedAmpules <= 8;
+  const isTargetHypermagnesemic = hasValidInputs && targetInMgDl > 2.5;
+  const isTargetToxicLevel = hasValidInputs && targetInMgDl >= 3.5;
+  const isSevereRenalCeilingExceeded = egfrTier === 'severe' && recommendedAmpules > 1;
+  const isExtremeDose = (egfrTier === 'severe' && recommendedAmpules > 2) || recommendedAmpules > 8; // > 12g (eGFR <30'da >3g)
+  const isVeryHighDose = !isExtremeDose && (recommendedAmpules >= 4 || totalInfusionHours > 6);
 
   const handleReset = () => {
     setCurrentVal('1.4');
@@ -200,11 +217,13 @@ export const MagnesiumCalculator: React.FC<Props> = ({ isDark }) => {
 
   const handleUnitChange = (newUnit: MgUnit) => {
     if (newUnit === unit) return;
-    const currentMg = toMgDl(parsedCurrent, unit);
-    const targetMg = toMgDl(parsedTarget, unit);
     setUnit(newUnit);
-    setCurrentVal(fromMgDl(currentMg, newUnit).toFixed(2));
-    setTargetVal(fromMgDl(targetMg, newUnit).toFixed(2));
+    if (!isNaN(rawCurrent) && rawCurrent > 0) {
+      setCurrentVal(fromMgDl(toMgDl(rawCurrent, unit), newUnit).toFixed(2));
+    }
+    if (!isNaN(rawTarget) && rawTarget > 0) {
+      setTargetVal(fromMgDl(toMgDl(rawTarget, unit), newUnit).toFixed(2));
+    }
   };
 
   const handleBagVolumePreset = (vol: number) => {
@@ -392,7 +411,7 @@ export const MagnesiumCalculator: React.FC<Props> = ({ isDark }) => {
                   Hedef Serum Mg ({unit})
                 </label>
                 <span className="text-[10px] text-teal-600 dark:text-teal-400 font-medium">
-                  Yoğun Bakım: 2.0 - 2.4
+                  Yoğun Bakım: {fromMgDl(2.0, unit).toFixed(2)} – {fromMgDl(2.4, unit).toFixed(2)} {unit}
                 </span>
               </div>
               <input
@@ -467,12 +486,20 @@ export const MagnesiumCalculator: React.FC<Props> = ({ isDark }) => {
                       1 Ampul ➔ <strong className="text-teal-600 dark:text-teal-400">+{conf.risePerAmpule} mg/dL</strong>
                     </div>
                     <div className="text-[9px] text-slate-400">
-                      (1g ➔ +{conf.risePerGram} mg/dL)
+                      (1g ➔ +{conf.risePerGram} mg/dL{key === 'severe' ? ' · n=2' : ''})
                     </div>
                   </button>
                 );
               })}
             </div>
+            {egfrTier === 'severe' && (
+              <div className="p-2.5 rounded-lg text-[11px] bg-rose-500/10 border border-rose-500/30 text-rose-800 dark:text-rose-200 flex items-start gap-2">
+                <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-rose-500" />
+                <span>
+                  <strong>Ağır Böbrek Yetmezliği (eGFR &lt; 30) Güvenlik Uyarısı:</strong> Rutin replasman dozu <strong>%50 azaltılmalıdır</strong> (tek seferde genellikle <strong>1 ampul / 1.5 g</strong> verilip derin tendon refleksi ve kontrol serum Mg²⁺ bakılmalıdır). Not: Mathews et al. (2022) çalışmasında eGFR &lt; 30 alt grubunda yalnızca <strong>n = 2</strong> hasta bulunduğundan katsayı ihtiyatla yorumlanmalıdır.
+                </span>
+              </div>
+            )}
           </div>
 
           {/* 2. Damar Yolu Seçimi (Periferik vs Santral Venöz Kateter) */}
@@ -483,7 +510,7 @@ export const MagnesiumCalculator: React.FC<Props> = ({ isDark }) => {
                 2. Damar Yolu Tercihi &amp; Maksimum Derişim Sınırı
               </h3>
               <span className="text-[10px] text-slate-400 font-medium">
-                Periferik &lt;%20 | Santral CVP &lt;%50
+                Periferik ≤%2–4 | Santral ≤%10 (Maks %20 IV)
               </span>
             </div>
 
@@ -508,7 +535,7 @@ export const MagnesiumCalculator: React.FC<Props> = ({ isDark }) => {
                   {lineType === 'peripheral' && <Check className="w-4 h-4 text-teal-600 dark:text-teal-400" />}
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                  Maksimum güvenli konsantrasyon: <strong>&lt; %20 (200 mg/mL)</strong>. Bu sınırın üzerinde venöz irritasyon ve flebit riski oluşur.
+                  İdeal rutin derişim: <strong>≤ %2.0 (20 mg/mL)</strong>; üst sınır <strong>≤ %4.0 (40 mg/mL)</strong>. %4 üzerinde flebit ve venöz irritasyon riski hızla artar.
                 </p>
               </button>
 
@@ -532,7 +559,7 @@ export const MagnesiumCalculator: React.FC<Props> = ({ isDark }) => {
                   {lineType === 'central' && <Check className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />}
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                  Maksimum güvenli konsantrasyon sınırı: <strong>&lt; %50 (500 mg/mL)</strong>. Yüksek ozmolarite santral kanda hızla dilüe olur.
+                  Rutin güvenli sınır: <strong>≤ %10 (100 mg/mL)</strong>; FDA/DailyMed maksimum IV tavanı <strong>≤ %20 (200 mg/mL)</strong> (%50 yalnızca derin IM içindir).
                 </p>
               </button>
             </div>
@@ -734,9 +761,25 @@ export const MagnesiumCalculator: React.FC<Props> = ({ isDark }) => {
               </span>
             </div>
 
-            {deltaMgDl <= 0 ? (
+            {!hasValidInputs ? (
+              <div className="p-4 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-200 text-xs mt-4 flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                <div>
+                  <strong className="block font-bold mb-0.5">Geçerli Serum Mg²⁺ Değerleri Giriniz:</strong>
+                  Hesaplama için mevcut ve hedef serum magnezyum değerleri 0&apos;dan büyük olmalıdır.
+                </div>
+              </div>
+            ) : isCurrentHypermagnesemic ? (
+              <div className="p-4 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-900 dark:text-rose-200 text-xs mt-4 flex items-start gap-2">
+                <ShieldAlert className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                <div>
+                  <strong className="block font-bold mb-0.5">⛔ HİPERMAGNEZEMİ UYARISI (Mevcut: {currentVal} {unit} / {currentInMgDl.toFixed(2)} mg/dL &gt; 2.5):</strong>
+                  Parenteral magnezyum replasmanı kontrendikedir (0 Ampul). Magnezyum içeren tüm infüzyonları durdurunuz; DTR, solunum ve EKG takibi yapınız.
+                </div>
+              </div>
+            ) : deltaMgDl <= 0 ? (
               <div className="p-4 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs mt-4">
-                <strong>Serum düzeyi hedef değerde veya üzerinde:</strong> Mevcut serum düzeyi ({currentVal} {unit}), hedeflenen ({targetVal} {unit}) düzeyden yüksek veya eşit olduğu için ek parenteral magnezyum replasmanı gerekmemektedir.
+                <strong>Serum düzeyi hedef değerde veya üzerinde (0 Ampul):</strong> Mevcut serum düzeyi ({currentVal} {unit}), hedeflenen ({targetVal} {unit}) düzeyden yüksek veya eşit olduğu için ek parenteral magnezyum replasmanı gerekmemektedir.
               </div>
             ) : (
               <div className="space-y-4 mt-3">
@@ -783,14 +826,29 @@ export const MagnesiumCalculator: React.FC<Props> = ({ isDark }) => {
                   </div>
                 )}
 
+                {/* Ağır Böbrek Yetmezliği (eGFR < 30) Doz Tavanı Uyarısı */}
+                {isSevereRenalCeilingExceeded && (
+                  <div className="p-3 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-950 dark:text-rose-200 text-xs flex items-start gap-2">
+                    <ShieldAlert className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                    <div>
+                      <strong className="block font-bold mb-0.5">⚠️ Ağır KBY (eGFR &lt; 30) Tek Doz Tavanı Uyarısı:</strong>
+                      Ağır böbrek yetmezliğinde rutin replasman dozu <strong>%50 azaltılmalıdır</strong>. Hesaplanan {recommendedAmpules} ampul ({totalGramsMgSo4} g) yerine tek seferde <strong>en fazla 1 ampul (1.5 g)</strong> verip DTR muayenesi ve kontrol serum Mg²⁺ sonucuna göre tekrar doz planlayınız (Mathews et al. eGFR &lt; 30 alt grubu n=2).
+                    </div>
+                  </div>
+                )}
+
                 {/* Yüksek Doz / Tavan Doz Uyarısı & Seans Bölme Gerekçesi */}
                 {isExtremeDose ? (
                   <div className="p-3 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-950 dark:text-rose-200 text-xs space-y-2">
                     <div className="flex items-start gap-2">
                       <ShieldAlert className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                       <div>
-                        <strong className="block font-bold mb-0.5">⚠️ Günlük Güvenli Replasman Tavanı Aşıldı:</strong>
-                        Hesaplanan miktar ({recommendedAmpules} ampul / {totalGramsMgSo4} g) tek seferlik veya günlük infüzyon için güvenli sınırı aşmaktadır! Yoğun bakımda günlük replasman tavanı <strong>6 – 8 ampuldür (9 – 12 g)</strong>. Bu açık tek torbada değil, <strong>2 – 3 güne bölünerek</strong> ve her seans sonrası kontrol kanı alınarak verilmelidir.
+                        <strong className="block font-bold mb-0.5">⚠️ Güvenli Replasman Tavanı Aşıldı:</strong>
+                        {egfrTier === 'severe' ? (
+                          <>Ağır böbrek yetmezliğinde (eGFR &lt; 30) {recommendedAmpules} ampul ({totalGramsMgSo4} g) tek seferde uygulanmamalıdır! Dozu <strong>1 ampul (1.5 g)</strong> test/ilk seans ile sınırlayıp DTR ve kontrol serum Mg²⁺ ile titre ediniz.</>
+                        ) : (
+                          <>Hesaplanan miktar ({recommendedAmpules} ampul / {totalGramsMgSo4} g) tek seferlik veya günlük infüzyon için güvenli sınırı aşmaktadır! Yoğun bakımda günlük replasman tavanı <strong>6 – 8 ampuldür (9 – 12 g)</strong>. Bu açık tek torbada değil, <strong>2 – 3 güne bölünerek</strong> ve her seans sonrası kontrol kanı alınarak verilmelidir.</>
+                        )}
                       </div>
                     </div>
 
@@ -816,7 +874,7 @@ export const MagnesiumCalculator: React.FC<Props> = ({ isDark }) => {
                     <div className="flex items-start gap-2">
                       <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
                       <div>
-                        <strong>Seans Bölme Tavsiyesi:</strong> Gereken doz ({recommendedAmpules} ampul / {totalGramsMgSo4} g) yüksek olduğu için renal klirens kaçışını önlemek ve doku dolumunu artırmak amacıyla <strong>2 ayrı seansa/güne</strong> bölünerek verilmesi önerilir (örn: günde 2-3 ampul).
+                        <strong>Bölünmüş Seans Tavsiyesi:</strong> Tek torbada <strong>{totalInfusionHours} saatlik</strong> ({recommendedAmpules} ampul / {totalGramsMgSo4} g) infüzyon pratik değildir ve renal kaçışa yol açar. Dozu <strong>1–2 ampul / 2–4 saatlik ayrı torbalara/seanslara</strong> bölerek uygulamanız önerilir.
                       </div>
                     </div>
 
@@ -894,16 +952,20 @@ export const MagnesiumCalculator: React.FC<Props> = ({ isDark }) => {
                     <div className={`p-2.5 rounded-lg text-[11px] leading-relaxed flex items-start gap-2 ${
                       lineSafetyStatus === 'safe'
                         ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300'
-                        : 'bg-rose-500/15 border border-rose-500/40 text-rose-950 dark:text-rose-200 font-semibold'
+                        : lineSafetyStatus === 'caution'
+                          ? 'bg-amber-500/15 border border-amber-500/40 text-amber-950 dark:text-amber-200 font-medium'
+                          : 'bg-rose-500/15 border border-rose-500/40 text-rose-950 dark:text-rose-200 font-semibold'
                     }`}>
                       {lineSafetyStatus === 'safe' ? (
                         <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                      ) : lineSafetyStatus === 'caution' ? (
+                        <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
                       ) : (
                         <ShieldAlert className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                       )}
                       <div>
                         <div className="font-bold">
-                          {lineType === 'peripheral' ? 'Periferik Damar Yolu (Maks <%20 / 200 mg/mL)' : 'Santral Venöz Kateter (Maks <%50 / 500 mg/mL)'}
+                          {lineType === 'peripheral' ? 'Periferik Damar Yolu (İdeal ≤%2 · Maks ≤%4 / 40 mg/mL)' : 'Santral Venöz Kateter (Rutin ≤%10 · Maks %20 IV)'}
                         </div>
                         <div>{lineSafetyMessage}</div>
                       </div>
@@ -989,7 +1051,7 @@ export const MagnesiumCalculator: React.FC<Props> = ({ isDark }) => {
               Maksimum Derişim &amp; Flebit Riski
             </div>
             <p className="text-slate-600 dark:text-slate-300 text-[11px] leading-relaxed">
-              Periferik venöz yoldan magnezyum verilirken venöz irritasyon ve flebiti önlemek için maksimum konsantrasyonun <strong>%20&apos;yi (200 mg/mL) geçmemesi</strong> önerilir. Santral venöz kateterden (CVP) uygulamalarda ise literatürdeki maksimum güvenli konsantrasyon sınırı <strong>%50&apos;dir (500 mg/mL)</strong>.
+              Rutin periferik replasmanda venöz irritasyon ve flebiti önlemek için ideal derişim <strong>≤ %2 (20 mg/mL)</strong>, üst sınır <strong>≤ %4 (40 mg/mL)</strong> olmalıdır. Santral venöz kateterden (SVK) rutin ≤ %10, FDA/DailyMed IV üst tavanı ise <strong>≤ %20 (200 mg/mL)</strong>&apos;dir (%50 çözelti yalnızca derin IM içindir, IV verilmez).
             </p>
           </div>
         </div>
