@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   GitBranch,
   Activity,
@@ -9,11 +9,17 @@ import {
   AlertTriangle,
   Info,
   CheckCircle2,
-  ShieldAlert
+  ShieldAlert,
+  Table2,
+  EyeOff
 } from 'lucide-react';
 import {
   CALCIUM_PATHWAYS,
   CalciumPathwayId,
+  EtiologyFilterGroup,
+  HYPOCALCEMIA_ETIOLOGIES,
+  HYPERCALCEMIA_ETIOLOGIES,
+  DISORDER_CLINICAL_PROFILES,
   OR_VS_ICU_COMPARISON,
   StepCategory
 } from './calciumDisordersData';
@@ -35,9 +41,19 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
   const [activeTab, setActiveTab] = useState<StudioTabId>('pathway');
   const [pathway, setPathway] = useState<CalciumPathwayId>('hipokalsemi');
   const [stepIndex, setStepIndex] = useState<number>(0);
+  const [etiologyFilter, setEtiologyFilter] = useState<EtiologyFilterGroup>('all');
 
   const steps = CALCIUM_PATHWAYS[pathway];
   const activeStep = steps[stepIndex] || steps[0];
+  const activeProfile = DISORDER_CLINICAL_PROFILES[pathway];
+
+  const allEtiologies =
+    pathway === 'hipokalsemi' ? HYPOCALCEMIA_ETIOLOGIES : HYPERCALCEMIA_ETIOLOGIES;
+
+  const filteredEtiologies = useMemo(() => {
+    if (etiologyFilter === 'all') return allEtiologies;
+    return allEtiologies.filter((row) => row.group === etiologyFilter);
+  }, [allEtiologies, etiologyFilter]);
 
   useEffect(() => {
     if (activeTab !== 'pathway') return;
@@ -57,6 +73,7 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
   const handleSwitchPathway = (next: CalciumPathwayId) => {
     setPathway(next);
     setStepIndex(0);
+    setEtiologyFilter('all');
   };
 
   const getCategoryStyles = (cat: StepCategory, isActive: boolean) => {
@@ -115,54 +132,142 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
   const tabs: { id: StudioTabId; label: string; shortLabel: string; icon: React.ReactNode }[] = [
     {
       id: 'pathway',
-      label: 'Karar Ağacı & Fizyoloji',
-      shortLabel: 'Karar Ağacı',
+      label:
+        pathway === 'hipokalsemi'
+          ? 'Karar Ağacı, Sebepler & Klinik (Hipokalsemi)'
+          : 'Karar Ağacı, Sebepler & Klinik (Hiperkalsemi)',
+      shortLabel: 'Karar & Sebepler',
       icon: <GitBranch className="w-4 h-4 shrink-0" />
     },
     {
       id: 'simulator',
-      label: 'EKG Simülatörü & Hesaplayıcılar',
+      label:
+        pathway === 'hipokalsemi'
+          ? 'EKG Simülatörü & Hipo Hesaplayıcılar'
+          : 'EKG Simülatörü & Hiper Hesaplayıcılar',
       shortLabel: 'Simülatör',
       icon: <Activity className="w-4 h-4 shrink-0" />
     },
     {
       id: 'drugs',
-      label: 'TR Preparatlar & IV Geçimsizlik',
-      shortLabel: 'TR Doz & Hat',
+      label:
+        pathway === 'hipokalsemi'
+          ? 'Replasman, TR Preparatlar & IV Hat'
+          : '6 Basamaklı Tedavi & Kaçınılacak İlaçlar',
+      shortLabel: 'Tedavi & Hat',
       icon: <Syringe className="w-4 h-4 shrink-0" />
     },
     {
       id: 'cases',
-      label: 'Klinik Senaryo Simülatörü (5 Vaka)',
-      shortLabel: '5 Vaka',
+      label:
+        pathway === 'hipokalsemi'
+          ? 'Klinik Vaka Simülatörü (Hipokalsemi)'
+          : 'Klinik Vaka Simülatörü (Hiperkalsemi)',
+      shortLabel: 'Vaka Simülatörü',
       icon: <Stethoscope className="w-4 h-4 shrink-0" />
     }
   ];
 
+  const etiologyFilters: { id: EtiologyFilterGroup; label: string }[] = [
+    { id: 'all', label: 'Tümü (8 Grup)' },
+    { id: 'surgical-endo', label: 'Cerrahi & Endokrin' },
+    {
+      id: 'icu-chelation',
+      label: pathway === 'hipokalsemi' ? 'YBÜ & Şelasyon' : 'Malignite & YBÜ'
+    },
+    { id: 'renal-metabolic', label: 'Renal & Metabolik' },
+    { id: 'drugs', label: 'İlaçlar & Psödo' }
+  ];
+
   return (
     <div className="space-y-6">
-      {/* Studio Header & 4-Tab Bar */}
+      {/* Studio Header, Global Hipokalsemi / Hiperkalsemi Split & 4-Tab Bar */}
       <div
         className={`rounded-2xl border p-5 space-y-4 ${
           isDark ? 'bg-slate-900 border-slate-800' : 'bg-slate-50/70 border-slate-200'
         }`}
       >
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-            <span>Anesteziyoloji &amp; Yoğun Bakım Klinik Referans</span>
-            <span aria-hidden="true">·</span>
-            <span>Miller · Stoelting · Morgan–Mikhail · Marino · Irwin–Rippe</span>
+        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+              <span>Anesteziyoloji &amp; Yoğun Bakım Klinik Referans</span>
+              <span aria-hidden="true">·</span>
+              <span>Miller · Stoelting · Morgan–Mikhail · Marino · Irwin–Rippe</span>
+            </div>
+            <h2
+              className={`text-lg sm:text-xl font-bold tracking-tight ${
+                isDark ? 'text-white' : 'text-slate-900'
+              }`}
+            >
+              Kalsiyum Bozukluklarına Yaklaşım
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-3xl leading-relaxed">
+              Aşağıdan <strong>Hipokalsemi</strong> veya <strong>Hiperkalsemi</strong> tarafını seçin; karar ağacı, 8’er gruplu sebepler (etiyoloji) tablosu, uyanık vs. anestezili/sedatize hasta kliniği, EKG/pH simülatörü, yatak başı hesaplayıcılar, ilaç protokolleri ve vaka simülatörü seçiminize göre otomatik şekillenir.
+            </p>
           </div>
-          <h2
-            className={`text-lg sm:text-xl font-bold tracking-tight ${
-              isDark ? 'text-white' : 'text-slate-900'
+
+          {/* GLOBAL TOP-LEVEL DISORDER SWITCHER: HIPOKALSEMI vs HIPERKALSEMI */}
+          <div
+            className={`p-1.5 rounded-2xl border grid grid-cols-2 gap-1.5 shrink-0 ${
+              isDark ? 'bg-slate-950 border-slate-800' : 'bg-white border-slate-200'
             }`}
+            role="group"
+            aria-label="Ana Kalsiyum Bozukluğu Seçimi"
           >
-            Kalsiyum Bozukluklarına Yaklaşım
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-4xl leading-relaxed">
-            Perioperatif anestezi yönetimi (anestezik etkileşimler, ventilasyon, NMB/TOF, cerrahi pozisyonlama) ile yoğun bakım yaklaşımını (sepsis paradoksu, RCA-CRRT, basamaklı tedavi), canlı EKG/pH simülatörünü ve Türkiye preparatlarının 7 temel endikasyonunu birleştiren etkileşimli klinik stüdyo.
-          </p>
+            <button
+              type="button"
+              onClick={() => handleSwitchPathway('hipokalsemi')}
+              className={`px-4 py-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
+                pathway === 'hipokalsemi'
+                  ? isDark
+                    ? 'bg-sky-600 border-sky-400 text-white'
+                    : 'bg-sky-600 border-sky-700 text-white'
+                  : isDark
+                    ? 'bg-slate-900/70 border-slate-800 text-slate-300 hover:bg-slate-800'
+                    : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              <div className="text-xs sm:text-sm font-bold whitespace-nowrap">
+                1. HİPOKALSEMİ
+              </div>
+              <div
+                className={`text-[11px] font-mono tabular-nums whitespace-nowrap ${
+                  pathway === 'hipokalsemi'
+                    ? 'text-sky-100'
+                    : 'text-slate-500 dark:text-slate-400'
+                }`}
+              >
+                iCa²⁺ &lt; 1,10 mmol/L (&lt; 8,5 mg/dL)
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleSwitchPathway('hiperkalsemi')}
+              className={`px-4 py-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
+                pathway === 'hiperkalsemi'
+                  ? isDark
+                    ? 'bg-rose-600 border-rose-400 text-white'
+                    : 'bg-rose-600 border-rose-700 text-white'
+                  : isDark
+                    ? 'bg-slate-900/70 border-slate-800 text-slate-300 hover:bg-slate-800'
+                    : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              <div className="text-xs sm:text-sm font-bold whitespace-nowrap">
+                2. HİPERKALSEMİ
+              </div>
+              <div
+                className={`text-[11px] font-mono tabular-nums whitespace-nowrap ${
+                  pathway === 'hiperkalsemi'
+                    ? 'text-rose-100'
+                    : 'text-slate-500 dark:text-slate-400'
+                }`}
+              >
+                iCa²⁺ &gt; 1,35 mmol/L (&gt; 10,5 mg/dL)
+              </div>
+            </button>
+          </div>
         </div>
 
         {/* 4 Single-Line Studio Tabs */}
@@ -201,10 +306,10 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
         </div>
       </div>
 
-      {/* TAB 1: DECISION TREE & PHYSIOLOGY */}
+      {/* TAB 1: DECISION TREE, ETIOLOGIES (CAUSES), AWAKE VS SEDATED & PHYSIOLOGY */}
       {activeTab === 'pathway' && (
         <div className="space-y-6">
-          {/* Interactive Decision Tree */}
+          {/* SECTION 1: Interactive 6-Step Decision Tree for Active Disorder */}
           <div
             className={`rounded-2xl border overflow-hidden ${
               isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
@@ -215,37 +320,15 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
                 isDark ? 'bg-slate-950/50 border-slate-800' : 'bg-slate-50 border-slate-200'
               }`}
             >
-              <div className="inline-flex p-1 rounded-lg bg-slate-200/80 dark:bg-slate-800 gap-1">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={pathway === 'hipokalsemi'}
-                  onClick={() => handleSwitchPathway('hipokalsemi')}
-                  className={`px-3.5 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                    pathway === 'hipokalsemi'
-                      ? isDark
-                        ? 'bg-slate-900 text-white'
-                        : 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-300'
-                  }`}
-                >
-                  Hipokalsemi Yolağı (6 Adım)
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={pathway === 'hiperkalsemi'}
-                  onClick={() => handleSwitchPathway('hiperkalsemi')}
-                  className={`px-3.5 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                    pathway === 'hiperkalsemi'
-                      ? isDark
-                        ? 'bg-slate-900 text-white'
-                        : 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-300'
-                  }`}
-                >
-                  Hiperkalsemi Yolağı (6 Adım)
-                </button>
+              <div>
+                <div className="text-xs text-slate-500 dark:text-slate-400">
+                  1. Algoritmik Yaklaşım · {activeProfile.rangeBadge}
+                </div>
+                <h3 className={`text-base font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                  {pathway === 'hipokalsemi'
+                    ? 'Hipokalsemi 6 Adımlı Anestezi & YBÜ Karar Ağacı'
+                    : 'Hiperkalsemi 6 Adımlı Anestezi & YBÜ Karar Ağacı'}
+                </h3>
               </div>
 
               <div className="flex items-center gap-2">
@@ -402,10 +485,210 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
             </div>
           </div>
 
-          {/* 1. Physiology & Measurement Principles */}
+          {/* SECTION 2: COMPREHENSIVE ETIOLOGIES (CAUSES) TABLE FOR SELECTED DISORDER */}
+          <div
+            className={`rounded-2xl border overflow-hidden ${
+              isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
+            }`}
+          >
+            <div
+              className={`px-5 py-4 border-b flex flex-wrap items-center justify-between gap-3 ${
+                isDark ? 'bg-slate-950/50 border-slate-800' : 'bg-slate-50 border-slate-200'
+              }`}
+            >
+              <div>
+                <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                  <Table2 className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                  <span>
+                    2. Etiyoloji ve Patofizyolojik Ayırıcı Tanı · {filteredEtiologies.length} Kategori Gösteriliyor
+                  </span>
+                </div>
+                <h3 className={`text-base font-bold mt-0.5 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                  {pathway === 'hipokalsemi'
+                    ? 'Hipokalsemi Sebepleri (8 Ana Patofizyolojik Grup ve Laboratuvar Profili)'
+                    : 'Hiperkalsemi Sebepleri (8 Ana Patofizyolojik Grup ve Laboratuvar Profili)'}
+                </h3>
+              </div>
+
+              <div className="inline-flex flex-wrap gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800">
+                {etiologyFilters.map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setEtiologyFilter(f.id)}
+                    className={`px-2.5 py-1 rounded-md text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                      etiologyFilter === f.id
+                        ? isDark
+                          ? 'bg-slate-900 text-white shadow-xs'
+                          : 'bg-white text-slate-900 shadow-xs'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className={isDark ? 'bg-slate-950/60 text-slate-300' : 'bg-slate-50 text-slate-700'}>
+                    <th className="py-3 px-4 font-semibold border-b border-slate-200 dark:border-slate-800 w-[22%]">
+                      Patofizyolojik Grup &amp; Mekanizma
+                    </th>
+                    <th className="py-3 px-4 font-semibold border-b border-slate-200 dark:border-slate-800 w-[30%]">
+                      Spesifik Sebepler ve Klinik Tablolar
+                    </th>
+                    <th className="py-3 px-4 font-semibold border-b border-slate-200 dark:border-slate-800 w-[18%]">
+                      Laboratuvar Profili (PTH · PO₄³⁻ · Mg²⁺ / D Vit)
+                    </th>
+                    <th className="py-3 px-4 font-semibold border-b border-slate-200 dark:border-slate-800 w-[30%]">
+                      Anestezi &amp; YBÜ Klinik Önemi
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                  {filteredEtiologies.map((row) => (
+                    <tr key={row.id} className="align-top">
+                      <td className="py-3.5 px-4">
+                        <div className={`font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                          {row.categoryTitle}
+                        </div>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                          {row.mechanism}
+                        </p>
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <ul className="space-y-1 text-slate-700 dark:text-slate-200 list-disc pl-4 leading-relaxed">
+                          {row.specificCauses.map((cause) => (
+                            <li key={cause}>{cause}</li>
+                          ))}
+                        </ul>
+                      </td>
+                      <td className="py-3.5 px-4 font-mono tabular-nums text-[11px] text-sky-800 dark:text-sky-300 leading-relaxed">
+                        {row.labProfile}
+                      </td>
+                      <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300 leading-relaxed">
+                        {row.perioperativeIcuNote}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* SECTION 3: AWAKE vs ANESTHETIZED / SEDATED PATIENT COMPARISON (BOTH HYPOCALCEMIA & HYPERCALCEMIA) */}
+          <div
+            className={`rounded-2xl border overflow-hidden ${
+              isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
+            }`}
+          >
+            <div
+              className={`px-5 py-4 border-b flex flex-wrap items-center justify-between gap-3 ${
+                isDark ? 'bg-slate-950/50 border-slate-800' : 'bg-slate-50 border-slate-200'
+              }`}
+            >
+              <div className="space-y-0.5">
+                <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                  <EyeOff className="w-3.5 h-3.5 text-rose-500" />
+                  <span>
+                    3. Klinik Prezentasyon ve Maskelenme · {activeProfile.name} (6 Sistem Karşılaştırması)
+                  </span>
+                </div>
+                <h3 className={`text-base font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                  {pathway === 'hipokalsemi'
+                    ? 'Hipokalsemide Klinik Bulgular: Uyanık Hasta vs. Anestezili / Sedatize Hasta'
+                    : 'Hiperkalsemide Klinik Bulgular: Uyanık Hasta vs. Anestezili / Sedatize Hasta'}
+                </h3>
+                <p className="text-xs text-slate-600 dark:text-slate-300 max-w-4xl">
+                  {activeProfile.pathophysiologyNote}
+                </p>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className={isDark ? 'bg-slate-950/60 text-slate-300' : 'bg-slate-50 text-slate-700'}>
+                    <th className="py-3 px-4 font-semibold border-b border-slate-200 dark:border-slate-800 w-[18%]">
+                      Sistem / Alan
+                    </th>
+                    <th className="py-3 px-4 font-semibold border-b border-slate-200 dark:border-slate-800 w-[41%] text-sky-700 dark:text-sky-300">
+                      {activeProfile.awakeTitle} ({activeProfile.awakeSubtitle})
+                    </th>
+                    <th className="py-3 px-4 font-semibold border-b border-slate-200 dark:border-slate-800 w-[41%] text-rose-700 dark:text-rose-300">
+                      {activeProfile.sedatedTitle} ({activeProfile.sedatedSubtitle})
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                  {activeProfile.findings.map((row) => (
+                    <tr key={row.system} className="align-top">
+                      <td className={`py-3.5 px-4 font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                        {row.system}
+                      </td>
+                      <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300 leading-relaxed">
+                        {row.awakePresentation}
+                      </td>
+                      <td
+                        className={`py-3.5 px-4 leading-relaxed ${
+                          isDark ? 'bg-rose-950/15 text-slate-200' : 'bg-rose-50/35 text-slate-800'
+                        }`}
+                      >
+                        {row.sedatedAnesthetizedPresentation}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* SECTION 4: PERIOPERATIVE ANESTHESIA vs ICU SPECIAL RULES FOR ACTIVE DISORDER */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div
+              className={`p-5 rounded-2xl border space-y-2.5 ${
+                isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
+              }`}
+            >
+              <div className="text-xs font-bold text-amber-700 dark:text-amber-400">
+                4A. {activeProfile.name} · Perioperatif Anestezi Yönetimi (Ameliyathane)
+              </div>
+              <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-300 list-disc pl-4 leading-relaxed">
+                {activeProfile.perioperativeRules.map((rule) => (
+                  <li key={rule.title}>
+                    <strong className={isDark ? 'text-slate-100' : 'text-slate-900'}>{rule.title}:</strong>{' '}
+                    {rule.detail}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div
+              className={`p-5 rounded-2xl border space-y-2.5 ${
+                isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
+              }`}
+            >
+              <div className="text-xs font-bold text-teal-700 dark:text-teal-400">
+                4B. {activeProfile.name} · Yoğun Bakım (YBÜ) Özel Kuralları
+              </div>
+              <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-300 list-disc pl-4 leading-relaxed">
+                {activeProfile.icuRules.map((rule) => (
+                  <li key={rule.title}>
+                    <strong className={isDark ? 'text-slate-100' : 'text-slate-900'}>{rule.title}:</strong>{' '}
+                    {rule.detail}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* SECTION 5: Common Physiology & OR vs ICU Summary Comparison Matrix */}
           <div className="space-y-3">
             <h3 className={`text-base font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-              1. Fizyoloji ve Ölçüm İlkeleri (Anestezi &amp; YBÜ Ortak Temel)
+              5. Fizyoloji ve Ölçüm İlkeleri (Anestezi &amp; YBÜ Ortak Temel)
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div
@@ -438,140 +721,15 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
                 }`}
               >
                 <div className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                  Düzeltilmiş Kalsiyum Tuzağı
+                  Asit-Baz ve Ventilasyon Kuralı
                 </div>
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Klasik albümin düzeltme formülü kritik ve cerrahi hastalarda <strong>güvenilmezdir</strong>. Hipoalbüminemi, pH kaymaları ve sitrat yükü gerçek tabloyu maskeler.
+                  Kan pH’sındaki her <strong>+0,1 artış</strong> (alkaloz/hiperventilasyon), iCa²⁺ düzeyini <strong>0,04–0,05 mmol/L düşürür</strong>; asidozda (hipoventilasyon) aynı oranda yükseltir.
                 </p>
               </div>
             </div>
-
-            <div
-              className={`p-4 rounded-xl border text-xs leading-relaxed ${
-                isDark
-                  ? 'bg-sky-950/30 border-sky-500/30 text-sky-100'
-                  : 'bg-sky-50 border-sky-200 text-sky-950'
-              }`}
-            >
-              <strong>Asit-Baz ve Ventilasyon İlişkisi:</strong> Hidrojen iyonları albümin bağlanma bölgeleri için kalsiyumla yarışır. Kan pH’sındaki her <strong>+0,1 birimlik artış</strong> (alkaloz), iCa²⁺ düzeyini yaklaşık <strong>0,04–0,05 mmol/L düşürür</strong>; asidozda aynı oranda yükselir. Bu nedenle mekanik ventilasyon ayarları iCa²⁺’yı doğrudan etkiler.
-            </div>
           </div>
 
-          {/* 2. Symptomatic Hypocalcemia (Awake vs Anesthetized) */}
-          <div className="space-y-3">
-            <h3 className={`text-base font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-              2. Semptomatik Hipokalsemi: Uyanık vs. Anestezili / Sedatize Hasta
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div
-                className={`p-5 rounded-2xl border space-y-2.5 ${
-                  isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <h4 className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                    Uyanık Hastada (Klasik Nöromüsküler Tablo)
-                  </h4>
-                  <span className="text-[11px] font-semibold text-sky-600 dark:text-sky-400">
-                    Servis / Post-op
-                  </span>
-                </div>
-                <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-300 list-disc pl-4 leading-relaxed">
-                  <li>
-                    <strong>Erken bulgular:</strong> Ağız çevresinde (perioral), el ve ayak parmak uçlarında uyuşma/karıncalanma (parestezi), kas krampları.
-                  </li>
-                  <li>
-                    <strong>Tetani:</strong> Karpopedal spazm (ebelik eli), <strong>Chvostek</strong> (fasiyal sinir perküsyonuyla yüz seğirmesi) ve <strong>Trousseau</strong> (manşon sistolik +20 mmHg’de 3 dk şişirilince karpopedal spazm) pozitifliği.
-                  </li>
-                  <li>
-                    <strong>Hayatı tehdit eden bulgular:</strong> <strong>Laringospazm</strong> (stridor, üst hava yolu obstrüksiyonu), bronkospazm, jeneralize tonik-klonik nöbetler, konfüzyon/deliryum.
-                  </li>
-                </ul>
-              </div>
-
-              <div
-                className={`p-5 rounded-2xl border space-y-2.5 ${
-                  isDark ? 'bg-slate-900 border-rose-500/30' : 'bg-white border-rose-200'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <h4 className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                    Anestezili / Sedatize Hastada (Maskelenmiş Tablo)
-                  </h4>
-                  <span className="text-[11px] font-semibold text-rose-600 dark:text-rose-400">
-                    Ameliyathane / YBÜ
-                  </span>
-                </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Kas gevşeticiler ve sedatifler parestezi ile tetaniyi tamamen gizler; tanı şu bulgularla konur:
-                </p>
-                <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-300 list-disc pl-4 leading-relaxed">
-                  <li>
-                    <strong>Kardiyovasküler:</strong> Vazopresörlere dirençli hipotansiyon, kardiyak debi düşüklüğü, bradikardi.
-                  </li>
-                  <li>
-                    <strong>EKG:</strong> ST segment uzamasına bağlı <strong>QTc uzaması</strong> (&gt; 450–470 ms) ve <em>Torsades de Pointes</em> riski.
-                  </li>
-                  <li>
-                    <strong>Hava yolu &amp; Hemostaz:</strong> Ekstübasyon sonrası açıklanamayan <strong>laringospazm / stridor</strong>; ağır hipokalsemide (<span className="font-mono">iCa²⁺ &lt; 0,80 mmol/L</span>) koagülopatiye yatkınlık.
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          {/* 3. Perioperative vs ICU Special Rules (Hypo & Hyper) */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div
-              className={`p-5 rounded-2xl border space-y-2.5 ${
-                isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
-              }`}
-            >
-              <div className="text-[11px] font-semibold text-amber-700 dark:text-amber-400">
-                Hipokalsemi · Perioperatif &amp; YBÜ Kuralları
-              </div>
-              <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-300 list-disc pl-4 leading-relaxed">
-                <li>
-                  <strong>Preop Erteleme:</strong> Semptom, QTc uzaması veya <span className="font-mono">iCa²⁺ &lt; 0,90 mmol/L</span> varsa elektif cerrahi ertelenip IV optimize edilir.
-                </li>
-                <li>
-                  <strong>Anestezikler &amp; NMB:</strong> Volatil ve propofolün negatif inotropisi şiddetlenir; non-depolarizan NMB potansiyalize olur/uzar (TOF şart).
-                </li>
-                <li>
-                  <strong>Sepsis Paradoksu (Marino):</strong> <span className="font-mono">iCa²⁺ &lt; 0,80–0,90</span> veya semptom kesin tedavi edilir; sepsiste <span className="font-mono">&gt; 0,80</span> iken rutin agresif bolus mortaliteyi azaltmaz.
-                </li>
-                <li>
-                  <strong>RCA-CRRT:</strong> Filtre <span className="font-mono">0,25–0,35</span>, sistemik <span className="font-mono">1,10–1,20 mmol/L</span>; <strong>Total Ca / iCa²⁺ &gt; 2,5</strong> sitrat birikimidir.
-                </li>
-              </ul>
-            </div>
-
-            <div
-              className={`p-5 rounded-2xl border space-y-2.5 ${
-                isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
-              }`}
-            >
-              <div className="text-[11px] font-semibold text-rose-600 dark:text-rose-400">
-                Hiperkalsemi · Perioperatif &amp; Kriz Kuralları
-              </div>
-              <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-300 list-disc pl-4 leading-relaxed">
-                <li>
-                  <strong>Preop Erteleme:</strong> Total Ca &gt; 12 mg/dL veya semptomatik hiperkalsemi elektif cerrahiye kontrendikedir (&gt; 14 mg/dL = hiperkalsemik kriz).
-                </li>
-                <li>
-                  <strong>Pozisyonlama &amp; Sıvı:</strong> Litik lezyonlarda patolojik kırık riski; yalnız <strong>%0,9 NaCl</strong> kullanılır (Ringer Laktat kullanılmaz).
-                </li>
-                <li>
-                  <strong>Kardiyak &amp; NMB:</strong> QTc kısalması, PR uzaması, Osborn (J) dalgaları, AV blok ve yüksek <strong>digoksin toksisitesi</strong> riski; NMB yanıtı öngörülemez.
-                </li>
-                <li>
-                  <strong>Klinik Kriz:</strong> Nefrojenik Dİ → poliüri → ağır hipovolemi/ABH, letarji/koma, paralitik ileus ve akut pankreatit.
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          {/* 4. OR vs ICU Summary Comparison Matrix */}
           <div
             className={`rounded-2xl border overflow-hidden ${
               isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
@@ -583,7 +741,7 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
               }`}
             >
               <h3 className={`text-base font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                Ameliyathane (Anestezi) vs. Yoğun Bakım Özet Karşılaştırma Matrisi
+                6. Hipokalsemi vs. Hiperkalsemi Hızlı Karşılaştırma Özeti (Seçili Taraf Vurgulanmıştır)
               </h3>
             </div>
             <div className="overflow-x-auto">
@@ -593,11 +751,27 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
                     <th className="py-3 px-4 font-semibold border-b border-slate-200 dark:border-slate-800">
                       Parametre
                     </th>
-                    <th className="py-3 px-4 font-semibold border-b border-slate-200 dark:border-slate-800 text-sky-700 dark:text-sky-300">
-                      Hipokalsemi (iCa²⁺ &lt; 1,10 mmol/L)
+                    <th
+                      className={`py-3 px-4 font-semibold border-b border-slate-200 dark:border-slate-800 text-sky-700 dark:text-sky-300 ${
+                        pathway === 'hipokalsemi'
+                          ? isDark
+                            ? 'bg-sky-950/35'
+                            : 'bg-sky-50/80'
+                          : ''
+                      }`}
+                    >
+                      Hipokalsemi (iCa²⁺ &lt; 1,10 mmol/L) {pathway === 'hipokalsemi' ? '· [SEÇİLİ]' : ''}
                     </th>
-                    <th className="py-3 px-4 font-semibold border-b border-slate-200 dark:border-slate-800 text-rose-700 dark:text-rose-300">
-                      Hiperkalsemi (iCa²⁺ &gt; 1,35 mmol/L)
+                    <th
+                      className={`py-3 px-4 font-semibold border-b border-slate-200 dark:border-slate-800 text-rose-700 dark:text-rose-300 ${
+                        pathway === 'hiperkalsemi'
+                          ? isDark
+                            ? 'bg-rose-950/35'
+                            : 'bg-rose-50/80'
+                          : ''
+                      }`}
+                    >
+                      Hiperkalsemi (iCa²⁺ &gt; 1,35 mmol/L) {pathway === 'hiperkalsemi' ? '· [SEÇİLİ]' : ''}
                     </th>
                   </tr>
                 </thead>
@@ -607,10 +781,26 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
                       <td className={`py-3.5 px-4 font-bold whitespace-nowrap ${isDark ? 'text-white' : 'text-slate-900'}`}>
                         {row.parameter}
                       </td>
-                      <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300 leading-relaxed">
+                      <td
+                        className={`py-3.5 px-4 leading-relaxed ${
+                          pathway === 'hipokalsemi'
+                            ? isDark
+                              ? 'bg-sky-950/20 text-slate-100 font-medium'
+                              : 'bg-sky-50/45 text-slate-900 font-medium'
+                            : 'text-slate-600 dark:text-slate-300'
+                        }`}
+                      >
                         {row.hypocalcemia}
                       </td>
-                      <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300 leading-relaxed">
+                      <td
+                        className={`py-3.5 px-4 leading-relaxed ${
+                          pathway === 'hiperkalsemi'
+                            ? isDark
+                              ? 'bg-rose-950/20 text-slate-100 font-medium'
+                              : 'bg-rose-50/45 text-slate-900 font-medium'
+                            : 'text-slate-600 dark:text-slate-300'
+                        }`}
+                      >
                         {row.hypercalcemia}
                       </td>
                     </tr>
@@ -622,14 +812,20 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
         </div>
       )}
 
-      {/* TAB 2: VISUAL SIMULATOR & CALCULATORS */}
-      {activeTab === 'simulator' && <CalciumVisualSimulatorAndTools isDark={isDark} />}
+      {/* TAB 2: VISUAL SIMULATOR & DISORDER-SHAPED CALCULATORS */}
+      {activeTab === 'simulator' && (
+        <CalciumVisualSimulatorAndTools isDark={isDark} activeDisorder={pathway} />
+      )}
 
-      {/* TAB 3: TR PREPARATIONS, PROTOCOLS, 7 INDICATIONS & IV INCOMPATIBILITY */}
-      {activeTab === 'drugs' && <CalciumDrugsAndCompatibilityPanel isDark={isDark} />}
+      {/* TAB 3: PROTOCOLS, AVOID MATRIX, TR PREPARATIONS & IV INCOMPATIBILITY */}
+      {activeTab === 'drugs' && (
+        <CalciumDrugsAndCompatibilityPanel isDark={isDark} activeDisorder={pathway} />
+      )}
 
-      {/* TAB 4: CLINICAL SCENARIO SIMULATOR */}
-      {activeTab === 'cases' && <CalciumCaseSimulatorPanel isDark={isDark} />}
+      {/* TAB 4: CLINICAL SCENARIO SIMULATOR (SHAPED BY ACTIVE DISORDER) */}
+      {activeTab === 'cases' && (
+        <CalciumCaseSimulatorPanel isDark={isDark} activeDisorder={pathway} />
+      )}
 
       {/* Academic Reference Footer */}
       <div

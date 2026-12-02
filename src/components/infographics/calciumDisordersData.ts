@@ -14,6 +14,40 @@ export interface CalciumPathwayStep {
   action: string;
 }
 
+export type EtiologyFilterGroup = 'all' | 'surgical-endo' | 'icu-chelation' | 'drugs' | 'renal-metabolic';
+
+export interface CalciumEtiologyRow {
+  id: string;
+  group: Exclude<EtiologyFilterGroup, 'all'>;
+  groupLabel: string;
+  categoryTitle: string;
+  specificCauses: string[];
+  labProfile: string;
+  mechanism: string;
+  perioperativeIcuNote: string;
+}
+
+export interface AwakeVsSedatedFinding {
+  system: string;
+  awakePresentation: string;
+  sedatedAnesthetizedPresentation: string;
+}
+
+export interface DisorderClinicalProfile {
+  id: CalciumPathwayId;
+  name: string;
+  rangeBadge: string;
+  shortSummary: string;
+  pathophysiologyNote: string;
+  awakeTitle: string;
+  awakeSubtitle: string;
+  sedatedTitle: string;
+  sedatedSubtitle: string;
+  findings: AwakeVsSedatedFinding[];
+  perioperativeRules: { title: string; detail: string }[];
+  icuRules: { title: string; detail: string }[];
+}
+
 export const CALCIUM_PATHWAYS: Record<CalciumPathwayId, CalciumPathwayStep[]> = {
   hipokalsemi: [
     {
@@ -189,6 +223,488 @@ export const CALCIUM_PATHWAYS: Record<CalciumPathwayId, CalciumPathwayStep[]> = 
   ]
 };
 
+export const HYPOCALCEMIA_ETIOLOGIES: CalciumEtiologyRow[] = [
+  {
+    id: 'hypo-et-1',
+    group: 'surgical-endo',
+    groupLabel: 'Cerrahi & Endokrin',
+    categoryTitle: '1. Paratiroid / PTH Eksikliği (Hipoparatiroidizm)',
+    specificCauses: [
+      'Cerrahi Hipoparatiroidizm (En sık kalıcı/geçici neden: Total tiroidektomi, paratiroidektomi, radikal boyun/larinks diseksiyonu)',
+      'Otoimmün Hipoparatiroidizm (Otoimmün Poliglandüler Sendrom Tip 1 — kandidiyazis + Addison + hipoparatiroidi)',
+      'Konjenital / Genetik: DiGeorge Sendromu (22q11.2 delesyonu), aktive edici CaSR mutasyonu (otozomal dominant hipokalsemi)',
+      'İnfiltratif / Destrüktif: Hemokromatoz, Wilson hastalığı, metastatik infiltrasyon, boyun radyoterapisi'
+    ],
+    labProfile: '↓ PTH · ↑ Fosfat (PO₄³⁻) · ↓ 1,25(OH)₂D',
+    mechanism:
+      'PTH yokluğunda osteoklastik kemik rezorpsiyonu, distal tübüler Ca²⁺ geri emilimi ve renal 1-α-hidroksilaz aktivitesi durur; fosfat atılamaz.',
+    perioperativeIcuNote:
+      'Boyun cerrahisi sonrası ilk 6–48 saatte seri iCa²⁺ izlenmeli; ekstübasyon sonrası ani stridor/laringospazmda hematomla birlikte ilk akla gelmelidir.'
+  },
+  {
+    id: 'hypo-et-2',
+    group: 'surgical-endo',
+    groupLabel: 'Cerrahi & Endokrin',
+    categoryTitle: '2. Aç Kemik Sendromu (Hungry Bone Syndrome)',
+    specificCauses: [
+      'Ağır Primer veya Tersiyer Hiperparatiroidizm nedeniyle paratiroidektomi sonrası',
+      'Ağır Tirotoksikoz / Graves hastalığında tiroidektomi sonrası',
+      'İleri osteitis fibrosa cystica, preoperatif çok yüksek ALP ve büyük paratiroid adenomu varlığı'
+    ],
+    labProfile: '↓↓ Ca²⁺ · ↓↓ Fosfat (PO₄³⁻) · ↓↓ Mg²⁺ · ↑ ALP',
+    mechanism:
+      'PTH’nın aniden düşmesiyle osteoklastik yıkım durur, osteoblastik kemik yapımı hızla devam eder; dolaşımdaki Ca²⁺, PO₄³⁻ ve Mg²⁺ kemik matriksine hücum eder.',
+    perioperativeIcuNote:
+      'Cerrahi hipoparatiroidizmden farkı fosfatın YÜKSEK değil DÜŞÜK olmasıdır. Yüksek doz sürekli IV kalsiyum infüzyonu + Mg + fosfat + kalsitriol gerektirir.'
+  },
+  {
+    id: 'hypo-et-3',
+    group: 'renal-metabolic',
+    groupLabel: 'Renal & Metabolik',
+    categoryTitle: '3. Magnezyum Bozuklukları (Fonksiyonel Hipoparatiroidizm)',
+    specificCauses: [
+      'Ağır Hipomagnezemi (Serum Mg²⁺ < 1,0–1,2 mg/dL): Kronik alkolizm, malnütrisyon, kronik diyare/fistül',
+      'Renal Mg Kaybı Yapan İlaçlar: Sisplatin, aminoglikozidler, amfoterisin B, loop/tiyazid diüretikler, siklosporin/takrolimus',
+      'Uzun süreli Proton Pompa İnhibitörü (PPI) kullanımı (TRPM6 bağırsak kanalı inhibisyonu)',
+      'Ağır Hipermagnezemi (Preeklampsi/eklampside yüksek doz MgSO₄ infüzyonu → CaSR üzerinden PTH baskılanması)'
+    ],
+    labProfile: '↓↓ Mg²⁺ (veya ↑↑ Mg²⁺) · ↓/Normal PTH · Dirençli ↓ iCa²⁺',
+    mechanism:
+      'Hücre içi Mg²⁺ adenilat siklaz için zorunlu kofaktördür; eksikliğinde hem paratiroidden PTH sekresyonu durur hem de kemik/böbrekte PTH direnci gelişir.',
+    perioperativeIcuNote:
+      'Magnezyum (< 2,0 mg/dL) düzeltilmeden verilen IV kalsiyum bolusları yalnızca geçici etki gösterir; farklı IV hattan 1–2 g MgSO₄ şarttır.'
+  },
+  {
+    id: 'hypo-et-4',
+    group: 'icu-chelation',
+    groupLabel: 'YBÜ & Şelasyon',
+    categoryTitle: '4. İntravasküler Şelasyon & Akut Kompleksleşme (OR/YBÜ #1)',
+    specificCauses: [
+      'Masif Kan Transfüzyonu (Özellikle TDP ve trombosit süspansiyonlarındaki sitrat antikoagülanı)',
+      'Sitratlı Sürekli Renal Replasman Tedavisi (RCA-CRRT) ve terapötik plazmaferez / lökoferez',
+      'Akut Hiperfosfatemi: Rabdomiyoliz, Tümör Lizis Sendromu (TLS), akut böbrek hasarı, IV/oral/enema (Fleet) fosfat yükü',
+      'Akut Nekrotizan Pankreatit (Peripankreatik yağ nekrozunda serbest yağ asitleriyle Ca²⁺ sabunlaşması + glukagon/kalsitonin salınımı)',
+      'Toksik Şelasyon: Hidroflorik asit (HF) yanığı, etilen glikol intoksikasyonu (Ca-oksalat), hızlı yüksek hacimli albümin infüzyonu'
+    ],
+    labProfile: '↓↓ iCa²⁺ · Total Ca Normal veya ↑ (Sitrat birikiminde Total/iCa > 2,5)',
+    mechanism:
+      'Serbest iCa²⁺ sitrat, fosfat, yağ asitleri veya florür ile biyolojik olarak inaktif kompleksler oluşturur; total kalsiyum normal görünse bile aktif iCa²⁺ çökebilir.',
+    perioperativeIcuNote:
+      'Şok, hipotermi (< 35°C) ve karaciğer yetmezliğinde sitratın hepatik metabolizması durur; masif transfüzyonda iCa²⁺ > 0,90 mmol/L hedeflenmelidir.'
+  },
+  {
+    id: 'hypo-et-5',
+    group: 'icu-chelation',
+    groupLabel: 'YBÜ & Şelasyon',
+    categoryTitle: '5. Akut Alkaloz & Mekanik Ventilasyon Kaymaları',
+    specificCauses: [
+      'İatrojenik mekanik hiperventilasyon (Respiratuar alkaloz — PaCO₂ < 30 mmHg)',
+      'Uyanık hastada ağrı, anksiyete veya post-op stridor/hipoksi kaynaklı hiperventilasyon',
+      'Hızlı IV Sodyum Bikarbonat (NaHCO₃) infüzyonu, masif NG aspirasyon veya diüretik kaynaklı metabolik alkaloz'
+    ],
+    labProfile: '↑ pH (> 7,45) · ↓ iCa²⁺ (Her +0,1 pH → −0,04/0,05 mmol/L) · Total Ca Sabit',
+    mechanism:
+      'Alkalozda albüminin negatif yüklü karboksil gruplarından H⁺ ayrılır ve serbest Ca²⁺ albümine bağlanır; toplam kalsiyum değişmeden iCa²⁺ hızla düşer.',
+    perioperativeIcuNote:
+      'Anestezi sırasında hipokalsemik hastayı hiperventile etmek laringospazm, hipotansiyon ve QTc uzamasını anında tetikler.'
+  },
+  {
+    id: 'hypo-et-6',
+    group: 'icu-chelation',
+    groupLabel: 'YBÜ & Şelasyon',
+    categoryTitle: '6. Sepsis, Ağır Yanık ve Kritik Hastalık (YBÜ Hipokalsemisi)',
+    specificCauses: [
+      'Gram-negatif ve Gram-pozitif septik şok, ağır SIRS, politravma',
+      'Geniş yüzeyli termal yanıklar',
+      'Kardiyopulmoner bypass (KPB) ve ekstrakorporeal membran oksijenasyonu (ECMO)'
+    ],
+    labProfile: '↓ iCa²⁺ (sıklıkla 0,80–1,05 mmol/L) · ↑ IL-6 / Prokalsitonin · ↓ Albümin',
+    mechanism:
+      'Proinflamatuar sitokinler (IL-1β, IL-6, TNF-α) paratiroid CaSR ekspresyonunu artırarak PTH salınımını baskılar, renal 1-α-hidroksilazı inhibe eder ve hücre içine Ca²⁺ sızıntısına yol açar.',
+    perioperativeIcuNote:
+      'Marino Sepsis Paradoksu: iCa²⁺ < 0,80 mmol/L veya semptom/QTc uzaması kesin tedavi edilir; stabil sepsiste > 0,80 iken agresif bolus hücresel Ca yükünü artırabilir.'
+  },
+  {
+    id: 'hypo-et-7',
+    group: 'renal-metabolic',
+    groupLabel: 'Renal & Metabolik',
+    categoryTitle: '7. D Vitamini Eksikliği, KBH ve PTH Direnci',
+    specificCauses: [
+      'D Vitamini Eksikliği / Malabsorpsiyon: Bariatrik cerrahi (Roux-en-Y), çölyak, kısa bağırsak, kronik pankreatit, kolestaz',
+      'Kronik Böbrek Hastalığı (KBH Evre 4–5): Renal 1-α-hidroksilaz kaybı (↓ Kalsitriol) + hiperfosfatemi',
+      'Ağır Karaciğer Sirozu (25-hidroksilasyon bozukluğu)',
+      'Psödohipoparatiroidizm (Tip 1a Albright kalıtsal osteodistrofisi — uç organ Gsα reseptör direnci; PTH yüksek!)'
+    ],
+    labProfile: '↑↑ PTH (Sekonder HPT) · ↓ veya ↑ PO₄³⁻ (KBH’de ↑) · ↓ 25-OH-D / 1,25(OH)₂D',
+    mechanism:
+      'Aktif D vitamini (kalsitriol) olmadığında intestinal kalsiyum emilimi %10–15’e düşer; paratiroid kompansatuar olarak PTH salgısını artırır.',
+    perioperativeIcuNote:
+      'KBH hastalarında hem bazal hipokalsemi hem de metabolik asidoz vardır; asidoz NaHCO₃ ile hızla düzeltilirse maskelenmiş hipokalsemi akut tetani/aritmiye dönüşür!'
+  },
+  {
+    id: 'hypo-et-8',
+    group: 'drugs',
+    groupLabel: 'İlaçlar & Psödo',
+    categoryTitle: '8. İlaç Kaynaklı Hipokalsemi & Psödohipokalsemi',
+    specificCauses: [
+      'Güçlü Antirezorptifler: Zoledronik asit, Pamidronat, Denosumab (özellikle KBH veya D vit eksikliği varsa ağır/uzamış hipokalsemi!), Kalsitonin',
+      'Kalsimimetikler: Sinakalset (Cinacalcet — diyaliz hastalarında CaSR duyarlılığını artırır)',
+      'Şelatör / Nefrotoksik İlaçlar: Foskarnet (doğrudan iCa²⁺ şelasyonu!), Sisplatin, Pentamidin, Aminoglikozidler',
+      'Diğer İlaçlar: Loop diüretikleri (Furosemid → hiperkalsiüri), Fenitoin / Fenobarbital / Karbamazepin (D vit katabolizması)',
+      'Psödohipokalsemi (iCa²⁺ NORMAL!): Hipoalbüminemi ve Gadolinyum kontrast ajanları (gadodiamid kolorimetrik total Ca ölçümünü bozar)'
+    ],
+    labProfile: 'İlaçlarda ↓ iCa²⁺ · Psödohipokalsemide ↓ Total Ca ama NORMAL iCa²⁺ (1,10–1,30)',
+    mechanism:
+      'Osteoklast blokajı, renal Ca/Mg kaybı veya doğrudan şelasyon. Psödohipokalsemide ise yalnız bağlı fraksiyon veya laboratuvar ölçümü etkilenir.',
+    perioperativeIcuNote:
+      'Düşük total kalsiyum gördüğünüzde tedavi vermeden önce mutlaka kan gazında iCa²⁺ ile gerçek hipokalsemiyi doğrulayın.'
+  }
+];
+
+export const HYPERCALCEMIA_ETIOLOGIES: CalciumEtiologyRow[] = [
+  {
+    id: 'hyper-et-1',
+    group: 'surgical-endo',
+    groupLabel: 'Cerrahi & Endokrin',
+    categoryTitle: '1. Primer & Tersiyer Hiperparatiroidizm (PTH Bağımlı — ~%45)',
+    specificCauses: [
+      'Primer Hiperparatiroidizm (PHPT — Ayaktan hastada #1 neden): Soliter Paratiroid Adenomu (%80–85)',
+      'Paratiroid Hiperplazisi (%10–15 — Sporadik veya MEN-1 [Paratiroid + Pankreas + Hipofiz] / MEN-2A [Paratiroid +MTK + Feokromositoma])',
+      'Paratiroid Karsinomu (<%1 — Genellikle Total Ca > 14–15 mg/dL, boyunda kitle ve ağır kemik/böbrek tutulumu)',
+      'Tersiyer Hiperparatiroidizm (Uzun süreli KBH / diyaliz veya renal transplant sonrası otonom PTH salınımı)',
+      'Ailesel Hipokalsiürik Hiperkalsemi (FHH — İnaktive edici CaSR mutasyonu; İdrar Ca/Kr klirens oranı < 0,01)'
+    ],
+    labProfile: '↑ veya Uygunsuz Normal PTH · ↓ Fosfat (Tersiyerde ↑) · ↑ Kalsitriol · Hiperkalsiüri (FHH’de hipokalsiüri)',
+    mechanism:
+      'Otonom PTH salınımı osteoklastik kemik rezorpsiyonunu, renal tübüler Ca²⁺ geri emilimini ve kalsitriol aracılı bağırsak emilimini sürekli uyarır.',
+    perioperativeIcuNote:
+      'MEN-2A şüphesi olan paratiroidektomi hastasında ameliyat öncesi mutlaka Feokromositoma dışlanmalıdır! FHH’de paratiroidektomi kontrendikedir.'
+  },
+  {
+    id: 'hyper-et-2',
+    group: 'icu-chelation',
+    groupLabel: 'Malignite & YBÜ',
+    categoryTitle: '2. Malignite İlişkili Hiperkalsemi (Yatan/YBÜ Hastasında #1 — ~%45)',
+    specificCauses: [
+      'Hümoral Malignite Hiperkalsemisi (%80 — PTHrP Aracılı): Skuamöz hücreli karsinomlar (akciğer, baş-boyun, özofagus, serviks), renal hücreli Ca, mesane, meme ve over Ca',
+      'Lokal Osteolitik Hiperkalsemi (%20 — RANKL / IL-6 / MIP-1α Aracılı): Multipl Miyelom, meme kanseri yaygın kemik metastazları, lösemi',
+      'Kalsitriol (1,25(OH)₂D) Üreten Tümörler: Hodgkin ve Non-Hodgkin Lenfomalar',
+      'Ektopik PTH Salgılayan Tümörler (Çok nadir: Küçük hücreli akciğer Ca, nöroendokrin tümörler)'
+    ],
+    labProfile: '↓↓ PTH (Baskılı < 20 pg/mL) · ↑ PTHrP veya Osteolitik Lezyon · Hızlı Yükselen Ca (> 13–14 mg/dL)',
+    mechanism:
+      'Tümör kaynaklı PTHrP veya lokal osteolitik sitokinler masif kemik yıkımı yapar; PHPT’ye göre çok daha hızlı geliştiği için ağır semptom ve hiperkalsemik krizle başvurur.',
+    perioperativeIcuNote:
+      'Ameliyat masasına transferde patolojik kırık riski çok yüksektir. Multipl miyelomda böbrek yetmezliği sık olduğundan nefrotoksik ajanlardan ve NSAİİ’lerden kaçının.'
+  },
+  {
+    id: 'hyper-et-3',
+    group: 'renal-metabolic',
+    groupLabel: 'Granülomatöz & Vit D',
+    categoryTitle: '3. D Vitamini Toksisitesi ve Granülomatöz Hastalıklar (Kalsitriol Aracılı)',
+    specificCauses: [
+      'Eksojen D Vitamini İntoksikasyonu (Yüksek doz D3/D2 ampul/damla veya Kalsitriol / Alfakalsidol kullanımı)',
+      'Sarkoidoz (En sık granülomatöz neden)',
+      'Tüberküloz, mantar enfeksiyonları (histoplazmoz, koksidioidomikoz), berilyoz, lepra',
+      'Hodgkin / Non-Hodgkin lenfoma, Crohn hastalığı, yabancı cisim / silikon granülomları'
+    ],
+    labProfile: '↓↓ PTH · ↑↑ 1,25(OH)₂D (Kalsitriol) veya ↑↑ 25-OH-D (> 150 ng/mL) · ↑ Fosfat',
+    mechanism:
+      'Aktive makrofajlardaki 1-α-hidroksilaz enzimi PTH ve negatif feedback’ten bağımsız olarak aşırı kalsitriol üretir; bağırsaktan Ca²⁺ ve PO₄³⁻ emilimi patlar.',
+    perioperativeIcuNote:
+      'Bu grup Glukokortikoid tedavisine (Hidrokortizon 200–400 mg/gün IV veya Prednizon 40–60 mg PO) en iyi yanıt veren hiperkalsemi etiyolojisidir.'
+  },
+  {
+    id: 'hyper-et-4',
+    group: 'drugs',
+    groupLabel: 'İlaçlar & İatrojenik',
+    categoryTitle: '4. İlaç Kaynaklı Hiperkalsemi & Süt-Alkali Sendromu',
+    specificCauses: [
+      'Tiyazid Diüretikleri (Hidroklorotiyazid, İndapamid, Klortalidon — distal tübülde Ca²⁺ geri emilimini artırır)',
+      'Lityum (Paratiroid CaSR eşiğini yükselterek PTH salınımını uyarır)',
+      'Süt-Alkali (Kalsiyum-Alkali) Sendromu: Osteoporoz/dispepsi için aşırı Kalsiyum Karbonat + bikarbonat/antasit alımı',
+      'A Vitamini İntoksikasyonu ve Retinoidler (İzotretinoin, ATRA — doğrudan osteoklast aktivasyonu)',
+      'Teofilin toksisitesi, Teriparatid (rekombinant PTH), yoğun bakımda aşırı IV kalsiyum / TPN uygulaması'
+    ],
+    labProfile: 'Süt-Alkali Triadı: ↑ Ca²⁺ + Metabolik Alkaloz (↑ HCO₃⁻) + Akut Böbrek Hasarı (↓ PTH)',
+    mechanism:
+      'Azalmış renal kalsiyum atılımı (tiyazid/alkaloz), artmış bağırsak yükü veya doğrudan kemik rezorpsiyonu. Alkaloz böbrekten kalsiyum atılımını daha da kilitler.',
+    perioperativeIcuNote:
+      'Tiyazid kullanan hastada hafif hiperkalsemi saptandığında ilaç kesilir; 2–4 hafta sonra kalsiyum normale dönmezse altta yatan Primer HPT araştırılır.'
+  },
+  {
+    id: 'hyper-et-5',
+    group: 'surgical-endo',
+    groupLabel: 'Cerrahi & Endokrin',
+    categoryTitle: '5. PTH Dışı Endokrin Nedenler (Tiroid, Adrenal, Feokromositoma)',
+    specificCauses: [
+      'Tirotoksikoz / Hipertiroidi (T3 ve T4’ün doğrudan osteoklastik kemik rezorpsiyonunu hızlandırması — %15–20 hastada)',
+      'Akut Adrenal Yetmezlik / Addison Krizi (Hemokonsantrasyon, azalmış GFR, artmış proksimal tübüler Ca emilimi)',
+      'Feokromositoma (MEN-2A kapsamında PHPT ile birlikte veya tümörden doğrudan PTHrP üretimi)',
+      'VIPoma (WDHA sendromu — vazoaktif intestinal peptid aracılı osteoklast uyarımı) ve Akromegali'
+    ],
+    labProfile: '↓↓ PTH · Spesifik hormon bozukluğu (↓ TSH / ↑ sT4, ↓ Kortizol, ↑ Metanefrin)',
+    mechanism:
+      'Tiroid hormonları kemik döngüsünü hızlandırır; adrenal krizde ise kortizol eksikliği ve ağır hipovolemi renal kalsiyum klirensini düşürür.',
+    perioperativeIcuNote:
+      'Adrenal krizdeki hiperkalsemi %0,9 NaCl + IV Hidrokortizon (100 mg bolus → 200 mg/gün) tedavisiyle hızla normale döner.'
+  },
+  {
+    id: 'hyper-et-6',
+    group: 'icu-chelation',
+    groupLabel: 'Malignite & YBÜ',
+    categoryTitle: '6. İmmobilizasyon ve Yüksek Kemik Döngüsü (YBÜ Hiperkalsemisi)',
+    specificCauses: [
+      'Uzamış YBÜ Yatışı ve Tam İmmobilizasyon (Özellikle genç/adolesan hastalar)',
+      'Spinal Kord Yaralanması (Parapleji / Kuadripleji) ve yaygın çoklu kırıklar / politravma',
+      'Geniş yanıklar (kronik fazda immobilizasyonla birlikte)',
+      'Paget Kemik Hastalığı olan hastanın yatak istirahatine alınması'
+    ],
+    labProfile: '↓ PTH · ↑ İdrar Kalsiyumu (Hiperkalsiüri) · ↑ İyonize Ca²⁺ (Başlangıç: 1–4 hafta)',
+    mechanism:
+      'İskelet üzerindeki mekanik yük kalktığında osteoblastik yapım durur, osteoklastik yıkım hızlanır; böbrek yetmezliği de varsa kalsiyum hızla yükselir.',
+    perioperativeIcuNote:
+      'Erken mobilizasyon, %0,9 NaCl hidrasyonu ve dirençli YBÜ immobilizasyon hiperkalsemisinde düşük doz Zoledronik asit / Pamidronat veya Kalsitonin etkilidir.'
+  },
+  {
+    id: 'hyper-et-7',
+    group: 'renal-metabolic',
+    groupLabel: 'Granülomatöz & Vit D',
+    categoryTitle: '7. Rabdomiyoliz İyileşme Fazı ve Kronik Böbrek Hastalığı',
+    specificCauses: [
+      'Rabdomiyoliz kaynaklı Akut Böbrek Hasarının (ABH) poliürik iyileşme (diüretik) fazı',
+      'KBH’de Adinamik Kemik Hastalığı (Düşük kemik döngüsü nedeniyle kalsiyumun kemiğe tamponlanamaması)',
+      'KBH hastasında yüksek doz kalsiyum bazlı fosfat bağlayıcılar (Ca-asetat / Ca-karbonat) + D vitamini analogları veya yüksek Ca diyalizatı'
+    ],
+    labProfile: 'Bifazik seyir: Oligürik fazda ↓↓ Ca²⁺ → Poliürik iyileşme fazında ↑↑ Ca²⁺',
+    mechanism:
+      'Rabdomiyolizin akut fazında hasarlı kas dokusuna çöken kalsiyum-fosfat tuzları, böbrek iyileşip poliüri başladığında ve kalsitriol yükseldiğinde dolaşıma geri mobilize olur.',
+    perioperativeIcuNote:
+      'Rabdomiyolizin erken fazında (ağır semptom/hiperkalemi yoksa) agresif kalsiyum verilmesinden kaçınılmasının temel nedeni bu geç faz "rebound hiperkalsemi" riskidir!'
+  },
+  {
+    id: 'hyper-et-8',
+    group: 'drugs',
+    groupLabel: 'İlaçlar & İatrojenik',
+    categoryTitle: '8. Yalancı (Psödo) Hiperkalsemi (Total Ca Yüksek, iCa²⁺ Normal!)',
+    specificCauses: [
+      'Hiperalbüminemi (Şiddetli dehidratasyon, hemokonsantrasyon veya kan alırken uzun süreli turnike uygulanması)',
+      'Paraproteinemi: Multipl Miyelom veya Waldenström makroglobulinemisinde anormal IgG/IgM’nin kalsiyumu bağlaması',
+      'Esansiyel trombositoz / ağır lökositoz (in vitro potasyum ve kalsiyum artefaktı)'
+    ],
+    labProfile: '↑ Total Kalsiyum · NORMAL Kan Gazı iCa²⁺ (1,10–1,30 mmol/L) · Semptom Yok',
+    mechanism:
+      'Protein/paraprotein bağlı kalsiyum fraksiyonu artmıştır ancak biyolojik aktif serbest iCa²⁺ tamamen normaldir.',
+    perioperativeIcuNote:
+      'Multipl miyelomda hem gerçek osteolitik hiperkalsemi hem de paraproteine bağlı psödohiperkalsemi görülebilir; agresif tedavi öncesi mutlaka kan gazı iCa²⁺ bakılmalıdır!'
+  }
+];
+
+export const DISORDER_CLINICAL_PROFILES: Record<CalciumPathwayId, DisorderClinicalProfile> = {
+  hipokalsemi: {
+    id: 'hipokalsemi',
+    name: 'Hipokalsemi',
+    rangeBadge: 'iCa²⁺ < 1,10 mmol/L · Total Ca < 8,5 mg/dL',
+    shortSummary:
+      'Ekstraselüler iCa²⁺ düştüğünde voltaj kapılı sodyum kanallarının eşik potansiyeli dinlenim potansiyeline yaklaşır (nöromüsküler hiperirritabilite / tetani) ancak miyokard ve damar düz kasında hücre içi Ca²⁺ azlığına bağlı kontraktilite çöküşü (negatif inotropi ve vazopresör direnci) gelişir.',
+    pathophysiologyNote:
+      'Uyanık hastada nöromüsküler hipereksitabilite ön plandayken, genel anestezi ve NMB altındaki hastada tüm iskelet kası bulguları silinir ve tablo doğrudan kardiyovasküler kollaps veya ekstübasyon laringospazmı olarak ortaya çıkar.',
+    awakeTitle: 'Uyanık Hastada Hipokalsemi (Klasik Nöromüsküler Tablo)',
+    awakeSubtitle: 'Servis · Preoperatif · PACU / Post-op',
+    sedatedTitle: 'Anestezili / Sedatize Hastada Hipokalsemi (Maskelenmiş Tablo)',
+    sedatedSubtitle: 'Ameliyathane · Entübe YBÜ',
+    findings: [
+      {
+        system: 'Nöromüsküler & Duyusal',
+        awakePresentation:
+          'Erken dönemde ağız çevresinde (perioral), dilde, el ve ayak parmak uçlarında uyuşma/karıncalanma (parestezi), kas krampları, fasikülasyonlar ve hiperrefleksi.',
+        sedatedAnesthetizedPresentation:
+          'İnhalasyon/IV anestezikler, sedatifler ve kas gevşeticiler (NMB) parestezi ile tetaniyi TAMAMEN GİZLER. Bunun yerine non-depolarizan NMB bloğu beklenenden çok uzun sürer (uzamış TOF toparlanması).'
+      },
+      {
+        system: 'Tetani & Provokasyon Testleri',
+        awakePresentation:
+          'Karpopedal spazm ("ebelik eli"), Chvostek bulgusu (fasiyal sinire kulak önünde vurmakla yüz kaslarında seğirme) ve Trousseau bulgusu (Tansiyon manşonu sistolik +20 mmHg’de 3 dk şişirilince karpopedal spazm — daha spesifik, %94).',
+        sedatedAnesthetizedPresentation:
+          'Chvostek ve Trousseau anestezi altında değerlendirilemez; ancak turnike veya tansiyon manşonu şişirilen kolda NMB etkisi geçerken lokal spazm görülebilir.'
+      },
+      {
+        system: 'Hava Yolu & Solunum',
+        awakePresentation:
+          'Akut inspiratuar stridor, ses kısıklığı, laringospazm, bronkospazm (astım atağını taklit eden wheezing) ve anksiyete kaynaklı hiperventilasyon (alkaloz yaptıkça tabloyu kısır döngüyle ağırlaştırır!).',
+        sedatedAnesthetizedPresentation:
+          'Entübe iken fark edilmez (yalnızca bronkospazm / havayolu basıncı artışı olabilir); ancak EKSTÜBASYON ANINDA özellikle tiroid/paratiroid cerrahisi sonrası ani, tam obstrüktif laringospazm ve desatürasyonla patlak verir.'
+      },
+      {
+        system: 'Kardiyovasküler & Hemodinami',
+        awakePresentation:
+          'Hafif-orta olguda tansiyon normaldir; ağır/kronik hipokalsemide çarpıntı, dispne ve geri dönüşümlü dilate kardiyomiyopati / kalp yetmezliği gelişebilir.',
+        sedatedAnesthetizedPresentation:
+          'EN ÖNEMLİ İNTRAOPERATİF BULGU: Sıvı ve yüksek doz vazopresörlere (noradrenalin/adrenalin) dirençli derin hipotansiyon, miyokardiyal depresyon (volatil ve propofol ile sinerjik!), bradikardi ve elektromekanik disosiasyon (PEA).'
+      },
+      {
+        system: 'EKG & Ritim',
+        awakePresentation:
+          'Faz 2 plato uzamasına bağlı izoelektrik ST segment uzaması ve QTc uzaması (> 450–470 ms); T dalgası genellikle normal kalır.',
+        sedatedAnesthetizedPresentation:
+          'Monitörde ilerleyici QTc uzaması (> 480–500 ms), 2:1 AV blok ve polimorfik VT (Torsades de Pointes) — özellikle hipomagnezemi ve hipokalemi de eşlik ediyorsa.'
+      },
+      {
+        system: 'SSS & Koagülasyon (Faktör IV)',
+        awakePresentation:
+          'Huzursuzluk, irritabilite, konfüzyon, deliryum, fokal veya jeneralize tonik-klonik nöbetler (tetani olmadan ilk bulgu olabilir!), kronikte bazal ganglion kalsifikasyonu.',
+        sedatedAnesthetizedPresentation:
+          'Nöbet sedasyonla maskelenir (non-konvülzif status veya gecikmiş uyanma). Masif transfüzyonda iCa²⁺ < 0,80 mmol/L altına indiğinde Faktör IV yetersizliği ve trombosit disfonksiyonuyla cerrahi sahada yaygın mikrovasküler sızıntı/koagülopati.'
+      }
+    ],
+    perioperativeRules: [
+      {
+        title: 'Preoperatif Erteleme Eşiği',
+        detail:
+          'Semptomatik hipokalsemi, QTc uzaması (> 450–470 ms) veya iCa²⁺ < 0,90 mmol/L varsa elektif cerrahi ertelenir ve ameliyat öncesi IV kalsiyum + magnezyum ile optimize edilir.'
+      },
+      {
+        title: 'Anestezik Ajan & Hemodinami',
+        detail:
+          'Volatil anestezikler (sevofluran, desfluran) ve propofolün negatif inotropik/vazodilatatör etkisi ağırlaşır; indüksiyonda yavaş titrasyon veya ketamin/etomidat tercih edilir.'
+      },
+      {
+        title: 'Ventilasyon Kuralı (Alkaloz Yasağı)',
+        detail:
+          'Hiperventilasyondan kesinlikle kaçınılır! Her +0,1 pH artışı iCa²⁺ düzeyini ~0,04–0,05 mmol/L düşürür; normokapni (EtCO₂ 35–40 mmHg) korunmalıdır.'
+      },
+      {
+        title: 'NMB & Kantitatif TOF',
+        detail:
+          'Azalmış presinaptik ACh salınımı nedeniyle non-depolarizan NMB (roküronyum, veküronyum, atraküryum) etkisi potansiyalize olur ve uzar; kantitatif TOF monitörizasyonu şarttır.'
+      }
+    ],
+    icuRules: [
+      {
+        title: 'Sepsis Paradoksu (Marino Kuralı)',
+        detail:
+          'Semptomatik hasta, QTc uzaması veya iCa²⁺ < 0,80–0,90 mmol/L kesin tedavi edilir. Ancak stabil sepsiste iCa²⁺ > 0,80 mmol/L iken rutin agresif bolus mortaliteyi azaltmaz, hücre içi Ca²⁺ yüklenmesiyle organ hasarını artırabilir.'
+      },
+      {
+        title: 'Sitratlı CRRT (RCA-CRRT) & Oran > 2,5',
+        detail:
+          'Filtre sonrası iCa²⁺ 0,25–0,35 mmol/L, hasta sistemik iCa²⁺ 1,10–1,20 mmol/L hedeflenir. Total Ca (mmol/L) / sistemik iCa²⁺ oranı > 2,5 ise sitrat birikimi (toksisitesi) tanısı konur.'
+      },
+      {
+        title: 'Zorunlu Magnezyum Kontrolü',
+        detail:
+          'Serum Mg²⁺ < 2,0 mg/dL ise PTH salınımı ve etkisi kilitlenir; farklı IV hattan 1–2 g MgSO₄ (15–30 dk) verilmeden hipokalsemi düzelmez.'
+      },
+      {
+        title: 'Masif Transfüzyon & Şelasyon',
+        detail:
+          'TDP ve trombosit hızı yüksekse her 4–6 ünitede kan gazı iCa²⁺ bakılır; hedef iCa²⁺ > 0,90 mmol/L (tercihen 1,10–1,30 mmol/L) olacak şekilde ayrı hattan bolus/infüzyon uygulanır.'
+      }
+    ]
+  },
+  hiperkalsemi: {
+    id: 'hiperkalsemi',
+    name: 'Hiperkalsemi',
+    rangeBadge: 'iCa²⁺ > 1,35 mmol/L · Total Ca > 10,5 mg/dL (Kriz > 14 mg/dL)',
+    shortSummary:
+      'Ekstraselüler iCa²⁺ yükseldiğinde hücre membranı hiperpolarize olur (eşik potansiyel yükselir → nöronal/düz kas depresyonu, letarji, ileus), miyokard aksiyon potansiyeli Faz 2 platosu kısalır (QTc kısalması, aritmi) ve renal tübülde CaSR uyarımıyla ADH direnci (nefrojenik Dİ ve ağır hipovolemi) gelişir.',
+    pathophysiologyNote:
+      'Uyanık hastada klasik "Stones, Bones, Groans, Thrones & Psychiatric Overtones" tablosu görülürken; anestezili veya YBÜ’de sedatize hastada bu yakınmalar gizlenir ve tablo indüksiyon şoku, psödo-STEMI / Osborn dalgası, AV blok, digoksin toksisitesi veya ameliyat sonrası uyanmama (koma) ile karşımıza çıkar.',
+    awakeTitle: 'Uyanık Hastada Hiperkalsemi ("Stones, Bones, Groans & Overtones")',
+    awakeSubtitle: 'Servis · Preoperatif Poliklinik · Acil',
+    sedatedTitle: 'Anestezili / Sedatize Hastada Hiperkalsemi (Maskelenmiş Kriz)',
+    sedatedSubtitle: 'Ameliyathane · Entübe YBÜ',
+    findings: [
+      {
+        system: 'Nöropsikiyatrik & Bilinç ("Overtones")',
+        awakePresentation:
+          'Hafifte halsizlik, yorgunluk, anksiyete, depresyon, konsantrasyon güçlüğü; orta-ağırda (> 12–14 mg/dL) konfüzyon, dizartri, halüsinasyon, deliryum, somnolans, stupor ve hiperkalsemik koma.',
+        sedatedAnesthetizedPresentation:
+          'Anestezi ve sedasyon altında deliryum/letarji fark edilmez; ameliyat sonunda veya sedasyon kesildiğinde "GECİKMİŞ UYANMA / POSTOPERATİF KOMA" olarak ortaya çıkar ve yanlışlıkla rezidüel anestezik/opioid etkisi sanılabilir!'
+      },
+      {
+        system: 'Renal & Volüm ("Stones & Thrones")',
+        awakePresentation:
+          'Henle kulpu ve toplayıcı kanalda CaSR aktivasyonuyla ADH direnci (Nefrojenik Diabetes İnsipidus) → yoğun poliüri, noktüri ve şiddetli susama (polidipsi); böbrek taşı (nefrolitiyazis) ve nefrokalsinozis.',
+        sedatedAnesthetizedPresentation:
+          'Entübe/anestezili hasta su içemediği için poliüri hızla AĞIR İNTRAVASKÜLER HİPOVOLEMİ ve prerenal Akut Böbrek Hasarına (ABH) ilerler. Yüksek idrar çıkışı yanıltıcı biçimde "yeterli volüm" sanılarak hipovolemi gözden kaçırılabilir!'
+      },
+      {
+        system: 'Kardiyovasküler & Hemodinami',
+        awakePresentation:
+          'Vasküler düz kas tonusu artışına bağlı kronik hipertansiyon veya ağır poliüri/kusmaya bağlı ortostatik hipotansiyon, taşikardi ve mukozal kuruluk.',
+        sedatedAnesthetizedPresentation:
+          'Gizli ağır hipovolemi nedeniyle ANESTEZİ İNDÜKSİYONUNDA VE POZİTİF BASINÇLI VENTİLASYONDA ANİ DERİN HİPOTANSİYON / KARDİYOVASKÜLER KOLLAPS. Akut iyatrojenik kalsiyum yüklenmesinde ise şiddetli vazokonstriksiyon ve hipertansiyon.'
+      },
+      {
+        system: 'EKG & İleti Sistemi',
+        awakePresentation:
+          'ST segment kısalmasına bağlı QTc kısalması (< 360 ms), PR uzaması (1. derece AV blok) ve sinüs bradikardisi.',
+        sedatedAnesthetizedPresentation:
+          'Monitörde belirgin QTc kısalması (< 340 ms), QRS genişlemesi, ileri AV blok / tam kalp bloğu, ağır krizde (> 15–16 mg/dL) OSBORN (J) DALGASI, ST elevasyonu (akut MI / STEMI taklidi!) ve DİGOKSİN KULLANAN HASTADA ÖLÜMCÜL VENTRİKÜLER ARİTMİ / VF!'
+      },
+      {
+        system: 'Gastrointestinal ("Groans")',
+        awakePresentation:
+          'İştahsızlık, inatçı bulantı-kusma (hipovolemiyi derinleştirir), düz kas hipotonisine bağlı ağır kabızlık, peptik ülser (gastrin uyarımı) ve akut pankreatit kaynaklı kuşak tarzı karın ağrısı.',
+        sedatedAnesthetizedPresentation:
+          'Karın ağrısı ve bulantı maskelenir; postoperatif veya YBÜ’de dirençli PARALİTİK İLEUS, yüksek nazogastrik drenaj, enteral beslenme intoleransı, batın distansiyonu ve sessiz akut pankreatit ile bulgu verir.'
+      },
+      {
+        system: 'Kas-İskelet & NMB ("Bones")',
+        awakePresentation:
+          'Proksimal kas güçsüzlüğü, hipotonisite, derin tendon reflekslerinde azalma (hiporefleksi), yaygın kemik ağrıları, osteopeni ve litik metastaz/osteitis fibrosada spontan kırıklar.',
+        sedatedAnesthetizedPresentation:
+          'Ameliyat masasına transfer ve pozisyonlamada SESSİZ PATOLOJİK KIRIK (vertebralar, uzun kemikler) veya laringoskopide servikal/mandibular hasar riski! Non-depolarizan NMB ajanlarına ÖNGÖRÜLEMEZ YANIT (direnç veya kas güçsüzlüğünde uzamış blok — TOF şart).'
+      }
+    ],
+    perioperativeRules: [
+      {
+        title: 'Preoperatif Erteleme Eşiği (> 12 mg/dL)',
+        detail:
+          'Total Ca > 12 mg/dL (iCa²⁺ > 1,50 mmol/L) veya semptomatik hiperkalsemi elektif cerrahi için KONTRENDİKEDİR (> 14 mg/dL = hiperkalsemik kriz). Önce %0,9 NaCl hidrasyonu ve antirezorptif tedavi ile optimize edilir.'
+      },
+      {
+        title: 'Sıvı Seçimi (%0,9 NaCl vs Ringer Laktat Yasağı)',
+        detail:
+          'Perioperatif sıvı olarak yalnızca %0,9 NaCl kullanılır (idrar çıkışı > 100–150 mL/saat hedeflenir). Ringer Laktat kalsiyum (~1,4–1,5 mmol/L) içerdiği için KESİNLİKLE KULLANILMAZ.'
+      },
+      {
+        title: 'Ventilasyon Kuralı (Asidoz / Hipoventilasyon Yasağı)',
+        detail:
+          'Hipoventilasyondan (respiratuar asidoz) kesinlikle kaçınılır! Asidozda H⁺ iyonları kalsiyumu albüminden kopararak serbest iCa²⁺ düzeyini akut aritmi/arrest eşiğine yükseltir.'
+      },
+      {
+        title: 'Pozisyonlama, TOF & Digoksin Uyarısı',
+        detail:
+          'Osteopeni ve litik kemik lezyonları nedeniyle masa transferi ve pozisyonlama çok nazik yapılmalıdır. NMB dozu kantitatif TOF ile titre edilir; digoksin kullananlarda hipokalemi ve kalsiyum yüksekliği ölümcül aritmi yapar.'
+      }
+    ],
+    icuRules: [
+      {
+        title: '1. Basamak: Agresif %0,9 NaCl Hidrasyonu',
+        detail:
+          'Tedavinin temel taşıdır: 200–300 mL/saat IV %0,9 NaCl ile ağır hipovolemi düzeltilir, GFR artırılır ve proksimal tübülde sodyumla yarışmalı kalsiürez sağlanır (hedef idrar 100–150 mL/saat).'
+      },
+      {
+        title: 'Furosemid Tuzağı (Rutin Verilmez!)',
+        detail:
+          'Hipovolemik hastaya erken Furosemid verilmesi volüm kaybını derinleştirip tübüler kalsiyum geri emilimini artırarak hiperkalsemiyi KÖTÜLEŞTİRİR. Yalnızca tam övolemi sonrası sıvı yükü / kalp yetmezliği varsa eklenir.'
+      },
+      {
+        title: 'Köprü Kalsitonin + Kalıcı Bifosfonat / Denosumab',
+        detail:
+          'Hızlı düşüş için Kalsitonin (4–8 IU/kg SC/IM 12 saatte bir; 4–6 sa başlar, 48 sa taşifilaksi) ile eşzamanlı Zoledronik asit 4 mg IV (24–72 sa başlar). CrCl < 30 mL/dk ise bifosfonat yerine Denosumab 120 mg SC.'
+      },
+      {
+        title: 'Kalsitriol Aracılıda Steroid & Krizde Diyaliz',
+        detail:
+          'Lenfoma, sarkoidoz ve D vit toksisitesinde Hidrokortizon 200–400 mg/gün IV (veya Prednizon 40–60 mg PO). Total Ca > 18 mg/dL, koma, aritmi veya anürik KKY/ABH’de düşük/sıfır Ca diyalizatlı acil HD/CRRT.'
+      }
+    ]
+  }
+};
+
 export interface ComparisonRow {
   parameter: string;
   hypocalcemia: string;
@@ -305,6 +821,73 @@ export const HYPER_ICU_PROTOCOL: HyperProtocolStepRow[] = [
     agent: 'Hemodiyaliz / CRRT (Düşük veya sıfır Ca diyalizat)',
     onsetDuration: 'Dakikalar–saatler',
     clinicalRole: 'Total Ca > 18 mg/dL, koma, ciddi aritmi veya sıvı yüklenmesine izin vermeyen kalp/böbrek yetmezliğinde en hızlı kesin çözümdür.'
+  }
+];
+
+export interface HyperContraindicatedItem {
+  id: string;
+  agent: string;
+  category: string;
+  riskLevel: 'contraindicated' | 'caution';
+  riskLabel: string;
+  mechanism: string;
+  safeAlternative: string;
+}
+
+export const HYPERCALCEMIA_AVOID_MATRIX: HyperContraindicatedItem[] = [
+  {
+    id: 'avoid-rl',
+    agent: 'Ringer Laktat / Kalsiyumlu Dengeli Solüsyonlar',
+    category: 'IV Sıvı',
+    riskLevel: 'contraindicated',
+    riskLabel: 'Kesinlikle Kullanılmaz',
+    mechanism: 'Ringer Laktat ~1,4–1,5 mmol/L (2,7–3 mEq/L) kalsiyum içerir; kalsiyum yükünü artırır ve kalsiürezi engeller.',
+    safeAlternative: '%0,9 Sodyum Klorür (İzotonik NaCl) 200–300 mL/saat IV (proksimal tübülde Na-Ca yarışmasıyla kalsiürez sağlar).'
+  },
+  {
+    id: 'avoid-thiazide',
+    agent: 'Tiyazid Diüretikleri (Hidroklorotiyazid, İndapamid, Klortalidon)',
+    category: 'Diüretik',
+    riskLevel: 'contraindicated',
+    riskLabel: 'Kesinlikle Kesilmeli',
+    mechanism: 'Distal kıvrımlı tübülde kalsiyum geri emilimini doğrudan artırır ve volüm daralmasıyla hiperkalsemiyi derinleştirir.',
+    safeAlternative: 'Derhal kesilir; yalnızca tam övolemi sağlandıktan sonra sıvı yükü gelişirse Loop diüretiği (Furosemid) kullanılır.'
+  },
+  {
+    id: 'avoid-early-furosemide',
+    agent: 'Dehidrate Hastada Erken / Rutin Furosemid',
+    category: 'Diüretik Tuzağı',
+    riskLevel: 'contraindicated',
+    riskLabel: 'Övolemi Öncesi Kontrendike',
+    mechanism: 'Nefrojenik Dİ nedeniyle zaten ağır hipovolemik olan hastada erken Furosemid GFR’yi düşürür ve proksimal Ca geri emilimini artırır.',
+    safeAlternative: 'Önce %0,9 NaCl ile tam intravasküler doluluk ve 100–150 mL/saat idrar çıkışı sağla; sadece konjesyon/KKY varsa Furosemid ekle.'
+  },
+  {
+    id: 'avoid-digoxin',
+    agent: 'Digoksin / Kardiyak Glikozidler',
+    category: 'Antiartmik / İnotrop',
+    riskLevel: 'contraindicated',
+    riskLabel: 'Ölümcül Aritmi / VF Riski',
+    mechanism: 'Hiperkalsemi hücre içi Ca²⁺ yükünü artırarak digoksinin Na⁺/K⁺-ATPaz inhibisyonuyla güçlü sinerji yapar; AV blok ve refrakter VF tetikler.',
+    safeAlternative: 'Digoksini durdur, eşlik eden hipokalemi ve hipomagnezemiyi agresif düzelt, hız kontrolü için beta-blokör veya amiodaron düşün.'
+  },
+  {
+    id: 'avoid-zoledronate-ckd',
+    agent: 'Ağır Böbrek Yetmezliğinde (CrCl < 30 mL/dk) Zoledronik Asit',
+    category: 'Antirezorptif',
+    riskLevel: 'caution',
+    riskLabel: 'CrCl < 30 mL/dk’da Kaçın',
+    mechanism: 'Zoledronik asit renal yolla atılır ve akut tübüler nekroz / kollapsing FSGS ile böbrek hasarını ağırlaştırabilir.',
+    safeAlternative: 'CrCl < 30 mL/dk veya diyaliz hastasında böbrekten atılmayan Denosumab (120 mg SC) veya düşük doz yavaş Pamidronat + diyaliz tercih et.'
+  },
+  {
+    id: 'avoid-lithium-vitd',
+    agent: 'Lityum, Kalsiyum Takviyeleri, D/A Vitamini ve Antasitler',
+    category: 'Eksojen Yük',
+    riskLevel: 'contraindicated',
+    riskLabel: 'Derhal Kesilmeli',
+    mechanism: 'Bağırsak Ca emilimini (D vit/kalsiyum), kemik rezorpsiyonunu (A vit/retinoid) veya PTH eşiğini (lityum) artırarak tedaviyi bozar.',
+    safeAlternative: 'TPN ve oral ilaç listesindeki tüm kalsiyum, D/A vitamini ve emilebilir alkali preparatlarını sıfırla.'
   }
 ];
 
@@ -538,6 +1121,7 @@ export const IV_COMPATIBILITY_AGENTS: IvCompatAgent[] = [
 
 export interface EcgPhPreset {
   id: string;
+  disorder: CalciumPathwayId | 'both';
   label: string;
   baseICa: number;
   startPh: number;
@@ -548,6 +1132,7 @@ export interface EcgPhPreset {
 export const ECG_PH_PRESETS: EcgPhPreset[] = [
   {
     id: 'normal',
+    disorder: 'both',
     label: 'Normal Fizyoloji',
     baseICa: 1.20,
     startPh: 7.40,
@@ -556,6 +1141,7 @@ export const ECG_PH_PRESETS: EcgPhPreset[] = [
   },
   {
     id: 'hyperventilation',
+    disorder: 'hipokalsemi',
     label: 'Hiperventilasyon Alkalozu',
     baseICa: 1.02,
     startPh: 7.36,
@@ -564,7 +1150,8 @@ export const ECG_PH_PRESETS: EcgPhPreset[] = [
   },
   {
     id: 'massive-tx',
-    label: 'Masif Transfüzyon',
+    disorder: 'hipokalsemi',
+    label: 'Masif Transfüzyon / Sitrat',
     baseICa: 0.72,
     startPh: 7.32,
     targetPh: 7.42,
@@ -572,15 +1159,17 @@ export const ECG_PH_PRESETS: EcgPhPreset[] = [
   },
   {
     id: 'acidosis',
-    label: 'Respiratuar Asidoz',
-    baseICa: 1.26,
+    disorder: 'hiperkalsemi',
+    label: 'Hipoventilasyon Asidozu',
+    baseICa: 1.42,
     startPh: 7.40,
-    targetPh: 7.20,
-    note: 'H⁺ artışı Ca²⁺’yı albüminden ayırır; serbest iCa²⁺ yükselir (hiperkalsemik hastada tehlikeli!).'
+    targetPh: 7.18,
+    note: 'H⁺ artışı Ca²⁺’yı albüminden ayırır; serbest iCa²⁺ hızla kriz eşiğine (>1,50) yükselir!'
   },
   {
     id: 'hypercalcemic-crisis',
-    label: 'Hiperkalsemik Kriz',
+    disorder: 'hiperkalsemi',
+    label: 'Hiperkalsemik Kriz (Osborn)',
     baseICa: 1.78,
     startPh: 7.38,
     targetPh: 7.30,
@@ -597,6 +1186,7 @@ export interface ClinicalScenarioOption {
 
 export interface ClinicalScenario {
   id: string;
+  disorder: CalciumPathwayId;
   badge: string;
   setting: string;
   title: string;
@@ -610,7 +1200,8 @@ export interface ClinicalScenario {
 export const CALCIUM_CLINICAL_SCENARIOS: ClinicalScenario[] = [
   {
     id: 'case-mtp',
-    badge: 'Vaka 1 · Ameliyathane',
+    disorder: 'hipokalsemi',
+    badge: 'Vaka 1 · Hipokalsemi · Ameliyathane',
     setting: 'Acil Travma Laparotomisi',
     title: 'Masif Transfüzyon & Vazopresöre Dirençli Hipotansiyon',
     vignette:
@@ -657,7 +1248,8 @@ export const CALCIUM_CLINICAL_SCENARIOS: ClinicalScenario[] = [
   },
   {
     id: 'case-thyroid',
-    badge: 'Vaka 2 · PACU / Post-op',
+    disorder: 'hipokalsemi',
+    badge: 'Vaka 2 · Hipokalsemi · PACU / Post-op',
     setting: 'Total Tiroidektomi Sonrası 18. Saat',
     title: 'Ekstübasyon Sonrası Stridor ve Perioral Uyuşma',
     vignette:
@@ -704,7 +1296,8 @@ export const CALCIUM_CLINICAL_SCENARIOS: ClinicalScenario[] = [
   },
   {
     id: 'case-sepsis',
-    badge: 'Vaka 3 · Yoğun Bakım',
+    disorder: 'hipokalsemi',
+    badge: 'Vaka 3 · Hipokalsemi · Yoğun Bakım',
     setting: 'YBÜ · Ürosepsis',
     title: 'Septik Şokta Asemptomatik Hafif Hipokalsemi (Marino Paradoksu)',
     vignette:
@@ -751,7 +1344,8 @@ export const CALCIUM_CLINICAL_SCENARIOS: ClinicalScenario[] = [
   },
   {
     id: 'case-hyper-crisis',
-    badge: 'Vaka 4 · Preop & YBÜ',
+    disorder: 'hiperkalsemi',
+    badge: 'Vaka 4 · Hiperkalsemi · Preop & YBÜ',
     setting: 'Akciğer Ca · Elektif Ortopedi Konsültasyonu',
     title: 'Hiperkalsemik Kriz, Digoksin Kullanımı ve Preoperatif Karar',
     vignette:
@@ -797,8 +1391,57 @@ export const CALCIUM_CLINICAL_SCENARIOS: ClinicalScenario[] = [
       'Total Ca > 12 mg/dL elektif cerrahiye kontrendikedir. Ringer Laktat yok, erken Furosemid yok, hipoventilasyon yok; CrCl < 30 ise bifosfonat yerine Denosumab 120 mg SC.'
   },
   {
+    id: 'case-hyper-anesthesia',
+    disorder: 'hiperkalsemi',
+    badge: 'Vaka 5 · Hiperkalsemi · Ameliyathane & YBÜ',
+    setting: 'Multipl Miyelom · Acil Dekompresyon & Ağır Böbrek Yetmezliği',
+    title: 'Anestezi Altında Maskelenmiş Hiperkalsemi, Osborn Dalgası ve CrCl < 30 Seçimi',
+    vignette:
+      'Multipl miyelom ve akut kord basısı nedeniyle acil laminektomiye alınan 69 yaşındaki hastada indüksiyon sonrası derin hipotansiyon (OAB 48 mmHg), monitörde kısa QTc (328 ms) + Osborn (J) dalgası ve ameliyat sonunda uyanmama (koma) gelişiyor. Kan gazında iCa²⁺ 1,84 mmol/L (Total Ca 15,6 mg/dL), pH 7,22 (PaCO₂ 56 mmHg), kreatinin 3,8 mg/dL (CrCl 18 mL/dk).',
+    vitals: [
+      { label: 'iCa²⁺ / Total Ca', value: '1,84 / 15,6', critical: true },
+      { label: 'pH / PaCO₂', value: '7,22 / 56 mmHg', critical: true },
+      { label: 'EKG', value: 'QTc 328 ms · Osborn (+)', critical: true },
+      { label: 'CrCl', value: '18 mL/dk (ABH)', critical: true }
+    ],
+    question: 'Anestezi altındaki bu hastada gecikmiş uyanma ve hiperkalsemik krizi yönetmek için en doğru kombinasyon nedir?',
+    options: [
+      {
+        id: 'a',
+        text: 'Hipoventilasyonu (PaCO₂ 56) derhal düzelterek normokapni sağla, %0,9 NaCl ile volümü yerine koy, Kalsitonin + Denosumab 120 mg SC (CrCl < 30 olduğu için Zoledronik asit yerine) başla ve düşük/sıfır Ca diyalizatlı acil HD/CRRT planla',
+        isCorrect: true,
+        feedback:
+          'Doğru! Respiratuar asidoz (pH 7,22) kalsiyumu albüminden ayırarak iCa²⁺’yı daha da fırlatmıştır; normoventilasyon hemen sağlanmalıdır. Ağır böbrek yetmezliğinde (CrCl < 30 mL/dk) Zoledronik asit nefrotoksik olduğundan Denosumab 120 mg SC + Kalsitonin tercih edilir ve komadaki hiperkalsemik krizde düşük/sıfır Ca diyalizatlı HD/CRRT en hızlı kurtarmadır.'
+      },
+      {
+        id: 'b',
+        text: 'Tam doz Zoledronik asit 4 mg IV 5 dakikada hızlı puşe yap ve Ringer Laktat ile sıvı yükle',
+        isCorrect: false,
+        feedback:
+          'Yanlış! CrCl 18 mL/dk iken hızlı Zoledronik asit akut tübüler nekroz yapar ve Ringer Laktat kalsiyum içerdiği için kontrendikedir.'
+      },
+      {
+        id: 'c',
+        text: 'Uyanmamayı yalnızca rezidüel anestezik etkisine bağlayıp ekstübe ederek servise gönder',
+        isCorrect: false,
+        feedback:
+          'Yanlış! Anestezi altındaki hastada hiperkalsemik kriz kendini indüksiyon hipotansiyonu, QTc kısalması/Osborn dalgası ve postoperatif koma ile gösterir.'
+      },
+      {
+        id: 'd',
+        text: 'Hiperkalsemiyi düşürmek için hastayı PaCO₂ 65 mmHg olacak şekilde hipoventile etmeye devam et',
+        isCorrect: false,
+        feedback:
+          'Yanlış! Asidoz serbest iCa²⁺ düzeyini düşürmez, tam tersine albüminden kopararak ölümcül aritmi eşiğine yükseltir.'
+      }
+    ],
+    pearl:
+      'Anestezili hastada hiperkalsemik kriz: İndüksiyonda ağır hipovolemik şok + EKG’de QTc kısalması/Osborn dalgası + post-op uyanmama (koma). CrCl < 30 mL/dk ise Denosumab + düşük Ca diyalizatlı HD/CRRT.'
+  },
+  {
     id: 'case-hyperk',
-    badge: 'Vaka 5 · Acil / YBÜ',
+    disorder: 'hipokalsemi',
+    badge: 'Vaka 6 · IV Kalsiyum Endikasyonu · Acil / YBÜ',
     setting: 'Akut Böbrek Hasarı · Monitör Alarmı',
     title: 'Hiperkalemik Geniş QRS (Sine-Wave) & TR Ampul Dozu',
     vignette:

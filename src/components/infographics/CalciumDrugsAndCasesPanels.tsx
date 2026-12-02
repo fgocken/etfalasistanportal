@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Ban,
   AlertTriangle,
@@ -10,30 +10,44 @@ import {
   Award
 } from 'lucide-react';
 import {
+  CalciumPathwayId,
   IV_COMPATIBILITY_AGENTS,
   IvCompatStatus,
   TR_CALCIUM_PREPARATIONS,
   SEVEN_CALCIUM_INDICATIONS,
   HYPO_REPLACEMENT_PROTOCOL,
   HYPER_ICU_PROTOCOL,
+  HYPERCALCEMIA_AVOID_MATRIX,
   CALCIUM_CLINICAL_SCENARIOS
 } from './calciumDisordersData';
 
 interface PanelProps {
   isDark: boolean;
+  activeDisorder: CalciumPathwayId;
 }
 
-export const CalciumDrugsAndCompatibilityPanel: React.FC<PanelProps> = ({ isDark }) => {
+export const CalciumDrugsAndCompatibilityPanel: React.FC<PanelProps> = ({
+  isDark,
+  activeDisorder
+}) => {
   const [compatFilter, setCompatFilter] = useState<'all' | IvCompatStatus>('all');
   const [selectedAgentId, setSelectedAgentId] = useState<string>(IV_COMPATIBILITY_AGENTS[0].id);
-  const [protocolView, setProtocolView] = useState<'hypo' | 'hyper'>('hypo');
+  const [protocolView, setProtocolView] = useState<'hypo' | 'hyper'>(
+    activeDisorder === 'hiperkalsemi' ? 'hyper' : 'hypo'
+  );
+
+  useEffect(() => {
+    setProtocolView(activeDisorder === 'hiperkalsemi' ? 'hyper' : 'hypo');
+  }, [activeDisorder]);
 
   const filteredAgents = IV_COMPATIBILITY_AGENTS.filter(
     (a) => compatFilter === 'all' || a.status === compatFilter
   );
 
   const activeAgent =
-    filteredAgents.find((a) => a.id === selectedAgentId) || filteredAgents[0] || IV_COMPATIBILITY_AGENTS[0];
+    filteredAgents.find((a) => a.id === selectedAgentId) ||
+    filteredAgents[0] ||
+    IV_COMPATIBILITY_AGENTS[0];
 
   const getStatusStyle = (status: IvCompatStatus) => {
     if (status === 'incompatible') {
@@ -70,7 +84,7 @@ export const CalciumDrugsAndCompatibilityPanel: React.FC<PanelProps> = ({ isDark
 
   return (
     <div className="space-y-6">
-      {/* 1. INTERACTIVE IV LINE (Y-SITE) INCOMPATIBILITY CHECK MATRIX */}
+      {/* 1. STEP-BY-STEP TREATMENT PROTOCOLS (SHAPED BY ACTIVE DISORDER AT THE TOP) */}
       <div
         className={`rounded-2xl border overflow-hidden ${
           isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
@@ -83,129 +97,8 @@ export const CalciumDrugsAndCompatibilityPanel: React.FC<PanelProps> = ({ isDark
         >
           <div>
             <div className="text-xs text-slate-500 dark:text-slate-400">
-              Hasta Güvenliği · Y-Hattı Etkileşim Sorgulayıcı
-            </div>
-            <h3 className={`text-base font-bold mt-0.5 ${isDark ? 'text-white' : 'text-slate-900'}`}>
-              IV Hat Geçimsizlik Kontrol Matrisi
-            </h3>
-          </div>
-
-          <div className="inline-flex flex-wrap gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800">
-            {[
-              { id: 'all' as const, label: 'Tümü' },
-              { id: 'incompatible' as const, label: 'Kesinlikle Geçimsiz' },
-              { id: 'separate-line' as const, label: 'Ayrı Hat' },
-              { id: 'compatible' as const, label: 'Uyumlu' }
-            ].map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setCompatFilter(f.id)}
-                className={`px-2.5 py-1 rounded-md text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                  compatFilter === f.id
-                    ? isDark
-                      ? 'bg-slate-900 text-white shadow-xs'
-                      : 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12">
-          <div
-            className={`lg:col-span-6 p-4 grid grid-cols-1 sm:grid-cols-2 gap-2 lg:border-r ${
-              isDark ? 'border-slate-800' : 'border-slate-200'
-            }`}
-          >
-            {filteredAgents.map((agent) => {
-              const st = getStatusStyle(agent.status);
-              const isSelected = activeAgent.id === agent.id;
-              return (
-                <button
-                  key={agent.id}
-                  type="button"
-                  onClick={() => setSelectedAgentId(agent.id)}
-                  className={`p-3 rounded-xl border text-left transition-colors cursor-pointer flex flex-col justify-between gap-1.5 ${
-                    isSelected
-                      ? isDark
-                        ? 'bg-slate-800 border-sky-400 text-white'
-                        : 'bg-sky-50/70 border-sky-500 text-slate-900'
-                      : isDark
-                        ? 'bg-slate-950/40 border-slate-800 text-slate-200 hover:bg-slate-800/60'
-                        : 'bg-white border-slate-200 text-slate-800 hover:bg-slate-50'
-                  }`}
-                >
-                  <div className="text-xs font-bold leading-snug">{agent.name}</div>
-                  <div className={`flex items-center gap-1.5 text-[11px] font-semibold ${st.text}`}>
-                    {st.icon}
-                    <span>{st.short}</span>
-                    <span className="text-slate-400 font-normal">· {agent.group}</span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="lg:col-span-6 p-5 flex flex-col justify-between gap-4">
-            <div className="space-y-4">
-              <div className={`p-4 rounded-xl border space-y-1.5 ${activeStyle.box}`}>
-                <div className="flex items-center gap-2 text-xs font-bold">
-                  {activeStyle.icon}
-                  <span>{activeAgent.statusLabel}</span>
-                </div>
-                <div className="text-base font-bold">{activeAgent.name}</div>
-              </div>
-
-              <div className="space-y-3 text-xs leading-relaxed">
-                <div>
-                  <div className="font-semibold text-slate-500 dark:text-slate-400 mb-1">
-                    Kimyasal / Klinik Mekanizma
-                  </div>
-                  <p className={isDark ? 'text-slate-200' : 'text-slate-800'}>{activeAgent.mechanism}</p>
-                </div>
-                <div>
-                  <div className="font-semibold text-slate-500 dark:text-slate-400 mb-1">
-                    Güvenli Uygulama Kuralı
-                  </div>
-                  <p className={isDark ? 'text-slate-200' : 'text-slate-800'}>{activeAgent.guidance}</p>
-                </div>
-              </div>
-            </div>
-
-            <div
-              className={`p-3.5 rounded-xl border text-xs flex items-start gap-2.5 ${
-                isDark
-                  ? 'bg-rose-950/30 border-rose-500/30 text-rose-200'
-                  : 'bg-rose-50/80 border-rose-200 text-rose-900'
-              }`}
-            >
-              <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
-              <span>
-                <strong>Hızlı Puşe Uyarısı:</strong> 2 dakikadan hızlı IV kalsiyum puşesi bradikardi, vazodilatasyon ve derin hipotansiyon yapar; sürekli EKG monitörizasyonu altında 10–15 dk’da (hiperkalemide 3–10 dk) yavaş uygulayın.
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. STEP-BY-STEP TREATMENT PROTOCOLS (HYPO 4-STAGE / HYPER 6-STEP) */}
-      <div
-        className={`rounded-2xl border overflow-hidden ${
-          isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
-        }`}
-      >
-        <div
-          className={`px-5 py-4 border-b flex flex-wrap items-center justify-between gap-3 ${
-            isDark ? 'bg-slate-900/90 border-slate-800' : 'bg-slate-50/70 border-slate-200'
-          }`}
-        >
-          <div>
-            <div className="text-xs text-slate-500 dark:text-slate-400">
-              Basamaklı Klinik Tedavi Tabloları
+              Basamaklı Klinik Tedavi Tabloları ·{' '}
+              {protocolView === 'hypo' ? 'Hipokalsemi Replasmanı' : 'Hiperkalsemi YBÜ Protokolü'}
             </div>
             <h3 className={`text-base font-bold mt-0.5 ${isDark ? 'text-white' : 'text-slate-900'}`}>
               {protocolView === 'hypo'
@@ -322,7 +215,204 @@ export const CalciumDrugsAndCompatibilityPanel: React.FC<PanelProps> = ({ isDark
         </div>
       </div>
 
-      {/* 3. TR PREPARATIONS EQUIVALENCE TABLE */}
+      {/* 2. HYPERCALCEMIA: CONTRAINDICATED FLUIDS, DRUGS & PITFALLS MATRIX (PROMINENT IN HYPERCALCEMIA MODE) */}
+      {protocolView === 'hyper' && (
+        <div
+          className={`rounded-2xl border overflow-hidden ${
+            isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
+          }`}
+        >
+          <div
+            className={`px-5 py-4 border-b flex items-center justify-between gap-3 ${
+              isDark ? 'bg-slate-900/90 border-slate-800' : 'bg-slate-50/70 border-slate-200'
+            }`}
+          >
+            <div>
+              <div className="text-xs text-rose-600 dark:text-rose-400 font-semibold">
+                Hiperkalsemi Hasta Güvenliği · Sıvı &amp; İlaç Tuzakları
+              </div>
+              <h3 className={`text-base font-bold mt-0.5 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                Hiperkalsemide Kesinlikle Kaçınılması Gereken Sıvı ve İlaçlar Matrisi
+              </h3>
+            </div>
+            <ShieldAlert className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+          </div>
+
+          <div className="p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+            {HYPERCALCEMIA_AVOID_MATRIX.map((item) => (
+              <div
+                key={item.id}
+                className={`p-4 rounded-xl border space-y-2 ${
+                  item.riskLevel === 'contraindicated'
+                    ? isDark
+                      ? 'bg-rose-950/25 border-rose-500/35'
+                      : 'bg-rose-50/60 border-rose-200'
+                    : isDark
+                      ? 'bg-amber-950/25 border-amber-500/35'
+                      : 'bg-amber-50/60 border-amber-200'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                      {item.category}
+                    </div>
+                    <h4 className={`text-xs sm:text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                      {item.agent}
+                    </h4>
+                  </div>
+                  <span
+                    className={`text-[11px] font-bold whitespace-nowrap shrink-0 ${
+                      item.riskLevel === 'contraindicated'
+                        ? 'text-rose-600 dark:text-rose-400'
+                        : 'text-amber-700 dark:text-amber-400'
+                    }`}
+                  >
+                    {item.riskLabel}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  <strong>Mekanizma:</strong> {item.mechanism}
+                </p>
+                <div
+                  className={`p-2.5 rounded-lg text-xs font-medium ${
+                    isDark
+                      ? 'bg-slate-950/70 text-slate-200 border border-slate-800'
+                      : 'bg-white text-slate-800 border border-slate-200'
+                  }`}
+                >
+                  <strong className="text-teal-700 dark:text-teal-400">Güvenli Alternatif: </strong>
+                  {item.safeAlternative}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 3. INTERACTIVE IV LINE (Y-SITE) INCOMPATIBILITY CHECK MATRIX */}
+      <div
+        className={`rounded-2xl border overflow-hidden ${
+          isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
+        }`}
+      >
+        <div
+          className={`px-5 py-4 border-b flex flex-wrap items-center justify-between gap-3 ${
+            isDark ? 'bg-slate-900/90 border-slate-800' : 'bg-slate-50/70 border-slate-200'
+          }`}
+        >
+          <div>
+            <div className="text-xs text-slate-500 dark:text-slate-400">
+              Hasta Güvenliği · Y-Hattı Etkileşim Sorgulayıcı
+            </div>
+            <h3 className={`text-base font-bold mt-0.5 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+              IV Kalsiyum Hat Geçimsizlik Kontrol Matrisi
+            </h3>
+          </div>
+
+          <div className="inline-flex flex-wrap gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800">
+            {[
+              { id: 'all' as const, label: 'Tümü' },
+              { id: 'incompatible' as const, label: 'Kesinlikle Geçimsiz' },
+              { id: 'separate-line' as const, label: 'Ayrı Hat' },
+              { id: 'compatible' as const, label: 'Uyumlu' }
+            ].map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setCompatFilter(f.id)}
+                className={`px-2.5 py-1 rounded-md text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                  compatFilter === f.id
+                    ? isDark
+                      ? 'bg-slate-900 text-white shadow-xs'
+                      : 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12">
+          <div
+            className={`lg:col-span-6 p-4 grid grid-cols-1 sm:grid-cols-2 gap-2 lg:border-r ${
+              isDark ? 'border-slate-800' : 'border-slate-200'
+            }`}
+          >
+            {filteredAgents.map((agent) => {
+              const st = getStatusStyle(agent.status);
+              const isSelected = activeAgent.id === agent.id;
+              return (
+                <button
+                  key={agent.id}
+                  type="button"
+                  onClick={() => setSelectedAgentId(agent.id)}
+                  className={`p-3 rounded-xl border text-left transition-colors cursor-pointer flex flex-col justify-between gap-1.5 ${
+                    isSelected
+                      ? isDark
+                        ? 'bg-slate-800 border-sky-400 text-white'
+                        : 'bg-sky-50/70 border-sky-500 text-slate-900'
+                      : isDark
+                        ? 'bg-slate-950/40 border-slate-800 text-slate-200 hover:bg-slate-800/60'
+                        : 'bg-white border-slate-200 text-slate-800 hover:bg-slate-50'
+                  }`}
+                >
+                  <div className="text-xs font-bold leading-snug">{agent.name}</div>
+                  <div className={`flex items-center gap-1.5 text-[11px] font-semibold ${st.text}`}>
+                    {st.icon}
+                    <span>{st.short}</span>
+                    <span className="text-slate-400 font-normal">· {agent.group}</span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="lg:col-span-6 p-5 flex flex-col justify-between gap-4">
+            <div className="space-y-4">
+              <div className={`p-4 rounded-xl border space-y-1.5 ${activeStyle.box}`}>
+                <div className="flex items-center gap-2 text-xs font-bold">
+                  {activeStyle.icon}
+                  <span>{activeAgent.statusLabel}</span>
+                </div>
+                <div className="text-base font-bold">{activeAgent.name}</div>
+              </div>
+
+              <div className="space-y-3 text-xs leading-relaxed">
+                <div>
+                  <div className="font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                    Kimyasal / Klinik Mekanizma
+                  </div>
+                  <p className={isDark ? 'text-slate-200' : 'text-slate-800'}>{activeAgent.mechanism}</p>
+                </div>
+                <div>
+                  <div className="font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                    Güvenli Uygulama Kuralı
+                  </div>
+                  <p className={isDark ? 'text-slate-200' : 'text-slate-800'}>{activeAgent.guidance}</p>
+                </div>
+              </div>
+            </div>
+
+            <div
+              className={`p-3.5 rounded-xl border text-xs flex items-start gap-2.5 ${
+                isDark
+                  ? 'bg-rose-950/30 border-rose-500/30 text-rose-200'
+                  : 'bg-rose-50/80 border-rose-200 text-rose-900'
+              }`}
+            >
+              <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+              <span>
+                <strong>Hızlı Puşe Uyarısı:</strong> 2 dakikadan hızlı IV kalsiyum puşesi bradikardi, vazodilatasyon ve derin hipotansiyon yapar; sürekli EKG monitörizasyonu altında 10–15 dk’da (hiperkalemide 3–10 dk) yavaş uygulayın.
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 4. TR PREPARATIONS EQUIVALENCE TABLE & 7 INDICATIONS */}
       <div
         className={`rounded-2xl border overflow-hidden ${
           isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
@@ -389,7 +479,7 @@ export const CalciumDrugsAndCompatibilityPanel: React.FC<PanelProps> = ({ isDark
         </div>
       </div>
 
-      {/* 4. 7 CORE CLINICAL INDICATIONS */}
+      {/* 5. 7 CORE CLINICAL INDICATIONS */}
       <div className="space-y-3">
         <div>
           <div className="text-xs text-slate-500 dark:text-slate-400">
@@ -443,16 +533,27 @@ export const CalciumDrugsAndCompatibilityPanel: React.FC<PanelProps> = ({ isDark
   );
 };
 
-export const CalciumCaseSimulatorPanel: React.FC<PanelProps> = ({ isDark }) => {
+export const CalciumCaseSimulatorPanel: React.FC<PanelProps> = ({ isDark, activeDisorder }) => {
+  const [filterMode, setFilterMode] = useState<'active' | 'all'>('active');
   const [activeCaseIdx, setActiveCaseIdx] = useState<number>(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
 
-  const activeCase = CALCIUM_CLINICAL_SCENARIOS[activeCaseIdx];
+  useEffect(() => {
+    setActiveCaseIdx(0);
+  }, [activeDisorder, filterMode]);
+
+  const visibleCases = useMemo(() => {
+    if (filterMode === 'all') return CALCIUM_CLINICAL_SCENARIOS;
+    return CALCIUM_CLINICAL_SCENARIOS.filter((sc) => sc.disorder === activeDisorder);
+  }, [filterMode, activeDisorder]);
+
+  const safeIdx = Math.min(activeCaseIdx, Math.max(0, visibleCases.length - 1));
+  const activeCase = visibleCases[safeIdx] || CALCIUM_CLINICAL_SCENARIOS[0];
   const selectedOptionId = answers[activeCase.id];
   const selectedOption = activeCase.options.find((o) => o.id === selectedOptionId);
 
-  const answeredCount = Object.keys(answers).length;
-  const correctCount = CALCIUM_CLINICAL_SCENARIOS.filter((sc) => {
+  const answeredCount = visibleCases.filter((sc) => Boolean(answers[sc.id])).length;
+  const correctCount = visibleCases.filter((sc) => {
     const picked = answers[sc.id];
     return sc.options.find((o) => o.id === picked)?.isCorrect;
   }).length;
@@ -468,17 +569,17 @@ export const CalciumCaseSimulatorPanel: React.FC<PanelProps> = ({ isDark }) => {
 
   return (
     <div className="space-y-5">
-      {/* Case Selector & Progress Header */}
+      {/* Case Selector & Disorder Filter Header */}
       <div
         className={`rounded-2xl border p-4 flex flex-wrap items-center justify-between gap-3 ${
           isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
         }`}
       >
         <div className="flex flex-wrap items-center gap-2">
-          {CALCIUM_CLINICAL_SCENARIOS.map((sc, idx) => {
+          {visibleCases.map((sc, idx) => {
             const picked = answers[sc.id];
             const isCorrect = picked ? sc.options.find((o) => o.id === picked)?.isCorrect : undefined;
-            const isCurrent = idx === activeCaseIdx;
+            const isCurrent = idx === safeIdx;
             return (
               <button
                 key={sc.id}
@@ -494,7 +595,9 @@ export const CalciumCaseSimulatorPanel: React.FC<PanelProps> = ({ isDark }) => {
                       : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
                 }`}
               >
-                <span>Vaka {idx + 1}</span>
+                <span>
+                  Vaka {idx + 1} ({sc.disorder === 'hipokalsemi' ? 'Hipo' : 'Hiper'})
+                </span>
                 {isCorrect === true && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />}
                 {isCorrect === false && <AlertTriangle className="w-3.5 h-3.5 text-rose-400" />}
               </button>
@@ -502,11 +605,29 @@ export const CalciumCaseSimulatorPanel: React.FC<PanelProps> = ({ isDark }) => {
           })}
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setFilterMode((m) => (m === 'active' ? 'all' : 'active'))}
+            className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+              filterMode === 'all'
+                ? isDark
+                  ? 'bg-teal-500/20 border-teal-400 text-teal-200'
+                  : 'bg-teal-600 border-teal-700 text-white'
+                : isDark
+                  ? 'bg-slate-950 border-slate-700 text-slate-300 hover:bg-slate-800'
+                  : 'bg-slate-50 border-slate-300 text-slate-700 hover:bg-slate-100'
+            }`}
+          >
+            {filterMode === 'active'
+              ? `Tüm Vakaları Göster (${CALCIUM_CLINICAL_SCENARIOS.length})`
+              : `Yalnızca ${activeDisorder === 'hipokalsemi' ? 'Hipokalsemi' : 'Hiperkalsemi'} Vakaları`}
+          </button>
+
           <div className="text-xs font-mono tabular-nums text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
             <Award className="w-4 h-4 text-teal-600 dark:text-teal-400" />
             <span>
-              Doğru: <strong>{correctCount}</strong> / {CALCIUM_CLINICAL_SCENARIOS.length} ({answeredCount} yanıtlandı)
+              Doğru: <strong>{correctCount}</strong> / {visibleCases.length} ({answeredCount} yanıtlandı)
             </span>
           </div>
           {answeredCount > 0 && (
@@ -664,7 +785,7 @@ export const CalciumCaseSimulatorPanel: React.FC<PanelProps> = ({ isDark }) => {
           <div className="flex items-center justify-between pt-2">
             <button
               type="button"
-              disabled={activeCaseIdx === 0}
+              disabled={safeIdx === 0}
               onClick={() => setActiveCaseIdx((i) => Math.max(0, i - 1))}
               className={`px-3.5 py-2 rounded-lg border text-xs font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                 isDark
@@ -676,10 +797,8 @@ export const CalciumCaseSimulatorPanel: React.FC<PanelProps> = ({ isDark }) => {
             </button>
             <button
               type="button"
-              disabled={activeCaseIdx === CALCIUM_CLINICAL_SCENARIOS.length - 1}
-              onClick={() =>
-                setActiveCaseIdx((i) => Math.min(CALCIUM_CLINICAL_SCENARIOS.length - 1, i + 1))
-              }
+              disabled={safeIdx === visibleCases.length - 1}
+              onClick={() => setActiveCaseIdx((i) => Math.min(visibleCases.length - 1, i + 1))}
               className={`inline-flex items-center gap-1 px-3.5 py-2 rounded-lg border text-xs font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                 isDark
                   ? 'bg-sky-600 border-sky-500 text-white hover:bg-sky-500'
