@@ -34,6 +34,7 @@ import { SurgicalCancellationMatrixInfographic } from './SurgicalCancellationMat
 import { PerioperativeAntithromboticMatrixInfographic } from './PerioperativeAntithromboticMatrixInfographic';
 import { PONVInfographic } from './PONVInfographic';
 import { CalciumDisordersInfographic } from './CalciumDisordersInfographic';
+import { SodiumDisordersInfographic } from './SodiumDisordersInfographic';
 import { ShareLinkButton } from '../common/ShareLinkButton';
 import { PortalLink } from '../common/PortalLink';
 import { buildHashHref, parseHashRoute, updateHashRoute } from '../../utils/deepLink';
@@ -409,6 +410,23 @@ const INFOGRAPHIC_COLLECTION: InfographicCardItem[] = [
       { label: 'Simülatör', rate: '5 Vaka', colorClass: 'text-rose-600 dark:text-rose-400', bgClass: 'bg-rose-500/10', borderClass: 'border-rose-500/30' },
     ],
     accentColor: 'teal'
+  },
+  {
+    id: 'sodium-disorders-icu',
+    title: 'Sodyum Bozukluklarına Yaklaşım',
+    source: 'Adrogué–Madias · ESE 2014 · Sterns · Miller · Marino',
+    sourceBadge: 'Melez Stüdyo · Anestezi & YBÜ',
+    category: 'Sıvı, Elektrolit & YBÜ',
+    shortDesc: '6+6 adımlı Hiponatremi/Hipernatremi karar ağacı, canlı SVG beyin hücresi & ODS simülatörü, entegre Adrogué–Madias hesaplayıcısı, Furst/EWC, TR %3 NaCl hazırlayıcı, dDAVP clamp protokolleri ve 5 klinik senaryo.',
+    pillsHeader: 'Melez Sodyum Stüdyosu:',
+    publisher: 'Adrogué–Madias / ESE / Miller',
+    riskPills: [
+      { label: 'Karar Ağacı', rate: '2×6 Adım', colorClass: 'text-sky-600 dark:text-sky-400', bgClass: 'bg-sky-500/10', borderClass: 'border-sky-500/30' },
+      { label: 'Beyin & ODS', rate: 'Canlı SVG', colorClass: 'text-teal-600 dark:text-teal-400', bgClass: 'bg-teal-500/10', borderClass: 'border-teal-500/30' },
+      { label: 'Adrogué + EWC', rate: 'TR %3 NaCl', colorClass: 'text-amber-600 dark:text-amber-400', bgClass: 'bg-amber-500/10', borderClass: 'border-amber-500/30' },
+      { label: 'Simülatör', rate: '5 Vaka', colorClass: 'text-rose-600 dark:text-rose-400', bgClass: 'bg-rose-500/10', borderClass: 'border-rose-500/30' },
+    ],
+    accentColor: 'teal'
   }
 ];
 
@@ -774,6 +792,11 @@ export const InfographicsView: React.FC<InfographicsViewProps> = ({ isDark, init
       {/* VIEW: Calcium Disorders in Anesthesia & ICU Interactive Studio */}
       {activeInfographicId === 'calcium-disorders-icu' && (
         <CalciumDisordersInfographic isDark={isDark} />
+      )}
+
+      {/* VIEW: Sodium Disorders Unified Hybrid Clinical Studio */}
+      {activeInfographicId === 'sodium-disorders-icu' && (
+        <SodiumDisordersInfographic isDark={isDark} initialTab="pathway" context="infographics" />
       )}
 
       {/* VIEW 2B: ESC 2022 Surgical Risk Infographic */}

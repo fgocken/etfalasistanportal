@@ -895,7 +895,8 @@ export const ENDOCRINE_METABOLIC_EMERGENCIES_DATA: Record<string, EmergencyProto
       { label: 'Gecikmiş Uyanma (Emergence Delay) Protokolü', href: '#arac=emergencies&sub=emergence-delay', badge: 'Uyanmama' },
       { label: 'İntraoperatif Bradikardi Protokolü', href: '#arac=emergencies&sub=intraop-bradycardia', badge: 'Ritim' },
       { label: 'İntraoperatif Hipotansiyon (IOH) Protokolü', href: '#arac=emergencies&sub=hypotension', badge: 'Refrakter Şok' },
-      { label: 'İntraoperatif Hipoglisemi Kriz Protokolü', href: '#arac=emergencies&sub=intraop-hypoglycemia', badge: 'Metabolik' }
+      { label: 'İntraoperatif Hipoglisemi Kriz Protokolü', href: '#arac=emergencies&sub=intraop-hypoglycemia', badge: 'Metabolik' },
+      { label: 'Sodyum Bozukluklarına Yaklaşım Stüdyosu (Dilüsyonel Hiponatremi & ODS)', href: '#infografik=sodium-disorders-icu', badge: 'İnfografik' }
     ]
   },
 
@@ -1789,7 +1790,8 @@ export const ENDOCRINE_METABOLIC_EMERGENCIES_DATA: Record<string, EmergencyProto
       { label: 'İntraoperatif Hipoglisemi Kriz Protokolü', href: '#arac=emergencies&sub=intraop-hypoglycemia', badge: 'Hipoglisemi' },
       { label: 'İntraoperatif Miksödem Koması Protokolü', href: '#arac=emergencies&sub=myxedema-coma', badge: 'Endokrin' },
       { label: 'Potasyum Bozuklukları & Hiperkalemi Tedavisi', href: '#tedavi=potassium', badge: 'Primer ↑K⁺' },
-      { label: 'Vazoaktif İlaç Karar Matrisi İnfografiği', href: '#infografik=vasoactive-decision-matrix', badge: 'Vazopressör' }
+      { label: 'Vazoaktif İlaç Karar Matrisi İnfografiği', href: '#infografik=vasoactive-decision-matrix', badge: 'Vazopressör' },
+      { label: 'Sodyum Bozukluklarına Yaklaşım Stüdyosu (Hiponatremi & Akuaresis Riski)', href: '#infografik=sodium-disorders-icu', badge: 'İnfografik' }
     ]
   }
 };

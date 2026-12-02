@@ -26,8 +26,7 @@ import { MagnesiumCalculator } from './MagnesiumCalculator';
 import { HypomagnesemiaInfographic } from './HypomagnesemiaInfographic';
 import { PotassiumCalculator } from './PotassiumCalculator';
 import { HypokalemiaInfographic } from './HypokalemiaInfographic';
-import { SodiumCalculator, SodiumReferencesAccordion } from './SodiumCalculator';
-import { HyponatremiaInfographic } from './HyponatremiaInfographic';
+import { SodiumDisordersInfographic } from '../infographics/SodiumDisordersInfographic';
 import { DexmedetomidineProtocol } from './DexmedetomidineProtocol';
 import { RemifentanilProtocol } from './RemifentanilProtocol';
 import { FentanylProtocol } from './FentanylProtocol';
@@ -209,8 +208,8 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
     categories: ['electrolyte'],
     categoryLabel: 'Elektrolit Replasmanı',
     badge: 'Adrogué-Madias & MDCalc',
-    title: 'Sodyum Bozuklukları (Hiponatremi & Hipernatremi Protokolü)',
-    shortDesc: 'Adrogué-Madias formülüyle hipertonik/hipotonik sıvı hesabı, saatlik debi, Serbest Su Açığı, Glukoz düzeltmeli Na, ODS ve Serebral Ödem koruma eşikleri.',
+    title: 'Sodyum Bozukluklarına Yaklaşım & Adrogué-Madias Stüdyosu',
+    shortDesc: 'Adrogué-Madias kütle dengesi hesaplayıcısı, canlı SVG beyin hücresi & ODS simülatörü, 6+6 adımlı karar ağacı, Furst/EWC, TR %3 NaCl hazırlama, dDAVP clamp protokolleri ve 5 klinik vaka tek stüdyoda.',
     status: 'active',
     accentColor: 'teal',
     highlightsHeader: 'Protokol Temel Parametreleri:',
@@ -2596,7 +2595,6 @@ export const TreatmentsWorkspace: React.FC<Props> = ({ isDark, initialProtocolId
   const [activeProtocolId, setActiveProtocolId] = useState<string | null>(initialProtocolId || null);
   const [mgViewMode, setMgViewMode] = useState<MagnesiumViewMode>('all');
   const [kViewMode, setKViewMode] = useState<PotassiumViewMode>('all');
-  const [naViewMode, setNaViewMode] = useState<SodiumViewMode>('all');
 
   useEffect(() => {
     if (initialProtocolId !== undefined) {
@@ -3437,71 +3435,9 @@ export const TreatmentsWorkspace: React.FC<Props> = ({ isDark, initialProtocolId
         </div>
       )}
 
-      {/* GÖRÜNÜM 2C: SEÇİLİ PROTOKOLÜN DETAYI (activeProtocolId === 'sodium') */}
+      {/* GÖRÜNÜM 2C: SEÇİLİ PROTOKOLÜN DETAYI (activeProtocolId === 'sodium') — Melez Stüdyo (Hesaplayıcı Sekmesi Öncelikli) */}
       {activeProtocolId === 'sodium' && (
-        <div className="space-y-6">
-          {/* Alt Görünüm Modu Filtresi */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl border bg-slate-50/80 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                Görünüm Seçimi:
-              </span>
-            </div>
-
-            <div className={`inline-flex p-1 rounded-lg border text-xs font-medium self-start sm:self-auto ${
-              isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200 shadow-xs'
-            }`}>
-              <button
-                type="button"
-                onClick={() => setNaViewMode('all')}
-                className={`px-3 py-1 rounded-md transition-all cursor-pointer ${
-                  naViewMode === 'all'
-                    ? isDark ? 'bg-slate-800 text-teal-400 font-bold shadow-xs' : 'bg-teal-50 text-teal-800 font-bold shadow-xs'
-                    : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-                }`}
-              >
-                Tam Görünüm (Tümü)
-              </button>
-              <button
-                type="button"
-                onClick={() => setNaViewMode('calc')}
-                className={`px-3 py-1 rounded-md transition-all cursor-pointer ${
-                  naViewMode === 'calc'
-                    ? isDark ? 'bg-slate-800 text-teal-400 font-bold shadow-xs' : 'bg-teal-50 text-teal-800 font-bold shadow-xs'
-                    : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-                }`}
-              >
-                Hesaplayıcı &amp; Protokol
-              </button>
-              <button
-                type="button"
-                onClick={() => setNaViewMode('infographic')}
-                className={`px-3 py-1 rounded-md transition-all cursor-pointer ${
-                  naViewMode === 'infographic'
-                    ? isDark ? 'bg-slate-800 text-teal-400 font-bold shadow-xs' : 'bg-teal-50 text-teal-800 font-bold shadow-xs'
-                    : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-                }`}
-              >
-                Klinik &amp; İnfografik Rehberi (Hipo/Hiper)
-              </button>
-            </div>
-          </div>
-
-          {/* 1. Sodyum Hesaplayıcısı */}
-          {(naViewMode === 'all' || naViewMode === 'calc') && (
-            <SodiumCalculator isDark={isDark} hideReferences />
-          )}
-
-          {/* 2. Sodyum Bozuklukları Klinik Bulguları ve Algoritmaları (YUKARI ALINDI) */}
-          {(naViewMode === 'all' || naViewMode === 'infographic') && (
-            <HyponatremiaInfographic isDark={isDark} />
-          )}
-
-          {/* 3. Klinik Kılavuzlar ve Kanıta Dayalı Kaynakça (EN AŞAĞIYA ALINDI) */}
-          {(naViewMode === 'all' || naViewMode === 'calc') && (
-            <SodiumReferencesAccordion isDark={isDark} />
-          )}
-        </div>
+        <SodiumDisordersInfographic isDark={isDark} initialTab="calculator" context="treatments" />
       )}
 
       {/* GÖRÜNÜM 5: DEKSMEDETOMİDİN PROTOKOLÜ VE DOZ HESAPLAYICISI (activeProtocolId === 'dexmedetomidine') */}

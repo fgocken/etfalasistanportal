@@ -248,6 +248,48 @@ export const IcuWorkspace: React.FC<IcuWorkspaceProps> = ({ isDark, initialSubId
               </span>
             </div>
           </PortalLink>
+
+          {/* 4. Sodyum Bozukluklarına Yaklaşım (Melez Stüdyo) */}
+          <PortalLink
+            href="#infografik=sodium-disorders-icu"
+            className={`group text-left p-5 rounded-2xl border transition-all flex flex-col justify-between cursor-pointer ${
+              isDark
+                ? 'bg-slate-800/40 hover:bg-slate-800/70 border-slate-800 hover:border-teal-500/50'
+                : 'bg-white hover:bg-teal-50/30 border-slate-200 hover:border-teal-300 shadow-2xs'
+            }`}
+          >
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${
+                  isDark ? 'bg-teal-500/15 text-teal-400' : 'bg-teal-100 text-teal-700'
+                }`}>
+                  <Activity className="w-5 h-5" />
+                </div>
+                <span className="text-[11px] font-semibold text-teal-600 dark:text-teal-400">
+                  Adrogué–Madias · ESE · dDAVP · CSW
+                </span>
+              </div>
+
+              <div>
+                <h4 className="text-base font-black text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
+                  Sodyum Bozukluklarına Yaklaşım
+                </h4>
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mt-1">
+                  6+6 adımlı hiponatremi/hipernatremi karar ağacı, canlı SVG beyin &amp; ODS simülatörü, entegre Adrogué–Madias hesaplayıcısı, Furst/EWC, TR %3 NaCl hazırlama ve 5 klinik vaka.
+                </p>
+              </div>
+            </div>
+
+            <div className="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <span className="text-xs font-bold text-teal-600 dark:text-teal-400 flex items-center gap-1">
+                Sodyum Melez Stüdyosunu Aç
+                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+              </span>
+              <span className="text-[11px] text-slate-400 font-medium">
+                İnteraktif İnfografik &amp; Hesaplayıcı
+              </span>
+            </div>
+          </PortalLink>
         </div>
 
         {/* Info banner at bottom */}
