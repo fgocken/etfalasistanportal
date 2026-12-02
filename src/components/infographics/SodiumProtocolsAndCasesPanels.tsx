@@ -64,7 +64,7 @@ export const SodiumProtocolsAndFluidsPanel: React.FC<PanelProps> = ({ isDark }) 
           </div>
 
           <div
-            className={`inline-flex p-1 rounded-xl border text-xs font-semibold self-start sm:self-auto ${
+            className={`inline-flex flex-wrap gap-1 p-1 rounded-xl border text-xs font-semibold self-start sm:self-auto ${
               isDark ? 'bg-slate-950 border-slate-800' : 'bg-slate-100 border-slate-200'
             }`}
           >
@@ -92,7 +92,50 @@ export const SodiumProtocolsAndFluidsPanel: React.FC<PanelProps> = ({ isDark }) 
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Stacked Cards (< md) */}
+        <div className="md:hidden space-y-3">
+          {filteredFluids.map((fluid) => (
+            <div
+              key={fluid.id}
+              className={`rounded-xl border p-3.5 space-y-2.5 text-xs ${
+                isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50/70 border-slate-200'
+              }`}
+            >
+              <div>
+                <div className={`font-bold text-sm ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                  {fluid.name}
+                </div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  {fluid.categoryLabel} · {fluid.trAvailability}
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-2 font-mono tabular-nums text-center">
+                <div className={`p-2 rounded-lg border ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
+                  <div className="text-[10px] text-slate-500">Na⁺</div>
+                  <div className="font-bold text-teal-700 dark:text-teal-400">{fluid.na}</div>
+                </div>
+                <div className={`p-2 rounded-lg border ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
+                  <div className="text-[10px] text-slate-500">K⁺</div>
+                  <div className="font-bold text-slate-700 dark:text-slate-200">{fluid.k}</div>
+                </div>
+                <div className={`p-2 rounded-lg border ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
+                  <div className="text-[10px] text-slate-500">Ozm</div>
+                  <div className="font-bold text-slate-700 dark:text-slate-200">{fluid.osm}</div>
+                </div>
+              </div>
+              <div className="font-semibold text-sky-700 dark:text-sky-300">
+                Tonisite: {fluid.effectiveTonicity}
+              </div>
+              <p className="text-slate-700 dark:text-slate-200 leading-relaxed">{fluid.primaryUse}</p>
+              <div className="text-[11px] text-amber-700 dark:text-amber-400 leading-relaxed">
+                <strong>Dikkat:</strong> {fluid.caution}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop Table (≥ md) */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr
@@ -173,6 +216,20 @@ export const SodiumProtocolsAndFluidsPanel: React.FC<PanelProps> = ({ isDark }) 
               Proaktif Clamp, Reaktif Overcorrection Kurtarma ve Akut Santral DI — zamanlama ve tuzak farkları
             </p>
           </div>
+        </div>
+
+        {/* TR Practical Dilution Callout */}
+        <div
+          className={`p-3 rounded-xl border text-xs flex items-start gap-2 leading-relaxed ${
+            isDark
+              ? 'bg-sky-950/30 border-sky-800/60 text-sky-200'
+              : 'bg-sky-50/80 border-sky-200 text-sky-950'
+          }`}
+        >
+          <Info className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" />
+          <span>
+            <strong>TR Pratik Hazırlama (Minirin® 4 mcg / 1 mL Ampul):</strong> 1–2 mcg dozu hatasız uygulamak için 1 mL ampulü (4 mcg) 3 mL %0,9 SF ile <strong>4 mL’ye tamamlayın (1 mcg/mL)</strong> ve <strong>1–2 mL</strong> IV/SC verin; yanlışlıkla tüm 4 mcg ampulü puşe etmekten kaçının.
+          </span>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -306,7 +363,7 @@ export const SodiumProtocolsAndFluidsPanel: React.FC<PanelProps> = ({ isDark }) 
             <span>TURP &amp; Histeroskopi Sendromu (Glisin %1,5 / Sorbitol İrrigasyon) Özet Kontrol</span>
           </div>
           <p className="leading-relaxed">
-            Hipotonik/elektrolitsiz irrigasyon sıvısının venöz sinüslerden hızla emilmesiyle <strong>akut hiponatremi + volüm yüklenmesi + glisin/amonyak nörotoksisitesi</strong> gelişir. Erken bulgu (spinal anestezi avantajı): görme bulanıklığı, körlük, ajitasyon, hipertansiyon + bradikardi. <strong>Eylem:</strong> Cerrahiyi anında durdur → oksijen/havayolu → nöbet varsa midazolam/propofol → akut ağır nörolojik bulguda <strong>100–150 mL %3 NaCl IV bolus</strong> + akciğer ödemi varsa furosemid (izole furosemid Na⁺’yı düşürebilir!).
+            Hipotonik/elektrolitsiz irrigasyon sıvısının venöz sinüslerden hızla emilmesiyle <strong>akut hiponatremi + yüksek ozmolar açık (&gt;10 mOsm/kg) + volüm yüklenmesi + glisin/amonyak nörotoksisitesi</strong> gelişir. Erken bulgu (spinal anestezi avantajı): görme bulanıklığı, körlük, ajitasyon, hipertansiyon + bradikardi. <strong>Eylem:</strong> Cerrahiyi anında durdur → oksijen/havayolu → nöbet varsa midazolam/propofol → akut ağır nörolojik bulguda <strong>100–150 mL (2 mL/kg) %3 NaCl IV bolus</strong> + akciğer ödemi varsa furosemid (izole furosemid Na⁺’yı düşürebilir!).
           </p>
         </div>
       </div>
@@ -347,10 +404,10 @@ export const SodiumCaseSimulatorPanel: React.FC<CasesPanelProps> = ({ isDark, on
           </div>
           <div>
             <h3 className={`text-sm sm:text-base font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-              Klinik Senaryo Simülatörü (5 Anestezi &amp; YBÜ Vakası)
+              Klinik Senaryo Simülatörü ({SODIUM_CLINICAL_CASES.length} Anestezi &amp; YBÜ Vakası)
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              TURP sendromu, kronik alkolizmde ODS tuzağı, SAK’ta CSW vs SIADH, post-hipofiz Santral DI ve şoktaki hipernatremi
+              TURP sendromu, kronik alkolizmde ODS tuzağı, SAK’ta CSW vs SIADH, post-hipofiz Santral DI, şoktaki hipernatremi ve DKA/HHS tuzağı
             </p>
           </div>
         </div>
@@ -377,7 +434,7 @@ export const SodiumCaseSimulatorPanel: React.FC<CasesPanelProps> = ({ isDark, on
       </div>
 
       {/* Case Selector Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
         {SODIUM_CLINICAL_CASES.map((c, idx) => {
           const isActive = idx === selectedCaseIndex;
           const ansId = answers[c.id];
@@ -387,7 +444,7 @@ export const SodiumCaseSimulatorPanel: React.FC<CasesPanelProps> = ({ isDark, on
               key={c.id}
               type="button"
               onClick={() => setSelectedCaseIndex(idx)}
-              className={`px-3 py-2 rounded-xl border text-left text-xs font-semibold transition-colors cursor-pointer flex items-center justify-between gap-2 ${
+              className={`px-3 py-2 rounded-xl border text-left text-xs font-semibold transition-colors cursor-pointer flex items-center justify-between gap-1.5 ${
                 isActive
                   ? isDark
                     ? 'bg-teal-600 border-teal-500 text-white'
@@ -397,7 +454,9 @@ export const SodiumCaseSimulatorPanel: React.FC<CasesPanelProps> = ({ isDark, on
                     : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
               }`}
             >
-              <span className="truncate">Vaka {idx + 1}</span>
+              <span className="truncate">
+                V{idx + 1} · {c.shortTag}
+              </span>
               {opt &&
                 (opt.isCorrect ? (
                   <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-white' : 'text-emerald-500'}`} />

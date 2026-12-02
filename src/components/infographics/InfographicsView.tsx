@@ -400,31 +400,31 @@ const INFOGRAPHIC_COLLECTION: InfographicCardItem[] = [
     source: 'Miller · Stoelting · Morgan–Mikhail · Marino · Irwin–Rippe',
     sourceBadge: 'Anestezi & YBÜ',
     category: 'Sıvı, Elektrolit & YBÜ',
-    shortDesc: '6+6 adımlı etkileşimli Hipokalsemi/Hiperkalsemi karar ağacı, canlı SVG EKG (QTc/Osborn) ve pH–iCa²⁺ simülatörü, TR ampul/infüzyon/RCA-CRRT hesaplayıcıları, IV hat geçimsizlik matrisi ve 5 klinik senaryo.',
+    shortDesc: '6+6 adımlı etkileşimli Hipokalsemi/Hiperkalsemi karar ağacı, 8+8 etiyoloji ve uyanık/anestezili tablosu, canlı SVG EKG (QTc/Osborn) ve pH–iCa²⁺ simülatörü, TR ampul/infüzyon/RCA-CRRT hesaplayıcıları, IV hat geçimsizlik matrisi ve 6 klinik senaryo.',
     pillsHeader: 'İnteraktif Kalsiyum Stüdyosu:',
     publisher: 'Miller / Stoelting / Marino',
     riskPills: [
       { label: 'Karar Ağacı', rate: '2×6 Adım', colorClass: 'text-sky-600 dark:text-sky-400', bgClass: 'bg-sky-500/10', borderClass: 'border-sky-500/30' },
       { label: 'EKG & pH', rate: 'Canlı SVG', colorClass: 'text-teal-600 dark:text-teal-400', bgClass: 'bg-teal-500/10', borderClass: 'border-teal-500/30' },
       { label: 'TR Doz & Hat', rate: '7 Endikasyon', colorClass: 'text-amber-600 dark:text-amber-400', bgClass: 'bg-amber-500/10', borderClass: 'border-amber-500/30' },
-      { label: 'Simülatör', rate: '5 Vaka', colorClass: 'text-rose-600 dark:text-rose-400', bgClass: 'bg-rose-500/10', borderClass: 'border-rose-500/30' },
+      { label: 'Simülatör', rate: '6 Vaka', colorClass: 'text-rose-600 dark:text-rose-400', bgClass: 'bg-rose-500/10', borderClass: 'border-rose-500/30' },
     ],
     accentColor: 'teal'
   },
   {
     id: 'sodium-disorders-icu',
     title: 'Sodyum Bozukluklarına Yaklaşım',
-    source: 'Adrogué–Madias · ESE 2014 · Sterns · Miller · Marino',
+    source: 'Adrogué–Madias · ESE 2014 · SALSA · Sterns · Miller · Marino',
     sourceBadge: 'Melez Stüdyo · Anestezi & YBÜ',
     category: 'Sıvı, Elektrolit & YBÜ',
-    shortDesc: '6+6 adımlı Hiponatremi/Hipernatremi karar ağacı, canlı SVG beyin hücresi & ODS simülatörü, entegre Adrogué–Madias hesaplayıcısı, Furst/EWC, TR %3 NaCl hazırlayıcı, dDAVP clamp protokolleri ve 5 klinik senaryo.',
+    shortDesc: '6+6 adımlı Hiponatremi/Hipernatremi karar ağacı, 8+8 etiyoloji ve uyanık/anestezili tablosu, canlı SVG beyin & ODS simülatörü, Adrogué–Madias, Furst/EWC, Osmolar Açık, acil %3 NaCl bolus/hazırlayıcı, dDAVP protokolleri ve 6 klinik senaryo.',
     pillsHeader: 'Melez Sodyum Stüdyosu:',
     publisher: 'Adrogué–Madias / ESE / Miller',
     riskPills: [
-      { label: 'Karar Ağacı', rate: '2×6 Adım', colorClass: 'text-sky-600 dark:text-sky-400', bgClass: 'bg-sky-500/10', borderClass: 'border-sky-500/30' },
+      { label: 'Karar & Neden', rate: '2×6 + 8+8', colorClass: 'text-sky-600 dark:text-sky-400', bgClass: 'bg-sky-500/10', borderClass: 'border-sky-500/30' },
       { label: 'Beyin & ODS', rate: 'Canlı SVG', colorClass: 'text-teal-600 dark:text-teal-400', bgClass: 'bg-teal-500/10', borderClass: 'border-teal-500/30' },
-      { label: 'Adrogué + EWC', rate: 'TR %3 NaCl', colorClass: 'text-amber-600 dark:text-amber-400', bgClass: 'bg-amber-500/10', borderClass: 'border-amber-500/30' },
-      { label: 'Simülatör', rate: '5 Vaka', colorClass: 'text-rose-600 dark:text-rose-400', bgClass: 'bg-rose-500/10', borderClass: 'border-rose-500/30' },
+      { label: 'Adrogué + Gap', rate: 'TR %3 NaCl', colorClass: 'text-amber-600 dark:text-amber-400', bgClass: 'bg-amber-500/10', borderClass: 'border-amber-500/30' },
+      { label: 'Simülatör', rate: '6 Vaka', colorClass: 'text-rose-600 dark:text-rose-400', bgClass: 'bg-rose-500/10', borderClass: 'border-rose-500/30' },
     ],
     accentColor: 'teal'
   }

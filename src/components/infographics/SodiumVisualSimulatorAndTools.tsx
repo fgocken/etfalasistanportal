@@ -7,7 +7,9 @@ import {
   Droplet,
   FlaskConical,
   Info,
-  RotateCcw
+  RotateCcw,
+  Zap,
+  Beaker
 } from 'lucide-react';
 
 interface SimulatorProps {
@@ -68,6 +70,10 @@ const BRAIN_SIM_PRESETS: PresetConfig[] = [
   }
 ];
 
+function parseDec(val: string): number {
+  return parseFloat(val.replace(',', '.'));
+}
+
 export const BrainOsmoticSimulator: React.FC<SimulatorProps> = ({ isDark }) => {
   const [serumNa, setSerumNa] = useState<number>(118);
   const [duration, setDuration] = useState<DurationMode>('chronic');
@@ -100,7 +106,9 @@ export const BrainOsmoticSimulator: React.FC<SimulatorProps> = ({ isDark }) => {
   if (isHypo) {
     const severity = Math.min(1, (135 - serumNa) / 30);
     if (duration === 'acute') {
-      cellScale = 1 + severity * 0.22; // marked swelling
+      // Show partial relief when acute bolus (+4-6) is planned vs untreated swelling
+      const bolusRelief = plannedRate24h >= 4 ? Math.min(0.08, (plannedRate24h - 3) * 0.015) : 0;
+      cellScale = Math.max(1.04, 1 + severity * 0.22 - bolusRelief);
       waterFlowDirection = 'in';
       osmolyteCount = 8; // not yet extruded
     } else {
@@ -109,6 +117,10 @@ export const BrainOsmoticSimulator: React.FC<SimulatorProps> = ({ isDark }) => {
       if (isOdsDanger) {
         // Rapid overcorrection shrinks osmolyte-depleted astrocyte/oligodendrocyte
         cellScale = 0.84;
+        waterFlowDirection = 'out';
+      } else if (isOdsCaution) {
+        // Mild shrinkage warning at borderline correction speed
+        cellScale = 0.93;
         waterFlowDirection = 'out';
       } else {
         cellScale = 1 + severity * 0.05; // nearly normalized volume
@@ -127,6 +139,10 @@ export const BrainOsmoticSimulator: React.FC<SimulatorProps> = ({ isDark }) => {
       if (isHyperEdemaDanger) {
         // Rapid free water influx into osmolyte-loaded brain -> cerebral edema!
         cellScale = 1.2;
+        waterFlowDirection = 'in';
+      } else if (isHyperEdemaCaution) {
+        // Borderline swelling warning (10-12 mEq/L/24h)
+        cellScale = 1.09;
         waterFlowDirection = 'in';
       } else {
         cellScale = 1 - severity * 0.04; // nearly normalized volume
@@ -152,10 +168,17 @@ export const BrainOsmoticSimulator: React.FC<SimulatorProps> = ({ isDark }) => {
     statusDetail =
       'Kronik hipernatremide biriken idiogenik ozmolitler hızla yıkılamaz; hızlı hipotonik düşüş suyu beyin hücrelerine çekerek akut beyin ödemi ve herniasyona yol açar. Hızı ≤10 mEq/L/24 sa altına çekin!';
   } else if (isAcuteSwellingDanger) {
-    statusTone = 'danger';
-    statusTitle = `AKUT SEREBRAL ÖDEM & HERNİASYON TEHLİKESİ (Na⁺ ${serumNa}, <48 sa)`;
-    statusDetail =
-      'Beyin henüz ozmolit atamadığı için su hızla astrositlere girer. Şiddetli semptom (nöbet, koma, kusma) varsa beklemeden 100–150 mL %3 NaCl IV bolus (10–20 dk) ile +4–6 mEq/L hızlı yükseltme yapın.';
+    if (plannedRate24h < 4) {
+      statusTone = 'danger';
+      statusTitle = `YETERSİZ ACİL MÜDAHALE · AKUT ÖDEM & HERNİASYON (Na⁺ ${serumNa}, +${plannedRate24h}/gün)`;
+      statusDetail =
+        'Akut (<48 sa) ağır hiponatremide beyin henüz ozmolit atamadığı için herniasyon tehdidi yüksektir! Şiddetli/orta semptomda beklemeden 100–150 mL (2 mL/kg) %3 NaCl IV bolus ile ilk saatte +4–6 mEq/L yükseltme yapın.';
+    } else {
+      statusTone = 'caution';
+      statusTitle = `AKUT ÖDEM · KİBAS KONTROLÜ İÇİN BOLUS HEDEFİ (Na⁺ ${serumNa}, +${plannedRate24h}/gün)`;
+      statusDetail =
+        'Akut (<48 sa) hiponatremide ODS riski düşüktür; ilk +4–6 mEq/L hızlı yükseliş intrakraniyal basıncı %50’ye yakın azaltır. Semptomlar gerileyince agresif bolusu kesip kontrollü takibe geçin.';
+    }
   } else if (isHyperBleedRisk && duration === 'acute') {
     statusTone = 'danger';
     statusTitle = `AKUT BEYİN BÜZÜŞMESİ & KÖPRÜ VENİ KANAMA RİSKİ (Na⁺ ${serumNa})`;
@@ -195,12 +218,12 @@ export const BrainOsmoticSimulator: React.FC<SimulatorProps> = ({ isDark }) => {
     setHighOdsRisk(p.highOds);
   };
 
-  // Precomputed osmolyte coordinates inside zoomed astrocyte circle (cx=295, cy=118, r~44*scale)
+  // Precomputed osmolyte coordinates inside zoomed astrocyte circle (cx=313, cy=102, r~42*scale)
   const osmolyteOffsets = [
-    [-22, -16], [18, -18], [-14, 16], [20, 14],
-    [0, -24], [-26, 2], [26, 0], [0, 22],
-    [-10, -6], [10, 6], [-18, 22], [16, -24],
-    [-24, -10], [24, 10], [-6, 18], [8, -14]
+    [-20, -15], [17, -16], [-14, 15], [18, 13],
+    [0, -22], [-24, 2], [24, 0], [0, 20],
+    [-10, -6], [10, 6], [-16, 20], [15, -22],
+    [-22, -9], [22, 9], [-6, 17], [8, -13]
   ];
 
   const brainRadiusX = 72 * cellScale;
@@ -262,7 +285,7 @@ export const BrainOsmoticSimulator: React.FC<SimulatorProps> = ({ isDark }) => {
             key={preset.id}
             type="button"
             onClick={() => applyPreset(preset)}
-            className={`px-2.5 py-1 rounded-lg border text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
+            className={`px-2.5 py-1 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
               isDark
                 ? 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-teal-500/60 hover:text-white'
                 : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-teal-500 hover:bg-teal-50/50'
@@ -289,7 +312,10 @@ export const BrainOsmoticSimulator: React.FC<SimulatorProps> = ({ isDark }) => {
               Süre: <strong className={isDark ? 'text-white' : 'text-slate-900'}>{duration === 'acute' ? 'Akut (<48 sa)' : 'Kronik (≥48 sa)'}</strong>
             </span>
             <span>
-              Plan: <strong className={isDark ? 'text-white' : 'text-slate-900'}>{isHyper ? '−' : isHypo ? '+' : '±'}{plannedRate24h} mEq/L/24 sa</strong>
+              Plan:{' '}
+              <strong className={isDark ? 'text-white' : 'text-slate-900'}>
+                {isNormal ? 'Düzeltme Yok' : `${isHyper ? '−' : '+'}${plannedRate24h} mEq/L/24 sa`}
+              </strong>
             </span>
           </div>
 
@@ -330,7 +356,7 @@ export const BrainOsmoticSimulator: React.FC<SimulatorProps> = ({ isDark }) => {
               strokeWidth={isHerniationPressure ? '2.5' : '2'}
             />
 
-            {/* Dural Bridging Veins (stretch & turn red in severe hypernatremia shrinkage) */}
+            {/* Dural Bridging Veins */}
             <line
               x1="58"
               y1="47"
@@ -391,7 +417,6 @@ export const BrainOsmoticSimulator: React.FC<SimulatorProps> = ({ isDark }) => {
               strokeDasharray="3 3"
             />
 
-            {/* Herniation downward arrows if critically swollen */}
             {isHerniationPressure && (
               <g fill="#e11d48">
                 <text x="104" y="106" textAnchor="middle" fontSize="9.5" fontWeight="700">
@@ -443,8 +468,8 @@ export const BrainOsmoticSimulator: React.FC<SimulatorProps> = ({ isDark }) => {
             {/* Astrocyte Cell Membrane */}
             <circle
               cx="313"
-              cy="102"
-              r={Math.min(54, Math.max(28, cellRadius))}
+              cy="100"
+              r={Math.min(48, Math.max(28, cellRadius))}
               fill={
                 isOdsDanger
                   ? isDark
@@ -464,25 +489,25 @@ export const BrainOsmoticSimulator: React.FC<SimulatorProps> = ({ isDark }) => {
             {osmolyteOffsets.slice(0, osmolyteCount).map(([dx, dy], idx) => (
               <circle
                 key={idx}
-                cx={313 + dx * Math.min(1.05, cellScale)}
-                cy={102 + dy * Math.min(1.05, cellScale)}
-                r="3.2"
+                cx={313 + dx * Math.min(1.0, cellScale)}
+                cy={100 + dy * Math.min(1.0, cellScale)}
+                r="3"
                 fill="#0d9488"
                 opacity="0.88"
               />
             ))}
 
-            {/* Water direction indicators (H2O arrows) */}
+            {/* Water direction indicators (spaced cleanly outside max radius 48 -> edges 265..361) */}
             {waterFlowDirection === 'in' && (
-              <g fill="#0284c7" fontSize="9" fontWeight="700">
-                <text x="224" y="105">H₂O →</text>
-                <text x="372" y="105">← H₂O</text>
+              <g fill="#0284c7" fontSize="8.5" fontWeight="700">
+                <text x="219" y="103">H₂O →</text>
+                <text x="370" y="103">← H₂O</text>
               </g>
             )}
             {waterFlowDirection === 'out' && (
-              <g fill="#d97706" fontSize="9" fontWeight="700">
-                <text x="220" y="105">← H₂O</text>
-                <text x="372" y="105">H₂O →</text>
+              <g fill="#d97706" fontSize="8.5" fontWeight="700">
+                <text x="217" y="103">← H₂O</text>
+                <text x="370" y="103">H₂O →</text>
               </g>
             )}
             {waterFlowDirection === 'balanced' && (
@@ -490,7 +515,7 @@ export const BrainOsmoticSimulator: React.FC<SimulatorProps> = ({ isDark }) => {
                 x="313"
                 y="162"
                 textAnchor="middle"
-                fontSize="8.5"
+                fontSize="8.2"
                 fill={isDark ? '#94a3b8' : '#64748b'}
               >
                 Osmolit yükü: {osmolyteCount} birim (Glutamat / İnozitol / Taurin)
@@ -501,7 +526,7 @@ export const BrainOsmoticSimulator: React.FC<SimulatorProps> = ({ isDark }) => {
                 x="313"
                 y="162"
                 textAnchor="middle"
-                fontSize="8.5"
+                fontSize="8.2"
                 fontWeight="600"
                 fill={waterFlowDirection === 'in' ? '#0284c7' : '#d97706'}
               >
@@ -531,8 +556,8 @@ export const BrainOsmoticSimulator: React.FC<SimulatorProps> = ({ isDark }) => {
             />
             <text
               x="16"
-              y="197"
-              fontSize="9"
+              y="196"
+              fontSize="8.8"
               fontWeight="700"
               fill={isOdsDanger ? '#e11d48' : isDark ? '#94a3b8' : '#475569'}
             >
@@ -542,18 +567,18 @@ export const BrainOsmoticSimulator: React.FC<SimulatorProps> = ({ isDark }) => {
             <line
               x1="16"
               y1="210"
-              x2="246"
+              x2="226"
               y2="210"
               stroke={isDark ? '#64748b' : '#94a3b8'}
               strokeWidth="2.5"
             />
             {/* Myelin segments */}
-            {[22, 68, 114, 160, 206].map((xPos, i) => (
+            {[20, 62, 104, 146, 188].map((xPos, i) => (
               <rect
                 key={xPos}
                 x={xPos}
                 y="204"
-                width={isOdsDanger && (i === 1 || i === 3) ? 24 : 36}
+                width={isOdsDanger && (i === 1 || i === 3) ? 20 : 32}
                 height="12"
                 rx="4"
                 fill={
@@ -568,9 +593,9 @@ export const BrainOsmoticSimulator: React.FC<SimulatorProps> = ({ isDark }) => {
               />
             ))}
             <text
-              x="258"
+              x="236"
               y="213"
-              fontSize="9"
+              fontSize="8.8"
               fontWeight="700"
               fill={
                 isOdsDanger
@@ -634,7 +659,7 @@ export const BrainOsmoticSimulator: React.FC<SimulatorProps> = ({ isDark }) => {
                 <button
                   type="button"
                   onClick={() => setDuration('acute')}
-                  className={`py-2 px-3 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`py-2 px-2.5 rounded-lg text-xs font-semibold text-center leading-tight transition-colors cursor-pointer ${
                     duration === 'acute'
                       ? isDark
                         ? 'bg-sky-600 text-white'
@@ -642,12 +667,12 @@ export const BrainOsmoticSimulator: React.FC<SimulatorProps> = ({ isDark }) => {
                       : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                   }`}
                 >
-                  Akut (&lt; 48 Saat)
+                  Akut (&lt; 48 sa)
                 </button>
                 <button
                   type="button"
                   onClick={() => setDuration('chronic')}
-                  className={`py-2 px-3 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`py-2 px-2.5 rounded-lg text-xs font-semibold text-center leading-tight transition-colors cursor-pointer ${
                     duration === 'chronic'
                       ? isDark
                         ? 'bg-teal-600 text-white'
@@ -660,15 +685,14 @@ export const BrainOsmoticSimulator: React.FC<SimulatorProps> = ({ isDark }) => {
               </div>
             </div>
 
-            {/* Slider 2: 24h Correction Speed */}
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs">
+            {/* Slider 2: 24h Correction Speed (dimmed when normonatremic) */}
+            <div className={`space-y-1.5 transition-opacity ${isNormal ? 'opacity-45' : ''}`}>
+              <div className="flex items-center justify-between text-xs gap-2">
                 <label htmlFor="sim-rate-24h" className="font-semibold text-slate-700 dark:text-slate-200">
                   Planlanan 24 Saatlik ΔNa⁺ Hızı
                 </label>
-                <span className="font-mono tabular-nums font-bold text-slate-900 dark:text-white">
-                  {isHyper ? '−' : isHypo ? '+' : '±'}
-                  {plannedRate24h} mEq/L / 24 sa
+                <span className="font-mono tabular-nums font-bold text-slate-900 dark:text-white shrink-0">
+                  {isNormal ? 'Normonatremi' : `${isHyper ? '−' : '+'}${plannedRate24h} mEq/L / 24 sa`}
                 </span>
               </div>
               <input
@@ -677,13 +701,14 @@ export const BrainOsmoticSimulator: React.FC<SimulatorProps> = ({ isDark }) => {
                 min={0}
                 max={18}
                 step={1}
+                disabled={isNormal}
                 value={plannedRate24h}
                 onChange={(e) => setPlannedRate24h(Number(e.target.value))}
-                className="w-full accent-teal-600 cursor-pointer"
+                className="w-full accent-teal-600 cursor-pointer disabled:cursor-not-allowed"
               />
               <div className="flex justify-between text-[11px] font-mono text-slate-400">
                 <span>0</span>
-                <span>{isHyper ? 'Tavan 10–12' : `Tavan ${odsSafeLimit}–${odsHardLimit}`}</span>
+                <span>{isNormal ? 'Düzeltme gerekmez' : isHyper ? 'Tavan 10–12' : `Tavan ${odsSafeLimit}–${odsHardLimit}`}</span>
                 <span>18 mEq/L/gün</span>
               </div>
             </div>
@@ -759,34 +784,79 @@ export const SodiumCompanionBedsideTools: React.FC<SimulatorProps> = ({ isDark }
   const [plasmaNa, setPlasmaNa] = useState<string>('124');
   const [urineVol24h, setUrineVol24h] = useState<string>('1500');
 
-  const uNa = Math.max(0, parseFloat(urineNa) || 0);
-  const uK = Math.max(0, parseFloat(urineK) || 0);
-  const pNa = Math.max(80, parseFloat(plasmaNa) || 124);
-  const uVol = Math.max(0, parseFloat(urineVol24h) || 0);
+  const rawUNa = parseDec(urineNa);
+  const rawUK = parseDec(urineK);
+  const rawPNa = parseDec(plasmaNa);
+  const rawUVol = parseDec(urineVol24h);
 
-  const furstRatio = (uNa + uK) / pNa;
-  const ewcMlPerDay = uVol * (1 - furstRatio);
+  const furstValid =
+    Number.isFinite(rawUNa) &&
+    Number.isFinite(rawUK) &&
+    Number.isFinite(rawPNa) &&
+    Number.isFinite(rawUVol) &&
+    rawUNa >= 0 &&
+    rawUK >= 0 &&
+    rawPNa >= 80 &&
+    rawPNa <= 220 &&
+    rawUVol >= 0;
 
-  let furstVerdict: { tone: 'safe' | 'caution' | 'danger'; title: string; advice: string } = {
+  const furstRatio = furstValid ? (rawUNa + rawUK) / rawPNa : 0;
+  const ewcMlPerDay = furstValid ? rawUVol * (1 - furstRatio) : 0;
+
+  let furstVerdict: { tone: 'safe' | 'caution' | 'danger' | 'info'; title: string; advice: string } = {
     tone: 'safe',
     title: 'Sıvı Kısıtlaması Etkili (< 0,5)',
     advice:
       'İdrar elektrolitleri plazmadan belirgin düşük; böbrek net serbest su atıyor (EWC pozitif). 1000 mL/gün sıvı kısıtlaması genellikle yeterlidir.'
   };
-  if (furstRatio >= 0.5 && furstRatio <= 1.0) {
-    furstVerdict = {
-      tone: 'caution',
-      title: 'Kısmi Yanıt — Sıkı Kısıtlama Gerekir (0,5 – 1,0)',
-      advice:
-        'Serbest su atılımı sınırlıdır. 500 mL/gün sıkı sıvı kısıtlaması veya oral üre / tuz tableti + kıvrım diüretiği kombinasyonu gerekebilir.'
-    };
-  } else if (furstRatio > 1.0) {
-    furstVerdict = {
-      tone: 'danger',
-      title: 'Sıvı Kısıtlaması BAŞARISIZ (> 1,0 · Net Su Tutulumu)',
-      advice:
-        'İdrar katyon toplamı (UNa+UK) plazma Na⁺’yı aşıyor (EWC negatif!). Tek başına sıvı kısıtlaması ve %0,9 SF etkisizdir; kontrollü %3 NaCl, oral üre veya altta yatan SIADH tedavisi gerekir.'
-    };
+
+  if (furstValid) {
+    if (rawPNa >= 145) {
+      // Hipernatremi modu: ASLA sıvı kısıtlaması önerme! Pozitif EWC = devam eden renal serbest su kaybı!
+      if (ewcMlPerDay > 300) {
+        furstVerdict = {
+          tone: 'danger',
+          title: `Hipernatremi: Devam Eden Renal Serbest Su Kaybı (+${Math.round(ewcMlPerDay)} mL/gün)`,
+          advice:
+            'Hipernatremide pozitif EWC sıvı kısıtlama değil, EK SERBEST SU İHTİYACI göstergesidir! Santral/Nefrojenik DI veya ozmotik diürez (üre/glukoz/mannitol) araştırın ve hesaplanan Serbest Su Açığına bu günlük kaybı mutlaka ekleyin.'
+        };
+      } else if (ewcMlPerDay >= 0) {
+        furstVerdict = {
+          tone: 'caution',
+          title: `Hipernatremi: Sınırlı Renal Su Kaybı (+${Math.round(ewcMlPerDay)} mL/gün)`,
+          advice:
+            'Böbrek suyu görece tutuyor (ekstrarenal kayıp veya yetersiz su alımı ön planda). Serbest su açığına ek olarak bu renal kaybı + insensible kayıpları ekleyin.'
+        };
+      } else {
+        furstVerdict = {
+          tone: 'info',
+          title: `Hipernatremi: Böbrek Net Su Tutuyor (EWC ${Math.round(ewcMlPerDay)} mL/gün)`,
+          advice:
+            'İdrar katyon yoğunluğu plazmadan yüksek — ADH aksı maksimum çalışıyor; altta yatan neden tuz yükü veya ekstrarenal su kaybıdır. Yavaş serbest su replasmanı planlayın.'
+        };
+      }
+    } else if (rawPNa >= 135) {
+      furstVerdict = {
+        tone: 'info',
+        title: `Normonatremi Aralığı (Na⁺ ${rawPNa} mEq/L · Furst ${furstRatio.toFixed(2)})`,
+        advice:
+          'Furst sıvı kısıtlama kriteri hiponatremide (Na⁺ < 135) kullanılır. Güncel 24 saatlik elektrolitsiz su klirensi referans amaçlı hesaplanmıştır.'
+      };
+    } else if (furstRatio >= 0.5 && furstRatio <= 1.0) {
+      furstVerdict = {
+        tone: 'caution',
+        title: 'Kısmi Yanıt — Sıkı Kısıtlama Gerekir (0,5 – 1,0)',
+        advice:
+          'Serbest su atılımı sınırlıdır. 500 mL/gün sıkı sıvı kısıtlaması veya oral üre (0,25–0,50 g/kg/gün) / tuz tableti + kıvrım diüretiği kombinasyonu gerekebilir.'
+      };
+    } else if (furstRatio > 1.0) {
+      furstVerdict = {
+        tone: 'danger',
+        title: 'Sıvı Kısıtlaması BAŞARISIZ (> 1,0 · Net Su Tutulumu)',
+        advice:
+          'İdrar katyon toplamı (UNa+UK) plazma Na⁺’yı aşıyor (EWC negatif!). Tek başına sıvı kısıtlaması ve %0,9 SF etkisizdir; kontrollü %3 NaCl, oral üre (0,25–0,50 g/kg/gün) veya altta yatan SIADH tedavisi gerekir.'
+      };
+    }
   }
 
   // 2. Bedside %3 NaCl Preparation Calculator (exact algebraic mass balance)
@@ -800,275 +870,682 @@ export const SodiumCompanionBedsideTools: React.FC<SimulatorProps> = ({ isDark }
   const ampCount10Ml = ampVolMl / 10;
   const baseRemainingMl = targetBagMl - ampVolMl;
 
+  // 3. Acute %3 NaCl Bolus Quick Dose Card (ESE 2014 & SALSA Trial 2021)
+  const [bolusWeightKg, setBolusWeightKg] = useState<number>(70);
+  const [bolusTbwFactor, setBolusTbwFactor] = useState<number>(0.6);
+  const [bolusSeverity, setBolusSeverity] = useState<'severe' | 'moderate'>('severe');
+
+  const rawWeightBolusMl = Math.round(bolusWeightKg * 2);
+  const recommendedBolusMl = Math.min(150, Math.max(60, rawWeightBolusMl));
+  const bolusTbwL = bolusWeightKg * bolusTbwFactor;
+  // Approximate ΔNa per single bolus (using reference hyponatremic Na0 = 118 mEq/L): (513 - 118) * (V_L) / (TBW + V_L)
+  const bolusVolL = recommendedBolusMl / 1000;
+  const expectedDeltaNaPerBolus = ((513 - 118) * bolusVolL) / (bolusTbwL + bolusVolL);
+
+  // 4. Plasma Osmolality & Osmolar Gap Calculator (TURP / Mannitol / Hyperglycemia / Toxic Alcohols)
+  const [osmNa, setOsmNa] = useState<string>('115');
+  const [osmGluc, setOsmGluc] = useState<string>('108');
+  const [osmNitrogen, setOsmNitrogen] = useState<string>('14');
+  const [nitrogenType, setNitrogenType] = useState<'bun' | 'urea'>('bun');
+  const [measuredPosm, setMeasuredPosm] = useState<string>('274');
+
+  const pOsmNa = parseDec(osmNa);
+  const pOsmGluc = parseDec(osmGluc);
+  const pOsmNit = parseDec(osmNitrogen);
+  const pOsmMeas = parseDec(measuredPosm);
+
+  const osmCalcValid =
+    Number.isFinite(pOsmNa) &&
+    Number.isFinite(pOsmGluc) &&
+    Number.isFinite(pOsmNit) &&
+    pOsmNa > 0 &&
+    pOsmGluc >= 0 &&
+    pOsmNit >= 0;
+
+  const bunMgDl = nitrogenType === 'bun' ? pOsmNit : pOsmNit / 2.14;
+  const calcPosm = osmCalcValid ? 2 * pOsmNa + pOsmGluc / 18 + bunMgDl / 2.8 : 0;
+  const effectiveTonicity = osmCalcValid ? 2 * pOsmNa + pOsmGluc / 18 : 0;
+  const hasMeasuredPosm = measuredPosm.trim() !== '' && Number.isFinite(pOsmMeas) && pOsmMeas > 0;
+  const osmGap = osmCalcValid && hasMeasuredPosm ? pOsmMeas - calcPosm : null;
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
       {/* Tool A: Urine EWC & Furst Ratio */}
       <div
-        className={`rounded-2xl border p-4 sm:p-5 space-y-4 ${
+        className={`rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-4 ${
           isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
         }`}
       >
-        <div className="flex items-start gap-2.5 pb-3 border-b border-slate-200 dark:border-slate-800">
-          <div
-            className={`p-2 rounded-lg shrink-0 ${
-              isDark ? 'bg-sky-500/15 text-sky-400' : 'bg-sky-50 text-sky-700'
-            }`}
-          >
-            <Droplet className="w-4 h-4" />
-          </div>
-          <div>
-            <h4 className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-              Furst Oranı &amp; Elektrolitsiz Su Klirensi (EWC)
-            </h4>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              SIADH’de sıvı kısıtlamasının işe yarayıp yaramayacağını yatak başında öngörün
-            </p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3 text-xs">
-          <div>
-            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              İdrar Na⁺ (mEq/L)
-            </label>
-            <input
-              type="number"
-              min="0"
-              value={urineNa}
-              onChange={(e) => setUrineNa(e.target.value)}
-              className={`w-full px-3 py-2 rounded-lg border font-mono tabular-nums ${
-                isDark ? 'bg-slate-950 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-900'
-              }`}
-            />
-          </div>
-          <div>
-            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              İdrar K⁺ (mEq/L)
-            </label>
-            <input
-              type="number"
-              min="0"
-              value={urineK}
-              onChange={(e) => setUrineK(e.target.value)}
-              className={`w-full px-3 py-2 rounded-lg border font-mono tabular-nums ${
-                isDark ? 'bg-slate-950 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-900'
-              }`}
-            />
-          </div>
-          <div>
-            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              Plazma Na⁺ (mEq/L)
-            </label>
-            <input
-              type="number"
-              min="80"
-              max="200"
-              value={plasmaNa}
-              onChange={(e) => setPlasmaNa(e.target.value)}
-              className={`w-full px-3 py-2 rounded-lg border font-mono tabular-nums ${
-                isDark ? 'bg-slate-950 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-900'
-              }`}
-            />
-          </div>
-          <div>
-            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              24 Sa İdrar Hacmi (mL)
-            </label>
-            <input
-              type="number"
-              min="0"
-              step="100"
-              value={urineVol24h}
-              onChange={(e) => setUrineVol24h(e.target.value)}
-              className={`w-full px-3 py-2 rounded-lg border font-mono tabular-nums ${
-                isDark ? 'bg-slate-950 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-900'
-              }`}
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3 text-xs">
-          <div
-            className={`p-3 rounded-xl border ${
-              isDark ? 'bg-slate-950/70 border-slate-800' : 'bg-slate-50 border-slate-200'
-            }`}
-          >
-            <div className="text-slate-500 dark:text-slate-400">Furst Oranı (UNa+UK)/PNa</div>
-            <div className="text-xl font-bold font-mono tabular-nums text-teal-600 dark:text-teal-400 mt-0.5">
-              {furstRatio.toFixed(2)}
-            </div>
-          </div>
-          <div
-            className={`p-3 rounded-xl border ${
-              isDark ? 'bg-slate-950/70 border-slate-800' : 'bg-slate-50 border-slate-200'
-            }`}
-          >
-            <div className="text-slate-500 dark:text-slate-400">24 Sa EWC (Serbest Su Atılımı)</div>
+        <div className="space-y-4">
+          <div className="flex items-start gap-2.5 pb-3 border-b border-slate-200 dark:border-slate-800">
             <div
-              className={`text-xl font-bold font-mono tabular-nums mt-0.5 ${
-                ewcMlPerDay < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'
+              className={`p-2 rounded-lg shrink-0 ${
+                isDark ? 'bg-sky-500/15 text-sky-400' : 'bg-sky-50 text-sky-700'
               }`}
             >
-              {ewcMlPerDay >= 0 ? `+${Math.round(ewcMlPerDay)}` : Math.round(ewcMlPerDay)} mL
+              <Droplet className="w-4 h-4" />
+            </div>
+            <div>
+              <h4 className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                Furst Oranı &amp; Elektrolitsiz Su Klirensi (EWC)
+              </h4>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Hiponatremide sıvı kısıtlama başarısını, hipernatremide devam eden renal serbest su kaybını hesaplayın
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <label htmlFor="ewc-una" className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                İdrar Na⁺ (mEq/L)
+              </label>
+              <input
+                id="ewc-una"
+                type="text"
+                inputMode="decimal"
+                value={urineNa}
+                onChange={(e) => setUrineNa(e.target.value)}
+                className={`w-full px-3 py-2 rounded-lg border font-mono tabular-nums ${
+                  isDark ? 'bg-slate-950 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-900'
+                }`}
+              />
+            </div>
+            <div>
+              <label htmlFor="ewc-uk" className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                İdrar K⁺ (mEq/L)
+              </label>
+              <input
+                id="ewc-uk"
+                type="text"
+                inputMode="decimal"
+                value={urineK}
+                onChange={(e) => setUrineK(e.target.value)}
+                className={`w-full px-3 py-2 rounded-lg border font-mono tabular-nums ${
+                  isDark ? 'bg-slate-950 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-900'
+                }`}
+              />
+            </div>
+            <div>
+              <label htmlFor="ewc-pna" className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                Plazma Na⁺ (mEq/L)
+              </label>
+              <input
+                id="ewc-pna"
+                type="text"
+                inputMode="decimal"
+                value={plasmaNa}
+                onChange={(e) => setPlasmaNa(e.target.value)}
+                className={`w-full px-3 py-2 rounded-lg border font-mono tabular-nums ${
+                  isDark ? 'bg-slate-950 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-900'
+                }`}
+              />
+            </div>
+            <div>
+              <label htmlFor="ewc-vol" className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                24 Sa İdrar Hacmi (mL)
+              </label>
+              <input
+                id="ewc-vol"
+                type="text"
+                inputMode="decimal"
+                value={urineVol24h}
+                onChange={(e) => setUrineVol24h(e.target.value)}
+                className={`w-full px-3 py-2 rounded-lg border font-mono tabular-nums ${
+                  isDark ? 'bg-slate-950 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-900'
+                }`}
+              />
+            </div>
+          </div>
+        </div>
+
+        {furstValid ? (
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div
+                className={`p-3 rounded-xl border ${
+                  isDark ? 'bg-slate-950/70 border-slate-800' : 'bg-slate-50 border-slate-200'
+                }`}
+              >
+                <div className="text-slate-500 dark:text-slate-400">Furst Oranı (UNa+UK)/PNa</div>
+                <div className="text-xl font-bold font-mono tabular-nums text-teal-600 dark:text-teal-400 mt-0.5">
+                  {furstRatio.toFixed(2).replace('.', ',')}
+                </div>
+              </div>
+              <div
+                className={`p-3 rounded-xl border ${
+                  isDark ? 'bg-slate-950/70 border-slate-800' : 'bg-slate-50 border-slate-200'
+                }`}
+              >
+                <div className="text-slate-500 dark:text-slate-400">
+                  {rawPNa >= 145 ? '24 Sa Renal Su Kaybı (EWC)' : '24 Sa EWC (Su Atılımı)'}
+                </div>
+                <div
+                  className={`text-xl font-bold font-mono tabular-nums mt-0.5 ${
+                    rawPNa >= 145
+                      ? ewcMlPerDay > 300
+                        ? 'text-rose-600 dark:text-rose-400'
+                        : 'text-amber-600 dark:text-amber-400'
+                      : ewcMlPerDay < 0
+                        ? 'text-rose-600 dark:text-rose-400'
+                        : 'text-emerald-600 dark:text-emerald-400'
+                  }`}
+                >
+                  {ewcMlPerDay >= 0 ? `+${Math.round(ewcMlPerDay)}` : Math.round(ewcMlPerDay)} mL
+                </div>
+              </div>
+            </div>
+
+            <div
+              className={`p-3 rounded-xl border text-xs space-y-1 ${
+                furstVerdict.tone === 'danger'
+                  ? isDark
+                    ? 'bg-rose-950/30 border-rose-800 text-rose-200'
+                    : 'bg-rose-50 border-rose-300 text-rose-900'
+                  : furstVerdict.tone === 'caution'
+                    ? isDark
+                      ? 'bg-amber-950/30 border-amber-800 text-amber-200'
+                      : 'bg-amber-50 border-amber-300 text-amber-900'
+                    : furstVerdict.tone === 'info'
+                      ? isDark
+                        ? 'bg-sky-950/30 border-sky-800 text-sky-200'
+                        : 'bg-sky-50 border-sky-300 text-sky-900'
+                      : isDark
+                        ? 'bg-emerald-950/25 border-emerald-800 text-emerald-200'
+                        : 'bg-emerald-50 border-emerald-300 text-emerald-900'
+              }`}
+            >
+              <div className="font-bold">{furstVerdict.title}</div>
+              <p className="leading-relaxed opacity-90">{furstVerdict.advice}</p>
+            </div>
+          </div>
+        ) : (
+          <div className="p-3.5 rounded-xl border text-xs text-slate-500">
+            Geçerli İdrar Na⁺, İdrar K⁺, Plazma Na⁺ (80–220) ve 24 saatlik idrar hacmi giriniz.
+          </div>
+        )}
+      </div>
+
+      {/* Tool B: TR Bedside %3 NaCl Preparation Calculator */}
+      <div
+        className={`rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-4 ${
+          isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
+        }`}
+      >
+        <div className="space-y-4">
+          <div className="flex items-start gap-2.5 pb-3 border-b border-slate-200 dark:border-slate-800">
+            <div
+              className={`p-2 rounded-lg shrink-0 ${
+                isDark ? 'bg-amber-500/15 text-amber-400' : 'bg-amber-50 text-amber-700'
+              }`}
+            >
+              <FlaskConical className="w-4 h-4" />
+            </div>
+            <div>
+              <h4 className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                Türkiye Yatak Başı %3 NaCl (513 mEq/L) Hazırlayıcı
+              </h4>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Hazır %3 NaCl torbası yoksa %20 (34,2 mEq/10 mL) veya %10 (17,1 mEq/10 mL) ampullerle tam %3,0 hazırlama
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-3 text-xs">
+            <div>
+              <span className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                Hedef Hacim
+              </span>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {[100, 150, 250, 500].map((vol) => (
+                  <button
+                    key={vol}
+                    type="button"
+                    onClick={() => setTargetBagMl(vol)}
+                    className={`py-2 px-2.5 rounded-lg border font-mono font-bold whitespace-nowrap cursor-pointer transition-colors ${
+                      targetBagMl === vol
+                        ? 'bg-teal-600 border-teal-600 text-white'
+                        : isDark
+                          ? 'bg-slate-950 border-slate-800 text-slate-300 hover:bg-slate-800'
+                          : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                    }`}
+                  >
+                    {vol} mL{vol <= 150 ? ' · B' : ''}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <span className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                Hastanedeki Mevcut Stok
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {[
+                  { id: 'ready3' as const, label: 'Hazır %3 NaCl Torbası (İlk Tercih)' },
+                  { id: 'amp20_sf' as const, label: '%20 NaCl (10 mL amp) + %0,9 SF' },
+                  { id: 'amp10_sf' as const, label: '%10 NaCl (10 mL amp) + %0,9 SF' },
+                  { id: 'amp20_water' as const, label: '%20 NaCl (10 mL amp) + Steril Su' }
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setStockType(opt.id)}
+                    className={`py-2 px-3 rounded-lg border text-left font-medium cursor-pointer transition-colors ${
+                      stockType === opt.id
+                        ? isDark
+                          ? 'bg-teal-950/60 border-teal-500 text-teal-200'
+                          : 'bg-teal-50 border-teal-600 text-teal-900'
+                        : isDark
+                          ? 'bg-slate-950 border-slate-800 text-slate-300 hover:bg-slate-800'
+                          : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Exact Preparation Result */}
+        <div
+          className={`p-3.5 rounded-xl border space-y-2 text-xs ${
+            isDark ? 'bg-slate-950/70 border-slate-800' : 'bg-slate-50 border-slate-200'
+          }`}
+        >
+          {stockType === 'ready3' ? (
+            <div className="space-y-1">
+              <div className="font-bold text-emerald-700 dark:text-emerald-400">
+                En Güvenli Seçenek: Hazır Ticari %3 NaCl ({targetBagMl} mL)
+              </div>
+              <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                Karıştırma hatasını sıfırlar. Acil semptomatik hiponatremi bolus dozajı:{' '}
+                <strong className="font-mono">100–150 mL (2 mL/kg) IV / 10–20 dk</strong> (infüzyon pompasıyla).
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-bold text-teal-700 dark:text-teal-400">
+                  Tam %3,0 NaCl (513 mEq/L) Reçetesi:
+                </span>
+                <span className="font-mono text-[11px] text-slate-500 shrink-0">Toplam {targetBagMl} mL</span>
+              </div>
+              <ol className="list-decimal list-inside space-y-1 text-slate-700 dark:text-slate-300 leading-relaxed">
+                <li>
+                  {targetBagMl === 150 ? (
+                    <>
+                      TR hastanelerinde 150 mL {stockType === 'amp20_water' ? 'steril su' : '%0,9 SF'} şişesi olmadığından,{' '}
+                      <strong>250 mL şişeden</strong> boş torbaya/enjektöre{' '}
+                      <strong className="font-mono tabular-nums text-rose-600 dark:text-rose-400">
+                        {baseRemainingMl.toFixed(1)} mL
+                      </strong>{' '}
+                      {stockType === 'amp20_water' ? 'steril su' : '%0,9 SF'} çekin (veya 250 mL tam hazırlayıp pompadan 150 mL verin).
+                    </>
+                  ) : (
+                    <>
+                      <strong className="font-mono tabular-nums">{targetBagMl} mL</strong>{' '}
+                      {stockType === 'amp20_water' ? 'enjeksiyonluk steril su' : '%0,9 SF'} şişesinden{' '}
+                      <strong className="font-mono tabular-nums text-rose-600 dark:text-rose-400">
+                        {ampVolMl.toFixed(1)} mL
+                      </strong>{' '}
+                      çekip boşaltın (kalan: <span className="font-mono">{baseRemainingMl.toFixed(1)} mL</span>).
+                    </>
+                  )}
+                </li>
+                <li>
+                  Üzerine{' '}
+                  <strong className="font-mono tabular-nums text-teal-700 dark:text-teal-300">
+                    {ampVolMl.toFixed(1)} mL ({ampCount10Ml.toFixed(1)} ampul × 10 mL)
+                  </strong>{' '}
+                  {stockType === 'amp10_sf' ? '%10 NaCl' : '%20 NaCl'} ekleyin ve homojen çalkalayın.
+                </li>
+                <li>
+                  Torbayı kırmızı yüksek risk etiketiyle <strong>"%3 NaCl — 513 mEq/L"</strong> olarak işaretleyip infüzyon pompasıyla verin.
+                </li>
+              </ol>
+
+              {stockType === 'amp20_water' && (
+                <div
+                  className={`p-2 rounded-lg border text-[11px] font-medium flex items-start gap-1.5 ${
+                    isDark ? 'bg-rose-950/35 border-rose-700/70 text-rose-200' : 'bg-rose-50 border-rose-300 text-rose-900'
+                  }`}
+                >
+                  <ShieldAlert className="w-3.5 h-3.5 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+                  <span>
+                    <strong>ISMP Hemoliz Uyarısı:</strong> Steril su tabanına %20 NaCl eklenmesi unutulursa saf steril su IV uygulanarak masif hemoliz yapar! Mümkünse %0,9 SF tabanı veya hazır %3 NaCl kullanın.
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-start gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+            <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-teal-500" />
+            <span>
+              Acil boluslarda santral kateter beklemeyin: geniş çaplı (18–20G) proksimal periferik venöz hattan %3 NaCl kısa süreli güvenle uygulanabilir; ekstravazasyon takibi yapın.
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Tool C (NEW): Acute %3 NaCl Bolus Quick Dose Card (ESE 2014 & SALSA Trial 2021) */}
+      <div
+        className={`rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-4 ${
+          isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
+        }`}
+      >
+        <div className="space-y-4">
+          <div className="flex items-start gap-2.5 pb-3 border-b border-slate-200 dark:border-slate-800">
+            <div
+              className={`p-2 rounded-lg shrink-0 ${
+                isDark ? 'bg-rose-500/15 text-rose-400' : 'bg-rose-50 text-rose-700'
+              }`}
+            >
+              <Zap className="w-4 h-4" />
+            </div>
+            <div>
+              <h4 className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                Acil %3 NaCl Bolus Hızlı Doz Kartı (ESE 2014 · SALSA)
+              </h4>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Ağır/orta semptomatik hiponatremide kiloya uyarlı (2 mL/kg, maks 150 mL) acil bolus ve beklenen ΔNa
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-3 text-xs">
+            <div className="grid grid-cols-2 gap-1.5">
+              {[
+                { id: 'severe' as const, title: 'Ağır Semptom', sub: 'Nöbet · Koma · Kusma' },
+                { id: 'moderate' as const, title: 'Orta Semptom', sub: 'Konfüzyon · Bulantı' }
+              ].map((sev) => (
+                <button
+                  key={sev.id}
+                  type="button"
+                  onClick={() => setBolusSeverity(sev.id)}
+                  className={`p-2.5 rounded-lg border text-left transition-colors cursor-pointer ${
+                    bolusSeverity === sev.id
+                      ? sev.id === 'severe'
+                        ? isDark
+                          ? 'bg-rose-500/20 border-rose-400 text-rose-200'
+                          : 'bg-rose-600 border-rose-700 text-white'
+                        : isDark
+                          ? 'bg-amber-500/20 border-amber-400 text-amber-200'
+                          : 'bg-amber-600 border-amber-700 text-white'
+                      : isDark
+                        ? 'bg-slate-950 border-slate-800 text-slate-300'
+                        : 'bg-slate-50 border-slate-200 text-slate-700'
+                  }`}
+                >
+                  <div className="font-bold">{sev.title}</div>
+                  <div className="text-[10px] opacity-85 mt-0.5">{sev.sub}</div>
+                </button>
+              ))}
+            </div>
+
+            <div className="space-y-1">
+              <div className="flex items-center justify-between">
+                <label htmlFor="bolus-kg" className="font-semibold text-slate-700 dark:text-slate-300">
+                  Hasta Kilosu
+                </label>
+                <span className="font-mono tabular-nums font-bold text-slate-900 dark:text-white">
+                  {bolusWeightKg} kg
+                </span>
+              </div>
+              <input
+                id="bolus-kg"
+                type="range"
+                min={35}
+                max={140}
+                step={1}
+                value={bolusWeightKg}
+                onChange={(e) => setBolusWeightKg(Number(e.target.value))}
+                className="w-full accent-rose-600 cursor-pointer"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-semibold text-slate-700 dark:text-slate-300">TBW Katsayısı:</span>
+              <div className="inline-flex gap-1">
+                {[
+                  { f: 0.6, label: '0,60 (Genç E)' },
+                  { f: 0.5, label: '0,50 (Kadın/Yaşlı E)' },
+                  { f: 0.45, label: '0,45 (Yaşlı K)' }
+                ].map((opt) => (
+                  <button
+                    key={opt.f}
+                    type="button"
+                    onClick={() => setBolusTbwFactor(opt.f)}
+                    className={`px-2 py-1 rounded-md border text-[11px] font-semibold cursor-pointer ${
+                      bolusTbwFactor === opt.f
+                        ? 'bg-teal-600 border-teal-600 text-white'
+                        : isDark
+                          ? 'bg-slate-950 border-slate-800 text-slate-300'
+                          : 'bg-slate-50 border-slate-200 text-slate-700'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
 
         <div
-          className={`p-3 rounded-xl border text-xs space-y-1 ${
-            furstVerdict.tone === 'danger'
+          className={`p-3.5 rounded-xl border space-y-2 text-xs ${
+            bolusSeverity === 'severe'
               ? isDark
-                ? 'bg-rose-950/30 border-rose-800 text-rose-200'
-                : 'bg-rose-50 border-rose-300 text-rose-900'
-              : furstVerdict.tone === 'caution'
-                ? isDark
-                  ? 'bg-amber-950/30 border-amber-800 text-amber-200'
-                  : 'bg-amber-50 border-amber-300 text-amber-900'
-                : isDark
-                  ? 'bg-emerald-950/25 border-emerald-800 text-emerald-200'
-                  : 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                ? 'bg-rose-950/30 border-rose-800/80 text-rose-100'
+                : 'bg-rose-50 border-rose-200 text-rose-950'
+              : isDark
+                ? 'bg-amber-950/30 border-amber-800/80 text-amber-100'
+                : 'bg-amber-50 border-amber-200 text-amber-950'
           }`}
         >
-          <div className="font-bold">{furstVerdict.title}</div>
-          <p className="leading-relaxed opacity-90">{furstVerdict.advice}</p>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <span className="font-semibold">Önerilen Tek Bolus (2 mL/kg):</span>
+            <span className="text-lg font-extrabold font-mono tabular-nums">
+              {recommendedBolusMl} mL %3 NaCl
+            </span>
+          </div>
+          <div className="text-[11px] font-mono tabular-nums space-y-0.5 pt-1.5 border-t border-current/15">
+            <div>
+              İnfüzyon: <strong>10–20 dakikada IV</strong> (pompa ile ~{Math.round(recommendedBolusMl * 3)}–{Math.round(recommendedBolusMl * 6)} mL/sa)
+            </div>
+            <div>
+              1 bolus ile beklenen ΔNa: <strong>≈ +{expectedDeltaNaPerBolus.toFixed(1).replace('.', ',')} mEq/L</strong> (TBW {bolusTbwL.toFixed(1).replace('.', ',')} L)
+            </div>
+          </div>
+          <p className="text-[11px] leading-relaxed pt-1 border-t border-current/15 opacity-95">
+            {bolusSeverity === 'severe'
+              ? '20 dk sonra semptomlar sürerse aynı bolusu en fazla 2–3 kez tekrarlayın (ilk 1–2 saatlik hedef +4–6 mEq/L). Semptomlar düzelince durun ve 24 saatlik ODS tavanını aşmayın.'
+              : 'ESE 2014 önerisi: Orta şiddetli semptomda tek doz 150 mL (veya 2 mL/kg) %3 NaCl (20 dk) ardından etyolojik tedavi ve 1–4. saat Na⁺ kontrolü.'}
+          </p>
         </div>
       </div>
 
-      {/* Tool B: TR Bedside %3 NaCl Preparation Calculator */}
+      {/* Tool D (NEW): Plasma Osmolality & Osmolar Gap Calculator */}
       <div
-        className={`rounded-2xl border p-4 sm:p-5 space-y-4 ${
+        className={`rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-4 ${
           isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
         }`}
       >
-        <div className="flex items-start gap-2.5 pb-3 border-b border-slate-200 dark:border-slate-800">
-          <div
-            className={`p-2 rounded-lg shrink-0 ${
-              isDark ? 'bg-amber-500/15 text-amber-400' : 'bg-amber-50 text-amber-700'
-            }`}
-          >
-            <FlaskConical className="w-4 h-4" />
+        <div className="space-y-4">
+          <div className="flex items-start gap-2.5 pb-3 border-b border-slate-200 dark:border-slate-800">
+            <div
+              className={`p-2 rounded-lg shrink-0 ${
+                isDark ? 'bg-indigo-500/15 text-indigo-400' : 'bg-indigo-50 text-indigo-700'
+              }`}
+            >
+              <Beaker className="w-4 h-4" />
+            </div>
+            <div>
+              <h4 className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                Plazma Ozmolalitesi &amp; Osmolar Açık (Osmolar Gap)
+              </h4>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Hipotonik vs hipertonik ayrımı ve TURP glisin / mannitol / toksik alkol ozmolar açığı taraması
+              </p>
+            </div>
           </div>
-          <div>
-            <h4 className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-              Türkiye Yatak Başı %3 NaCl (513 mEq/L) Hazırlayıcı
-            </h4>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Hazır %3 NaCl torbası yoksa %20 veya %10 NaCl ampulleriyle hatasız tam %3,0 hazırlama
-            </p>
+
+          <div className="grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <label htmlFor="osm-na" className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                Serum Na⁺ (mEq/L)
+              </label>
+              <input
+                id="osm-na"
+                type="text"
+                inputMode="decimal"
+                value={osmNa}
+                onChange={(e) => setOsmNa(e.target.value)}
+                className={`w-full px-3 py-2 rounded-lg border font-mono tabular-nums ${
+                  isDark ? 'bg-slate-950 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-900'
+                }`}
+              />
+            </div>
+            <div>
+              <label htmlFor="osm-gluc" className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                Glukoz (mg/dL)
+              </label>
+              <input
+                id="osm-gluc"
+                type="text"
+                inputMode="decimal"
+                value={osmGluc}
+                onChange={(e) => setOsmGluc(e.target.value)}
+                className={`w-full px-3 py-2 rounded-lg border font-mono tabular-nums ${
+                  isDark ? 'bg-slate-950 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-900'
+                }`}
+              />
+            </div>
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label htmlFor="osm-bun" className="font-semibold text-slate-700 dark:text-slate-300">
+                  {nitrogenType === 'bun' ? 'BUN (mg/dL)' : 'Üre (mg/dL)'}
+                </label>
+                <div className="inline-flex rounded border border-slate-200 dark:border-slate-700 overflow-hidden text-[10px]">
+                  {(['bun', 'urea'] as const).map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      onClick={() => setNitrogenType(t)}
+                      className={`px-1.5 py-0.5 font-bold cursor-pointer ${
+                        nitrogenType === t
+                          ? 'bg-indigo-600 text-white'
+                          : isDark
+                            ? 'bg-slate-800 text-slate-300'
+                            : 'bg-slate-100 text-slate-600'
+                      }`}
+                    >
+                      {t === 'bun' ? 'BUN' : 'Üre'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <input
+                id="osm-bun"
+                type="text"
+                inputMode="decimal"
+                value={osmNitrogen}
+                onChange={(e) => setOsmNitrogen(e.target.value)}
+                className={`w-full px-3 py-2 rounded-lg border font-mono tabular-nums ${
+                  isDark ? 'bg-slate-950 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-900'
+                }`}
+              />
+            </div>
+            <div>
+              <label htmlFor="osm-meas" className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                Ölçülen Posm (Opsiyonel)
+              </label>
+              <input
+                id="osm-meas"
+                type="text"
+                inputMode="decimal"
+                placeholder="örn. 274"
+                value={measuredPosm}
+                onChange={(e) => setMeasuredPosm(e.target.value)}
+                className={`w-full px-3 py-2 rounded-lg border font-mono tabular-nums ${
+                  isDark ? 'bg-slate-950 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-900'
+                }`}
+              />
+            </div>
           </div>
         </div>
 
-        <div className="space-y-3 text-xs">
-          <div>
-            <span className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-              Hedef Hacim
-            </span>
-            <div className="grid grid-cols-3 gap-2">
-              {[150, 250, 500].map((vol) => (
-                <button
-                  key={vol}
-                  type="button"
-                  onClick={() => setTargetBagMl(vol)}
-                  className={`py-2 px-3 rounded-lg border font-mono font-bold whitespace-nowrap cursor-pointer transition-colors ${
-                    targetBagMl === vol
-                      ? 'bg-teal-600 border-teal-600 text-white'
-                      : isDark
-                        ? 'bg-slate-950 border-slate-800 text-slate-300 hover:bg-slate-800'
-                        : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+        {osmCalcValid ? (
+          <div className="space-y-3 text-xs">
+            <div className="grid grid-cols-3 gap-2 font-mono tabular-nums">
+              <div className={`p-2.5 rounded-xl border ${isDark ? 'bg-slate-950/70 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+                <div className="text-[10px] font-sans text-slate-500">Hesaplanan Posm</div>
+                <div className="text-base font-bold text-indigo-600 dark:text-indigo-400 mt-0.5">
+                  {calcPosm.toFixed(1).replace('.', ',')}
+                </div>
+              </div>
+              <div className={`p-2.5 rounded-xl border ${isDark ? 'bg-slate-950/70 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+                <div className="text-[10px] font-sans text-slate-500">Efektif Tonisite</div>
+                <div className="text-base font-bold text-slate-800 dark:text-slate-100 mt-0.5">
+                  {effectiveTonicity.toFixed(1).replace('.', ',')}
+                </div>
+              </div>
+              <div className={`p-2.5 rounded-xl border ${isDark ? 'bg-slate-950/70 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+                <div className="text-[10px] font-sans text-slate-500">Osmolar Açık</div>
+                <div
+                  className={`text-base font-bold mt-0.5 ${
+                    osmGap !== null && osmGap > 10
+                      ? 'text-rose-600 dark:text-rose-400'
+                      : 'text-teal-600 dark:text-teal-400'
                   }`}
                 >
-                  {vol} mL{vol === 150 ? ' (Bolus)' : ''}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <span className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-              Hastanedeki Mevcut Stok
-            </span>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {[
-                { id: 'ready3' as const, label: 'Hazır %3 NaCl Torbası (İlk Tercih)' },
-                { id: 'amp20_sf' as const, label: '%20 NaCl (10 mL amp) + %0,9 SF' },
-                { id: 'amp10_sf' as const, label: '%10 NaCl (10 mL amp) + %0,9 SF' },
-                { id: 'amp20_water' as const, label: '%20 NaCl (10 mL amp) + Steril Su' }
-              ].map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setStockType(opt.id)}
-                  className={`py-2 px-3 rounded-lg border text-left font-medium cursor-pointer transition-colors ${
-                    stockType === opt.id
-                      ? isDark
-                        ? 'bg-teal-950/60 border-teal-500 text-teal-200'
-                        : 'bg-teal-50 border-teal-600 text-teal-900'
-                      : isDark
-                        ? 'bg-slate-950 border-slate-800 text-slate-300 hover:bg-slate-800'
-                        : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Exact Preparation Result */}
-          <div
-            className={`p-3.5 rounded-xl border space-y-2 ${
-              isDark ? 'bg-slate-950/70 border-slate-800' : 'bg-slate-50 border-slate-200'
-            }`}
-          >
-            {stockType === 'ready3' ? (
-              <div className="space-y-1">
-                <div className="font-bold text-emerald-700 dark:text-emerald-400">
-                  En Güvenli Seçenek: Hazır Ticari %3 NaCl ({targetBagMl} mL)
+                  {osmGap !== null ? `${osmGap >= 0 ? '+' : ''}${osmGap.toFixed(1).replace('.', ',')}` : '—'}
                 </div>
-                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Karıştırma hatasını sıfırlar. Acil semptomatik hiponatremi bolus dozajı:{' '}
-                  <strong className="font-mono">100–150 mL IV / 10–20 dk</strong> (infüzyon pompasıyla).
-                </p>
               </div>
-            ) : (
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-teal-700 dark:text-teal-400">
-                    Tam %3,0 NaCl (513 mEq/L) Reçetesi:
-                  </span>
-                  <span className="font-mono text-[11px] text-slate-500">Toplam {targetBagMl} mL</span>
-                </div>
-                <ol className="list-decimal list-inside space-y-1 text-slate-700 dark:text-slate-300 leading-relaxed">
-                  <li>
-                    <strong className="font-mono tabular-nums">{targetBagMl} mL</strong>{' '}
-                    {stockType === 'amp20_water' ? 'enjeksiyonluk steril su' : '%0,9 SF'} şişesinden{' '}
-                    <strong className="font-mono tabular-nums text-rose-600 dark:text-rose-400">
-                      {ampVolMl.toFixed(1)} mL
-                    </strong>{' '}
-                    çekip boşaltın (kalan: <span className="font-mono">{baseRemainingMl.toFixed(1)} mL</span>).
-                  </li>
-                  <li>
-                    Üzerine{' '}
-                    <strong className="font-mono tabular-nums text-teal-700 dark:text-teal-300">
-                      {ampVolMl.toFixed(1)} mL ({ampCount10Ml.toFixed(1)} ampul × 10 mL)
-                    </strong>{' '}
-                    {stockType === 'amp10_sf' ? '%10 NaCl' : '%20 NaCl'} ekleyin ve homojen çalkalayın.
-                  </li>
-                  <li>
-                    Torbayı kırmızı yüksek risk etiketiyle <strong>"%3 NaCl — 513 mEq/L"</strong> olarak işaretleyip infüzyon pompasıyla verin.
-                  </li>
-                </ol>
-              </div>
-            )}
+            </div>
 
-            <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-start gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-              <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-teal-500" />
-              <span>
-                Acil boluslarda santral kateter beklemeyin: geniş çaplı (18–20G) proksimal periferik venöz hattan %3 NaCl kısa süreli güvenle uygulanabilir; ekstravazasyon takibi yapın.
-              </span>
+            <div
+              className={`p-3 rounded-xl border leading-relaxed ${
+                osmGap !== null && osmGap > 10
+                  ? isDark
+                    ? 'bg-rose-950/30 border-rose-800 text-rose-200'
+                    : 'bg-rose-50 border-rose-300 text-rose-900'
+                  : effectiveTonicity > 295
+                    ? isDark
+                      ? 'bg-amber-950/30 border-amber-800 text-amber-200'
+                      : 'bg-amber-50 border-amber-300 text-amber-900'
+                    : isDark
+                      ? 'bg-slate-950/70 border-slate-800 text-slate-300'
+                      : 'bg-slate-50 border-slate-200 text-slate-700'
+              }`}
+            >
+              {osmGap !== null && osmGap > 10 ? (
+                <span>
+                  <strong>YÜKSEK OSMOLAR AÇIK (&gt;10 mOsm/kg):</strong> Ölçülmemiş ozmol varlığı! Ameliyathanede <strong>TURP/histeroskopi (%1,5 glisin / %3 sorbitol)</strong> veya <strong>mannitol</strong>; acilde <strong>etanol, metanol, etilen glikol</strong> veya psödohiponatremi açısından değerlendirin.
+                </span>
+              ) : effectiveTonicity > 295 ? (
+                <span>
+                  <strong>Hipertonik Plazma (&gt;295):</strong> Düşük Na⁺ eşlik ediyorsa <strong>hiperglisemiye bağlı translokasyonel hiponatremi</strong> söz konusudur (%3 NaCl vermeyin!).
+                </span>
+              ) : effectiveTonicity < 275 ? (
+                <span>
+                  <strong>Gerçek Hipotonik (&lt;275 mOsm/kg):</strong> Serbest su fazlalığı doğrulanır; idrar ozmolalitesi ve UNa algoritmasına geçin.
+                </span>
+              ) : (
+                <span>
+                  <strong>Normal Tonisite (275–295 mOsm/kg):</strong> Na⁺ düşükse psödohiponatremi (lipemi/paraproteinemi) veya ölçülen ozmolalite ile gizli ozmol açısından kontrol edin.
+                </span>
+              )}
             </div>
           </div>
-        </div>
+        ) : (
+          <div className="p-3.5 rounded-xl border text-xs text-slate-500">
+            Hesaplamak için geçerli Serum Na⁺, Glukoz ve BUN/Üre değeri giriniz.
+          </div>
+        )}
       </div>
     </div>
   );

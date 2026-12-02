@@ -209,7 +209,7 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
     categoryLabel: 'Elektrolit Replasmanı',
     badge: 'Adrogué-Madias & MDCalc',
     title: 'Sodyum Bozukluklarına Yaklaşım & Adrogué-Madias Stüdyosu',
-    shortDesc: 'Adrogué-Madias kütle dengesi hesaplayıcısı, canlı SVG beyin hücresi & ODS simülatörü, 6+6 adımlı karar ağacı, Furst/EWC, TR %3 NaCl hazırlama, dDAVP clamp protokolleri ve 5 klinik vaka tek stüdyoda.',
+    shortDesc: 'Adrogué-Madias kütle dengesi hesaplayıcısı, canlı SVG beyin hücresi & ODS simülatörü, 6+6 adımlı karar ağacı, 8+8 etiyoloji, Furst/EWC, Osmolar Açık, acil %3 NaCl bolus/hazırlama, dDAVP protokolleri ve 6 klinik vaka tek stüdyoda.',
     status: 'active',
     accentColor: 'teal',
     highlightsHeader: 'Protokol Temel Parametreleri:',

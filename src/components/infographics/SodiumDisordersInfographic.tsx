@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   GitBranch,
   Calculator,
@@ -10,13 +10,18 @@ import {
   Info,
   CheckCircle2,
   ShieldAlert,
-  ArrowRight
+  ArrowRight,
+  Table2,
+  EyeOff
 } from 'lucide-react';
 import {
   SODIUM_PATHWAYS,
   SodiumPathwayId,
   SodiumStepCategory,
-  SIADH_VS_CSW_COMPARISON
+  SIADH_VS_CSW_COMPARISON,
+  HYPONATREMIA_ETIOLOGIES,
+  HYPERNATREMIA_ETIOLOGIES,
+  SODIUM_CLINICAL_PROFILES
 } from './sodiumDisordersData';
 import {
   BrainOsmoticSimulator,
@@ -44,6 +49,7 @@ export const SodiumDisordersInfographic: React.FC<SodiumDisordersInfographicProp
   const [activeTab, setActiveTab] = useState<SodiumStudioTabId>(initialTab);
   const [pathway, setPathway] = useState<SodiumPathwayId>('hiponatremi');
   const [stepIndex, setStepIndex] = useState<number>(0);
+  const [etiologyFilter, setEtiologyFilter] = useState<string>('all');
 
   useEffect(() => {
     setActiveTab(initialTab);
@@ -51,12 +57,36 @@ export const SodiumDisordersInfographic: React.FC<SodiumDisordersInfographicProp
 
   const steps = SODIUM_PATHWAYS[pathway];
   const activeStep = steps[stepIndex] || steps[0];
+  const activeProfile = SODIUM_CLINICAL_PROFILES[pathway];
+
+  const activeEtiologies = pathway === 'hiponatremi' ? HYPONATREMIA_ETIOLOGIES : HYPERNATREMIA_ETIOLOGIES;
+  const etiologyFilters = useMemo(() => {
+    const unique = new Map<string, string>();
+    activeEtiologies.forEach((row) => {
+      if (!unique.has(row.groupKey)) unique.set(row.groupKey, row.groupLabel);
+    });
+    return [
+      { id: 'all', label: `Tümü (${activeEtiologies.length})` },
+      ...Array.from(unique.entries()).map(([id, label]) => ({ id, label }))
+    ];
+  }, [activeEtiologies]);
+
+  const filteredEtiologies = useMemo(() => {
+    if (etiologyFilter === 'all') return activeEtiologies;
+    return activeEtiologies.filter((row) => row.groupKey === etiologyFilter);
+  }, [activeEtiologies, etiologyFilter]);
 
   useEffect(() => {
     if (activeTab !== 'pathway') return;
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) {
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
         return;
       }
       if (e.key === 'ArrowRight') {
@@ -72,6 +102,7 @@ export const SodiumDisordersInfographic: React.FC<SodiumDisordersInfographicProp
   const handleSwitchPathway = (next: SodiumPathwayId) => {
     setPathway(next);
     setStepIndex(0);
+    setEtiologyFilter('all');
   };
 
   const getCategoryStyles = (cat: SodiumStepCategory, isActive: boolean) => {
@@ -130,13 +161,13 @@ export const SodiumDisordersInfographic: React.FC<SodiumDisordersInfographicProp
   const tabs: { id: SodiumStudioTabId; label: string; shortLabel: string; icon: React.ReactNode }[] = [
     {
       id: 'pathway',
-      label: 'Karar Ağacı & Fizyoloji',
-      shortLabel: 'Karar Ağacı',
+      label: 'Karar Ağacı, Nedenler & Klinik',
+      shortLabel: 'Karar & Nedenler',
       icon: <GitBranch className="w-4 h-4 shrink-0" />
     },
     {
       id: 'calculator',
-      label: 'Adrogué-Madias & Beyin Simülatörü',
+      label: 'Adrogué-Madias & Simülatör',
       shortLabel: 'Hesaplayıcı',
       icon: <Calculator className="w-4 h-4 shrink-0" />
     },
@@ -148,8 +179,8 @@ export const SodiumDisordersInfographic: React.FC<SodiumDisordersInfographicProp
     },
     {
       id: 'cases',
-      label: 'Klinik Senaryo Simülatörü (5 Vaka)',
-      shortLabel: '5 Vaka',
+      label: 'Klinik Senaryo Simülatörü (6 Vaka)',
+      shortLabel: '6 Vaka',
       icon: <Stethoscope className="w-4 h-4 shrink-0" />
     }
   ];
@@ -158,7 +189,7 @@ export const SodiumDisordersInfographic: React.FC<SodiumDisordersInfographicProp
     <div className="space-y-6">
       {/* Unified Hybrid Studio Header & 4-Tab Bar */}
       <div
-        className={`rounded-2xl border p-5 space-y-4 ${
+        className={`rounded-2xl border p-4 sm:p-5 space-y-4 ${
           isDark ? 'bg-slate-900 border-slate-800' : 'bg-slate-50/70 border-slate-200'
         }`}
       >
@@ -167,7 +198,7 @@ export const SodiumDisordersInfographic: React.FC<SodiumDisordersInfographicProp
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
               <span>Anesteziyoloji &amp; Yoğun Bakım Melez Klinik Stüdyo</span>
               <span aria-hidden="true">·</span>
-              <span>Adrogué–Madias · ESE 2014 · Sterns NEJM · Miller · Marino</span>
+              <span>Adrogué–Madias · ESE 2014 · SALSA · Sterns · Miller · Marino</span>
             </div>
             <h2
               className={`text-lg sm:text-xl font-bold tracking-tight ${
@@ -177,7 +208,7 @@ export const SodiumDisordersInfographic: React.FC<SodiumDisordersInfographicProp
               Sodyum Bozukluklarına Yaklaşım
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-4xl leading-relaxed">
-              6+6 adımlı hiponatremi/hipernatremi tanı-tedavi karar ağacı, canlı SVG beyin hücresi &amp; ODS simülatörü, entegre Adrogué–Madias kütle dengesi hesaplayıcısı, Furst/EWC ve TR %3 NaCl hazırlama araçları, dDAVP clamp protokolleri ve 5 klinik senaryo tek çatı altında.
+              6+6 adımlı hiponatremi/hipernatremi karar ağacı, 8+8 etiyoloji (nedenler) ve uyanık/anestezili karşılaştırma matrisi, canlı SVG beyin &amp; ODS simülatörü, Adrogué–Madias hesaplayıcısı, Furst/EWC, Osmolar Açık, acil %3 NaCl bolus/hazırlayıcı, dDAVP protokolleri ve 6 klinik senaryo tek çatı altında.
             </p>
           </div>
 
@@ -211,7 +242,7 @@ export const SodiumDisordersInfographic: React.FC<SodiumDisordersInfographicProp
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-3.5 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center sm:justify-start gap-2 whitespace-nowrap transition-colors cursor-pointer ${
+                className={`px-3 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center sm:justify-start gap-2 whitespace-nowrap transition-colors cursor-pointer ${
                   isActive
                     ? isDark
                       ? 'bg-teal-600 border-teal-500 text-white'
@@ -230,10 +261,10 @@ export const SodiumDisordersInfographic: React.FC<SodiumDisordersInfographicProp
         </div>
       </div>
 
-      {/* TAB 1: 6+6 Interactive Decision Tree & SIADH vs CSW Matrix */}
+      {/* TAB 1: 6+6 Decision Tree, 8+8 Etiologies, Awake vs Sedated & SIADH vs CSW */}
       {activeTab === 'pathway' && (
         <div className="space-y-6">
-          {/* Pathway Selector + Step Progress */}
+          {/* SECTION 1: Pathway Selector + Step Progress */}
           <div
             className={`rounded-2xl border p-4 sm:p-5 space-y-5 ${
               isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
@@ -241,14 +272,14 @@ export const SodiumDisordersInfographic: React.FC<SodiumDisordersInfographicProp
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
               <div
-                className={`inline-flex p-1 rounded-xl border self-start ${
+                className={`grid grid-cols-1 sm:grid-cols-2 gap-1 p-1 rounded-xl border w-full sm:w-auto ${
                   isDark ? 'bg-slate-950 border-slate-800' : 'bg-slate-100 border-slate-200'
                 }`}
               >
                 <button
                   type="button"
                   onClick={() => handleSwitchPathway('hiponatremi')}
-                  className={`px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`px-3.5 py-2 rounded-lg text-xs font-bold text-center transition-colors cursor-pointer ${
                     pathway === 'hiponatremi'
                       ? isDark
                         ? 'bg-teal-600 text-white'
@@ -261,7 +292,7 @@ export const SodiumDisordersInfographic: React.FC<SodiumDisordersInfographicProp
                 <button
                   type="button"
                   onClick={() => handleSwitchPathway('hipernatremi')}
-                  className={`px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`px-3.5 py-2 rounded-lg text-xs font-bold text-center transition-colors cursor-pointer ${
                     pathway === 'hipernatremi'
                       ? isDark
                         ? 'bg-sky-600 text-white'
@@ -401,7 +432,7 @@ export const SodiumDisordersInfographic: React.FC<SodiumDisordersInfographicProp
                 )}
 
                 {/* Prev / Next Step Controls */}
-                <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800">
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                   <button
                     type="button"
                     disabled={stepIndex === 0}
@@ -431,7 +462,7 @@ export const SodiumDisordersInfographic: React.FC<SodiumDisordersInfographicProp
                       onClick={() => setActiveTab('calculator')}
                       className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer"
                     >
-                      Adrogué-Madias Hesaplayıcıya Geç
+                      Hesaplayıcıya Geç
                       <ArrowRight className="w-4 h-4" />
                     </button>
                   )}
@@ -440,22 +471,289 @@ export const SodiumDisordersInfographic: React.FC<SodiumDisordersInfographicProp
             </div>
           </div>
 
-          {/* SIADH vs Cerebral Salt Wasting (CSW) vs Extrarenal Hypovolemia Comparison */}
+          {/* SECTION 2: COMPREHENSIVE ETIOLOGIES (CAUSES) MATRIX */}
           <div
-            className={`rounded-2xl border p-4 sm:p-5 space-y-3.5 ${
+            className={`rounded-2xl border overflow-hidden ${
               isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
             }`}
           >
-            <div>
-              <h3 className={`text-sm sm:text-base font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                Nöroanestezi &amp; YBÜ Ayırıcı Tanı: SIADH vs Serebral Tuz Kaybı (CSW) vs Ekstrarenal Hipovolemi
+            <div
+              className={`px-4 sm:px-5 py-4 border-b flex flex-wrap items-center justify-between gap-3 ${
+                isDark ? 'bg-slate-950/50 border-slate-800' : 'bg-slate-50 border-slate-200'
+              }`}
+            >
+              <div>
+                <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                  <Table2 className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                  <span>
+                    2. Etiyoloji ve Patofizyolojik Ayırıcı Tanı · {filteredEtiologies.length} Kategori Gösteriliyor
+                  </span>
+                </div>
+                <h3 className={`text-base font-bold mt-0.5 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                  {pathway === 'hiponatremi'
+                    ? 'Hiponatremi Sebepleri (8 Patofizyolojik Grup, İlaçlar & Laboratuvar İmzası)'
+                    : 'Hipernatremi Sebepleri (8 Patofizyolojik Grup, DI & İyatrojenik Kaynaklar)'}
+                </h3>
+              </div>
+
+              <div className="inline-flex flex-wrap gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800">
+                {etiologyFilters.map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setEtiologyFilter(f.id)}
+                    className={`px-2.5 py-1 rounded-md text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                      etiologyFilter === f.id
+                        ? isDark
+                          ? 'bg-slate-900 text-white shadow-xs'
+                          : 'bg-white text-slate-900 shadow-xs'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Mobile Stacked Cards (< md) */}
+            <div className="md:hidden divide-y divide-slate-200 dark:divide-slate-800">
+              {filteredEtiologies.map((row) => (
+                <div key={row.id} className="p-4 space-y-2.5 text-xs">
+                  <div className={`font-bold text-sm leading-snug ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                    {row.categoryTitle}
+                  </div>
+                  <div
+                    className={`px-2.5 py-1.5 rounded-lg font-mono tabular-nums text-[11px] leading-snug ${
+                      isDark ? 'bg-sky-950/40 text-sky-300 border border-sky-800/40' : 'bg-sky-50 text-sky-900 border border-sky-200'
+                    }`}
+                  >
+                    {row.labProfile}
+                  </div>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                    <strong className={isDark ? 'text-slate-200' : 'text-slate-700'}>Mekanizma: </strong>
+                    {row.mechanism}
+                  </p>
+                  <ul className="space-y-1 text-slate-700 dark:text-slate-200 list-disc pl-4 leading-relaxed">
+                    {row.specificCauses.map((cause) => (
+                      <li key={cause}>{cause}</li>
+                    ))}
+                  </ul>
+                  <div
+                    className={`p-2.5 rounded-lg text-[11px] leading-relaxed ${
+                      isDark ? 'bg-slate-950/60 text-slate-300 border border-slate-800' : 'bg-slate-50 text-slate-700 border border-slate-200'
+                    }`}
+                  >
+                    <strong className="text-teal-700 dark:text-teal-400">Anestezi &amp; YBÜ: </strong>
+                    {row.perioperativeIcuNote}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table (≥ md) */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className={isDark ? 'bg-slate-950/60 text-slate-300' : 'bg-slate-50 text-slate-700'}>
+                    <th className="py-3 px-4 font-semibold border-b border-slate-200 dark:border-slate-800 w-[22%]">
+                      Patofizyolojik Grup &amp; Mekanizma
+                    </th>
+                    <th className="py-3 px-4 font-semibold border-b border-slate-200 dark:border-slate-800 w-[30%]">
+                      Spesifik Sebepler, İlaçlar &amp; Tablolar
+                    </th>
+                    <th className="py-3 px-4 font-semibold border-b border-slate-200 dark:border-slate-800 w-[18%]">
+                      Laboratuvar İmzası (Posm · Uosm · UNa)
+                    </th>
+                    <th className="py-3 px-4 font-semibold border-b border-slate-200 dark:border-slate-800 w-[30%]">
+                      Anestezi &amp; YBÜ Klinik Önemi
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                  {filteredEtiologies.map((row) => (
+                    <tr key={row.id} className="align-top">
+                      <td className="py-3.5 px-4">
+                        <div className={`font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                          {row.categoryTitle}
+                        </div>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                          {row.mechanism}
+                        </p>
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <ul className="space-y-1 text-slate-700 dark:text-slate-200 list-disc pl-4 leading-relaxed">
+                          {row.specificCauses.map((cause) => (
+                            <li key={cause}>{cause}</li>
+                          ))}
+                        </ul>
+                      </td>
+                      <td className="py-3.5 px-4 font-mono tabular-nums text-[11px] text-sky-800 dark:text-sky-300 leading-relaxed">
+                        {row.labProfile}
+                      </td>
+                      <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300 leading-relaxed">
+                        {row.perioperativeIcuNote}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* SECTION 3: AWAKE vs ANESTHETIZED / SEDATED PATIENT COMPARISON */}
+          <div
+            className={`rounded-2xl border overflow-hidden ${
+              isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
+            }`}
+          >
+            <div
+              className={`px-4 sm:px-5 py-4 border-b space-y-1 ${
+                isDark ? 'bg-slate-950/50 border-slate-800' : 'bg-slate-50 border-slate-200'
+              }`}
+            >
+              <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                <EyeOff className="w-3.5 h-3.5 text-rose-500" />
+                <span>3. Klinik Prezentasyon ve Maskelenme · {activeProfile.name}</span>
+              </div>
+              <h3 className={`text-base font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                {pathway === 'hiponatremi'
+                  ? 'Hiponatremide Klinik Bulgular: Uyanık Hasta vs. Anestezili / Sedatize Hasta'
+                  : 'Hipernatremide Klinik Bulgular: Uyanık Hasta vs. Anestezili / Sedatize Hasta'}
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Her iki nörocerrahi tabloda da idrar Na⁺ yüksektir; ancak volüm durumu ve sıvı tedavisi birbirinin tam zıttıdır
+              <p className="text-xs text-slate-600 dark:text-slate-300 max-w-4xl leading-relaxed">
+                {activeProfile.pathophysiologyNote}
               </p>
             </div>
 
-            <div className="overflow-x-auto">
+            {/* Mobile Stacked Cards (< md) */}
+            <div className="md:hidden divide-y divide-slate-200 dark:divide-slate-800">
+              {activeProfile.findings.map((row) => (
+                <div key={row.system} className="p-4 space-y-2.5 text-xs">
+                  <div className={`font-bold text-sm ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                    {row.system}
+                  </div>
+                  <div
+                    className={`p-3 rounded-xl border space-y-1 ${
+                      isDark ? 'bg-sky-950/20 border-sky-800/40 text-slate-200' : 'bg-sky-50/60 border-sky-200 text-slate-800'
+                    }`}
+                  >
+                    <div className="text-[11px] font-bold text-sky-700 dark:text-sky-300">
+                      {activeProfile.awakeTitle} ({activeProfile.awakeSubtitle})
+                    </div>
+                    <p className="leading-relaxed">{row.awakePresentation}</p>
+                  </div>
+                  <div
+                    className={`p-3 rounded-xl border space-y-1 ${
+                      isDark ? 'bg-rose-950/25 border-rose-800/40 text-slate-100' : 'bg-rose-50/70 border-rose-200 text-slate-900'
+                    }`}
+                  >
+                    <div className="text-[11px] font-bold text-rose-700 dark:text-rose-300">
+                      {activeProfile.sedatedTitle} ({activeProfile.sedatedSubtitle})
+                    </div>
+                    <p className="leading-relaxed">{row.sedatedAnesthetizedPresentation}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table (≥ md) */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className={isDark ? 'bg-slate-950/60 text-slate-300' : 'bg-slate-50 text-slate-700'}>
+                    <th className="py-3 px-4 font-semibold border-b border-slate-200 dark:border-slate-800 w-[18%]">
+                      Sistem / Alan
+                    </th>
+                    <th className="py-3 px-4 font-semibold border-b border-slate-200 dark:border-slate-800 w-[41%] text-sky-700 dark:text-sky-300">
+                      {activeProfile.awakeTitle} ({activeProfile.awakeSubtitle})
+                    </th>
+                    <th className="py-3 px-4 font-semibold border-b border-slate-200 dark:border-slate-800 w-[41%] text-rose-700 dark:text-rose-300">
+                      {activeProfile.sedatedTitle} ({activeProfile.sedatedSubtitle})
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                  {activeProfile.findings.map((row) => (
+                    <tr key={row.system} className="align-top">
+                      <td className={`py-3.5 px-4 font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                        {row.system}
+                      </td>
+                      <td className="py-3.5 px-4 text-slate-700 dark:text-slate-200 leading-relaxed">
+                        {row.awakePresentation}
+                      </td>
+                      <td
+                        className={`py-3.5 px-4 leading-relaxed ${
+                          isDark ? 'bg-rose-950/15 text-slate-100' : 'bg-rose-50/40 text-slate-900'
+                        }`}
+                      >
+                        {row.sedatedAnesthetizedPresentation}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* SECTION 4: SIADH vs Cerebral Salt Wasting (CSW) vs Extrarenal Hypovolemia Comparison */}
+          <div
+            className={`rounded-2xl border overflow-hidden ${
+              isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
+            }`}
+          >
+            <div
+              className={`px-4 sm:px-5 py-4 border-b ${
+                isDark ? 'bg-slate-950/50 border-slate-800' : 'bg-slate-50 border-slate-200'
+              }`}
+            >
+              <h3 className={`text-sm sm:text-base font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                4. Nöroanestezi &amp; YBÜ Ayırıcı Tanı: SIADH vs Serebral Tuz Kaybı (CSW) vs Ekstrarenal Hipovolemi
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Her iki nörocerrahi tabloda da idrar Na⁺ yüksektir; ancak volüm durumu, FEurate seyri ve sıvı tedavisi birbirinin tam zıttıdır
+              </p>
+            </div>
+
+            {/* Mobile Stacked Cards (< md) */}
+            <div className="md:hidden divide-y divide-slate-200 dark:divide-slate-800">
+              {SIADH_VS_CSW_COMPARISON.map((row) => (
+                <div key={row.parameter} className="p-4 space-y-2 text-xs">
+                  <div className={`font-bold text-sm ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                    {row.parameter}
+                  </div>
+                  <div className="space-y-1.5">
+                    <div
+                      className={`p-2.5 rounded-lg border ${
+                        isDark ? 'bg-slate-950/60 border-slate-800 text-slate-200' : 'bg-slate-50 border-slate-200 text-slate-800'
+                      }`}
+                    >
+                      <span className="font-bold text-teal-700 dark:text-teal-400">SIADH: </span>
+                      {row.siadh}
+                    </div>
+                    <div
+                      className={`p-2.5 rounded-lg border ${
+                        isDark ? 'bg-amber-950/25 border-amber-800/50 text-amber-200' : 'bg-amber-50/70 border-amber-200 text-amber-950'
+                      }`}
+                    >
+                      <span className="font-bold">CSW (Tuz Kaybı): </span>
+                      {row.csw}
+                    </div>
+                    <div
+                      className={`p-2.5 rounded-lg border ${
+                        isDark ? 'bg-slate-950/40 border-slate-800 text-slate-300' : 'bg-white border-slate-200 text-slate-700'
+                      }`}
+                    >
+                      <span className="font-bold text-sky-700 dark:text-sky-400">Ekstrarenal Hipovolemi: </span>
+                      {row.hypovolemic}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table (≥ md) */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr
@@ -465,26 +763,26 @@ export const SodiumDisordersInfographic: React.FC<SodiumDisordersInfographicProp
                         : 'border-slate-200 text-slate-600 bg-slate-50'
                     }`}
                   >
-                    <th className="py-2.5 px-3">Parametre</th>
-                    <th className="py-2.5 px-3">SIADH (Uygunsuz ADH)</th>
-                    <th className="py-2.5 px-3">Serebral Tuz Kaybı (CSW)</th>
-                    <th className="py-2.5 px-3">Ekstrarenal Hipovolemi</th>
+                    <th className="py-2.5 px-4">Parametre</th>
+                    <th className="py-2.5 px-4">SIADH (Uygunsuz ADH)</th>
+                    <th className="py-2.5 px-4">Serebral Tuz Kaybı (CSW)</th>
+                    <th className="py-2.5 px-4">Ekstrarenal Hipovolemi</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                   {SIADH_VS_CSW_COMPARISON.map((row) => (
                     <tr
                       key={row.parameter}
-                      className={isDark ? 'hover:bg-slate-800/40' : 'hover:bg-slate-50/70'}
+                      className={`align-top ${isDark ? 'hover:bg-slate-800/40' : 'hover:bg-slate-50/70'}`}
                     >
-                      <td className={`py-2.5 px-3 font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                      <td className={`py-3 px-4 font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>
                         {row.parameter}
                       </td>
-                      <td className="py-2.5 px-3 text-slate-700 dark:text-slate-200">{row.siadh}</td>
-                      <td className="py-2.5 px-3 text-amber-800 dark:text-amber-300 font-medium">
+                      <td className="py-3 px-4 text-slate-700 dark:text-slate-200 leading-relaxed">{row.siadh}</td>
+                      <td className="py-3 px-4 text-amber-800 dark:text-amber-300 font-medium leading-relaxed">
                         {row.csw}
                       </td>
-                      <td className="py-2.5 px-3 text-slate-600 dark:text-slate-300">{row.hypovolemic}</td>
+                      <td className="py-3 px-4 text-slate-600 dark:text-slate-300 leading-relaxed">{row.hypovolemic}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -499,14 +797,12 @@ export const SodiumDisordersInfographic: React.FC<SodiumDisordersInfographicProp
         <div className="space-y-6">
           {context === 'treatments' ? (
             <>
-              {/* Treatments entry: Clinician immediately gets the calculator first, then live brain visualizer & companion tools */}
               <SodiumCalculator isDark={isDark} hideReferences />
               <BrainOsmoticSimulator isDark={isDark} />
               <SodiumCompanionBedsideTools isDark={isDark} />
             </>
           ) : (
             <>
-              {/* Infographics entry: Visual brain simulator leads, directly followed by the unified Adrogué-Madias calculator & companion tools */}
               <BrainOsmoticSimulator isDark={isDark} />
               <SodiumCalculator isDark={isDark} hideReferences />
               <SodiumCompanionBedsideTools isDark={isDark} />
@@ -518,7 +814,7 @@ export const SodiumDisordersInfographic: React.FC<SodiumDisordersInfographicProp
       {/* TAB 3: TR Fluids, dDAVP Clamp & Perioperative Anesthesia */}
       {activeTab === 'protocols' && <SodiumProtocolsAndFluidsPanel isDark={isDark} />}
 
-      {/* TAB 4: 5 Clinical Cases */}
+      {/* TAB 4: 6 Clinical Cases */}
       {activeTab === 'cases' && (
         <SodiumCaseSimulatorPanel
           isDark={isDark}

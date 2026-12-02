@@ -60,8 +60,36 @@ export interface PerioperativeSodiumRule {
   action: string;
 }
 
+export interface SodiumEtiologyRow {
+  id: string;
+  groupKey: string;
+  groupLabel: string;
+  categoryTitle: string;
+  mechanism: string;
+  specificCauses: string[];
+  labProfile: string;
+  perioperativeIcuNote: string;
+}
+
+export interface SodiumAwakeVsSedatedRow {
+  system: string;
+  awakePresentation: string;
+  sedatedAnesthetizedPresentation: string;
+}
+
+export interface SodiumDisorderClinicalProfile {
+  name: string;
+  pathophysiologyNote: string;
+  awakeTitle: string;
+  awakeSubtitle: string;
+  sedatedTitle: string;
+  sedatedSubtitle: string;
+  findings: SodiumAwakeVsSedatedRow[];
+}
+
 export interface SodiumClinicalCase {
   id: string;
+  shortTag: string;
   title: string;
   setting: string;
   vignette: string;
@@ -87,33 +115,35 @@ export const SODIUM_PATHWAYS: Record<SodiumPathwayId, SodiumPathwayStep[]> = {
       category: 'dx',
       categoryLabel: 'Tanı & Doğrulama',
       summary:
-        'Her düşük Na⁺ gerçek hipotonisite değildir. İlk adım ölçülen plazma ozmolalitesi ve eş zamanlı kan şekerini değerlendirerek psödohiponatremi ile translokasyonel (hipertonik) hiponatremiyi dışlamaktır.',
+        'Her düşük Na⁺ gerçek hipotonisite değildir. İlk adım ölçülen plazma ozmolalitesi, ozmolar açık (osmolar gap) ve eş zamanlı kan şekerini değerlendirerek psödohiponatremi ile translokasyonel hiponatremiyi dışlamaktır.',
       threshold: 'Gerçek Hipotonik: Posm < 275 mOsm/kg',
       keyPoints: [
-        'Hipertonik (Translokasyonel, Posm > 295): Hiperglisemi (Katz: her +100 mg/dL glukoz için +1,6 mEq/L; >400 mg/dL ise Hillier +2,4), mannitol veya TURP glisin/sorbitol absorbsiyonu.',
-        'İzotonik Psödohiponatremi (Posm 275–295): Şiddetli hiperlipidemi, hiperproteinemi (multipl miyelom) — direkt iyon-selektif elektrot (kan gazı cihazı) gerçek Na⁺ değerini gösterir.',
-        'Hipotonik (Posm < 275): Gerçek serbest su fazlalığıdır; sonraki adımlara bu grupta geçilir.'
+        'Hipertonik Translokasyonel (Posm > 295): Hiperglisemi (Katz: glukoz ≤400 için her +100 mg/dL → +1,6 mEq/L; >400 mg/dL ise Hillier +2,4) veya hipertonik mannitol infüzyonu — su hücre dışına çıkar.',
+        'Yüksek Ozmolar Açıklı (TURP / Histeroskopi): %1,5 glisin (~200 mOsm/L) ve %3 sorbitol (~165 mOsm/L) HİPOTONİKTİR; başlangıçta hipo-/izo-ozmolar hiponatremi + yüksek ozmolar açık (>10 mOsm/kg) oluşturur, glisin metabolize oldukça gerçek hipotonik beyin ödemine ilerler.',
+        'İzotonik Psödohiponatremi (Posm 275–295): Şiddetli hipertrigliseridemi, hiperproteinemi (multipl miyelom, IVIG) — direkt iyon-selektif elektrot (kan gazı cihazı) gerçek Na⁺ değerini gösterir.',
+        'Hipotonik (Posm < 275): Gerçek serbest su fazlalığıdır; sonraki tanı ve tedavi adımlarına bu grupta geçilir.'
       ],
       anesthesiaNote:
-        'Kan gazı cihazları (direkt ISE) lipemi/hiperproteinemiden etkilenmez; laboratuvar biyokimyası ile çelişki varsa kan gazı Na⁺ değerine güvenin.',
+        'Kan gazı cihazları (direkt ISE) lipemi/hiperproteinemiden etkilenmez; laboratuvar biyokimyası ile çelişki varsa kan gazı Na⁺ değerine güvenin. TURP’ta ölçülen − hesaplanan ozmolalite farkı (osmolar gap) glisin emilimini yakalar.',
       icuNote:
-        'DKA/HHS olgularında insülinle glukoz düştükçe su hücre içine döner ve ölçülen Na⁺ kendiliğinden yükselir; düzeltilmiş Na⁺ yükselmiyorsa hipotonik sıvı gereklidir.',
+        'DKA/HHS olgularında insülinle glukoz düştükçe su hücre içine döner ve ölçülen Na⁺ kendiliğinden yükselir; düzeltilmiş Na⁺ yüksekse veya yükselmiyorsa hipotonik sıvı gereklidir.',
       pearl:
-        'Hiperglisemide ölçülen düşük Na⁺ nedeniyle gereksiz %3 NaCl vermek beyin hücrelerini daha da büzüştürür.'
+        'Hiperglisemide ölçülen düşük Na⁺ nedeniyle gereksiz %3 NaCl vermek beyin hücrelerini daha da büzüştürür; mutlaka Katz/Hillier düzeltmesi yapın.'
     },
     {
       id: 'hypo-2',
       stepNo: '02',
       shortTitle: 'Semptom Şiddeti & Süre Triyajı',
-      title: 'Ağır SSS Semptomlarını ve Süreyi (<48 sa / ≥48 sa) Belirle',
+      title: 'Ağır / Orta SSS Semptomlarını ve Süreyi (<48 sa / ≥48 sa) Belirle',
       category: 'danger',
       categoryLabel: 'Acil Triyaj',
       summary:
-        'Nöbet, koma, somnolans, fışkırır kusma veya herniasyon bulgusu varsa etyoloji ve süre beklenmeden derhal %3 NaCl bolus tedavisi başlatılır. Süre bilinmiyorsa hasta daima kronik (≥48 sa) kabul edilir.',
-      threshold: 'Acil Bolus: 100–150 mL %3 NaCl (10–20 dk IV)',
+        'Nöbet, koma, derin somnolans, kusma veya herniasyon bulgusu varsa etyoloji ve süre beklenmeden derhal %3 NaCl bolus tedavisi başlatılır. Süre bilinmiyorsa hasta daima kronik (≥48 sa) kabul edilir.',
+      threshold: 'Acil Bolus: 100–150 mL (veya 2 mL/kg) %3 NaCl / 10–20 dk',
       keyPoints: [
-        'Ağır semptomlar (nöbet, koma, solunum arresti, Cushing triadı): 100–150 mL %3 NaCl IV 10–20 dk içinde verilir; 20 dk sonra semptom sürüyorsa en fazla 2–3 kez tekrarlanabilir (ilk hedef +4–6 mEq/L).',
-        'Akut (<48 sa — TURP sendromu, maraton, MDMA, post-op hipotonik sıvı): Beyin henüz ozmolit atmamıştır; primer tehlike akut beyin ödemi ve herniasyondur, ODS riski düşüktür.',
+        'Ağır semptomlar (nöbet, koma, kusma, kardiyorespiratuvar distres, Cushing triadı): 100–150 mL (düşük kilolu/yaşlıda 2 mL/kg) %3 NaCl IV 10–20 dk içinde verilir; 20 dk sonra semptom sürüyorsa en fazla 2–3 kez tekrarlanabilir (ilk hedef +4–6 mEq/L). SALSA Trial (2021) hızlı aralıklı bolusun sürekli infüzyondan daha düşük geri-indirme ihtiyacı sağladığını göstermiştir.',
+        'Orta şiddetli semptomlar (bulantı, konfüzyon, belirgin baş ağrısı — ESE 2014): Tek doz 150 mL (veya 2 mL/kg) %3 NaCl 20 dk IV değerlendirilebilir (+4–5 mEq/L hedefi), ardından altta yatan nedene yönelik kontrollü takip yapılır.',
+        'Akut (<48 sa — TURP sendromu, maraton, MDMA, post-op hipotonik sıvı, oksitosin): Beyin henüz ozmolit atmamıştır; primer tehlike akut beyin ödemi ve herniasyondur, ODS riski düşüktür.',
         'Kronik (≥48 sa veya belirsiz süre — olguların >%90’ı): Beyin organik ozmolitlerini atmıştır; hızlı düzeltme ölümcül Osmotik Demiyelinizasyon Sendromu (ODS) tetikler.'
       ],
       anesthesiaNote:
@@ -123,7 +153,7 @@ export const SODIUM_PATHWAYS: Record<SodiumPathwayId, SodiumPathwayStep[]> = {
       pearl:
         'Akut semptomatik beyin ödeminde gecikmek öldürür; kronik asemptomatik hiponatremide acele etmek ODS ile sakat bırakır.',
       warning:
-        'Ilımlı semptomlu (yalnızca baş ağrısı/hafif bulantı) kronik hiponatremide rutin %3 NaCl bolus endikasyonu yoktur.'
+        'Asemptomatik veya çok hafif kronik hiponatremide rutin %3 NaCl bolus endikasyonu yoktur; orta şiddetli semptomlarda (konfüzyon/bulantı/belirgin baş ağrısı) ESE 2014 tek doz 150 mL (2 mL/kg) %3 NaCl seçeneğini tanır.'
     },
     {
       id: 'hypo-3',
@@ -160,7 +190,7 @@ export const SODIUM_PATHWAYS: Record<SodiumPathwayId, SodiumPathwayStep[]> = {
       keyPoints: [
         'UNa < 30 mEq/L + Hipovolemik: Ekstrarenal kayıp (kusma, diyare, 3. boşluk, yanık) → Tedavi %0,9 SF veya dengeli kristaloid.',
         'UNa < 30 mEq/L + Hipervolemik: Kalp yetmezliği, siroz, nefrotik sendrom → Sıvı/tuz kısıtlaması + kıvrım diüretiği.',
-        'UNa > 30 mEq/L + Övolemik: SIADH (en sık), sekonder adrenal yetmezlik, ağır hipotiroidi → Sıvı kısıtlaması (Furst oranı <0,5 ise etkili!), üre veya kontrollü %3 NaCl; %0,9 SF SIADH’yi KÖTÜLEŞTİREBİLİR (desalinasyon)!',
+        'UNa > 30 mEq/L + Övolemik: SIADH (en sık), sekonder adrenal yetmezlik, ağır hipotiroidi (SIADH öncesi TSH & sabah kortizolü dışla!) → Sıvı kısıtlaması (Furst <0,5), oral üre (0,25–0,50 g/kg/gün) veya kontrollü %3 NaCl; %0,9 SF SIADH’yi KÖTÜLEŞTİREBİLİR (desalinasyon)!',
         'UNa > 30 mEq/L + Hipovolemik: Tiazid diüretik, Serebral Tuz Kaybı (CSW), primer adrenal yetmezlik → Volüm ve tuz replasmanı (%0,9 SF / %3 NaCl + fludrokortizon).'
       ],
       anesthesiaNote:
@@ -235,9 +265,9 @@ export const SODIUM_PATHWAYS: Record<SodiumPathwayId, SodiumPathwayStep[]> = {
         'Mekanik vasküler tehlike: Ozmotik su çıkışıyla beyin parankimi büzüşür; kalvaryumdan uzaklaşırken dural köprü venleri gerilip yırtılabilir → subdural/subaraknoid kanama ve dural sinüs trombozu.'
       ],
       anesthesiaNote:
-        'Preoperatif Na⁺ > 150 mEq/L olan elektif vakalar hipovolemi, artmış MAC değişikliği ve hemodinamik kollaps riski nedeniyle ertelenip düzeltilmelidir.',
+        'Preoperatif Na⁺ > 150 mEq/L olan elektif vakalar hipovolemi, MAC değişikliği ve hemodinamik kollaps riski nedeniyle ertelenip düzeltilmelidir.',
       icuNote:
-        'Yoğun bakımda hipernatreminin en sık nedeni iyatrojeniktir: yetersiz serbest su verilmesi, aşırı %0,9 SF/NaHCO₃ yükü, ateş/insensible kayıp ve ozmotik diürez (yüksek proteinli enteral beslenme, mannitol).',
+        'Yoğun bakımda hipernatreminin en sık nedeni iyatrojeniktir: yetersiz serbest su verilmesi, aşırı %0,9 SF/NaHCO₃ yükü, ateş/insensible kayıp ve ozmotik diürez (yüksek proteinli enteral beslenme/üre, mannitol).',
       pearl:
         'Bilinci açık ve suya erişimi olan sağlıklı bir erişkinde kalıcı hipernatremi gelişmesi neredeyse imkânsızdır; susama refleksi koruyucudur.'
     },
@@ -278,7 +308,7 @@ export const SODIUM_PATHWAYS: Record<SodiumPathwayId, SodiumPathwayStep[]> = {
       keyPoints: [
         'Hipovolemik (Su kaybı > Na⁺ kaybı): Terleme, yanık, diyare, ozmotik diürez (glukozüri, mannitol, üre). İdrar ozmolalitesi ekstrarenal kayıpta >600 mOsm/kg’dır.',
         'Övolemik (Saf serbest su kaybı): Santral veya Nefrojenik Diabetes Insipidus (Uosm <300 mOsm/kg), insensible solunum/deri kaybı, hipodipsi.',
-        'Hipervolemik (Tuz kazancı > Su kazancı): Yoğun bakımda %3 NaCl, %8,4 NaHCO₃, tuzlu beslenme, primer hiperaldosteronizm veya Cushing sendromu.'
+        'Hipervolemik (Tuz kazancı > Su kazancı): Yoğun bakımda %3 NaCl, %8,4 NaHCO₃, yüksek sodyumlu IV antibiyotikler, tuzlu beslenme, primer hiperaldosteronizm veya Cushing sendromu.'
       ],
       anesthesiaNote:
         'Transsfenoidal hipofiz cerrahisi, suprasellar tümör rezeksiyonu veya ağır kafa travmasında saatlik idrar aniden >250–300 mL/sa olup dansite <1,005’e düşerse Santral DI gelişmiştir.',
@@ -291,14 +321,14 @@ export const SODIUM_PATHWAYS: Record<SodiumPathwayId, SodiumPathwayStep[]> = {
       id: 'hyper-4',
       stepNo: '04',
       shortTitle: 'Önce Hemodinamik Stabilizasyon',
-      title: 'Şok Varsa Önce %0,9 SF, Sonra Hipotonik Sıvıya Geç',
+      title: 'Şok Varsa Önce İzotonik Kristaloid, Sonra Hipotonik Sıvıya Geç',
       category: 'tx',
       categoryLabel: 'İlk Müdahale',
       summary:
         'Hipovolemik hipernatremide hasta hipotansif veya perfüzyonu bozuksa ilk öncelik serbest su değil, intravasküler hacmi doldurarak organ perfüzyonunu kurtarmaktır.',
-      threshold: 'Hipotansiyon/Şok → Önce %0,9 NaCl (154 mEq/L) Bolus',
+      threshold: 'Hipotansiyon/Şok → Önce İzotonik Kristaloid (%0,9 SF veya Dengeli)',
       keyPoints: [
-        '%0,9 SF (154 mEq/L) hipernatremik bir hastaya göre (örn. Na⁺ 165) aslında göreceli hipotoniktir; hem dolaşımı toparlar hem de Na⁺’yı aşırı ani düşürmeden güvenle hafifçe azaltır.',
+        '%0,9 SF (154 mEq/L) ağır hipernatremide (örn. Na⁺ >158) göreceli hipotoniktir ve dolaşımı güvenle toparlar; Na⁺ 146–155 bandındaki şokta ise İsolyte-S (140) veya Ringer Laktat (130) hem hiperkloremik asidozu önler hem de Na⁺’yı yukarı itmez.',
         'D5W (0 mEq/L) intravasküler alanda çok az kalır (~1/12’si); şoktaki hastada resüsitasyon sıvısı olarak ASLA kullanılmaz.',
         'Hemodinami ve organ perfüzyonu sağlandıktan sonra serbest su açığını kapatmak için %5 Dekstroz, %0,45 NaCl veya enteral/NG suya geçilir.'
       ],
@@ -307,7 +337,7 @@ export const SODIUM_PATHWAYS: Record<SodiumPathwayId, SodiumPathwayStep[]> = {
       icuNote:
         'Hipervolemik hipernatremide (tuz yüklenmesi) izotonik sıvı verilmez; Furosemid ile tuz atılımı sağlanırken kaybedilen su hacmi D5W ile karşılanır.',
       pearl:
-        'Şoktaki Na⁺ 168 hastaya önce %0,9 SF vermek hem tansiyonu kurtarır hem de Na⁺’yı yavaşça aşağı çeker — çelişki değil, doğru fizyolojidir.'
+        'Şoktaki Na⁺ 168 hastaya önce izotonik kristaloid (%0,9 SF veya İsolyte-S) vermek hem tansiyonu kurtarır hem de Na⁺’yı yavaşça aşağı çeker — çelişki değil, doğru fizyolojidir.'
     },
     {
       id: 'hyper-5',
@@ -317,7 +347,7 @@ export const SODIUM_PATHWAYS: Record<SodiumPathwayId, SodiumPathwayStep[]> = {
       category: 'tx',
       categoryLabel: 'Sıvı Reçetesi',
       summary:
-        'Serbest su açığı (FWD) yalnız mevcut açığı verir; tedavi süresince devam eden insensible (ateş, ventilatör) ve renal serbest su kayıpları eklenmezse serum Na⁺ düşmez.',
+        'Serbest su açığı (FWD) yalnız mevcut açığı verir; tedavi süresince devam eden insensible (ateş, ventilatör) ve renal serbest su kayıpları (EWC) eklenmezse serum Na⁺ düşmez.',
       threshold: 'FWD = TBW × [(Na⁺ / 140) − 1] (+ Devam Eden Kayıplar)',
       keyPoints: [
         'Bilinç açık ve GİS fonksiyonel ise oral veya nazogastrik (NG) serbest su en güvenli, fizyolojik ve hiperglisemi yaratmayan yoldur.',
@@ -327,7 +357,7 @@ export const SODIUM_PATHWAYS: Record<SodiumPathwayId, SodiumPathwayStep[]> = {
       anesthesiaNote:
         'Yüksek hacimli D5W infüzyonunda kan şekeri >180–200 mg/dL’ye çıkarsa glukozüri ozmotik diürez başlatır ve verilen su idrarla geri kaybedilir — gerekirse insülin ekleyin veya %0,45 NaCl tercih edin.',
       icuNote:
-        'Ateşli hastada her +1°C yükseliş insensible serbest su kaybını günlük ~300–500 mL artırır; günlük sıvı dengesine mutlaka eklenmelidir.',
+        'Ateşli hastada her +1°C yükseliş insensible serbest su kaybını günlük ~300–500 mL artırır; ayrıca poliürik hastada EWC hesabıyla devam eden renal serbest su kaybı eklenmelidir.',
       pearl:
         'Enteral/NG serbest su flush (örn. 4–6 saatte bir 150–250 mL) yoğun bakımda hiperglisemi yapmadan hipernatremiyi düzeltmenin en pratik yoludur.'
     },
@@ -382,21 +412,21 @@ export const SIADH_VS_CSW_COMPARISON: SiadhVsCswRow[] = [
     hypovolemic: '< 20–30 mEq/L (ekstrarenal kayıp)'
   },
   {
-    parameter: 'Serum Ürik Asit & BUN',
-    siadh: 'Düşük ürik asit (<4 mg/dL), düşük BUN',
-    csw: 'Düşük/normal ürik asit, YÜKSEK BUN/Kr',
-    hypovolemic: 'Yüksek ürik asit, yüksek BUN/Kr'
+    parameter: 'Ürik Asit, FEurate & BUN',
+    siadh: 'Başlangıçta düşük ürik asit (<4) & FEurate >%11; Na⁺ düzelince FEurate <%10 normale döner. BUN düşük.',
+    csw: 'Başlangıçta düşük ürik asit & FEurate >%11; Na⁺ düzelse bile FEurate >%11 YÜKSEK KALIR! BUN/Kr yüksek.',
+    hypovolemic: 'Yüksek ürik asit (FEurate düşük), yüksek BUN/Kr'
   },
   {
     parameter: '%0,9 SF Yanıtı',
-    siadh: 'Düzelmez veya Na⁺ DAHA DA DÜŞER',
+    siadh: 'Düzelmez veya Na⁺ DAHA DA DÜŞER (desalinasyon)',
     csw: 'Volüm ve Na⁺ kademeli düzelir',
     hypovolemic: 'ADH kapanır → hızlı düzelme (akuarez!)'
   },
   {
     parameter: 'Temel Tedavi',
-    siadh: 'Sıvı kısıtlaması · Üre · %3 NaCl · (Vaptan)',
-    csw: 'Agresif %0,9 SF / %3 NaCl + Fludrokortizon',
+    siadh: 'Sıvı kısıtlaması · Oral Üre (0,25–0,50 g/kg/gün — ESE 2014) · %3 NaCl · (Vaptan: FDA hepatotoksisite/ODS uyarısı nedeniyle rutin önerilmez)',
+    csw: 'Agresif %0,9 SF / %3 NaCl + Fludrokortizon (sıvı kısıtlaması YASAK!)',
     hypovolemic: '%0,9 SF / Dengeli kristaloid + akuarez takibi'
   }
 ];
@@ -412,7 +442,7 @@ export const SODIUM_FLUID_MATRIX: SodiumFluidOption[] = [
     cl: 513,
     osm: 1026,
     effectiveTonicity: 'Çok Hipertonik (3,6× plazma)',
-    primaryUse: 'Ağır semptomatik hiponatremi bolusu (100–150 mL), KİBAS/herniasyon, DDAVP clamp ile kontrollü yükseltme',
+    primaryUse: 'Ağır semptomatik hiponatremi bolusu (100–150 mL veya 2 mL/kg), KİBAS/herniasyon, DDAVP clamp ile kontrollü yükseltme',
     caution: 'Kronik hiponatremide aşırı düzeltme (ODS) riski; periferik damardan kısa süreli/acil bolus verilebilir (santral şartı tedaviyi geciktirmemeli!).',
     trAvailability: 'Hazır 150 / 500 mL şişe veya %20 NaCl ampul ile yatak başı hazırlama'
   },
@@ -426,8 +456,8 @@ export const SODIUM_FLUID_MATRIX: SodiumFluidOption[] = [
     cl: 0,
     osm: 2000,
     effectiveTonicity: 'Ekstrem Hipertonik (~7× plazma)',
-    primaryUse: 'TCA/lokal anestezik toksisitesi, ciddi metabolik asidoz; acilde %3 NaCl yoksa 1 ampul (10 mEq) ≈ 20 mL %3 NaCl eşdeğeridir',
-    caution: 'Tekrarlayan ampuller yoğun bakımda iyatrojenik hipernatremi ve metabolik alkaloza yol açar.',
+    primaryUse: 'TCA/lokal anestezik toksisitesi, ciddi metabolik asidoz; acilde %3 NaCl hiç yoksa son çare köprü olarak 50 mL (50 mEq) ≈ 100 mL %3 NaCl eşdeğeridir',
+    caution: 'Tekrarlayan ampuller yoğun bakımda iyatrojenik hipernatremi, metabolik alkaloz ve hipokalemiye (Edelman K⁺ kayması) yol açar.',
     trAvailability: 'TR standart: 10 mL ampul (10 mEq Na⁺) veya 100 mL şişe (100 mEq)'
   },
   {
@@ -524,7 +554,7 @@ export const DDAVP_PROTOCOLS: DdavpProtocolCard[] = [
     indication:
       'Kronik derin hiponatremi + hipovolemi/tiazid/adrenal yetmezlik/alkolizm gibi spontan su diürezi (akuarez) riski yüksek hastalar.',
     regimen: [
-      'Desmopressin (dDAVP) 1–2 mcg IV veya SC her 6–8 saatte bir düzenli başlanır (24–48 saat boyunca idrarı konsantre kilitte tutar).',
+      'Desmopressin (dDAVP) 1–2 mcg IV veya SC her 6–8 saatte bir düzenli başlanır (TR Minirin 4 mcg/1 mL ampul + 3 mL SF = 4 mL → 1 mcg/mL hazırlayıp 1–2 mL uygulayın!).',
       'Eş zamanlı olarak kontrollü %3 NaCl infüzyonu (Adrogué-Madias hızıyla) başlanır — spontan akuarez riski ortadan kalktığı için Na⁺ yükselişi öngörülebilir hale gelir.',
       'Serbest su alımı sıkı kısıtlanır; 4 saatte bir serum Na⁺ izlenerek hedef 4–6 mEq/L/24 sa bandında tutulur.'
     ],
@@ -540,7 +570,7 @@ export const DDAVP_PROTOCOLS: DdavpProtocolCard[] = [
       'Kronik hiponatremide saatlik dilüe idrar >100–150 mL/sa olduysa veya serum Na⁺ 24 saatlik hedefin (>8 mEq/L; yüksek riskte >6) üzerine çıktıysa.',
     regimen: [
       'Tüm sodyum içeren infüzyonları (%3 NaCl, %0,9 SF) anında durdurun.',
-      'Desmopressin (dDAVP) 1–2 mcg IV/SC uygulayarak serbest su kaybını derhal durdurun.',
+      'Desmopressin (dDAVP) 1–2 mcg IV/SC (1 mcg/mL dilüsyonundan 1–2 mL) uygulayarak serbest su kaybını derhal durdurun.',
       'Hedeflenen güvenli seviyenin üzerine çıkan her 1 mEq/L fazlalığı geri çekmek için %5 Dekstroz (D5W) 3 mL/kg/saat (veya oral su) başlatın.',
       'Serum Na⁺ saatlik ölçülerek güvenli tavanın altına indiğinde D5W’yi kesin.'
     ],
@@ -597,7 +627,7 @@ export const PERIOPERATIVE_SODIUM_RULES: PerioperativeSodiumRule[] = [
       'Elektif cerrahi kesinlikle ertelenir! Yalnızca yaşamı/organı tehdit eden acil ameliyatlarda eş zamanlı %3 NaCl ve yakın kan gazı takibiyle ilerlenir.',
     anesthesiaImpact:
       'Yüksek beyin ödemi, herniasyon, nöbet, derin sedasyon duyarlılığı ve hızlı resüsitasyonda ODS riski mevcuttur.',
-    action: 'Semptomatikse 100–150 mL %3 NaCl bolus; asemptomatik kronikse kontrollü düzeltme (≤6–8 mEq/L/24 sa) ile stabilize et.'
+    action: 'Semptomatikse 100–150 mL (2 mL/kg) %3 NaCl bolus; asemptomatik kronikse kontrollü düzeltme (≤6–8 mEq/L/24 sa) ile stabilize et.'
   },
   {
     id: 'periop-severe-hyper',
@@ -607,22 +637,346 @@ export const PERIOPERATIVE_SODIUM_RULES: PerioperativeSodiumRule[] = [
     electiveDecision:
       'Elektif cerrahi ertelenmelidir; Na⁺ >150 mEq/L ciddi serbest su açığı, gizli hipovolemi ve yüksek perioperatif kardiyovasküler/nörolojik mortalite göstergesidir.',
     anesthesiaImpact:
-      'İndüksiyonda derin hipotansiyon, artmış MAC gereksinimi (akut hipertonisitede), intrakraniyal kanama riski ve doku hipoperfüzyonu.',
-    action: 'Önce hemodinamik stabilizasyon (%0,9 SF), ardından 48–72 saate yayılı kontrollü serbest su replasmanı (≤10 mEq/L/24 sa).'
+      'İndüksiyonda derin hipotansiyon, akut hipertonisitede artmış MAC (ağır >160 ensefalopati/komada klinik anestezik ihtiyacı düşer), intrakraniyal kanama riski ve doku hipoperfüzyonu.',
+    action: 'Önce hemodinamik stabilizasyon (izotonik kristaloid), ardından 48–72 saate yayılı kontrollü serbest su replasmanı (≤10 mEq/L/24 sa).'
   }
 ];
+
+export const HYPONATREMIA_ETIOLOGIES: SodiumEtiologyRow[] = [
+  {
+    id: 'hypo-et-pseudo',
+    groupKey: 'non-hypotonic',
+    groupLabel: 'Psödo / Translokasyonel',
+    categoryTitle: '1. Psödohiponatremi (İzo-ozmolar)',
+    mechanism: 'Lipid veya protein fraksiyonu plazma su yüzdesini azalttığından indirekt ISE biyokimya cihazı Na⁺’yı yapay düşük ölçer; gerçek tonisite normaldir.',
+    specificCauses: [
+      'Ağır hipertrigliseridemi / lipemi (pankreatit, TPN lipit infüzyonu)',
+      'Hiperproteinemi (Multipl miyelom, Waldenström makroglobulinemisi)',
+      'Yüksek doz IV immünoglobulin (IVIG) infüzyonu'
+    ],
+    labProfile: 'Ölçülen Posm: 275–295 (Normal) · Kan gazı Direkt ISE Na⁺: NORMAL',
+    perioperativeIcuNote: 'Gerçek hiponatremi değildir; %3 NaCl veya sıvı kısıtlaması VERİLMEZ. Kan gazı cihazı (direkt ISE) gerçek Na⁺’yı anında doğrular.'
+  },
+  {
+    id: 'hypo-et-translocational',
+    groupKey: 'non-hypotonic',
+    groupLabel: 'Psödo / Translokasyonel',
+    categoryTitle: '2. Translokasyonel & Yüksek Ozmolar Açıklı (TURP)',
+    mechanism: 'Glukoz/mannitol suyu hücre dışına çekerek hipertonik hiponatremi yapar; TURP’ta %1,5 glisin (~200 mOsm/L) hipotonik + yüksek ozmolar açıklı tablo oluşturur.',
+    specificCauses: [
+      'Hiperglisemi: DKA / HHS (Katz +1,6; Glukoz >400 için Hillier +2,4)',
+      'Hipertonik mannitol, maltoz/sukroz içeren IV solüsyonlar',
+      'TURP / Histeroskopi sendromu (%1,5 glisin, %3 sorbitol irrigasyonu)'
+    ],
+    labProfile: 'Hiperglisemi: Posm >295 · TURP: Posm ~260–280 + Osmolar Açık >10 mOsm/kg',
+    perioperativeIcuNote: 'Hiperglisemide insülin+izotonik sıvı verilir (%3 NaCl YASAK). TURP’ta glisin metabolize oldukça gerçek beyin ödemi gelişir — ağır nörolojik bulguda %3 NaCl bolusu gerekir.'
+  },
+  {
+    id: 'hypo-et-low-solute',
+    groupKey: 'low-solute',
+    groupLabel: 'ADH Baskılı',
+    categoryTitle: '3. Düşük Solüt Alımı & Primer Polidipsi',
+    mechanism: 'ADH fizyolojik olarak tamamen baskılıdır; ancak diyetteki solüt (tuz/protein) çok düşükse veya su alımı >15–20 L/gün ise böbreğin su atım kapasitesi aşılır.',
+    specificCauses: [
+      'Bira potomanisi (yüksek sıvı + neredeyse sıfır protein/tuz)',
+      'Yaşlılarda "tea-and-toast" (çay-tost) düşük solütlü beslenme',
+      'Psikojenik polidipsi (şizofreni, anksiyete)'
+    ],
+    labProfile: 'Uosm ≤ 100 mOsm/kg · Dansite ≤ 1,003 · UNa < 20 mEq/L',
+    perioperativeIcuNote: 'EN YÜKSEK OVERCORRECTION & ODS RİSKİ! Normal beslenme veya tek 1 L %0,9 SF bile masif akuarez (>200 mL/sa) patlatır — proaktif dDAVP clamp düşünün.'
+  },
+  {
+    id: 'hypo-et-hypovol-extrarenal',
+    groupKey: 'hypovolemic',
+    groupLabel: 'Hipovolemik',
+    categoryTitle: '4. Hipovolemik — Ekstrarenal Kayıplar',
+    mechanism: 'Hacim kaybı baroreseptörlerle güçlü non-ozmotik ADH salınımını tetikler; hasta su veya hipotonik sıvı içtikçe hiponatremi derinleşir.',
+    specificCauses: [
+      'GİS kayıpları: Şiddetli kusma, diyare, yüksek debili ileostomi/fistül',
+      'Üçüncü boşluk: Akut pankreatit, ileus, peritonit, rabdomiyoliz',
+      'Cilt kayıpları: Geniş yanık, aşırı terleme (maraton)'
+    ],
+    labProfile: 'Uosm > 300 · UNa < 20–30 mEq/L · Yüksek BUN/Kr & Ürik Asit',
+    perioperativeIcuNote: 'Tedavi %0,9 SF / dengeli kristaloiddir. İntravasküler hacim dolduğu anda ADH aniden kapanıp akuarez başlar — saatlik idrar >100 mL/sa olursa dDAVP ile frenleyin.'
+  },
+  {
+    id: 'hypo-et-hypovol-renal',
+    groupKey: 'hypovolemic',
+    groupLabel: 'Hipovolemik',
+    categoryTitle: '5. Hipovolemik — Renal Tuz Kaybı (Tiazid & CSW)',
+    mechanism: 'Böbrek volüm açığına rağmen idrarla Na⁺ kaybetmeye devam eder (diüretik bloğu, natriüretik peptidler veya mineralokortikoid eksikliği).',
+    specificCauses: [
+      'Tiazid ve tiazid-benzeri diüretikler (hidroklorotiazid, indapamid — EN SIK ilaç nedeni!)',
+      'Serebral Tuz Kaybı (CSW): Subaraknoid kanama (SAK), beyin tümörü, TBH',
+      'Primer adrenal yetmezlik (Addison: hiponatremi + HİPERKALEMİ + hipotansiyon)',
+      'Tuz kaybettiren nefropatiler, bicarbonatüri (kusma / metabolik alkaloz)'
+    ],
+    labProfile: 'Uosm > 300 · UNa > 30–40 mEq/L · Düşük CVP / Kollabe IVC',
+    perioperativeIcuNote: 'Nöro-YBÜ’de CSW’yi SIADH sanıp sıvı kısıtlamak serebral vazospazm ve inme yapar! Tiazid kesildiğinde veya steroid başlandığında hızlı akuarez/ODS gelişebilir.'
+  },
+  {
+    id: 'hypo-et-siadh-drugs',
+    groupKey: 'euvolemic',
+    groupLabel: 'Övolemik / SIADH',
+    categoryTitle: '6. Övolemik SIADH & İlaç İndüklü Hiponatremi',
+    mechanism: 'Ozmolalite düşük ve volüm normal olmasına rağmen uygunsuz ADH salınımı veya böbrek toplayıcı kanalında artmış V2 duyarlılığı serbest su tutar.',
+    specificCauses: [
+      'Perioperatif stres: Ağrı, bulantı, opioidler, pozitif basınçlı ventilasyon (PEEP)',
+      'İlaçlar: SSRI/SNRI, karbamazepin/okskarbazepin, siklofosfamid, vinkristin, desmopressin, OKSİTOSİN (doğumhane!), MDMA, amiodaron, NSAİİ',
+      'Malignite (özellikle SCLC), SSS (menenjit, inme, kitle), Akciğer (pnömoni, ARDS)'
+    ],
+    labProfile: 'Posm <275 · Uosm >100 · UNa >30 · Ürik Asit <4 · Normal K⁺/TSH/Kortizol',
+    perioperativeIcuNote: 'Yüksek Uosm (>500) SIADH’de %0,9 SF desalinasyonla Na⁺’yı düşürür! Doğumhanede yüksek doz oksitosin + D5W akut semptomatik hiponatremi/nöbet yapabilir.'
+  },
+  {
+    id: 'hypo-et-endocrine',
+    groupKey: 'euvolemic',
+    groupLabel: 'Övolemik / SIADH',
+    categoryTitle: '7. Endokrin Taklitçiler (SIADH Öncesi Dışlanmalı!)',
+    mechanism: 'Kortizol eksikliği CRH/ADH üzerindeki fizyolojik freni kaldırır; ağır hipotiroidi ise kalp debisi ve GFR düşüşüyle non-ozmotik ADH uyarır.',
+    specificCauses: [
+      'Sekonder adrenal yetmezlik (hipopitüitarizm, kronik steroidin ani kesilmesi, hipofiz cerrahisi)',
+      'Ağır hipotiroidi / miksödem koması (hafif hipotiroidi nadiren ciddi hiponatremi yapar)'
+    ],
+    labProfile: 'Övolemik · UNa > 30 · Uosm > 100 (SIADH’den laboratuvarla AYRILMAZ!) · Düşük Kortizol / Yüksek TSH',
+    perioperativeIcuNote: 'SIADH tanısı koymadan önce sabah kortizolü ve TSH mutlaka bakılmalıdır! IV Hidrokortizon başlandıktan 2–4 saat sonra ADH kapanıp ani akuarez/ODS tetiklenebilir.'
+  },
+  {
+    id: 'hypo-et-hypervolemic',
+    groupKey: 'hypervolemic',
+    groupLabel: 'Hipervolemik',
+    categoryTitle: '8. Hipervolemik / Ödemli Durumlar',
+    mechanism: 'Toplam vücut tuzu ve suyu artmıştır; ancak efektif arteriyel kan hacmi (EABV) düşük olduğundan baroreseptörler ADH ve RAAS’ı sürekli aktif tutar.',
+    specificCauses: [
+      'Dekompanse kalp yetmezliği (düşük EF / yüksek venöz basınç)',
+      'Siroz ve portal hipertansiyon (splanik vazodilatasyon)',
+      'Nefrotik sendrom (hipoalbüminemi) ve ileri böbrek yetmezliği (KBY/ABH)'
+    ],
+    labProfile: 'Ödem/Asit (+) · UNa < 20–30 (diüretik yoksa) · İleri KBY’de UNa > 30',
+    perioperativeIcuNote: 'Sirozlu hastalar ODS açısından EN YÜKSEK RİSK grubundadır (hedef ≤4–6 mEq/L/24 sa). Karaciğer nakli intraoperatif hızlı Na⁺ sıçraması ODS’ye yol açabilir — CVVH veya kontrollü sıvı şarttır.'
+  }
+];
+
+export const HYPERNATREMIA_ETIOLOGIES: SodiumEtiologyRow[] = [
+  {
+    id: 'hyper-et-access',
+    groupKey: 'water-loss',
+    groupLabel: 'Su Erişimi / Kayıp',
+    categoryTitle: '1. Yetersiz Su Alımı & Hipodipsi',
+    mechanism: 'Susama refleksi hipernatremiye karşı ana savunmadır; suya erişemeyen veya susama merkezi hasarlı hastalarda zorunlu günlük kayıplar hızla hipernatremi yaratır.',
+    specificCauses: [
+      'YBÜ’de entübe, sedatize veya nörolojik bilinci kapalı hastalar',
+      'Demanslı / yatağa bağımlı yaşlılar ve yenidoğan/bebekler',
+      'Hipotalamik lezyonlar (kraniofarengioma, sarkoidoz, vasküler — adipsik hipernatremi)'
+    ],
+    labProfile: 'Uosm > 600–800 mOsm/kg (ADH sağlam, böbrek suyu tutmaya çalışır) · Düşük idrar hacmi',
+    perioperativeIcuNote: 'YBÜ’de en sık önlenebilir sebeptir. Sedatize hastalarda günlük bazal serbest su gereksinimi (enteral flush / hipotonik idame) order edilmezse 3–5 günde Na⁺ >150’ye çıkar.'
+  },
+  {
+    id: 'hyper-et-extrarenal',
+    groupKey: 'water-loss',
+    groupLabel: 'Su Erişimi / Kayıp',
+    categoryTitle: '2. Ekstrarenal Hipotonik Sıvı Kayıpları',
+    mechanism: 'Ter, solunum buharı ve diyare sıvısı plazmadan daha düşük Na⁺ içerir; yerine izotonik sıvı veya yetersiz su konduğunda net serbest su açığı gelişir.',
+    specificCauses: [
+      'İnsensible kayıplar: Yüksek ateş (+1°C ≈ +300–500 mL/gün), taşipne, geniş yanıklar, nemlendirilmemiş ventilasyon',
+      'GİS kayıpları: Ozmotik diyare (HE için LAKTULOZ!), enfeksiyöz diyare, NG drenaj/kusma'
+    ],
+    labProfile: 'Uosm > 600 mOsm/kg · UNa < 20 mEq/L · Hipovolemi + Yüksek BUN/Kr',
+    perioperativeIcuNote: 'Sirozda laktuloz kaynaklı diyare saatler içinde Na⁺’yı >155’e çıkarabilir. Şok/hipotansiyon varsa önce izotonik kristaloidle perfüzyonu kurtarın, sonra serbest suya geçin.'
+  },
+  {
+    id: 'hyper-et-central-di',
+    groupKey: 'di',
+    groupLabel: 'Diabetes Insipidus',
+    categoryTitle: '3. Santral Diabetes Insipidus (AVP Eksikliği)',
+    mechanism: 'Hipotalamus-arka hipofiz aksında ADH (arjinin vazopressin) sentezi veya salınımı durur; böbrek suyu konsantre edemez ve masif su diürezi başlar.',
+    specificCauses: [
+      'Transsfenoidal hipofiz cerrahisi ve suprasellar tümör rezeksiyonu',
+      'Ağır travmatik beyin hasarı (TBH), anevrizmal SAK, hipoksik-iskemik ensefalopati',
+      'Beyin ölümü (organ donörlerinin >%70–80’inde görülür!)',
+      'Hipofizit, Sheehan sendromu, santral enfeksiyon/infiltrasyon'
+    ],
+    labProfile: 'İdrar >300 mL/sa (2 sa) · Dansite <1,005 · Uosm <200 · dDAVP’ye dramatik yanıt',
+    perioperativeIcuNote: 'dDAVP 1–2 mcg IV/SC (prn — breakthrough polyuria ile) verin. Post-hipofiz 5–10. günde trifazik SIADH fazına dönebileceğinden sabit saatlik dDAVP order etmeyin!'
+  },
+  {
+    id: 'hyper-et-nephrogenic-di',
+    groupKey: 'di',
+    groupLabel: 'Diabetes Insipidus',
+    categoryTitle: '4. Nefrojenik Diabetes Insipidus (AVP Direnci)',
+    mechanism: 'ADH düzeyleri yüksek olmasına rağmen böbrek toplayıcı kanalında Aquaporin-2 yanıtı bozulmuştur; eksojen dDAVP’ye yanıt alınmaz.',
+    specificCauses: [
+      'İlaçlar: LİTYUM (en sık!), amfoterisin B, foskarnet, demoklosiklin, sisplatin, ifosfamid',
+      'Elektrolit bozuklukları: HİPERKALSEMİ (>11 mg/dL) ve AĞIR HİPOKALEMİ (<3,0 mEq/L)',
+      'Post-obstrüktif diürez, ATN poliürik iyileşme fazı, orak hücreli anemi'
+    ],
+    labProfile: 'Uosm < 300 mOsm/kg · Poliüri · dDAVP sonrası Uosm artışı minimal (<%10–50)',
+    perioperativeIcuNote: 'Hiperkalsemi ve hipokalemiyi düzeltin, lityumu gözden geçirin. Lityum ilişkili NDI’de amilorid (ENaC blokajıyla lityum girişini azaltır) + tiazid + düşük tuz/protein diyet etkilidir.'
+  },
+  {
+    id: 'hyper-et-osmotic',
+    groupKey: 'osmotic',
+    groupLabel: 'Ozmotik Diürez',
+    categoryTitle: '5. Ozmotik Diürez (Üre, Glukoz, Mannitol)',
+    mechanism: 'Tübülde geri emilemeyen yüksek solüt yükü suyu beraberinde sürükler; idrardaki Na⁺+K⁺ toplamı plazmadan düşük olduğu için net elektrolitsiz su (EWC) kaybedilir.',
+    specificCauses: [
+      'YBÜ’de yüksek proteinli enteral/parenteral beslenme veya katabolizma/GİS kanama → ÜRE DİÜREZİ (çok sık gözden kaçar!)',
+      'Kontrolsüz hiperglisemi / glukozüri (HHS, DKA, yüksek hızlı D5W infüzyonu)',
+      'KİBAS tedavisinde tekrarlayan mannitol infüzyonları'
+    ],
+    labProfile: 'Uosm: 300–600 mOsm/kg (düşük değil!) · EWC pozitif · Yüksek İdrar Üresi / Glukozüri',
+    perioperativeIcuNote: 'YBÜ’de Uosm 450 çıkıp DI dışlanan hipernatremide ilk olarak yüksek proteinli beslenmeye bağlı ÜRE DİÜREZİ düşünün: protein yükünü azaltıp NG serbest su flush ekleyin.'
+  },
+  {
+    id: 'hyper-et-iatrogenic-na',
+    groupKey: 'salt-load',
+    groupLabel: 'Tuz Yükü / İyatrojenik',
+    categoryTitle: '6. İyatrojenik Sodyum Yükü (Hipervolemik)',
+    mechanism: 'Ekstraselüler alana hipertonik veya yüksek miktarda Na⁺ verilmesiyle su kazancını aşan net tuz birikimi gelişir; hasta ödemli ve hipervolemiktir.',
+    specificCauses: [
+      'Yoğun %8,4 NaHCO₃ (resüsitasyon / asidoz) ve %3 NaCl (KİBAS / travma)',
+      'Aşırı %0,9 SF (154 mEq/L) resüsitasyonu + devam eden hipotonik idrar kaybı',
+      'Yüksek sodyumlu IV antibiyotikler (Fosfomisin ~14,5 mEq/g!, Piperasilin-Tazobaktam, Meropenem, Ampisilin-Sulbaktam)'
+    ],
+    labProfile: 'Hipervolemik (Ödem / Yüksek CVP) · UNa > 40–100 mEq/L · Pozitif Sıvı Dengesi',
+    perioperativeIcuNote: 'Gizli antibiyotik sodyum yükünü gözden geçirin! Hipervolemik hipernatremide %0,9 SF verilmez; Furosemid ile natriürez + kaybedilen volümün D5W ile karşılanması gerekir.'
+  },
+  {
+    id: 'hyper-et-endocrine',
+    groupKey: 'salt-load',
+    groupLabel: 'Tuz Yükü / İyatrojenik',
+    categoryTitle: '7. Mineralokortikoid Fazlalığı',
+    mechanism: 'Aldosteron/kortizol artışı distal nefronda ENaC üzerinden Na⁺ tutulumunu ve ozmostat eşiğini hafifçe yukarı kaydırır.',
+    specificCauses: [
+      'Primer hiperaldosteronizm (Conn sendromu)',
+      'Cushing sendromu veya yüksek doz eksojen kortikosteroid (özellikle hidrokortizon/fludrokortizon)'
+    ],
+    labProfile: 'Hafif Hipernatremi (146–150 mEq/L) · Hipokalemi · Metabolik Alkaloz · Hipertansiyon',
+    perioperativeIcuNote: 'Genellikle kronik ve hafiftir; perioperatif asıl risk eşlik eden hipertansiyon ve hipokalemidir (K⁺ optimizasyonu ve kan basıncı kontrolü önceliklidir).'
+  },
+  {
+    id: 'hyper-et-shift',
+    groupKey: 'osmotic',
+    groupLabel: 'Ozmotik Diürez',
+    categoryTitle: '8. Akut İntraselüler Su Şifti (Geçici)',
+    mechanism: 'Ağır kas kasılması glikojeni laktat gibi küçük ozmotik partiküllere parçalar; hücre içi ozmolalite artınca su geçici olarak kas içine çekilir.',
+    specificCauses: [
+      'Status epileptikus / uzamış jeneralize tonik-klonik nöbet',
+      'Aşırı efor, malign hipertermi veya akut masif rabdomiyoliz'
+    ],
+    labProfile: 'Geçici 5–15 mEq/L Na⁺ yükselişi + Ağır Laktik Asidoz + Yüksek CK',
+    perioperativeIcuNote: 'Nöbet/kas aktivitesi durduktan 15–30 dakika içinde laktat temizlendikçe su damar içine geri döner ve Na⁺ kendiliğinden bazale iner — agresif D5W yüklemeyin!'
+  }
+];
+
+export const SODIUM_CLINICAL_PROFILES: Record<SodiumPathwayId, SodiumDisorderClinicalProfile> = {
+  hiponatremi: {
+    name: 'Hiponatremi (Na⁺ < 135 mEq/L)',
+    pathophysiologyNote:
+      'Hipotonisite suyu beyin hücrelerine çekerek serebral ödem ve KİBAS yaratır. Genel anestezi, sedasyon ve nöromüsküler blokaj erken uyarıcı SSS semptomlarını (bulantı, baş ağrısı, görme bulanıklığı, konfüzyon) tamamen maskeler.',
+    awakeTitle: 'Uyanık / Kooperatif Hasta',
+    awakeSubtitle: 'Erken SSS & Nörolojik Bulgular Görülür',
+    sedatedTitle: 'Anestezili / Sedatize Hasta',
+    sedatedSubtitle: 'Maskelenmiş Tablo · Monitör & Derlenme Alarmları',
+    findings: [
+      {
+        system: 'SSS & Bilinç',
+        awakePresentation:
+          'Baş ağrısı, bulantı, halsizlik, konsantrasyon güçlüğü, yürüyüş dengesizliği; ağır evrede konfüzyon, görsel bulanıklık (TURP), kusma, nöbet ve koma.',
+        sedatedAnesthetizedPresentation:
+          'Tüm erken uyarı bulguları tamamen maskelenir! Yalnızca pupiller anizokori/midriyazis, ani nöbet (NMB yoksa) veya ameliyat sonunda UYANMAMA (gecikmiş derlenme / koma) ile ortaya çıkar.'
+      },
+      {
+        system: 'Kardiyovasküler & Hemodinami',
+        awakePresentation:
+          'Hipovolemide ortostatik hipotansiyon ve taşikardi; TURP sendromunda başlangıçta volüm yüklenmesiyle hipertansiyon ve refleks bradikardi.',
+        sedatedAnesthetizedPresentation:
+          'Açıklanamayan hipertansiyon + bradikardi (Cushing refleksi = KİBAS/herniasyon alarmı!), refrakter hemodinamik instabilite veya TURP’ta ani pulmoner ödem + desatürasyon.'
+      },
+      {
+        system: 'Anestezik İhtiyacı (MAC) & Derlenme',
+        awakePresentation:
+          'Sedatiflere, opioidlere ve benzodiazepinlere karşı belirgin aşırı duyarlılık; postoperatif deliryum ve düşme riskinde ciddi artış.',
+        sedatedAnesthetizedPresentation:
+          'İnhalasyon anesteziklerinin MAC gereksinimi AZALIR; standart dozlarda beklenmedik derin anestezi, uzamış derlenme ve ekstübasyon sonrası şiddetli ajitasyon/deliryum.'
+      },
+      {
+        system: 'Solunum & Havayolu',
+        awakePresentation:
+          'Ağır serebral ödemde düzensiz solunum, Cheyne-Stokes paterni ve ani santral solunum arresti.',
+        sedatedAnesthetizedPresentation:
+          'Kontrollü mekanik ventilasyonda santral apne maskelenir; ekstübasyon sonrası ani hipoventilasyon, aspirasyon veya nörojenik pulmoner ödem (SpO₂ düşüşü, köpüklü sekresyon).'
+      },
+      {
+        system: 'İdrar & Kan Gazı İpuçları',
+        awakePresentation:
+          'Şiddetli halsizlik/kramp yanında polidipsi (bira potomani) veya konsantre az idrar (SIADH).',
+        sedatedAnesthetizedPresentation:
+          'En erken yatak başı alarmı kan gazı Na⁺ trendi + saatlik idrar torbasıdır: ani >100–150 mL/sa berrak idrar (dansite <1,005) = AKUAREZ & ODS TEHLİKESİ!'
+      }
+    ]
+  },
+  hipernatremi: {
+    name: 'Hipernatremi (Na⁺ > 145 mEq/L)',
+    pathophysiologyNote:
+      'Hipertonisite suyu beyin parankiminden dışarı çekerek hücresel dehidratasyon ve dural köprü veni gerilmesi (subdural/SAK) oluşturur. Anestezi ve sedasyon koruyucu susama refleksini ortadan kaldırır.',
+    awakeTitle: 'Uyanık / Kooperatif Hasta',
+    awakeSubtitle: 'Susama Refleksi & İrritabilite Belirgindir',
+    sedatedTitle: 'Anestezili / Sedatize Hasta',
+    sedatedSubtitle: 'Susama Yok · Şok, Poliüri & Gecikmiş Uyanma',
+    findings: [
+      {
+        system: 'SSS & Susama Mekanizması',
+        awakePresentation:
+          'Şiddetli susuzluk (koruyucu refleks), huzursuzluk, irritabilite, letarji, hiperrefleksi, kas seğirmeleri, ataksi; >160 mEq/L’de konfüzyon, nöbet ve koma.',
+        sedatedAnesthetizedPresentation:
+          'Susama refleksi tamamen kaybolmuştur (su isteyemez!). Post-op dönemde açıklanamayan uyanmama/koma, yeni fokal nörolojik defisit veya pupiller asimetri (köprü veni yırtılması → subdural hematom!).'
+      },
+      {
+        system: 'Kardiyovasküler & Hemodinami',
+        awakePresentation:
+          'Kuru mukozalar, azalmış cilt turgoru, ortostatik hipotansiyon, taşikardi ve oligüri (hipovolemik tipte).',
+        sedatedAnesthetizedPresentation:
+          'Anestezi indüksiyonuyla (propofol/vazodilatasyon + PEEP) DERİN, BEKLENMEDİK HİPOTANSİYON ve vazopresör ihtiyacı! Hipervolemik tipte ise yüksek CVP ve akciğer konjesyonu.'
+      },
+      {
+        system: 'Anestezik İhtiyacı (MAC) & Derlenme',
+        awakePresentation:
+          'Hafif-orta düzeyde ajitasyon ve artmış sempatik tonus; ağır düzeyde (>160) ilerleyici bilinç bulanıklığı.',
+        sedatedAnesthetizedPresentation:
+          'Akut hipernatremide BOS Na⁺ artışı nedeniyle MAC gereksinimi ARTABİLİR; buna karşın ağır (>160) hipernatremik ensefalopati/komada klinik anestezik ihtiyacı belirgin düşer ve derlenme gecikir.'
+      },
+      {
+        system: 'Renal & Saatlik İdrar İzlemi',
+        awakePresentation:
+          'Santral/Nefrojenik DI’de durdurulamayan poliüri ve noktüri; ekstrarenal kayıpta koyu az idrar.',
+        sedatedAnesthetizedPresentation:
+          'Hipofiz cerrahisi, TBH veya donör bakımında saatlik idrarın aniden >250–300 mL/sa olması + su gibi berrak görünüm (dansite <1,005) = AKUT SANTRAL DI alarmı!'
+      },
+      {
+        system: 'Doku Perfüzyonu & Metabolizma',
+        awakePresentation:
+          'Halsizlik, rabdomiyoliz eğilimi ve hipertermi (dehidratasyon ateşi).',
+        sedatedAnesthetizedPresentation:
+          'Artan laktat, metabolik asidoz, yüksek hematokrit/BUN ve yüksek hızlı D5W infüzyonu altında dirençli hiperglisemi (glukozüri → ozmotik diürezle paradoksal Na⁺ artışı).'
+      }
+    ]
+  }
+};
 
 export const SODIUM_CLINICAL_CASES: SodiumClinicalCase[] = [
   {
     id: 'case-turp',
+    shortTag: 'TURP',
     title: 'Vaka 1: Spinal Anestezi Altında TURP Sendromu',
     setting: 'Ameliyathane · Üroloji · 72 yaş Erkek',
     vignette:
       'Monopolar TURP ameliyatının 55. dakikasında (%1,5 glisin irrigasyonu) uyanık spinal anestezili hasta aniden "etrafı sisli görüyorum" diyor, huzursuzlanıyor ve kan basıncı 175/95 mmHg, nabız 46/dk oluyor. Hemen ardından jeneralize tonik-klonik nöbet başlıyor.',
     labs: [
-      { label: 'Kan Gazı Na⁺', value: '115 mEq/L' },
-      { label: 'Bazal Preop Na⁺', value: '139 mEq/L' },
-      { label: 'Plazma Ozm (Ölçülen)', value: '274 mOsm/kg' },
+      { label: 'Kan Gazı Na⁺', value: '115 mEq/L (Preop 139)' },
+      { label: 'Ölçülen Posm', value: '274 mOsm/kg' },
+      { label: 'Hesaplanan / Gap', value: '~240 / +34 mOsm/kg' },
       { label: 'Süre', value: '< 1 saat (Akut)' }
     ],
     question: 'Bu hastada en doğru ve öncelikli müdahale kombinasyonu nedir?',
@@ -636,10 +990,10 @@ export const SODIUM_CLINICAL_CASES: SodiumClinicalCase[] = [
       },
       {
         id: 'b',
-        label: 'Cerrahiyi derhal durdur, havayolu/nöbet kontrolü sağla ve 100–150 mL %3 NaCl IV bolus (10–20 dk) başla',
+        label: 'Cerrahiyi derhal durdur, havayolu/nöbet kontrolü sağla ve 100–150 mL (2 mL/kg) %3 NaCl IV bolus (10–20 dk) başla',
         isCorrect: true,
         rationale:
-          'Doğru! Akut (<48 sa) ağır semptomatik hiponatremi ve TURP sendromunda ilk adım irrigasyonu/cerrahiyi derhal sonlandırmak, oksijenasyon/nöbeti (midazolam/propofol) kontrol etmek ve beklemeden 100–150 mL %3 NaCl IV bolus vererek Na⁺’yı +4–6 mEq/L yükseltmektir. Akut olguda ODS riski çok düşüktür.'
+          'Doğru! %1,5 glisin (~200 mOsm/L) hipotonik + yüksek ozmolar açıklı (+34 mOsm/kg) akut hiponatremi ve glisin nörotoksisitesi yapar. İlk adım irrigasyonu/cerrahiyi derhal sonlandırmak, oksijenasyon/nöbeti (midazolam/propofol) kontrol etmek ve beklemeden 100–150 mL %3 NaCl IV bolus vererek Na⁺’yı +4–6 mEq/L yükseltmektir. Akut olguda ODS riski çok düşüktür.'
       },
       {
         id: 'c',
@@ -650,11 +1004,12 @@ export const SODIUM_CLINICAL_CASES: SodiumClinicalCase[] = [
       }
     ],
     takeaway:
-      'Spinal anestezi TURP sendromunun erken nörolojik bulgularını (görme bulanıklığı, ajitasyon) yakalamada avantajlıdır. Akut ağır semptomda %3 NaCl bolusu hayat kurtarır.',
+      'Spinal anestezi TURP sendromunun erken nörolojik bulgularını (görme bulanıklığı, ajitasyon) yakalamada avantajlıdır. %1,5 glisin yüksek ozmolar açıklı hipotonik hiponatremi yapar; akut ağır semptomda %3 NaCl bolusu hayat kurtarır.',
     recommendedTab: 'calculator'
   },
   {
     id: 'case-ods-trap',
+    shortTag: 'ODS',
     title: 'Vaka 2: Kronik Alkolizmde Derin Hiponatremi & Ani Poliüri',
     setting: 'Yoğun Bakım · 54 yaş Erkek · 65 kg',
     vignette:
@@ -695,6 +1050,7 @@ export const SODIUM_CLINICAL_CASES: SodiumClinicalCase[] = [
   },
   {
     id: 'case-csw-vs-siadh',
+    shortTag: 'CSW',
     title: 'Vaka 3: Subaraknoid Kanama Sonrası 5. Gün — SIADH mı, CSW mi?',
     setting: 'Nöro-YBÜ · 49 yaş Kadın · Anevrizma Klipleme Post-Op 5. Gün',
     vignette:
@@ -735,6 +1091,7 @@ export const SODIUM_CLINICAL_CASES: SodiumClinicalCase[] = [
   },
   {
     id: 'case-central-di',
+    shortTag: 'Santral DI',
     title: 'Vaka 4: Hipofiz Cerrahisi Sonrası Masif Poliüri',
     setting: 'PACU / YBÜ · 38 yaş Erkek · Transsfenoidal Makroadenom',
     vignette:
@@ -775,6 +1132,7 @@ export const SODIUM_CLINICAL_CASES: SodiumClinicalCase[] = [
   },
   {
     id: 'case-hyper-shock',
+    shortTag: 'Hiper Şok',
     title: 'Vaka 5: Hipotansif Yaşlı Hastada Kronik Ağır Hipernatremi',
     setting: 'Acil / Yoğun Bakım · 81 yaş Kadın · 58 kg',
     vignette:
@@ -796,10 +1154,10 @@ export const SODIUM_CLINICAL_CASES: SodiumClinicalCase[] = [
       },
       {
         id: 'b',
-        label: 'Önce %0,9 SF ile hemodinamiyi toparla; şok düzelince D5W / NG su ile Na⁺’yı ≤10 mEq/L/24 sa hızla (en az 48–72 saatte) düşür',
+        label: 'Önce izotonik kristaloid (%0,9 SF veya İsolyte-S) ile hemodinamiyi toparla; şok düzelince D5W / NG su ile Na⁺’yı ≤10 mEq/L/24 sa hızla (en az 48–72 saatte) düşür',
         isCorrect: true,
         rationale:
-          'Doğru! Hipovolemik şokta birinci öncelik %0,9 SF ile organ perfüzyonunu kurtarmaktır (%0,9 SF, Na 164 hastaya göre zaten hafifçe hipotoniktir). Perfüzyon oturduktan sonra ~4,5 L serbest su açığı en az 48–72 saate yayılıp ≤10 mEq/L/24 sa (≤0,5 mEq/L/sa) hızla kapatılır.'
+          'Doğru! Hipovolemik şokta birinci öncelik izotonik kristaloidle organ perfüzyonunu kurtarmaktır (%0,9 SF, Na 164 hastaya göre zaten göreceli hipotoniktir). Perfüzyon oturduktan sonra ~4,5 L serbest su açığı en az 48–72 saate yayılıp ≤10 mEq/L/24 sa (≤0,5 mEq/L/sa) hızla kapatılır.'
       },
       {
         id: 'c',
@@ -810,7 +1168,48 @@ export const SODIUM_CLINICAL_CASES: SodiumClinicalCase[] = [
       }
     ],
     takeaway:
-      'Hipovolemik hipernatremide önce %0,9 SF ile şoku tedavi et, ardından serbest su açığını ≤10–12 mEq/L/24 sa tavanıyla en az 48–72 saatte kapat.',
+      'Hipovolemik hipernatremide önce izotonik kristaloidle şoku tedavi et, ardından serbest su açığını ≤10–12 mEq/L/24 sa tavanıyla en az 48–72 saatte kapat.',
+    recommendedTab: 'calculator'
+  },
+  {
+    id: 'case-dka-translocational',
+    shortTag: 'DKA / HHS',
+    title: 'Vaka 6: Hiperglisemide Translokasyonel Hiponatremi Tuzağı',
+    setting: 'Acil / Yoğun Bakım · 62 yaş Erkek · Tip 2 DM (HHS / DKA)',
+    vignette:
+      '3 gündür poliüri ve halsizlikle başvuran diyabetik hasta letarjik ve dehidrate (KB 92/58 mmHg, nabız 116/dk). İlk kan gazında Na⁺ 123 mEq/L okunuyor ve nöbet ekibi acil "%3 NaCl bolusu" hazırlıyor. Ancak eş zamanlı kan glukozu 720 mg/dL, BUN 42 mg/dL ölçülüyor.',
+    labs: [
+      { label: 'Ham Ölçülen Na⁺', value: '123 mEq/L' },
+      { label: 'Kan Glukozu', value: '720 mg/dL' },
+      { label: 'Hesaplanan Posm', value: '301 mOsm/kg (Hipertonik!)' },
+      { label: 'Hillier Düzeltilmiş Na⁺', value: '≈ 137,9 mEq/L' }
+    ],
+    question: 'Bu hastada "%3 NaCl" vermek yerine en doğru ilk yaklaşım nedir?',
+    options: [
+      {
+        id: 'a',
+        label: 'Na⁺ 123 ve hasta letarjik olduğu için hemen 150 mL %3 NaCl IV bolus ver',
+        isCorrect: false,
+        rationale:
+          'Tehlikeli hata! Bu hasta hipotonik değil, HİPERTONİKTİR (Posm 301 mOsm/kg). Yüksek glukoz suyu hücre dışına çekerek sodyumu seyreltmiştir; %3 NaCl vermek beyin hücrelerini daha da büzüştürüp ağır nörolojik hasar yapar!'
+      },
+      {
+        id: 'b',
+        label: '%3 NaCl’yi durdur; Hillier (+2,4) ile düzeltilmiş Na⁺ (~138) normal/sınırda olduğundan izotonik sıvı resüsitasyonu + IV insülin + K⁺ takibiyle tedavi et',
+        isCorrect: true,
+        rationale:
+          'Doğru! Glukoz >400 mg/dL iken Hillier formülü [123 + 0,024 × (720 − 100) = 137,9 mEq/L] gerçek sodyumun aslında normal (~138) olduğunu gösterir (Katz ile ~133). İnsülinle glukoz düştükçe su hücre içine dönecek ve ölçülen Na⁺ kendiliğinden yükselecektir; şok düzeldikten sonra düzeltilmiş Na⁺ durumuna göre %0,45 NaCl değerlendirilir.'
+      },
+      {
+        id: 'c',
+        label: 'SIADH düşünüp 800 mL/gün sıvı kısıtlaması uygula',
+        isCorrect: false,
+        rationale:
+          'Yanlış! HHS/DKA hastası glukozüriye bağlı ağır ozmotik diürez ve ciddi hipovolemi içindedir; sıvı kısıtlaması dolaşım kollapsı ve akut böbrek hasarını ağırlaştırır.'
+      }
+    ],
+    takeaway:
+      'Ölçülen düşük Na⁺ + yüksek glukozda mutlaka Katz (≤400: +1,6) / Hillier (>400: +2,4) düzeltmesi yapın; translokasyonel hipertonik hiponatremide %3 NaCl KONTRENDİKEDİR!',
     recommendedTab: 'calculator'
   }
 ];

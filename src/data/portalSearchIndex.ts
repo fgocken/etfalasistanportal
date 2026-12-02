@@ -2276,7 +2276,7 @@ export const PORTAL_SEARCH_ITEMS: PortalSearchItem[] = [
     title: 'Kalsiyum Bozukluklarına Yaklaşım',
     category: 'Klinik İnfografikler',
     badge: 'İnteraktif Stüdyo · Miller / Marino',
-    description: '6+6 adımlı Hipokalsemi & Hiperkalsemi karar ağacı, canlı SVG EKG (QTc/Osborn) ve pH–iCa²⁺ simülatörü, TR ampul (~95 mg) / sürekli infüzyon / RCA-CRRT sitrat hesaplayıcıları, IV hat geçimsizlik matrisi, 7 endikasyon ve 5 klinik vaka simülatörü.',
+    description: '6+6 adımlı Hipokalsemi & Hiperkalsemi karar ağacı, 8+8 etiyoloji ve uyanık/anestezili tablosu, canlı SVG EKG (QTc/Osborn) ve pH–iCa²⁺ simülatörü, TR ampul (~95 mg) / sürekli infüzyon / RCA-CRRT sitrat hesaplayıcıları, IV hat geçimsizlik matrisi, 7 endikasyon ve 6 klinik vaka simülatörü.',
     keywords: [
       'kalsiyum', 'hipokalsemi', 'hiperkalsemi', 'iyonize kalsiyum', 'ica', 'ica2+', 'düzeltilmiş kalsiyum',
       'ph kalsiyum', 'alkaloz', 'hiperventilasyon', 'qtc uzaması', 'qtc kısalması', 'osborn dalgası',
@@ -2373,8 +2373,8 @@ export const PORTAL_SEARCH_ITEMS: PortalSearchItem[] = [
     title: 'Sodyum Bozukluklarına Yaklaşım & Adrogué-Madias Hesaplayıcısı',
     category: 'Tedaviler & İlaçlar',
     badge: 'Melez Stüdyo · Adrogué-Madias',
-    description: 'Adrogué-Madias kütle dengesi hesaplayıcısı, canlı SVG beyin hücresi & ODS simülatörü, Furst/EWC, TR %3 NaCl hazırlayıcı, Serbest Su Açığı ve glukoz düzeltmeli Na.',
-    keywords: ['sodyum', 'sodium', 'hiponatremi', 'hipernatremi', 'adrogue', 'madias', 'adrogue madias', 'mdcalc', 'hipertonik salin', '%3 nacl', 'ods', 'osmotik demiyelinizasyon', 'serbest su açığı', 'free water deficit', 'glukoz düzeltmeli sodyum', 'katz', 'hillier', 'furst', 'ewc', 'ddavp clamp', 'elektrolit'],
+    description: 'Adrogué-Madias kütle dengesi hesaplayıcısı, canlı SVG beyin hücresi & ODS simülatörü, Furst/EWC, Osmolar Açık, acil %3 NaCl bolus/hazırlayıcı, Serbest Su Açığı ve glukoz düzeltmeli Na.',
+    keywords: ['sodyum', 'sodium', 'hiponatremi', 'hipernatremi', 'adrogue', 'madias', 'adrogue madias', 'mdcalc', 'hipertonik salin', '%3 nacl', 'ods', 'osmotik demiyelinizasyon', 'serbest su açığı', 'free water deficit', 'glukoz düzeltmeli sodyum', 'katz', 'hillier', 'furst', 'ewc', 'osmolar gap', 'osmolar açık', 'ddavp clamp', 'elektrolit'],
     tabId: 'treatments',
     subId: 'sodium',
     popular: true
@@ -2384,8 +2384,8 @@ export const PORTAL_SEARCH_ITEMS: PortalSearchItem[] = [
     title: 'Sodyum Bozukluklarına Yaklaşım',
     category: 'Klinik İnfografikler',
     badge: 'Melez Stüdyo · Adrogué / ESE',
-    description: '6+6 adımlı Hiponatremi & Hipernatremi karar ağacı, SIADH vs CSW tablosu, canlı SVG beyin/ODS simülatörü, entegre Adrogué-Madias hesaplayıcısı, TR sıvı matrisi, dDAVP clamp ve 5 klinik senaryo.',
-    keywords: ['sodyum', 'hiponatremi', 'hipernatremi', 'ods', 'santral pontin miyelinozis', 'beyin ödemi', 'acil bolus', '%3 salin', '%3 nacl', 'ddavp', 'ddavp clamp', 'desmopressin', 'diabetes insipidus', 'santral di', 'trifazik', 'csw', 'serebral tuz kaybı', 'siadh', 'turp sendromu', 'furst oranı', 'ewc', 'serbest su açığı', 'overcorrection', 'aşırı düzeltme', 'idiogenik ozmolit', 'infografik', 'yoğun bakım'],
+    description: '6+6 adımlı Hiponatremi & Hipernatremi karar ağacı, 8+8 etiyoloji ve uyanık/anestezili tablosu, SIADH vs CSW matrisi, canlı SVG beyin/ODS simülatörü, Adrogué-Madias, Furst/EWC, Osmolar Açık, acil %3 NaCl bolus, dDAVP clamp ve 6 klinik senaryo.',
+    keywords: ['sodyum', 'hiponatremi', 'hipernatremi', 'ods', 'santral pontin miyelinozis', 'beyin ödemi', 'acil bolus', '%3 salin', '%3 nacl', 'ddavp', 'ddavp clamp', 'desmopressin', 'diabetes insipidus', 'santral di', 'nefrojenik di', 'trifazik', 'csw', 'serebral tuz kaybı', 'siadh', 'turp sendromu', 'osmolar açık', 'osmolar gap', 'furst oranı', 'ewc', 'serbest su açığı', 'overcorrection', 'aşırı düzeltme', 'idiogenik ozmolit', 'infografik', 'yoğun bakım'],
     tabId: 'infographics',
     subId: 'sodium-disorders-icu',
     popular: true

@@ -27,7 +27,7 @@ interface Props {
 
 export type DisorderMode = 'hyponatremia' | 'hypernatremia';
 type TbwCategory = 'young_male' | 'young_female' | 'elderly_male' | 'elderly_female' | 'child';
-type InfusateType = 'nacl_3' | 'nacl_09' | 'ringer' | 'nacl_045' | 'nacl_02_d5' | 'd5w' | 'custom';
+type InfusateType = 'nacl_3' | 'nacl_09' | 'isolyte_s' | 'ringer' | 'nacl_045' | 'nacl_02_d5' | 'd5w' | 'custom';
 
 export interface InfusateOption {
   id: InfusateType;
@@ -56,16 +56,25 @@ const INFUSATE_OPTIONS: InfusateOption[] = [
     na: 154, 
     k: 0, 
     osm: 308, 
-    desc: 'Hipovolemik hiponatremi veya hipernatremide şok/hemodinamik resüsitasyon',
+    desc: 'Hipovolemik hiponatremi, CSW veya ağır hipernatremide şok resüsitasyonu',
+    indication: 'both'
+  },
+  { 
+    id: 'isolyte_s', 
+    label: 'İsolyte-S / Plasma-Lyte', 
+    na: 140, 
+    k: 5, 
+    osm: 295, 
+    desc: 'Gerçek izotonik dengeli kristaloid (140 Na + 5 K · hiperkloremisiz)',
     indication: 'both'
   },
   { 
     id: 'ringer', 
-    label: 'Ringer Laktat / Dengeli Sıvı', 
+    label: 'Ringer Laktat (RL)', 
     na: 130, 
     k: 4, 
     osm: 273, 
-    desc: 'Hafif hipovolemik hiponatremi / perioperatif dengeli kristaloid (130 Na + 4 K)',
+    desc: 'Hafif hipotonik dengeli kristaloid (130 Na + 4 K)',
     indication: 'hyponatremia'
   },
 
@@ -244,7 +253,8 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
   const isOdsBorderline = hasValidPrescription && isHyponatremiaCorrection && deltaNaPer24Hours > odsSafeLimit && deltaNaPer24Hours <= odsHardLimit;
   const isOdsHazard = hasValidPrescription && isHyponatremiaCorrection && deltaNaPer24Hours > odsHardLimit;
 
-  // Hipernatremide Serebral Ödem Uyarısı:
+  // Hipernatremide Serebral Ödem Uyarısı (BrainOsmoticSimulator ile eşleştirilmiş: <=10 güvenli, 10-12 sınırda, >12 kritik):
+  const isCerebralEdemaBorderline = hasValidPrescription && isHypernatremiaCorrection && Math.abs(deltaNaPer24Hours) > 10.0 && Math.abs(deltaNaPer24Hours) <= 12.0;
   const isCerebralEdemaRisk = hasValidPrescription && isHypernatremiaCorrection && Math.abs(deltaNaPer24Hours) > 12.0;
 
   // Glukoz Düzeltmeli Sodyum
@@ -547,7 +557,7 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
                 <option value="young_female">Genç Kadın (TBW %50 / 0.50)</option>
                 <option value="elderly_male">Yaşlı Erkek ≥65 yaş (TBW %50 / 0.50)</option>
                 <option value="elderly_female">Yaşlı Kadın ≥65 yaş (TBW %45 / 0.45)</option>
-                <option value="child">Çocuk (TBW %60 / 0.60)</option>
+                <option value="child">Çocuk &gt;1 yaş (TBW %60 / 0.60)</option>
               </select>
             </div>
           </div>
@@ -773,7 +783,9 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
                 <div>
                   <div className="text-slate-500 dark:text-slate-400">1L İnfüzat ile Beklenen ΔNa</div>
                   <div className="text-lg font-bold font-mono text-teal-600 dark:text-teal-400 mt-0.5">
-                    {deltaNaPerLiter > 0 ? `+${deltaNaPerLiter.toFixed(2)}` : deltaNaPerLiter.toFixed(2)} mEq/L
+                    {hasValidNa
+                      ? `${deltaNaPerLiter > 0 ? `+${deltaNaPerLiter.toFixed(2)}` : deltaNaPerLiter.toFixed(2)} mEq/L`
+                      : '—'}
                   </div>
                   <div className="text-[11px] text-slate-400">1000 mL başına değişim</div>
                 </div>
@@ -788,7 +800,9 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
                 24 Saatlik Projeksiyon Değişimi:
               </span>
               <span className="font-mono font-bold text-sm text-slate-900 dark:text-white">
-                {deltaNaPer24Hours > 0 ? `+${deltaNaPer24Hours.toFixed(1)}` : deltaNaPer24Hours.toFixed(1)} mEq/L / 24sa
+                {hasValidNa
+                  ? `${deltaNaPer24Hours > 0 ? `+${deltaNaPer24Hours.toFixed(1)}` : deltaNaPer24Hours.toFixed(1)} mEq/L / 24sa`
+                  : '—'}
               </span>
             </div>
           </div>
@@ -797,7 +811,7 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
           <div className={`p-4 rounded-xl border space-y-2.5 transition-all ${
             isWrongDirectionFluid || isTargetUnreachableFluid || isOdsHazard || isCerebralEdemaRisk
               ? isDark ? 'bg-rose-950/30 border-rose-800 text-rose-200' : 'bg-rose-50 border-rose-300 text-rose-900'
-              : isOdsBorderline
+              : isOdsBorderline || isCerebralEdemaBorderline
                 ? isDark ? 'bg-amber-950/30 border-amber-800 text-amber-200' : 'bg-amber-50 border-amber-300 text-amber-900'
                 : isNoChangeRequested || !hasValidNa
                   ? isDark ? 'bg-slate-800/70 border-slate-700 text-slate-200' : 'bg-slate-100 border-slate-300 text-slate-800'
@@ -806,7 +820,7 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
             <div className="flex items-center gap-2">
               {isWrongDirectionFluid || isTargetUnreachableFluid || isOdsHazard || isCerebralEdemaRisk ? (
                 <ShieldAlert className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" />
-              ) : isOdsBorderline ? (
+              ) : isOdsBorderline || isCerebralEdemaBorderline ? (
                 <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
               ) : isNoChangeRequested || !hasValidNa ? (
                 <Info className="w-5 h-5 text-slate-500 shrink-0" />
@@ -814,26 +828,34 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
                 <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
               )}
               <h4 className="font-bold text-xs uppercase tracking-wider">
-                {isWrongDirectionFluid
-                  ? '⛔ Uyumsuz Sıvı: Hedefin Ters Yönünde Etkiler!'
-                  : isTargetUnreachableFluid
-                    ? '⛔ Seçilen Sıvı Hedef Sodyuma Ulaşamaz!'
-                    : isNoChangeRequested
-                      ? 'Mevcut ve Hedef Sodyum Eşit (Düzeltme Yok)'
-                      : isOdsHazard
-                        ? `Aşırı Hızlı Düzeltme & ODS Riski! (> ${odsHardLimit.toFixed(0)} mEq/L/gün)`
-                        : isCerebralEdemaRisk
-                          ? 'Aşırı Hızlı Düşüş & Serebral Ödem Riski!'
-                          : isOdsBorderline
-                            ? `Dikkat: Üst Güvenlik Sınırına Yakın (${odsSafeLimit.toFixed(0)}–${odsHardLimit.toFixed(0)} mEq/L/gün)`
-                            : !isHypernatremia
-                              ? `Güvenli Düzeltme Aralığı (≤ ${odsSafeLimit.toFixed(0)} mEq/L / 24 saat)`
-                              : 'Güvenli Düşüş Aralığı (≤ 10–12 mEq/L / 24 saat)'}
+                {!hasValidNa
+                  ? 'Geçerli Mevcut ve Hedef Na⁺ Giriniz'
+                  : isWrongDirectionFluid
+                    ? '⛔ Uyumsuz Sıvı: Hedefin Ters Yönünde Etkiler!'
+                    : isTargetUnreachableFluid
+                      ? '⛔ Seçilen Sıvı Hedef Sodyuma Ulaşamaz!'
+                      : isNoChangeRequested
+                        ? 'Mevcut ve Hedef Sodyum Eşit (Düzeltme Yok)'
+                        : isOdsHazard
+                          ? `Aşırı Hızlı Düzeltme & ODS Riski! (> ${odsHardLimit.toFixed(0)} mEq/L/gün)`
+                          : isCerebralEdemaRisk
+                            ? 'Aşırı Hızlı Düşüş & Serebral Ödem Riski! (> 12 mEq/L/gün)'
+                            : isCerebralEdemaBorderline
+                              ? 'Dikkat: Hipernatremi Düşüş Hızı Üst Sınırda (10–12 mEq/L/gün)'
+                              : isOdsBorderline
+                                ? `Dikkat: Üst Güvenlik Sınırına Yakın (${odsSafeLimit.toFixed(0)}–${odsHardLimit.toFixed(0)} mEq/L/gün)`
+                                : !isHypernatremia
+                                  ? `Güvenli Düzeltme Aralığı (≤ ${odsSafeLimit.toFixed(0)} mEq/L / 24 saat)`
+                                  : 'Güvenli Düşüş Aralığı (≤ 10 mEq/L / 24 saat)'}
               </h4>
             </div>
 
             <p className="text-xs leading-relaxed">
-              {isWrongDirectionFluid ? (
+              {!hasValidNa ? (
+                <>
+                  Hesaplama yapabilmek için mevcut ve hedef serum Na⁺ değerlerini giriniz.
+                </>
+              ) : isWrongDirectionFluid ? (
                 <>
                   Seçilen sıvının efektif katyon derişimi (<strong>{totalInfusateCations} mEq/L</strong>), mevcut serum sodyumuyla ({curNa} mEq/L) karşılaştırıldığında sodyumu <strong>istenilen yönün tersine</strong> itmektedir (1L ile ΔNa: {deltaNaPerLiter.toFixed(2)} mEq/L). Lütfen {isHyponatremiaCorrection ? 'daha hipertonik (örn. %3 NaCl)' : 'daha hipotonik (örn. D5W veya %0.45 NaCl)'} bir sıvı seçiniz.
                 </>
@@ -853,6 +875,10 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
                 <>
                   Hipernatremi düşüş hızı ({Math.abs(deltaNaPer24Hours).toFixed(1)} mEq/L/gün), önerilen maksimum 10–12 mEq/L/gün (saatte ~0.5 mEq/L) sınırını aşmaktadır. Hücre içine ani serbest su hücumu sonucu <strong>akut beyin ödemi, herniasyon ve fatal konvülziyon</strong> riski bulunur.
                 </>
+              ) : isCerebralEdemaBorderline ? (
+                <>
+                  Hipernatremi düşüş hızı ({Math.abs(deltaNaPer24Hours).toFixed(1)} mEq/L/gün) üst tavan sınırındadır (10–12 mEq/L/gün). Kronik hipernatremide özellikle yaşlı ve pediatrik hastalarda ≤ 10 mEq/L/gün (~0,4 mEq/L/sa) hedeflenmesi ve 4–6 saatte bir serum Na⁺ izlenmesi önerilir.
+                </>
               ) : isOdsBorderline ? (
                 <>
                   24 saatlik değişim {deltaNaPer24Hours.toFixed(1)} mEq/L düzeyindedir. {isEffectiveHighOdsRisk ? 'Yüksek ODS riski (Na ≤ 105, alkolizm, malnütrisyon, siroz, hipokalemi) nedeniyle hedef ≤ 4–6 mEq/L/gün tutulmalıdır!' : 'Yüksek ODS risk faktörleri varsa ≤ 4–6 mEq/L/gün hedeflenmelidir.'}
@@ -863,12 +889,12 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
                 </>
               ) : (
                 <>
-                  Hipernatremi düşüş hızı güvenli sınırdadır (≤ 10–12 mEq/L / 24 saat veya saatte ≤ 0.5 mEq/L). Beyin hücrelerinin hacim dengesini koruyabilmesi için serbest su açığı en az {recommendedFwdHours} saate yayılarak kapatılmalıdır.
+                  Hipernatremi düşüş hızı güvenli sınırdadır (≤ 10 mEq/L / 24 saat; sert tavan 12). Beyin hücrelerinin hacim dengesini koruyabilmesi için serbest su açığı en az {recommendedFwdHours} saate yayılarak kapatılmalıdır.
                 </>
               )}
             </p>
 
-            <div className="pt-1 text-[11px] opacity-80 flex items-center justify-between">
+            <div className="pt-1 text-[11px] opacity-80 flex flex-wrap items-center justify-between gap-2">
               {!isHypernatremia ? (
                 <>
                   <span>Standart Hedef: ≤ 6–8 mEq/L / 24 saat</span>
@@ -876,8 +902,8 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
                 </>
               ) : (
                 <>
-                  <span>Maksimum Güvenli Düşüş: ≤ 10–12 mEq/L / 24 saat</span>
-                  <span>Hedef Hız: ~0.5 mEq/L / saat</span>
+                  <span>Güvenli Hedef: ≤ 10 mEq/L / 24 saat (Tavan 12)</span>
+                  <span>Hedef Hız: ~0.4–0.5 mEq/L / saat</span>
                 </>
               )}
             </div>
@@ -958,7 +984,7 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
                 <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed bg-slate-50 dark:bg-slate-800/40 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700">
                   <strong>Formül:</strong> Serbest Su Açığı (Litre) = TBW × [(Serum Na / 140) - 1]. 
                   Hipernatremide beyin hücreleri idiogenik osmolitler üreterek ozmotik dengeyi korur; bu nedenle su açığı en az 48 saatte, 
-                  serum Na düşüşü saatte 0.5 mEq/L (günde maksimum 10–12 mEq/L) aşmayacak şekilde yavaşça kapatılmalıdır.
+                  serum Na düşüşü saatte 0.5 mEq/L (günde maksimum 10–12 mEq/L) aşmayacak şekilde yavaşça kapatılmalıdır. Devam eden insensible ve renal serbest su kayıpları (EWC) ayrıca eklenmelidir.
                 </div>
               </div>
             )}
@@ -1125,7 +1151,7 @@ export const SodiumReferencesAccordion: React.FC<{ isDark: boolean }> = ({ isDar
         <div className="flex items-center gap-2.5">
           <BookOpen className="w-4 h-4 text-teal-500" />
           <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">
-            Klinik Kılavuzlar ve Kanıta Dayalı Kaynakça
+            Klinik Kılavuzlar ve Kanıta Dayalı Kaynakça (6)
           </span>
         </div>
         {showLiterature ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
@@ -1138,12 +1164,24 @@ export const SodiumReferencesAccordion: React.FC<{ isDark: boolean }> = ({ isDar
             <div className="italic text-slate-500 mt-0.5">New England Journal of Medicine. 2000; 342(20):1493-1499. doi:10.1056/NEJM200005183422006.</div>
           </div>
           <div className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40">
-            <div className="font-semibold text-slate-900 dark:text-white">2. Spasovski G, Vanholder R, Allolio B, et al. Clinical practice guideline on diagnosis and treatment of hyponatraemia.</div>
+            <div className="font-semibold text-slate-900 dark:text-white">2. Spasovski G, Vanholder R, Allolio B, et al. Clinical practice guideline on diagnosis and treatment of hyponatraemia (ESE/ESICM/ERA-EDTA).</div>
             <div className="italic text-slate-500 mt-0.5">European Journal of Endocrinology. 2014; 170(3):G1-G47. doi:10.1530/EJE-13-1020.</div>
           </div>
           <div className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40">
-            <div className="font-semibold text-slate-900 dark:text-white">3. Sterns RH. Disorders of Plasma Sodium — Causes, Consequences, and Correction.</div>
+            <div className="font-semibold text-slate-900 dark:text-white">3. Verbalis JG, Goldsmith SR, Greenberg A, et al. Diagnosis, Evaluation, and Treatment of Hyponatremia: Expert Panel Recommendations.</div>
+            <div className="italic text-slate-500 mt-0.5">American Journal of Medicine. 2013; 126(10 Suppl 1):S1-S42. doi:10.1016/j.amjmed.2013.07.006.</div>
+          </div>
+          <div className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40">
+            <div className="font-semibold text-slate-900 dark:text-white">4. Sterns RH. Disorders of Plasma Sodium — Causes, Consequences, and Correction.</div>
             <div className="italic text-slate-500 mt-0.5">New England Journal of Medicine. 2015; 372(1):55-65. doi:10.1056/NEJMra1404489.</div>
+          </div>
+          <div className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40">
+            <div className="font-semibold text-slate-900 dark:text-white">5. Baek SH, Jo YH, Ahn S, et al. Risk of Overcorrection in Rapid Intermittent Bolus vs Slow Continuous Infusion Therapies of Hypertonic Saline for Patients With Symptomatic Hyponatremia (SALSA Randomized Clinical Trial).</div>
+            <div className="italic text-slate-500 mt-0.5">JAMA Internal Medicine. 2021; 181(1):81-92. doi:10.1001/jamainternmed.2020.5519.</div>
+          </div>
+          <div className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40">
+            <div className="font-semibold text-slate-900 dark:text-white">6. Adrogué HJ, Tucker BM, Madias NE. Diagnosis and Management of Hyponatremia: A Review.</div>
+            <div className="italic text-slate-500 mt-0.5">JAMA. 2022; 328(3):280-291. doi:10.1001/jama.2022.11176.</div>
           </div>
         </div>
       )}

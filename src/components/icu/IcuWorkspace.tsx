@@ -275,7 +275,7 @@ export const IcuWorkspace: React.FC<IcuWorkspaceProps> = ({ isDark, initialSubId
                   Sodyum Bozukluklarına Yaklaşım
                 </h4>
                 <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mt-1">
-                  6+6 adımlı hiponatremi/hipernatremi karar ağacı, canlı SVG beyin &amp; ODS simülatörü, entegre Adrogué–Madias hesaplayıcısı, Furst/EWC, TR %3 NaCl hazırlama ve 5 klinik vaka.
+                  6+6 adımlı hiponatremi/hipernatremi karar ağacı, 8+8 etiyoloji ve uyanık/anestezili karşılaştırma matrisi, canlı SVG beyin &amp; ODS simülatörü, Adrogué–Madias, Furst/EWC, Osmolar Açık, acil %3 NaCl bolus/hazırlama ve 6 klinik vaka.
                 </p>
               </div>
             </div>
