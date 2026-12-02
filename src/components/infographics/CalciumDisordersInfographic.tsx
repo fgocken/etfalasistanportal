@@ -59,7 +59,15 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
     if (activeTab !== 'pathway') return;
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
       if (e.key === 'ArrowRight') {
         setStepIndex((prev) => Math.min(CALCIUM_PATHWAYS[pathway].length - 1, prev + 1));
       } else if (e.key === 'ArrowLeft') {
@@ -183,7 +191,7 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
     <div className="space-y-6">
       {/* Studio Header, Global Hipokalsemi / Hiperkalsemi Split & 4-Tab Bar */}
       <div
-        className={`rounded-2xl border p-5 space-y-4 ${
+        className={`rounded-2xl border p-4 sm:p-5 space-y-4 ${
           isDark ? 'bg-slate-900 border-slate-800' : 'bg-slate-50/70 border-slate-200'
         }`}
       >
@@ -208,7 +216,7 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
 
           {/* GLOBAL TOP-LEVEL DISORDER SWITCHER: HIPOKALSEMI vs HIPERKALSEMI */}
           <div
-            className={`p-1.5 rounded-2xl border grid grid-cols-2 gap-1.5 shrink-0 ${
+            className={`p-1.5 rounded-2xl border grid grid-cols-1 sm:grid-cols-2 gap-1.5 shrink-0 ${
               isDark ? 'bg-slate-950 border-slate-800' : 'bg-white border-slate-200'
             }`}
             role="group"
@@ -217,7 +225,7 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
             <button
               type="button"
               onClick={() => handleSwitchPathway('hipokalsemi')}
-              className={`px-4 py-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
+              className={`px-3.5 sm:px-4 py-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
                 pathway === 'hipokalsemi'
                   ? isDark
                     ? 'bg-sky-600 border-sky-400 text-white'
@@ -227,11 +235,11 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
                     : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
               }`}
             >
-              <div className="text-xs sm:text-sm font-bold whitespace-nowrap">
+              <div className="text-xs sm:text-sm font-bold">
                 1. HİPOKALSEMİ
               </div>
               <div
-                className={`text-[11px] font-mono tabular-nums whitespace-nowrap ${
+                className={`text-[11px] font-mono tabular-nums leading-snug ${
                   pathway === 'hipokalsemi'
                     ? 'text-sky-100'
                     : 'text-slate-500 dark:text-slate-400'
@@ -244,7 +252,7 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
             <button
               type="button"
               onClick={() => handleSwitchPathway('hiperkalsemi')}
-              className={`px-4 py-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
+              className={`px-3.5 sm:px-4 py-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
                 pathway === 'hiperkalsemi'
                   ? isDark
                     ? 'bg-rose-600 border-rose-400 text-white'
@@ -254,17 +262,17 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
                     : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
               }`}
             >
-              <div className="text-xs sm:text-sm font-bold whitespace-nowrap">
+              <div className="text-xs sm:text-sm font-bold">
                 2. HİPERKALSEMİ
               </div>
               <div
-                className={`text-[11px] font-mono tabular-nums whitespace-nowrap ${
+                className={`text-[11px] font-mono tabular-nums leading-snug ${
                   pathway === 'hiperkalsemi'
                     ? 'text-rose-100'
                     : 'text-slate-500 dark:text-slate-400'
                 }`}
               >
-                iCa²⁺ &gt; 1,35 mmol/L (&gt; 10,5 mg/dL)
+                iCa²⁺ &gt; 1,30 mmol/L (&gt; 10,5 mg/dL)
               </div>
             </button>
           </div>
@@ -530,7 +538,44 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
               </div>
             </div>
 
-            <div className="overflow-x-auto">
+            {/* Mobile Stacked Cards (< md) */}
+            <div className="md:hidden divide-y divide-slate-200 dark:divide-slate-800">
+              {filteredEtiologies.map((row) => (
+                <div key={row.id} className="p-4 space-y-2.5 text-xs">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className={`font-bold text-sm leading-snug ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                      {row.categoryTitle}
+                    </div>
+                  </div>
+                  <div
+                    className={`px-2.5 py-1.5 rounded-lg font-mono tabular-nums text-[11px] leading-snug ${
+                      isDark ? 'bg-sky-950/40 text-sky-300 border border-sky-800/40' : 'bg-sky-50 text-sky-900 border border-sky-200'
+                    }`}
+                  >
+                    {row.labProfile}
+                  </div>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                    <strong className={isDark ? 'text-slate-200' : 'text-slate-700'}>Mekanizma:</strong> {row.mechanism}
+                  </p>
+                  <ul className="space-y-1 text-slate-700 dark:text-slate-200 list-disc pl-4 leading-relaxed">
+                    {row.specificCauses.map((cause) => (
+                      <li key={cause}>{cause}</li>
+                    ))}
+                  </ul>
+                  <div
+                    className={`p-2.5 rounded-lg text-[11px] leading-relaxed ${
+                      isDark ? 'bg-slate-950/60 text-slate-300 border border-slate-800' : 'bg-slate-50 text-slate-700 border border-slate-200'
+                    }`}
+                  >
+                    <strong className="text-teal-700 dark:text-teal-400">Anestezi &amp; YBÜ: </strong>
+                    {row.perioperativeIcuNote}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table (≥ md) */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className={isDark ? 'bg-slate-950/60 text-slate-300' : 'bg-slate-50 text-slate-700'}>
@@ -586,7 +631,7 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
             }`}
           >
             <div
-              className={`px-5 py-4 border-b flex flex-wrap items-center justify-between gap-3 ${
+              className={`px-4 sm:px-5 py-4 border-b flex flex-wrap items-center justify-between gap-3 ${
                 isDark ? 'bg-slate-950/50 border-slate-800' : 'bg-slate-50 border-slate-200'
               }`}
             >
@@ -602,13 +647,45 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
                     ? 'Hipokalsemide Klinik Bulgular: Uyanık Hasta vs. Anestezili / Sedatize Hasta'
                     : 'Hiperkalsemide Klinik Bulgular: Uyanık Hasta vs. Anestezili / Sedatize Hasta'}
                 </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-300 max-w-4xl">
+                <p className="text-xs text-slate-600 dark:text-slate-300 max-w-4xl leading-relaxed">
                   {activeProfile.pathophysiologyNote}
                 </p>
               </div>
             </div>
 
-            <div className="overflow-x-auto">
+            {/* Mobile Stacked Cards (< md) */}
+            <div className="md:hidden divide-y divide-slate-200 dark:divide-slate-800">
+              {activeProfile.findings.map((row) => (
+                <div key={row.system} className="p-4 space-y-2.5 text-xs">
+                  <div className={`font-bold text-sm ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                    {row.system}
+                  </div>
+                  <div
+                    className={`p-3 rounded-xl border space-y-1 ${
+                      isDark ? 'bg-sky-950/20 border-sky-800/40 text-slate-200' : 'bg-sky-50/60 border-sky-200 text-slate-800'
+                    }`}
+                  >
+                    <div className="text-[11px] font-bold text-sky-700 dark:text-sky-300">
+                      Uyanık Hasta ({activeProfile.awakeSubtitle})
+                    </div>
+                    <p className="leading-relaxed">{row.awakePresentation}</p>
+                  </div>
+                  <div
+                    className={`p-3 rounded-xl border space-y-1 ${
+                      isDark ? 'bg-rose-950/25 border-rose-800/40 text-slate-100' : 'bg-rose-50/70 border-rose-200 text-slate-900'
+                    }`}
+                  >
+                    <div className="text-[11px] font-bold text-rose-700 dark:text-rose-300">
+                      Anestezili / Sedatize ({activeProfile.sedatedSubtitle})
+                    </div>
+                    <p className="leading-relaxed">{row.sedatedAnesthetizedPresentation}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table (≥ md) */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className={isDark ? 'bg-slate-950/60 text-slate-300' : 'bg-slate-50 text-slate-700'}>
@@ -649,7 +726,7 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
           {/* SECTION 4: PERIOPERATIVE ANESTHESIA vs ICU SPECIAL RULES FOR ACTIVE DISORDER */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div
-              className={`p-5 rounded-2xl border space-y-2.5 ${
+              className={`p-4 sm:p-5 rounded-2xl border space-y-2.5 ${
                 isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
               }`}
             >
@@ -667,7 +744,7 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
             </div>
 
             <div
-              className={`p-5 rounded-2xl border space-y-2.5 ${
+              className={`p-4 sm:p-5 rounded-2xl border space-y-2.5 ${
                 isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
               }`}
             >
@@ -736,7 +813,7 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
             }`}
           >
             <div
-              className={`px-5 py-4 border-b ${
+              className={`px-4 sm:px-5 py-4 border-b ${
                 isDark ? 'bg-slate-950/50 border-slate-800' : 'bg-slate-50 border-slate-200'
               }`}
             >
@@ -744,7 +821,52 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
                 6. Hipokalsemi vs. Hiperkalsemi Hızlı Karşılaştırma Özeti (Seçili Taraf Vurgulanmıştır)
               </h3>
             </div>
-            <div className="overflow-x-auto">
+
+            {/* Mobile Stacked Cards (< md) */}
+            <div className="md:hidden divide-y divide-slate-200 dark:divide-slate-800">
+              {OR_VS_ICU_COMPARISON.map((row) => (
+                <div key={row.parameter} className="p-4 space-y-2 text-xs">
+                  <div className={`font-bold text-sm ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                    {row.parameter}
+                  </div>
+                  <div
+                    className={`p-2.5 rounded-xl border space-y-0.5 ${
+                      pathway === 'hipokalsemi'
+                        ? isDark
+                          ? 'bg-sky-950/30 border-sky-500/40 text-slate-100'
+                          : 'bg-sky-50/80 border-sky-300 text-slate-900'
+                        : isDark
+                          ? 'bg-slate-950/40 border-slate-800 text-slate-300'
+                          : 'bg-slate-50 border-slate-200 text-slate-700'
+                    }`}
+                  >
+                    <div className="text-[11px] font-bold text-sky-700 dark:text-sky-300">
+                      Hipokalsemi (&lt; 1,10 mmol/L) {pathway === 'hipokalsemi' ? '· [SEÇİLİ]' : ''}
+                    </div>
+                    <p className="leading-relaxed">{row.hypocalcemia}</p>
+                  </div>
+                  <div
+                    className={`p-2.5 rounded-xl border space-y-0.5 ${
+                      pathway === 'hiperkalsemi'
+                        ? isDark
+                          ? 'bg-rose-950/30 border-rose-500/40 text-slate-100'
+                          : 'bg-rose-50/80 border-rose-300 text-slate-900'
+                        : isDark
+                          ? 'bg-slate-950/40 border-slate-800 text-slate-300'
+                          : 'bg-slate-50 border-slate-200 text-slate-700'
+                    }`}
+                  >
+                    <div className="text-[11px] font-bold text-rose-700 dark:text-rose-300">
+                      Hiperkalsemi (&gt; 1,30 mmol/L) {pathway === 'hiperkalsemi' ? '· [SEÇİLİ]' : ''}
+                    </div>
+                    <p className="leading-relaxed">{row.hypercalcemia}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table (≥ md) */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className={isDark ? 'bg-slate-950/60 text-slate-300' : 'bg-slate-50 text-slate-700'}>
@@ -771,7 +893,7 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
                           : ''
                       }`}
                     >
-                      Hiperkalsemi (iCa²⁺ &gt; 1,35 mmol/L) {pathway === 'hiperkalsemi' ? '· [SEÇİLİ]' : ''}
+                      Hiperkalsemi (iCa²⁺ &gt; 1,30 mmol/L) {pathway === 'hiperkalsemi' ? '· [SEÇİLİ]' : ''}
                     </th>
                   </tr>
                 </thead>

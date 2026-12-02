@@ -137,7 +137,61 @@ export const CalciumDrugsAndCompatibilityPanel: React.FC<PanelProps> = ({
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Stacked Protocol Cards (< md) */}
+        <div className="md:hidden divide-y divide-slate-200 dark:divide-slate-800">
+          {protocolView === 'hypo'
+            ? HYPO_REPLACEMENT_PROTOCOL.map((row) => (
+                <div key={row.stage} className="p-4 space-y-2 text-xs">
+                  <div>
+                    <div className={`font-bold text-sm ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                      {row.stage}
+                    </div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                      {row.context}
+                    </div>
+                  </div>
+                  <div
+                    className={`p-2.5 rounded-lg border font-medium leading-relaxed ${
+                      isDark ? 'bg-slate-950/70 border-slate-800 text-slate-100' : 'bg-slate-50 border-slate-200 text-slate-900'
+                    }`}
+                  >
+                    <span className="text-[11px] font-bold text-teal-700 dark:text-teal-400 block mb-0.5">
+                      Doz &amp; Hazırlama:
+                    </span>
+                    {row.dose}
+                  </div>
+                  <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <strong className={isDark ? 'text-slate-200' : 'text-slate-800'}>Uygulama &amp; Takip:</strong>{' '}
+                    {row.monitoring}
+                  </p>
+                </div>
+              ))
+            : HYPER_ICU_PROTOCOL.map((row) => (
+                <div key={row.step} className="p-4 space-y-2 text-xs">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div className={`font-bold text-sm ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                      {row.step}
+                    </div>
+                    <span className="font-mono tabular-nums text-[11px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                      {row.onsetDuration}
+                    </span>
+                  </div>
+                  <div
+                    className={`p-2.5 rounded-lg border font-medium leading-relaxed ${
+                      isDark ? 'bg-slate-950/70 border-slate-800 text-slate-100' : 'bg-slate-50 border-slate-200 text-slate-900'
+                    }`}
+                  >
+                    {row.agent}
+                  </div>
+                  <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {row.clinicalRole}
+                  </p>
+                </div>
+              ))}
+        </div>
+
+        {/* Desktop Protocol Tables (≥ md) */}
+        <div className="hidden md:block overflow-x-auto">
           {protocolView === 'hypo' ? (
             <table className="w-full text-left border-collapse text-xs">
               <thead>
@@ -405,7 +459,7 @@ export const CalciumDrugsAndCompatibilityPanel: React.FC<PanelProps> = ({
             >
               <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
               <span>
-                <strong>Hızlı Puşe Uyarısı:</strong> 2 dakikadan hızlı IV kalsiyum puşesi bradikardi, vazodilatasyon ve derin hipotansiyon yapar; sürekli EKG monitörizasyonu altında 10–15 dk’da (hiperkalemide 3–10 dk) yavaş uygulayın.
+                <strong>Hızlı Puşe Uyarısı:</strong> 2 dakikadan hızlı IV kalsiyum puşesi bradikardi, vazodilatasyon ve derin hipotansiyon yapar; sürekli EKG monitörizasyonu altında rutin replasmanda 10–15 dk’da (hiperkalemide 2–5 dk, aktif arrestte 1–2 dk) uygulayın.
               </span>
             </div>
           </div>
@@ -419,7 +473,7 @@ export const CalciumDrugsAndCompatibilityPanel: React.FC<PanelProps> = ({
         }`}
       >
         <div
-          className={`px-5 py-4 border-b flex items-center justify-between gap-3 ${
+          className={`px-4 sm:px-5 py-4 border-b flex items-center justify-between gap-3 ${
             isDark ? 'bg-slate-900/90 border-slate-800' : 'bg-slate-50/70 border-slate-200'
           }`}
         >
@@ -434,7 +488,36 @@ export const CalciumDrugsAndCompatibilityPanel: React.FC<PanelProps> = ({
           <Syringe className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile stacked cards */}
+        <div className="md:hidden divide-y divide-slate-200 dark:divide-slate-800">
+          {TR_CALCIUM_PREPARATIONS.map((prep) => (
+            <div key={prep.type} className="p-4 space-y-2 text-xs">
+              <div className={`font-bold text-sm ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                {prep.type}
+              </div>
+              <div className="text-slate-600 dark:text-slate-300 italic">{prep.brandForm}</div>
+              <div className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                <span className="font-semibold text-slate-500 dark:text-slate-400">Tuz: </span>
+                {prep.saltContent}
+              </div>
+              <div
+                className={`p-2.5 rounded-lg border ${
+                  isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200/80'
+                }`}
+              >
+                <div className={`font-semibold font-mono tabular-nums ${isDark ? 'text-teal-300' : 'text-teal-800'}`}>
+                  {prep.elementalAndEquiv}
+                </div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
+                  {prep.routeNote}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop table */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className={isDark ? 'bg-slate-950/60 text-slate-300' : 'bg-slate-50 text-slate-700'}>
@@ -580,6 +663,7 @@ export const CalciumCaseSimulatorPanel: React.FC<PanelProps> = ({ isDark, active
             const picked = answers[sc.id];
             const isCorrect = picked ? sc.options.find((o) => o.id === picked)?.isCorrect : undefined;
             const isCurrent = idx === safeIdx;
+            const tagLabel = sc.shortTag || (sc.disorder === 'hipokalsemi' ? 'Hipo' : 'Hiper');
             return (
               <button
                 key={sc.id}
@@ -596,7 +680,7 @@ export const CalciumCaseSimulatorPanel: React.FC<PanelProps> = ({ isDark, active
                 }`}
               >
                 <span>
-                  Vaka {idx + 1} ({sc.disorder === 'hipokalsemi' ? 'Hipo' : 'Hiper'})
+                  Vaka {idx + 1} ({tagLabel})
                 </span>
                 {isCorrect === true && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />}
                 {isCorrect === false && <AlertTriangle className="w-3.5 h-3.5 text-rose-400" />}

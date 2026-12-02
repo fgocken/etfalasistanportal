@@ -233,7 +233,7 @@ export const IcuWorkspace: React.FC<IcuWorkspaceProps> = ({ isDark, initialSubId
                   Kalsiyum Bozukluklarına Yaklaşım
                 </h4>
                 <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mt-1">
-                  Hipokalsemi ve hiperkalsemi karar ağacı, canlı SVG EKG (QTc) ve pH–iCa²⁺ simülatörü, TR ampul/infüzyon ve RCA-CRRT sitrat birikimi (&gt;2,5) hesaplayıcıları, IV geçimsizlik matrisi ve 5 klinik vaka.
+                  Hipokalsemi ve hiperkalsemi karar ağacı, canlı SVG EKG (QTc) ve pH–iCa²⁺ simülatörü, TR ampul/infüzyon ve RCA-CRRT sitrat birikimi (&gt;2,5) hesaplayıcıları, IV geçimsizlik matrisi ve 6 klinik vaka.
                 </p>
               </div>
             </div>

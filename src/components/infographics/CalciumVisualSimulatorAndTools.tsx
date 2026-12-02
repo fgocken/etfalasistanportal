@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useId } from 'react';
 import {
   Activity,
   Sliders,
@@ -39,8 +39,8 @@ function buildEcgPath(iCa: number): {
   const qtcMs = Math.max(300, Math.min(580, rawQtc));
 
   const stLen = Math.max(14, Math.min(118, Math.round(54 + deltaFromNormal * 105)));
-  const hasOsborn = iCa >= 1.62;
-  const osbornAmp = hasOsborn ? Math.min(18, Math.round((iCa - 1.58) * 55)) : 0;
+  const hasOsborn = iCa >= 1.65;
+  const osbornAmp = hasOsborn ? Math.min(18, Math.round((iCa - 1.6) * 55)) : 0;
 
   const baseY = 92;
   const beatStarts = [30, 345];
@@ -106,6 +106,10 @@ export const CalciumVisualSimulatorAndTools: React.FC<CalciumVisualSimulatorAndT
   isDark,
   activeDisorder
 }) => {
+  const svgUid = useId().replace(/:/g, '');
+  const minorGridId = `${svgUid}-caEcgMinor`;
+  const majorGridId = `${svgUid}-caEcgMajor`;
+
   // 1. Visual ECG + pH-iCa2+ Simulator State
   const [baseICa, setBaseICa] = useState<number>(activeDisorder === 'hiperkalsemi' ? 1.72 : 0.78);
   const [startPh, setStartPh] = useState<number>(activeDisorder === 'hiperkalsemi' ? 7.36 : 7.28);
@@ -130,10 +134,12 @@ export const CalciumVisualSimulatorAndTools: React.FC<CalciumVisualSimulatorAndT
   // 2. Hypocalcemia Infusion Calculator State
   const [weightKg, setWeightKg] = useState<number>(70);
   const [targetRateMgKgHr, setTargetRateMgKgHr] = useState<number>(1.0);
+  const [infusionRoute, setInfusionRoute] = useState<'central' | 'peripheral'>('central');
 
   // 3. Hypocalcemia TR Ampoule Equivalence Converter State
   const [sourcePrep, setSourcePrep] = useState<PrepSourceType>('cacl2');
   const [sourceQty, setSourceQty] = useState<number>(1);
+  const [sourceQtyDraft, setSourceQtyDraft] = useState<string>('1');
 
   // 4. Hypocalcemia RCA-CRRT Citrate Accumulation Calculator State
   const [totalCaInput, setTotalCaInput] = useState<string>('11.2');
@@ -170,10 +176,13 @@ export const CalciumVisualSimulatorAndTools: React.FC<CalciumVisualSimulatorAndT
     const dCaLow = -dPh * 0.40;
     const dCaHigh = -dPh * 0.50;
     const estMid = Math.max(0.45, Math.min(2.1, baseICa - dPh * 0.45));
-    const estMin = Math.max(0.45, Math.min(baseICa + dCaLow, baseICa + dCaHigh));
-    const estMax = Math.min(2.1, Math.max(baseICa + dCaLow, baseICa + dCaHigh));
+    const rawMin = Math.min(baseICa + dCaLow, baseICa + dCaHigh);
+    const rawMax = Math.max(baseICa + dCaLow, baseICa + dCaHigh);
+    const estMin = Math.max(0.45, Math.min(2.1, rawMin));
+    const estMax = Math.max(0.45, Math.min(2.1, rawMax));
 
-    const freeShiftPct = -dPh * 18;
+    // Reflect absolute target pH relative to physiological 7.40 so acidosis/alkalosis fraction shift is accurate even when ΔpH = 0
+    const freeShiftPct = -(targetPh - 7.40) * 18;
     const freePct = Math.max(32, Math.min(60, Math.round(47 + freeShiftPct)));
     const complexPct = 13;
     const albuminPct = 100 - freePct - complexPct;
@@ -198,18 +207,23 @@ export const CalciumVisualSimulatorAndTools: React.FC<CalciumVisualSimulatorAndT
       ecgLabel = 'Sınırda / Uzamış QTc';
       clinicalAction =
         'Semptom, QTc uzaması veya iCa²⁺ < 0,90 varsa elektif cerrahiyi ertele ve IV optimize et. Stabil sepsiste (> 0,80) rutin agresif bolus verme (Marino Kuralı).';
-    } else if (estMid > 1.55) {
+    } else if (estMid > 1.65) {
       zone = 'crisis-hyper';
-      zoneLabel = 'Hiperkalsemik Kriz (> 1,55)';
+      zoneLabel = 'Hiperkalsemik Kriz (> 1,65)';
       ecgLabel = ecg.hasOsborn ? 'QTc Kısalması + Osborn (J) · AV Blok Riski' : 'QTc Kısalması · Digoksin Toksisitesi';
       clinicalAction =
         'Elektif cerrahi kesin kontrendike! %0,9 NaCl 200–300 mL/saat başla (Ringer Laktat YOK), hipoventilasyondan kaçın, Kalsitonin + Zoledronik asit / Denosumab veya diyaliz planla.';
     } else if (estMid > 1.30) {
       zone = 'mild-hyper';
-      zoneLabel = 'Hafif–Orta Hiperkalsemi (1,31–1,55)';
-      ecgLabel = 'QTc Kısalma Eğilimi';
+      zoneLabel =
+        estMid > 1.50
+          ? 'Orta–Ağır Hiperkalsemi (1,51–1,65 · Cerrahiyi Ertele)'
+          : 'Hafif Hiperkalsemi (1,31–1,50)';
+      ecgLabel = estMid > 1.50 ? 'Belirgin QTc Kısalması' : 'QTc Kısalma Eğilimi';
       clinicalAction =
-        'Total Ca > 12 mg/dL ise elektif cerrahiyi ertele. %0,9 NaCl ile övolemi sağla; asidozdan (hipoventilasyon) kaçın ve digoksin/NMB etkileşimini izle.';
+        estMid > 1.50
+          ? 'iCa²⁺ > 1,50 mmol/L (veya Total Ca > 12 mg/dL) elektif cerrahi erteleme eşiğidir. %0,9 NaCl hidrasyonu + antirezorptif planla; hipoventilasyondan (asidoz) kaçın ve digoksin/NMB izle.'
+          : 'Asemptomatik ve EKG normalse %0,9 NaCl ile övolemi sağla; asidozdan (hipoventilasyon) ve Ringer Laktattan kaçın, digoksin/NMB etkileşimini izle.';
     }
 
     return {
@@ -228,10 +242,13 @@ export const CalciumVisualSimulatorAndTools: React.FC<CalciumVisualSimulatorAndT
     };
   }, [baseICa, startPh, targetPh]);
 
-  // Derived TR Infusion Calculations (10 ampul TR = ~950 mg in 200 mL -> 4.75 mg/mL)
+  // Derived TR Infusion Calculations (SVK concentrated vs Peripheral FDA DailyMed diluted)
   const infusionCalc = useMemo(() => {
     const safeKg = Math.max(20, Math.min(200, weightKg || 0));
-    const conc = 4.75;
+    const isCentral = infusionRoute === 'central';
+    const conc = isCentral ? 4.75 : 0.95;
+    const totalVolMl = isCentral ? 200 : 1000;
+    const diluentMl = isCentral ? 100 : 900;
     const mgHrLow = safeKg * 0.5;
     const mgHrHigh = safeKg * 1.5;
     const mlHrLow = mgHrLow / conc;
@@ -243,6 +260,10 @@ export const CalciumVisualSimulatorAndTools: React.FC<CalciumVisualSimulatorAndT
 
     return {
       safeKg,
+      isCentral,
+      conc,
+      totalVolMl,
+      diluentMl,
       mgHrLow,
       mgHrHigh,
       mlHrLow,
@@ -251,7 +272,7 @@ export const CalciumVisualSimulatorAndTools: React.FC<CalciumVisualSimulatorAndT
       selectedMlHr,
       ampsPer24h
     };
-  }, [weightKg, targetRateMgKgHr]);
+  }, [weightKg, targetRateMgKgHr, infusionRoute]);
 
   // Derived Prep Equivalence Calculations
   const equivCalc = useMemo(() => {
@@ -300,37 +321,91 @@ export const CalciumVisualSimulatorAndTools: React.FC<CalciumVisualSimulatorAndT
     };
   }, [totalCaInput, totalCaUnit, systemicICaInput]);
 
-  // Derived Hypercalcemia Severity & Preop Deferral Calculator
+  // Derived Hypercalcemia Severity & Preop Deferral Calculator (Prioritizes iCa2+ when provided)
   const hyperSeverityCalc = useMemo(() => {
     const tCa = parseFloat(hyperTotalCa.replace(',', '.'));
     const alb = parseFloat(hyperAlbumin.replace(',', '.'));
     const iCa = parseFloat(hyperICa.replace(',', '.'));
-    if (!Number.isFinite(tCa) || !Number.isFinite(alb) || tCa <= 0 || alb <= 0) {
+    const hasTCaAlb = Number.isFinite(tCa) && Number.isFinite(alb) && tCa > 0 && alb > 0;
+    const hasICa = hyperICa.trim() !== '' && Number.isFinite(iCa) && iCa > 0;
+
+    if (!hasTCaAlb && !hasICa) {
       return { valid: false as const };
     }
-    const correctedCa = tCa + 0.8 * (4.0 - alb);
-    const effectiveCa = Math.max(tCa, correctedCa);
-    const hasICa = Number.isFinite(iCa) && iCa > 0;
 
-    let severity: 'mild' | 'moderate' | 'crisis' = 'mild';
-    let label = 'Hafif Hiperkalsemi (< 12 mg/dL)';
-    let surgeryDecision =
-      'Asemptomatik ve EKG normalse %0,9 NaCl ile övolemi sağlanarak cerrahi değerlendirilebilir; kan gazı iCa²⁺ teyidi önerilir.';
+    const correctedCa = hasTCaAlb ? tCa + 0.8 * (4.0 - alb) : NaN;
 
-    if (effectiveCa > 14.0 || (hasICa && iCa > 1.55)) {
-      severity = 'crisis';
-      label = 'Ağır Hiperkalsemik Kriz (> 14 mg/dL veya iCa²⁺ > 1,55)';
-      surgeryDecision =
-        'ELEKTİF CERRAHİ KESİN KONTRENDİKE! Acil YBÜ yatışı, %0,9 NaCl 200–300 mL/saat, Kalsitonin + Antirezorptif / Diyaliz başlanmalı.';
-    } else if (effectiveCa >= 12.0 || (hasICa && iCa >= 1.38)) {
-      severity = 'moderate';
-      label = 'Orta–Ağır Hiperkalsemi (12–14 mg/dL)';
-      surgeryDecision =
-        'ELEKTİF CERRAHİ ERTELENMELİ! Preoperatif intravenöz %0,9 NaCl hidrasyonu ve kalsiyum düşürücü tedavi ile Ca < 12 mg/dL hedeflenmelidir.';
+    let severity: 'hypo' | 'normal' | 'pseudo' | 'mild' | 'moderate' | 'crisis' = 'normal';
+    let label = 'Normokalsemi';
+    let surgeryDecision = 'Kalsiyum fizyolojik aralıktadır; elektif cerrahi ertelemesi gerekmez.';
+
+    if (hasICa) {
+      if (iCa < 1.10) {
+        severity = 'hypo';
+        label = `Hipokalsemi (iCa²⁺ ${fmtTR(iCa, 2)} < 1,10 mmol/L)`;
+        surgeryDecision =
+          'Bu hasta hiperkalsemik değil, HİPOKALSEMİKTİR! Kalsiyum düşürücü tedavi vermeyin; üstteki Hipokalsemi sekmesine geçip replasman ve QTc açısından değerlendirin.';
+      } else if (iCa <= 1.30) {
+        if (hasTCaAlb && (tCa > 10.5 || correctedCa > 10.5)) {
+          severity = 'pseudo';
+          label = 'Psödohiperkalsemi Şüphesi (iCa²⁺ Normal: 1,10–1,30)';
+          surgeryDecision =
+            'Total/Düzeltilmiş Ca yüksek olsa da biyolojik aktif iCa²⁺ NORMALDİR! Agresif kalsiyum düşürücü tedavi VERMEYİN; hiperalbüminemi, paraproteinemi (miyelom) veya numune stazı açısından doğrulayın.';
+        } else {
+          severity = 'normal';
+          label = 'Normokalsemi (iCa²⁺ 1,10–1,30 mmol/L)';
+          surgeryDecision =
+            'İyonize kalsiyum fizyolojik aralıktadır. Kalsiyum kaynaklı elektif cerrahi ertelemesi gerekmez.';
+        }
+      } else if (iCa <= 1.50) {
+        severity = 'mild';
+        label = 'Hafif Hiperkalsemi (iCa²⁺ 1,31–1,50 mmol/L)';
+        surgeryDecision =
+          'Asemptomatik ve EKG normalse %0,9 NaCl ile övolemi sağlanarak cerrahi değerlendirilebilir; hipoventilasyon (asidoz) ve Ringer Laktattan kaçının.';
+      } else if (iCa <= 1.65) {
+        severity = 'moderate';
+        label = 'Orta–Ağır Hiperkalsemi (iCa²⁺ 1,51–1,65 mmol/L)';
+        surgeryDecision =
+          'ELEKTİF CERRAHİ ERTELENMELİ! Preoperatif intravenöz %0,9 NaCl hidrasyonu ve kalsiyum düşürücü tedavi ile iCa²⁺ ≤ 1,50 mmol/L (Total Ca < 12 mg/dL) hedeflenmelidir.';
+      } else {
+        severity = 'crisis';
+        label = 'Ağır Hiperkalsemik Kriz (iCa²⁺ > 1,65 mmol/L)';
+        surgeryDecision =
+          'ELEKTİF CERRAHİ KESİN KONTRENDİKE! Acil YBÜ yatışı, %0,9 NaCl 200–300 mL/saat, Kalsitonin + Antirezorptif / Diyaliz başlanmalı.';
+      }
+    } else {
+      // Fallback to albumin-corrected calcium only when iCa2+ is not entered
+      if (correctedCa < 8.5) {
+        severity = 'hypo';
+        label = 'Hipokalsemi (Düzeltilmiş Ca < 8,5 mg/dL)';
+        surgeryDecision =
+          'Düzeltilmiş kalsiyum düşük — hiperkalsemi değil! Doğrudan kan gazı iCa²⁺ ile doğrulayıp Hipokalsemi protokolüne geçin.';
+      } else if (correctedCa <= 10.5) {
+        severity = 'normal';
+        label = 'Normokalsemi (Düzeltilmiş Ca 8,5–10,5 mg/dL)';
+        surgeryDecision =
+          'Düzeltilmiş kalsiyum normal aralıktadır; kritik/cerrahi hastada doğrudan kan gazı iCa²⁺ teyidi önerilir.';
+      } else if (correctedCa <= 12.0) {
+        severity = 'mild';
+        label = 'Hafif Hiperkalsemi (Düzeltilmiş Ca 10,6–12,0 mg/dL)';
+        surgeryDecision =
+          'Asemptomatik ve EKG normalse %0,9 NaCl ile övolemi sağlanarak cerrahi değerlendirilebilir; karar öncesi kan gazı iCa²⁺ teyidi önerilir.';
+      } else if (correctedCa <= 14.0) {
+        severity = 'moderate';
+        label = 'Orta–Ağır Hiperkalsemi (Düzeltilmiş Ca 12,1–14,0 mg/dL)';
+        surgeryDecision =
+          'ELEKTİF CERRAHİ ERTELENMELİ! Preoperatif %0,9 NaCl hidrasyonu ve kalsiyum düşürücü tedavi ile < 12 mg/dL hedeflenmeli; kan gazı iCa²⁺ ile doğrulanmalıdır.';
+      } else {
+        severity = 'crisis';
+        label = 'Ağır Hiperkalsemik Kriz (Düzeltilmiş Ca > 14,0 mg/dL)';
+        surgeryDecision =
+          'ELEKTİF CERRAHİ KESİN KONTRENDİKE! Acil YBÜ yatışı, %0,9 NaCl 200–300 mL/saat, Kalsitonin + Antirezorptif / Diyaliz başlanmalı; iCa²⁺ derhal doğrulanmalıdır.';
+      }
     }
 
     return {
       valid: true as const,
+      hasTCaAlb,
       tCa,
       alb,
       correctedCa,
@@ -348,20 +423,20 @@ export const CalciumVisualSimulatorAndTools: React.FC<CalciumVisualSimulatorAndT
     const calcitoninLow = Math.round(safeKg * 4);
     const calcitoninHigh = Math.round(safeKg * 8);
 
-    let antiresorptiveTitle = 'Zoledronik Asit 4 mg IV (Tam Doz)';
-    let antiresorptiveDetail = '100 mL %0,9 NaCl içinde en az 15–30 dk IV infüzyon. Etki 24–72 saatte başlar.';
+    let antiresorptiveTitle = 'Zoledronik Asit 4 mg IV (Tam Doz) veya Denosumab';
+    let antiresorptiveDetail =
+      '100 mL %0,9 NaCl içinde ≥ 15–30 dk IV infüzyon (Pamidronat seçilirse 60–90 mg IV ≥ 2–4 saat). Etki 24–72 saatte başlar; dirençli vakada Denosumab 120 mg SC.';
     let renalTone: 'ok' | 'warn' | 'danger' = 'ok';
 
     if (hyperCrCl < 30) {
-      antiresorptiveTitle = 'Zoledronik Asit KONTRENDİKE → Denosumab 120 mg SC';
+      antiresorptiveTitle = 'Zoledronik Asit KONTRENDİKE → Denosumab (60–120 mg SC · FDA Uyarısı)';
       antiresorptiveDetail =
-        'CrCl < 30 mL/dk’da bisfosfonatlar ağır akut tübüler nekroz yapar! Renal klirensten bağımsız Denosumab (60–120 mg SC) seçilir; oligüri/KY varsa düşük Ca (0–1,25 mmol/L) diyalizatla HD/CRRT uygulanır.';
+        'CrCl < 30 mL/dk’da bisfosfonatlar akut tübüler nekroz yapar! Renal klirensten bağımsız Denosumab tercih edilir; ancak FDA kara kutu uyarısı gereği bu grupta ağır/uzamış/ölümcül hipokalsemi riski yüksektir — azaltılmış doz (60 mg veya 0,3 mg/kg SC) değerlendirin, 25-OH-D ölçün ve 2–4 hafta yakın iCa²⁺ izleyin. Oligüri/KY/krizde düşük Ca (0–1,25 mmol/L) diyalizatla HD/CRRT.';
       renalTone = 'danger';
     } else if (hyperCrCl < 60) {
-      const reducedDose = hyperCrCl >= 50 ? '3,5 mg' : hyperCrCl >= 40 ? '3,3 mg' : '3,0 mg';
-      antiresorptiveTitle = `Renal Doz Ayarlı Zoledronik Asit (${reducedDose} IV) veya Denosumab`;
-      antiresorptiveDetail =
-        'Önce %0,9 NaCl ile tam rehidratasyon sağlanmalı, infüzyon süresi ≥ 30 dk’ya yayılmalı veya alternatif olarak Denosumab düşünülmelidir.';
+      const chronicReduced = hyperCrCl >= 50 ? '3,5 mg' : hyperCrCl >= 40 ? '3,3 mg' : '3,0 mg';
+      antiresorptiveTitle = 'Akut HCM Tek Doz Zoledronik Asit 4 mg IV (veya Denosumab)';
+      antiresorptiveDetail = `FDA akut HCM tek doz ruhsatı CrCl ≥ 30 (Cr < 4,5 mg/dL) için tam rehidratasyon sonrası 4 mg IV (≥ 15–30 dk)’dır; tekrarlayan/kronik dozlarda veya temkinli CKD3b yaklaşımında ${chronicReduced} IV, Pamidronat 60–90 mg IV (≥ 2–4 saat) ya da Denosumab (Endocrine Society 2023) seçilebilir.`;
       renalTone = 'warn';
     }
 
@@ -485,12 +560,12 @@ export const CalciumVisualSimulatorAndTools: React.FC<CalciumVisualSimulatorAndT
         <div className="grid grid-cols-1 lg:grid-cols-12">
           {/* LEFT STAGE (7/12): Live SVG ECG + Plasma Calcium Fraction Visualizer */}
           <div
-            className={`lg:col-span-7 p-5 space-y-5 lg:border-r ${
+            className={`lg:col-span-7 p-4 sm:p-5 space-y-5 lg:border-r ${
               isDark ? 'border-slate-800' : 'border-slate-200'
             }`}
           >
             {/* Telemetry Summary Strip */}
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
               <div
                 className={`p-3 rounded-xl border ${
                   isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'
@@ -566,7 +641,7 @@ export const CalciumVisualSimulatorAndTools: React.FC<CalciumVisualSimulatorAndT
                   <Activity className="w-4 h-4 text-teal-400 shrink-0" />
                   <span>Lead II Simülasyonu (25 mm/sn)</span>
                 </div>
-                <div className="flex items-center gap-2 font-mono tabular-nums">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono tabular-nums">
                   <span className="text-slate-400">QTc {sim.ecg.qtcMs} ms</span>
                   <span className="text-slate-600" aria-hidden="true">·</span>
                   <span
@@ -590,7 +665,7 @@ export const CalciumVisualSimulatorAndTools: React.FC<CalciumVisualSimulatorAndT
                 aria-label={`Simüle edilmiş EKG trasesi: iCa2+ ${fmtTR(sim.estMid)} mmol/L, tahmini QTc ${sim.ecg.qtcMs} ms`}
               >
                 <defs>
-                  <pattern id="caEcgMinor" width="16" height="16" patternUnits="userSpaceOnUse">
+                  <pattern id={minorGridId} width="16" height="16" patternUnits="userSpaceOnUse">
                     <path
                       d="M 16 0 L 0 0 0 16"
                       fill="none"
@@ -598,8 +673,8 @@ export const CalciumVisualSimulatorAndTools: React.FC<CalciumVisualSimulatorAndT
                       strokeWidth="0.6"
                     />
                   </pattern>
-                  <pattern id="caEcgMajor" width="80" height="80" patternUnits="userSpaceOnUse">
-                    <rect width="80" height="80" fill="url(#caEcgMinor)" />
+                  <pattern id={majorGridId} width="80" height="80" patternUnits="userSpaceOnUse">
+                    <rect width="80" height="80" fill={`url(#${minorGridId})`} />
                     <path
                       d="M 80 0 L 0 0 0 80"
                       fill="none"
@@ -608,7 +683,7 @@ export const CalciumVisualSimulatorAndTools: React.FC<CalciumVisualSimulatorAndT
                     />
                   </pattern>
                 </defs>
-                <rect width="640" height="148" fill="url(#caEcgMajor)" />
+                <rect width="640" height="148" fill={`url(#${majorGridId})`} />
 
                 <line
                   x1={sim.ecg.qStart}
@@ -672,20 +747,20 @@ export const CalciumVisualSimulatorAndTools: React.FC<CalciumVisualSimulatorAndT
 
             {/* Plasma Calcium Fraction & Albumin Competition Bar */}
             <div
-              className={`p-4 rounded-xl border space-y-3 ${
+              className={`p-3.5 sm:p-4 rounded-xl border space-y-3 ${
                 isDark ? 'bg-slate-950/50 border-slate-800' : 'bg-slate-50/70 border-slate-200'
               }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className={`text-xs font-bold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
-                  Plazma Kalsiyum Fraksiyonları ve Albümin–H⁺ Yarışması
+                  Plazma Kalsiyum Fraksiyonları (Hedef pH {fmtTR(targetPh, 2)})
                 </div>
                 <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
                   Alb–Ca²⁺ + H⁺ ⇌ Alb–H⁺ + Ca²⁺
                 </span>
               </div>
 
-              <div className="h-7 w-full rounded-lg overflow-hidden flex border border-slate-300/60 dark:border-slate-700 font-mono text-[11px] font-semibold">
+              <div className="h-7 w-full rounded-lg overflow-hidden flex border border-slate-300/60 dark:border-slate-700 font-mono text-[10px] sm:text-[11px] font-semibold">
                 <div
                   style={{ width: `${sim.freePct}%` }}
                   className="bg-sky-600 text-white flex items-center justify-center transition-all duration-200 px-1 truncate"
@@ -698,7 +773,7 @@ export const CalciumVisualSimulatorAndTools: React.FC<CalciumVisualSimulatorAndT
                   className="bg-amber-500 text-slate-950 flex items-center justify-center transition-all duration-200 px-1 truncate"
                   title="Albümine Bağlı"
                 >
-                  Albümin %{sim.albuminPct}
+                  Alb %{sim.albuminPct}
                 </div>
                 <div
                   style={{ width: `${sim.complexPct}%` }}
@@ -724,7 +799,7 @@ export const CalciumVisualSimulatorAndTools: React.FC<CalciumVisualSimulatorAndT
           </div>
 
           {/* RIGHT CONTROL DECK (5/12): Parameter Sliders & Clinical Verdict */}
-          <div className="lg:col-span-5 p-5 flex flex-col justify-between gap-5">
+          <div className="lg:col-span-5 p-4 sm:p-5 flex flex-col justify-between gap-5">
             <div className="space-y-4">
               <div className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200">
                 <Sliders className="w-4 h-4 text-sky-600 dark:text-sky-400" />
@@ -793,11 +868,11 @@ export const CalciumVisualSimulatorAndTools: React.FC<CalciumVisualSimulatorAndT
 
               {/* Slider 3: Target pH */}
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex items-center justify-between text-xs gap-2">
                   <label htmlFor="sim-ph2" className="font-semibold text-slate-700 dark:text-slate-200">
-                    Hedef / Yeni pH (Ventilasyon veya NaHCO₃ sonrası)
+                    Hedef / Yeni pH (Ventilasyon / NaHCO₃)
                   </label>
-                  <span className="font-mono tabular-nums font-bold text-amber-700 dark:text-amber-300">
+                  <span className="font-mono tabular-nums font-bold text-amber-700 dark:text-amber-300 shrink-0">
                     {fmtTR(targetPh, 2)}
                   </span>
                 </div>
@@ -878,7 +953,7 @@ export const CalciumVisualSimulatorAndTools: React.FC<CalciumVisualSimulatorAndT
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {/* Hypercalcemia Calculator 1: Severity, Albumin Correction & Elective Surgery Deferral */}
           <div
-            className={`rounded-2xl border p-5 flex flex-col justify-between gap-4 ${
+            className={`rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-4 ${
               isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
             }`}
           >
@@ -932,12 +1007,13 @@ export const CalciumVisualSimulatorAndTools: React.FC<CalciumVisualSimulatorAndT
                 </div>
                 <div className="space-y-1">
                   <label htmlFor="hyper-ica" className="text-xs font-medium text-slate-600 dark:text-slate-300 block">
-                    Kan Gazı iCa²⁺ (mmol/L)
+                    iCa²⁺ (mmol/L · Öncelikli)
                   </label>
                   <input
                     id="hyper-ica"
                     type="text"
                     inputMode="decimal"
+                    placeholder="Boş bırakılabilir"
                     value={hyperICa}
                     onChange={(e) => setHyperICa(e.target.value)}
                     className={`w-full px-3 py-2 rounded-lg border text-sm font-mono tabular-nums ${
@@ -957,36 +1033,47 @@ export const CalciumVisualSimulatorAndTools: React.FC<CalciumVisualSimulatorAndT
                     ? isDark
                       ? 'bg-rose-950/40 border-rose-500/40 text-rose-100'
                       : 'bg-rose-50 border-rose-200 text-rose-950'
-                    : hyperSeverityCalc.severity === 'moderate'
+                    : hyperSeverityCalc.severity === 'moderate' || hyperSeverityCalc.severity === 'mild'
                       ? isDark
                         ? 'bg-amber-950/40 border-amber-500/40 text-amber-100'
                         : 'bg-amber-50 border-amber-200 text-amber-950'
-                      : isDark
-                        ? 'bg-teal-950/35 border-teal-500/40 text-teal-100'
-                        : 'bg-teal-50 border-teal-200 text-teal-950'
+                      : hyperSeverityCalc.severity === 'hypo' || hyperSeverityCalc.severity === 'pseudo'
+                        ? isDark
+                          ? 'bg-sky-950/40 border-sky-500/40 text-sky-100'
+                          : 'bg-sky-50 border-sky-200 text-sky-950'
+                        : isDark
+                          ? 'bg-teal-950/35 border-teal-500/40 text-teal-100'
+                          : 'bg-teal-50 border-teal-200 text-teal-950'
                 }`}
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <span className="text-xs font-bold">{hyperSeverityCalc.label}</span>
-                  <span className="text-sm font-bold font-mono tabular-nums">
-                    Düzeltilmiş Ca: {fmtTR(hyperSeverityCalc.correctedCa, 1)} mg/dL
-                  </span>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs font-bold font-mono tabular-nums">
+                    {hyperSeverityCalc.hasICa && (
+                      <span>iCa²⁺: {fmtTR(hyperSeverityCalc.iCa, 2)} mmol/L</span>
+                    )}
+                    {hyperSeverityCalc.hasTCaAlb && (
+                      <span>Düzeltilmiş Ca: {fmtTR(hyperSeverityCalc.correctedCa, 1)} mg/dL</span>
+                    )}
+                  </div>
                 </div>
                 <p className="text-xs leading-relaxed">{hyperSeverityCalc.surgeryDecision}</p>
                 <div className="text-[11px] opacity-85 pt-1.5 border-t border-current/15">
-                  Not: Miyelom paraproteinemisi veya ağır pH kaymalarında düzeltilmiş Ca yanılabilir; karar her zaman doğrudan kan gazı <strong>iCa²⁺</strong> ile doğrulanmalıdır.
+                  {hyperSeverityCalc.hasICa
+                    ? 'Karar öncelikle doğrudan kan gazı iCa²⁺ değerine göre verilmiştir (psödohiperkalsemi ve albümin/pH hatalarını dışlar).'
+                    : 'iCa²⁺ boş bırakıldığı için Düzeltilmiş Ca kullanıldı; miyelom paraproteinemisi veya pH kaymalarında mutlaka kan gazı iCa²⁺ ile doğrulayın.'}
                 </div>
               </div>
             ) : (
               <div className="p-3.5 rounded-xl border text-xs text-slate-500">
-                Geçerli Total Ca ve Albümin değeri giriniz.
+                Geçerli kan gazı iCa²⁺ veya Total Ca + Albümin değeri giriniz.
               </div>
             )}
           </div>
 
           {/* Hypercalcemia Calculator 2: Hydration, Calcitonin & CrCl-Guided Antiresorptive Dosing */}
           <div
-            className={`rounded-2xl border p-5 flex flex-col justify-between gap-4 ${
+            className={`rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-4 ${
               isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
             }`}
           >
@@ -1132,7 +1219,7 @@ export const CalciumVisualSimulatorAndTools: React.FC<CalciumVisualSimulatorAndT
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           {/* Calculator 1: TR Continuous Infusion Calculator */}
           <div
-            className={`rounded-2xl border p-5 flex flex-col justify-between gap-4 ${
+            className={`rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-4 ${
               isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
             }`}
           >
@@ -1150,6 +1237,45 @@ export const CalciumVisualSimulatorAndTools: React.FC<CalciumVisualSimulatorAndT
               </div>
 
               <div className="space-y-3">
+                {/* Access Route Toggle (SVK vs Peripheral FDA DailyMed) */}
+                <div className="space-y-1.5">
+                  <div className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                    Damar Yolu &amp; Seyreltme
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {[
+                      {
+                        id: 'central' as const,
+                        title: 'SVK Konsantre',
+                        sub: '200 mL · 4,75 mg/mL'
+                      },
+                      {
+                        id: 'peripheral' as const,
+                        title: 'Periferik (FDA)',
+                        sub: '1.000 mL · 0,95 mg/mL'
+                      }
+                    ].map((rt) => (
+                      <button
+                        key={rt.id}
+                        type="button"
+                        onClick={() => setInfusionRoute(rt.id)}
+                        className={`px-2.5 py-2 rounded-lg border text-left transition-colors cursor-pointer ${
+                          infusionRoute === rt.id
+                            ? isDark
+                              ? 'bg-teal-500/20 border-teal-400 text-teal-200'
+                              : 'bg-teal-600 border-teal-700 text-white'
+                            : isDark
+                              ? 'bg-slate-950/60 border-slate-800 text-slate-300 hover:bg-slate-800'
+                              : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                        }`}
+                      >
+                        <div className="text-xs font-bold leading-tight">{rt.title}</div>
+                        <div className="text-[10px] font-mono opacity-85 mt-0.5">{rt.sub}</div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
                 <div className="space-y-1">
                   <div className="flex items-center justify-between text-xs">
                     <label htmlFor="calc-kg" className="font-medium text-slate-600 dark:text-slate-300">
@@ -1205,13 +1331,17 @@ export const CalciumVisualSimulatorAndTools: React.FC<CalciumVisualSimulatorAndT
               }`}
             >
               <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                Çözelti: <strong>10 ampul TR (100 mL) + 100 mL = 200 mL</strong> (4,75 mg/mL)
+                Çözelti:{' '}
+                <strong>
+                  10 ampul TR (100 mL) + {infusionCalc.diluentMl} mL = {infusionCalc.totalVolMl} mL
+                </strong>{' '}
+                ({fmtTR(infusionCalc.conc, 2)} mg/mL)
               </div>
-              <div className="flex items-baseline justify-between pt-1">
+              <div className="flex items-baseline justify-between gap-2 pt-1">
                 <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
                   Pompa Hızı ({fmtTR(targetRateMgKgHr, 1)} mg/kg/sa)
                 </span>
-                <span className="text-lg font-bold font-mono tabular-nums text-teal-700 dark:text-teal-300">
+                <span className="text-lg font-bold font-mono tabular-nums text-teal-700 dark:text-teal-300 shrink-0">
                   {fmtTR(infusionCalc.selectedMlHr, 1)} mL/sa
                 </span>
               </div>
@@ -1223,12 +1353,23 @@ export const CalciumVisualSimulatorAndTools: React.FC<CalciumVisualSimulatorAndT
                   Elementel doz: {fmtTR(infusionCalc.selectedMgHr, 1)} mg/sa (~{fmtTR(infusionCalc.ampsPer24h, 1)} ampul/24 sa)
                 </div>
               </div>
+              <div
+                className={`text-[11px] font-medium pt-1.5 border-t border-slate-200 dark:border-slate-800 leading-relaxed ${
+                  infusionCalc.isCentral
+                    ? 'text-rose-700 dark:text-rose-300'
+                    : 'text-amber-700 dark:text-amber-300'
+                }`}
+              >
+                {infusionCalc.isCentral
+                  ? 'Yalnızca SVK! Konsantre (4,75 mg/mL) çözeltinin periferikten sürekli infüzyonu kalsinozis kutis ve doku nekrozu yapar.'
+                  : 'FDA DailyMed periferik dilüsyonu (≈ 10 mg/mL Ca-glukonat ≈ 0,95 mg/mL elementel Ca): geniş periferik damar seçin, ekstravazasyon açısından sık izleyin.'}
+              </div>
             </div>
           </div>
 
           {/* Calculator 2: Foreign <-> TR Ampoule Equivalence Converter */}
           <div
-            className={`rounded-2xl border p-5 flex flex-col justify-between gap-4 ${
+            className={`rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-4 ${
               isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
             }`}
           >
@@ -1274,7 +1415,7 @@ export const CalciumVisualSimulatorAndTools: React.FC<CalciumVisualSimulatorAndT
                   ))}
                 </div>
 
-                <div className="flex items-center justify-between gap-3 pt-1">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
                   <label htmlFor="equiv-qty" className="text-xs font-medium text-slate-600 dark:text-slate-300">
                     Ampul / Gram Sayısı
                   </label>
@@ -1283,7 +1424,10 @@ export const CalciumVisualSimulatorAndTools: React.FC<CalciumVisualSimulatorAndT
                       <button
                         key={presetQty}
                         type="button"
-                        onClick={() => setSourceQty(presetQty)}
+                        onClick={() => {
+                          setSourceQty(presetQty);
+                          setSourceQtyDraft(String(presetQty));
+                        }}
                         className={`px-2.5 py-1 rounded-md border text-xs font-mono font-bold cursor-pointer ${
                           sourceQty === presetQty
                             ? isDark
@@ -1299,12 +1443,25 @@ export const CalciumVisualSimulatorAndTools: React.FC<CalciumVisualSimulatorAndT
                     ))}
                     <input
                       id="equiv-qty"
-                      type="number"
-                      min={0.5}
-                      max={20}
-                      step={0.5}
-                      value={sourceQty}
-                      onChange={(e) => setSourceQty(parseFloat(e.target.value) || 1)}
+                      type="text"
+                      inputMode="decimal"
+                      value={sourceQtyDraft}
+                      onChange={(e) => {
+                        const next = e.target.value;
+                        setSourceQtyDraft(next);
+                        const parsed = parseFloat(next.replace(',', '.'));
+                        if (Number.isFinite(parsed) && parsed > 0) {
+                          setSourceQty(Math.max(0.5, Math.min(20, parsed)));
+                        }
+                      }}
+                      onBlur={() => {
+                        const parsed = parseFloat(sourceQtyDraft.replace(',', '.'));
+                        const clamped = Number.isFinite(parsed) && parsed > 0
+                          ? Math.max(0.5, Math.min(20, parsed))
+                          : 1;
+                        setSourceQty(clamped);
+                        setSourceQtyDraft(String(clamped));
+                      }}
                       className={`w-16 px-2 py-1 rounded-md border text-xs font-mono tabular-nums text-center ${
                         isDark
                           ? 'bg-slate-950 border-slate-700 text-white'
@@ -1321,11 +1478,11 @@ export const CalciumVisualSimulatorAndTools: React.FC<CalciumVisualSimulatorAndT
                 isDark ? 'bg-slate-950/70 border-slate-800' : 'bg-slate-50 border-slate-200'
               }`}
             >
-              <div className="flex items-baseline justify-between">
+              <div className="flex items-baseline justify-between gap-2">
                 <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
                   TR Standart Ampul Eşdeğeri
                 </span>
-                <span className="text-lg font-bold font-mono tabular-nums text-sky-700 dark:text-sky-300">
+                <span className="text-lg font-bold font-mono tabular-nums text-sky-700 dark:text-sky-300 shrink-0">
                   ≈ {fmtTR(equivCalc.trAmpoules, 1)} ampul
                 </span>
               </div>
@@ -1347,7 +1504,7 @@ export const CalciumVisualSimulatorAndTools: React.FC<CalciumVisualSimulatorAndT
 
           {/* Calculator 3: RCA-CRRT Citrate Accumulation Ratio */}
           <div
-            className={`rounded-2xl border p-5 flex flex-col justify-between gap-4 ${
+            className={`rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-4 ${
               isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
             }`}
           >
@@ -1463,7 +1620,7 @@ export const CalciumVisualSimulatorAndTools: React.FC<CalciumVisualSimulatorAndT
                 </div>
                 <p className="text-[11px] leading-relaxed pt-1 border-t border-current/15">
                   {citrateCalc.isToxic
-                    ? 'SİTRAT BİRİKİMİ (> 2,5)! Sitrat hızını azaltın veya durdurun, sistemik Ca replasmanını artırın ve karaciğer/laktat klirensini kontrol edin.'
+                    ? 'SİTRAT BİRİKİMİ (> 2,5)! Gerçek toksisiteyi artan anyon açıklı metabolik asidoz + artan Ca infüzyon ihtiyacı triadıyla doğrulayın. Kan akımını (Qb) düşürün, diyalizat/eflüent akımını (Qd/Qeff) artırın veya sitratsız moda geçin — tek başına Ca infüzyonunu artırmak Total Ca’yı daha da şişirir.'
                     : citrateCalc.isBorderline
                       ? 'Sınırda oran (2,2–2,5): Anyon açığı, laktat ve sistemik iCa²⁺ eğilimini yakından izleyin.'
                       : 'Güvenli aralık (< 2,2): Sitrat karaciğerde etkin metabolize ediliyor.'}

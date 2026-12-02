@@ -118,7 +118,7 @@ export const CALCIUM_PATHWAYS: Record<CalciumPathwayId, CalciumPathwayStep[]> = 
       rationale:
         'Hipomagnezemi parathormon (PTH) salınımını baskılar ve hedef organ PTH direnci oluşturur; magnezyum düzeltilmeden hipokalsemi dirençli kalır.',
       action:
-        'Serum Mg²⁺ < 2,0 mg/dL ise 1–2 g MgSO₄ IV (15–30 dk) kalsiyumdan farklı bir IV hattan replase et.'
+        'Serum Mg²⁺ < 2,0 mg/dL ise rutin replasmanda 1 ampul TR %15 (1,5 g) MgSO₄’ı en az 1,5–2 saatte yavaş IV infüzyonla kalsiyumdan farklı bir IV hattan ver (hızlı 15–30 dk infüzyon >%50 renal kayıp ve hipotansiyon yapar; 5–15 dk bolus yalnız acil Torsades de Pointes’te uygulanır).'
     },
     {
       id: 'hypo-6',
@@ -130,9 +130,9 @@ export const CALCIUM_PATHWAYS: Record<CalciumPathwayId, CalciumPathwayStep[]> = 
       edge: '15–30 dk sonra',
       threshold: 'İnfüzyon: 0,5–1,5 mg/kg/saat · RCA-CRRT Total Ca / iCa²⁺ ≤ 2,5',
       rationale:
-        'Bolus pik etkisi 30–60 dk içinde redistribüsyonla geriler. Masif transfüzyon, RCA-CRRT, akut pankreatit ve aç kemik sendromunda sürekli infüzyon gerekir.',
+        'Bolus pik etkisi 30–60 dk içinde redistribüsyonla geriler. Masif transfüzyon, RCA-CRRT, akut pankreatit ve aç kemik sendromunda sürekli infüzyon gerekir; yüksek derişimli sürekli infüzyon periferik damarda kalsinozis kutis ve nekroz yapabileceğinden SVK veya FDA dilüsyonu şarttır.',
       action:
-        '10 ampul TR (100 mL) + 100 mL %0,9 NaCl/%5 D = 200 mL (~4,75 mg/mL) → 70 kg için ~7–22 mL/saat başla, 30–60 dk’da bir kan gazıyla titre et. Stabilleşince 1.000–3.000 mg/gün oral Ca ± Kalsitriol (0,25–1 mcg/gün) geç.'
+        'SVK (Konsantre): 10 ampul TR (100 mL) + 100 mL %0,9 NaCl/%5 D = 200 mL (~4,75 mg/mL) → 70 kg için ~7–22 mL/saat. Periferik Hat (FDA DailyMed): 10 ampul TR + 900 mL = 1.000 mL (~0,95 mg/mL; ~37–111 mL/saat). 30–60 dk’da bir kan gazıyla titre et; stabilleşince 1.000–3.000 mg/gün oral Ca ± Kalsitriol (0,25–1 mcg/gün) geç.'
     }
   ],
   hiperkalsemi: [
@@ -140,15 +140,15 @@ export const CALCIUM_PATHWAYS: Record<CalciumPathwayId, CalciumPathwayStep[]> = 
       id: 'hyper-1',
       stepNumber: 1,
       title: 'Doğrulama, Şiddet & Preoperatif Karar',
-      subtitle: 'iCa²⁺ > 1,35 mmol/L veya Total Ca > 10,5 mg/dL',
+      subtitle: 'iCa²⁺ > 1,30 mmol/L veya Total Ca > 10,5 mg/dL',
       category: 'dx',
       categoryLabel: 'Tanı / Ölçüm',
       edge: 'Başlangıç',
-      threshold: 'Elektif erteleme: Total Ca > 12 mg/dL · Hiperkalsemik kriz: > 14 mg/dL',
+      threshold: 'Normal: 1,10–1,30 · Erteleme: Total Ca > 12 (iCa²⁺ > 1,50) · Kriz: > 14 (iCa²⁺ > 1,65)',
       rationale:
         'Olguların %90’ından fazlası malignite (PTHrP / osteolitik metastaz) veya primer hiperparatiroidizmdir. Nefrojenik diabetes insipidus ağır hipovolemi yapar. EKG’de QTc kısalması, PR uzaması, Osborn (J) dalgaları ve digoksin toksisitesi riski gelişir.',
       action:
-        'Total Ca > 12 mg/dL veya semptomatik tabloda elektif cerrahiyi ertele. EKG ve digoksin kullanımını sorgula. Ameliyatta patolojik kırık riskine karşı dikkatli pozisyonla; hipoventilasyondan (asidoz) kaçın ve NMB’yi TOF ile titre et.'
+        'Total Ca > 12 mg/dL (iCa²⁺ > 1,50 mmol/L) veya semptomatik tabloda elektif cerrahiyi ertele. EKG ve digoksin kullanımını sorgula. Ameliyatta patolojik kırık riskine karşı dikkatli pozisyonla; hipoventilasyondan (asidoz) kaçın ve NMB’yi TOF ile titre et.'
     },
     {
       id: 'hyper-2',
@@ -182,15 +182,15 @@ export const CALCIUM_PATHWAYS: Record<CalciumPathwayId, CalciumPathwayStep[]> = 
       id: 'hyper-4',
       stepNumber: 4,
       title: '3. Basamak: Kalıcı Kontrol (Bifosfonat / Denosumab)',
-      subtitle: 'Kemik rezorpsiyonunun uzun süreli blokajı',
+      subtitle: 'Kemik rezorpsiyonunun uzun süreli blokajı (Endocrine Society 2023)',
       category: 'tx',
       categoryLabel: 'Kalıcı Tedavi',
       edge: 'Eşzamanlı Başla',
       threshold: 'Etki başlangıcı: 24–72 saat · Etki süresi: 2–4 hafta',
       rationale:
-        'Malignite hiperkalsemisinin temel kalıcı tedavisidir; ajan seçimi renal fonksiyona (CrCl) göre yapılır.',
+        'Malignite hiperkalsemisinin temel kalıcı tedavisidir; Endocrine Society (2022/2023) kılavuzu malignite hiperkalsemisinde Denosumab’ı koşullu ilk seçenek ve bifosfonata dirençli olgularda standart olarak önerir. Ajan seçimi renal fonksiyona (CrCl) göre yapılır.',
       action:
-        'CrCl ≥ 30 mL/dk: Zoledronik asit 4 mg IV (≥ 15 dk) veya Pamidronat 60–90 mg IV. Ağır böbrek yetmezliğinde (CrCl < 30 mL/dk): Denosumab 120 mg SC tercih et.'
+        'CrCl ≥ 30 mL/dk: Tam rehidratasyon sonrası Zoledronik asit 4 mg IV (≥ 15–30 dk; FDA akut HCM tek dozunda hafif-orta KBH’de doz düşürme zorunlu değildir) veya Pamidronat 60–90 mg IV (≥ 2–4 saat yavaş infüzyon). CrCl < 30 mL/dk: Denosumab (FDA Kara Kutu Uyarısı: ağır/uzamış hipokalsemi riski! 60 mg veya 0,3 mg/kg SC azaltılmış dozu değerlendir, 25-OH-D bak ve 2–4 hafta yakın iCa²⁺ izle).'
     },
     {
       id: 'hyper-5',
@@ -272,7 +272,7 @@ export const HYPOCALCEMIA_ETIOLOGIES: CalciumEtiologyRow[] = [
     mechanism:
       'Hücre içi Mg²⁺ adenilat siklaz için zorunlu kofaktördür; eksikliğinde hem paratiroidden PTH sekresyonu durur hem de kemik/böbrekte PTH direnci gelişir.',
     perioperativeIcuNote:
-      'Magnezyum (< 2,0 mg/dL) düzeltilmeden verilen IV kalsiyum bolusları yalnızca geçici etki gösterir; farklı IV hattan 1–2 g MgSO₄ şarttır.'
+      'Magnezyum (< 2,0 mg/dL) düzeltilmeden verilen IV kalsiyum bolusları yalnızca geçici etki gösterir; farklı IV hattan 1 ampul TR %15 (1,5 g) MgSO₄ en az 1,5–2 saatte yavaş IV verilmelidir (5–15 dk hızlı bolus yalnız Torsades acilinde).'
   },
   {
     id: 'hypo-et-4',
@@ -586,14 +586,14 @@ export const DISORDER_CLINICAL_PROFILES: Record<CalciumPathwayId, DisorderClinic
           'Semptomatik hasta, QTc uzaması veya iCa²⁺ < 0,80–0,90 mmol/L kesin tedavi edilir. Ancak stabil sepsiste iCa²⁺ > 0,80 mmol/L iken rutin agresif bolus mortaliteyi azaltmaz, hücre içi Ca²⁺ yüklenmesiyle organ hasarını artırabilir.'
       },
       {
-        title: 'Sitratlı CRRT (RCA-CRRT) & Oran > 2,5',
+        title: 'Sitratlı CRRT (RCA-CRRT) & Oran > 2,5 Triadı',
         detail:
-          'Filtre sonrası iCa²⁺ 0,25–0,35 mmol/L, hasta sistemik iCa²⁺ 1,10–1,20 mmol/L hedeflenir. Total Ca (mmol/L) / sistemik iCa²⁺ oranı > 2,5 ise sitrat birikimi (toksisitesi) tanısı konur.'
+          'Filtre sonrası iCa²⁺ 0,25–0,35, sistemik iCa²⁺ 1,10–1,20 mmol/L hedeflenir. Total Ca (mmol/L) / sistemik iCa²⁺ > 2,5 + artan anyon açıklı metabolik asidoz + yükselen Ca infüzyon ihtiyacı sitrat birikimini doğrular; kan akımını (Qb) düşür, eflüent/diyalizat akımını (Qd/Qeff) artır veya sitratsız moda geç.'
       },
       {
-        title: 'Zorunlu Magnezyum Kontrolü',
+        title: 'Zorunlu Magnezyum Kontrolü (Yavaş İnfüzyon)',
         detail:
-          'Serum Mg²⁺ < 2,0 mg/dL ise PTH salınımı ve etkisi kilitlenir; farklı IV hattan 1–2 g MgSO₄ (15–30 dk) verilmeden hipokalsemi düzelmez.'
+          'Serum Mg²⁺ < 2,0 mg/dL ise PTH salınımı ve etkisi kilitlenir; farklı IV hattan 1 ampul TR %15 (1,5 g) MgSO₄ en az 1,5–2 saatte yavaş IV verilmeden hipokalsemi düzelmez (5–15 dk bolus yalnız acil Torsades’te).'
       },
       {
         title: 'Masif Transfüzyon & Şelasyon',
@@ -605,9 +605,9 @@ export const DISORDER_CLINICAL_PROFILES: Record<CalciumPathwayId, DisorderClinic
   hiperkalsemi: {
     id: 'hiperkalsemi',
     name: 'Hiperkalsemi',
-    rangeBadge: 'iCa²⁺ > 1,35 mmol/L · Total Ca > 10,5 mg/dL (Kriz > 14 mg/dL)',
+    rangeBadge: 'iCa²⁺ > 1,30 mmol/L · Total Ca > 10,5 mg/dL (Kriz > 14 mg/dL / iCa²⁺ > 1,65)',
     shortSummary:
-      'Ekstraselüler iCa²⁺ yükseldiğinde hücre membranı hiperpolarize olur (eşik potansiyel yükselir → nöronal/düz kas depresyonu, letarji, ileus), miyokard aksiyon potansiyeli Faz 2 platosu kısalır (QTc kısalması, aritmi) ve renal tübülde CaSR uyarımıyla ADH direnci (nefrojenik Dİ ve ağır hipovolemi) gelişir.',
+      'Ekstraselüler iCa²⁺ yükseldiğinde dış membran yüzey yüklerini perdeleyerek voltaj kapılı Na⁺ kanallarının eşik potansiyelini daha pozitif (daha az negatif) değere kaydırır (dinlenim potansiyelinden uzaklaşır → nöronal/düz kas depresyonu, letarji, ileus), miyokard aksiyon potansiyeli Faz 2 platosu kısalır (QTc kısalması, aritmi) ve renal tübülde CaSR uyarımıyla ADH direnci (nefrojenik Dİ ve ağır hipovolemi) gelişir.',
     pathophysiologyNote:
       'Uyanık hastada klasik "Stones, Bones, Groans, Thrones & Psychiatric Overtones" tablosu görülürken; anestezili veya YBÜ’de sedatize hastada bu yakınmalar gizlenir ve tablo indüksiyon şoku, psödo-STEMI / Osborn dalgası, AV blok, digoksin toksisitesi veya ameliyat sonrası uyanmama (koma) ile karşımıza çıkar.',
     awakeTitle: 'Uyanık Hastada Hiperkalsemi ("Stones, Bones, Groans & Overtones")',
@@ -660,9 +660,9 @@ export const DISORDER_CLINICAL_PROFILES: Record<CalciumPathwayId, DisorderClinic
     ],
     perioperativeRules: [
       {
-        title: 'Preoperatif Erteleme Eşiği (> 12 mg/dL)',
+        title: 'Preoperatif Erteleme Eşiği (> 12 mg/dL · iCa²⁺ > 1,50)',
         detail:
-          'Total Ca > 12 mg/dL (iCa²⁺ > 1,50 mmol/L) veya semptomatik hiperkalsemi elektif cerrahi için KONTRENDİKEDİR (> 14 mg/dL = hiperkalsemik kriz). Önce %0,9 NaCl hidrasyonu ve antirezorptif tedavi ile optimize edilir.'
+          'Total Ca > 12 mg/dL (iCa²⁺ > 1,50 mmol/L) veya semptomatik hiperkalsemi elektif cerrahi için KONTRENDİKEDİR (> 14 mg/dL veya iCa²⁺ > 1,65 = hiperkalsemik kriz). Önce %0,9 NaCl hidrasyonu ve antirezorptif tedavi ile optimize edilir.'
       },
       {
         title: 'Sıvı Seçimi (%0,9 NaCl vs Ringer Laktat Yasağı)',
@@ -694,7 +694,7 @@ export const DISORDER_CLINICAL_PROFILES: Record<CalciumPathwayId, DisorderClinic
       {
         title: 'Köprü Kalsitonin + Kalıcı Bifosfonat / Denosumab',
         detail:
-          'Hızlı düşüş için Kalsitonin (4–8 IU/kg SC/IM 12 saatte bir; 4–6 sa başlar, 48 sa taşifilaksi) ile eşzamanlı Zoledronik asit 4 mg IV (24–72 sa başlar). CrCl < 30 mL/dk ise bifosfonat yerine Denosumab 120 mg SC.'
+          'Hızlı düşüş için Kalsitonin (4–8 IU/kg SC/IM 12 saatte bir; 4–6 sa başlar, 48 sa taşifilaksi) ile eşzamanlı Zoledronik asit 4 mg IV (≥15–30 dk) veya Pamidronat 60–90 mg IV (≥2–4 sa). CrCl < 30 mL/dk ise Denosumab (FDA Kara Kutu Uyarısı: ağır/ölümcül hipokalsemi riski → 60 mg / 0,3 mg/kg SC düşün, 25-OH-D ve 2–4 hafta iCa²⁺ izle).'
       },
       {
         title: 'Kalsitriol Aracılıda Steroid & Krizde Diyaliz',
@@ -761,14 +761,14 @@ export const HYPO_REPLACEMENT_PROTOCOL: ReplacementStepRow[] = [
   {
     stage: '2. Sürekli IV İnfüzyon',
     context: 'Masif transfüzyon, RCA-CRRT, akut pankreatit, aç kemik sendromu',
-    dose: '10 ampul TR (100 mL) + 100 mL %0,9 NaCl/%5 D = 200 mL (~4,75 mg/mL elementel Ca)',
-    monitoring: '0,5–1,5 mg/kg/saat elementel Ca (70 kg için ~7,4–22,1 mL/saat). 30–60 dk’da bir kan gazıyla titre et.'
+    dose: 'SVK (Konsantre): 10 ampul TR + 100 mL = 200 mL (4,75 mg/mL) · Periferik (FDA): 10 ampul TR + 900 mL = 1.000 mL (0,95 mg/mL)',
+    monitoring: '0,5–1,5 mg/kg/saat elementel Ca (70 kg: SVK 7,4–22,1 mL/sa · Periferik 36,8–110,5 mL/sa). 4,75 mg/mL yalnız SVK’dan verilir (periferikte kalsinozis kutis/nekroz riski). 30–60 dk’da bir iCa²⁺ ile titre et.'
   },
   {
     stage: '3. Eşlik Eden Hipomagnezemi',
     context: 'Serum Mg²⁺ < 2,0 mg/dL',
-    dose: '1–2 g MgSO₄ IV (15–30 dk)',
-    monitoring: 'Mg düzeltilmeden hipokalsemi dirençli kalır. Kalsiyum ile farklı IV hattan verilir.'
+    dose: '1 ampul TR %15 (1,5 g) MgSO₄ IV (en az 1,5–2 saat yavaş infüzyon)',
+    monitoring: 'Mg düzeltilmeden hipokalsemi dirençli kalır. Kalsiyumdan farklı IV hattan yavaş verilir (15–30 dk hızlı infüzyon >%50 renal kayıp ve hipotansiyon yapar; 5–15 dk bolus yalnız acil Torsades’te).'
   },
   {
     stage: '4. Oral İdame Geçişi',
@@ -806,9 +806,9 @@ export const HYPER_ICU_PROTOCOL: HyperProtocolStepRow[] = [
   },
   {
     step: '4. Kalıcı Kontrol',
-    agent: 'Zoledronik asit 4 mg IV (veya Pamidronat 60–90 mg IV)',
+    agent: 'Zoledronik asit 4 mg IV (≥15–30 dk) veya Pamidronat 60–90 mg IV (≥2–4 sa)',
     onsetDuration: '24–72 saat / 2–4 hafta',
-    clinicalRole: 'Malignite hiperkalsemisinin temel tedavisidir. Ağır böbrek yetmezliğinde (CrCl < 30 mL/dk) Denosumab 120 mg SC tercih edilir.'
+    clinicalRole: 'Malignite hiperkalsemisinin temel tedavisidir (Endocrine Society 2023 Denosumab’ı koşullu ilk seçenek / dirençli olgularda önerir). CrCl < 30 mL/dk’da bifosfonat yerine Denosumab seçilir; ancak FDA Kara Kutu Uyarısı nedeniyle ağır/ölümcül hipokalsemiye karşı azaltılmış doz (60 mg veya 0,3 mg/kg SC), 25-OH-D kontrolü ve 2–4 hafta sık iCa²⁺ takibi şarttır.'
   },
   {
     step: '5. Özel Etiyoloji',
@@ -878,7 +878,7 @@ export const HYPERCALCEMIA_AVOID_MATRIX: HyperContraindicatedItem[] = [
     riskLevel: 'caution',
     riskLabel: 'CrCl < 30 mL/dk’da Kaçın',
     mechanism: 'Zoledronik asit renal yolla atılır ve akut tübüler nekroz / kollapsing FSGS ile böbrek hasarını ağırlaştırabilir.',
-    safeAlternative: 'CrCl < 30 mL/dk veya diyaliz hastasında böbrekten atılmayan Denosumab (120 mg SC) veya düşük doz yavaş Pamidronat + diyaliz tercih et.'
+    safeAlternative: 'CrCl < 30 mL/dk veya diyalizde Denosumab tercih edilir; ancak FDA Kara Kutu Uyarısı (ağır/uzamış hipokalsemi) nedeniyle 60 mg / 0,3 mg/kg SC azaltılmış doz düşün, 25-OH-D bak ve 2–4 hafta sık iCa²⁺ izle (alternatif: yavaş ≥4 sa düşük doz Pamidronat + HD).'
   },
   {
     id: 'avoid-lithium-vitd',
@@ -905,14 +905,14 @@ export const TR_CALCIUM_PREPARATIONS: CalciumPrepRow[] = [
     brandForm: 'Calcium Picken, Calciosel, Calciles, Calpines',
     saltContent: '225 mg Ca-glukonat monohidrat + 572 mg Ca-levülinat dihidrat',
     elementalAndEquiv: '~95 mg (2,37 mmol / 4,74 mEq) · Referans: 1 Ampul TR',
-    routeNote: 'Periferik IV yavaş/seyreltilmiş uygulama için güvenli.'
+    routeNote: 'Periferik IV yavaş/seyreltilmiş bolus için güvenli; konsantre sürekli infüzyonda (4,75 mg/mL) SVK gerekir.'
   },
   {
     type: 'Yurtdışı %10 Ca-Glukonat (10 mL)',
     brandForm: 'ABD / AB standart glukonat (+ eser Ca-sakkarat)',
     saltContent: '1.000 mg Ca-glukonat monohidrat',
     elementalAndEquiv: '~90–93 mg (2,25–2,32 mmol) · 1:1 oranında 1 ampul TR’ye eşdeğer',
-    routeNote: 'Periferik IV seyreltilmiş uygulama.'
+    routeNote: 'Periferik IV seyreltilmiş uygulama (sürekli infüzyon FDA standardı: 5,8–10 mg/mL).'
   },
   {
     type: 'Yurtdışı %10 Ca-Klorür (10 mL)',
@@ -952,7 +952,7 @@ export const SEVEN_CALCIUM_INDICATIONS: CalciumIndicationItem[] = [
     mechanismAndContext:
       'Tetani, laringospazm, nöbet, QTc uzaması, vazopresöre dirençli hipotansiyon veya iCa²⁺ < 0,80–0,90 mmol/L.',
     trDose:
-      '1–2 ampul TR (ağır şokta 3 ampul) 10–15 dk yavaş IV; devamında gerekirse 0,5–1,5 mg/kg/saat sürekli infüzyon.'
+      '1–2 ampul TR (ağır şokta 3 ampul) 10–15 dk yavaş IV; devamında gerekirse 0,5–1,5 mg/kg/saat sürekli infüzyon (SVK konsantre 200 mL veya periferik dilüe 1.000 mL).'
   },
   {
     number: 2,
@@ -960,7 +960,7 @@ export const SEVEN_CALCIUM_INDICATIONS: CalciumIndicationItem[] = [
     mechanismAndContext:
       'Serum potasyumunu düşürmez; miyokardın eşik potansiyelini yükselterek 1–3 dk içinde aritmiyi önler (etki süresi 30–60 dk).',
     trDose:
-      'Sivri T / PR uzamasında 1–2 ampul TR (3–5 dk); QRS geniş / sine-wave / arrestte 3 ampul TR (5–10 dk). Digoksin kullananlarda 20–30 dk yavaş infüzyon.'
+      'Sivri T / PR uzamasında 1 ampul TR (2–5 dk); geniş QRS / sine-wave’de 2–3 ampul TR (2–5 dk; aktif kardiyak arrestte 1–2 dk). 5–10 dk sonra EKG düzelmezse tekrarlanabilir! Digoksin toksisitesinde öncelikle Digoksin-Fab düşün; kalsiyum zorunluysa 20–30 dk yavaş infüzyon.'
   },
   {
     number: 3,
@@ -968,7 +968,7 @@ export const SEVEN_CALCIUM_INDICATIONS: CalciumIndicationItem[] = [
     mechanismAndContext:
       'Özellikle TDP ve trombositlerdeki sitratın bağladığı kalsiyumu yerine koyarak koagülasyon (Faktör IV) ve hemodinamiyi korur.',
     trDose:
-      'Hedef iCa²⁺ > 0,90 mmol/L (tercihen 1,10–1,30). Ampirik her 4–6 ünite kan ürününde 1–2 ampul TR veya sürekli infüzyon.'
+      'Hedef iCa²⁺ > 0,90 mmol/L (tercihen 1,10–1,30). Ampirik her 4–6 ünite kan ürününde 1–2 ampul TR (hızlı TDP’de 2–3 ampul) veya sürekli infüzyon.'
   },
   {
     number: 4,
@@ -980,11 +980,11 @@ export const SEVEN_CALCIUM_INDICATIONS: CalciumIndicationItem[] = [
   },
   {
     number: 5,
-    title: 'Kalsiyum Kanal Blokörü (KKB) & Beta Blokör Toksisitesi',
+    title: 'Kalsiyum Kanal Blokörü (KKB) Toksisitesi (Adjuvan)',
     mechanismAndContext:
-      'L-tipi kalsiyum kanal blokajını yüksek ekstraselüler Ca²⁺ gradyanıyla aşarak miyokardiyal kontraktiliteyi ve SVR’yi destekler.',
+      'L-tipi kalsiyum kanal blokajını yüksek ekstraselüler Ca²⁺ gradyanıyla aşarak miyokardiyal kontraktiliteyi ve SVR’yi destekler. Refrakter KKB şokunda temel kurtarma Yüksek Doz İnsülin Öglisemi (HIET) + vazopresördür; saf beta-blokör toksisitesinde kalsiyum kanıtı glukagon/HIET’e göre sınırlıdır.',
     trDose:
-      'Yüksek doz bolus (2–3 ampul TR, 10 dk’da bir tekrarlanabilir) ardından iCa²⁺ takibiyle yüksek doz sürekli infüzyon.'
+      'Yüksek doz bolus (2–3 ampul TR, 10 dk’da bir tekrarlanabilir) ardından iCa²⁺ takibiyle yüksek doz sürekli infüzyon (+ HIET & vazopresör).'
   },
   {
     number: 6,
@@ -1000,7 +1000,7 @@ export const SEVEN_CALCIUM_INDICATIONS: CalciumIndicationItem[] = [
     mechanismAndContext:
       'Florür iyonlarının doku ve plazmada hızla kalsiyumu bağlayarak ölümcül hipokalsemi, hiperkalemi ve ventriküler fibrilasyon oluşturmasını önlemek için şelasyon tedavisi.',
     trDose:
-      'Sistemik toksisitede agresif IV kalsiyum bolusu/infüzyonu; lokal yanıklarda topikal kalsiyum glukonat jeli veya seçilmiş olgularda subkutan/intraarteriyel uygulama.',
+      'Sistemik toksisitede agresif IV kalsiyum bolusu/infüzyonu; lokal yanıklarda topikal %2,5 Ca-glukonat jeli veya seçilmiş ciddi olgularda intraarteriyel Ca-glukonat infüzyonu. Parmak/dijital yanıklarda SC enjeksiyon kompartman/iskemi riski nedeniyle önerilmez; %10 CaCl₂ ASLA SC veya intraarteriyel uygulanmaz!',
     fullWidth: true
   }
 ];
@@ -1067,11 +1067,11 @@ export const IV_COMPATIBILITY_AGENTS: IvCompatAgent[] = [
     name: 'Magnezyum Sülfat (MgSO₄)',
     group: 'Elektrolit',
     status: 'separate-line',
-    statusLabel: 'Ayrı IV Hattan Uygula',
+    statusLabel: 'Ayrı IV Hattan Yavaş Uygula',
     mechanism:
       'Yüksek konsantrasyonlarda kalsiyum sülfat (CaSO₄) çökelme riski ve farmakodinamik etkileşim nedeniyle aynı torba/hatta karıştırılmaz.',
     guidance:
-      'Hipomagnezemi eşlik ediyorsa (Mg²⁺ < 2,0 mg/dL) 1–2 g MgSO₄’ı (15–30 dk) kalsiyumdan farklı bir IV damar yolundan eşzamanlı verin.'
+      'Hipomagnezemi eşlik ediyorsa (Mg²⁺ < 2,0 mg/dL) rutin replasmanda 1 ampul TR %15 (1,5 g) MgSO₄’ı en az 1,5–2 saatte kalsiyumdan farklı bir IV damar yolundan verin (5–15 dk bolus yalnız acil Torsades’te).'
   },
   {
     id: 'lipids-tpn',
@@ -1093,7 +1093,7 @@ export const IV_COMPATIBILITY_AGENTS: IvCompatAgent[] = [
     mechanism:
       'TR standart kalsiyum ampulleriyle kimyasal olarak uyumludur; hiperkalsemi tedavisinde de 1. basamak ana sıvıdır.',
     guidance:
-      'Bolus için 50–100 mL, sürekli infüzyon için 10 ampul TR + 100 mL %0,9 NaCl (200 mL; 4,75 mg/mL) standart taşıyıcı olarak güvenle kullanılır.'
+      'Bolus için 50–100 mL; sürekli infüzyonda SVK için 10 ampul TR + 100 mL (200 mL; 4,75 mg/mL), periferik hat için 10 ampul TR + 900 mL (1.000 mL; 0,95 mg/mL) kullanılır.'
   },
   {
     id: 'd5w',
@@ -1187,6 +1187,7 @@ export interface ClinicalScenarioOption {
 export interface ClinicalScenario {
   id: string;
   disorder: CalciumPathwayId;
+  shortTag?: string;
   badge: string;
   setting: string;
   title: string;
@@ -1223,10 +1224,10 @@ export const CALCIUM_CLINICAL_SCENARIOS: ClinicalScenario[] = [
       },
       {
         id: 'b',
-        text: 'Ayrı IV hattan 2–3 ampul TR kalsiyumu 10–15 dk yavaş IV verip ardından 0,5–1,5 mg/kg/saat infüzyon ve farklı hattan 2 g MgSO₄ eklemek',
+        text: 'Ayrı IV hattan 2–3 ampul TR kalsiyumu 10–15 dk yavaş IV verip ardından 0,5–1,5 mg/kg/saat infüzyon ve farklı hattan 1 ampul TR %15 (1,5 g) MgSO₄’ı ≥ 1,5–2 saatte yavaş IV eklemek',
         isCorrect: true,
         feedback:
-          'Doğru! Sitrat şelasyonuna bağlı ağır semptomatik hipokalsemide (iCa²⁺ 0,72 + şok + QTc uzaması) ayrı hattan 2–3 ampul TR yavaş bolus (≈ 190–285 mg elementel Ca), devam eden transfüzyonda sürekli infüzyon ve eşlik eden hipomagnezeminin (< 2,0 mg/dL) ayrı hattan düzeltilmesi gerekir.'
+          'Doğru! Sitrat şelasyonuna bağlı ağır semptomatik hipokalsemide (iCa²⁺ 0,72 + şok + QTc uzaması) ayrı hattan 2–3 ampul TR yavaş bolus (≈ 190–285 mg elementel Ca), devam eden transfüzyonda sürekli infüzyon (SVK konsantre veya periferik FDA dilüe) ve eşlik eden hipomagnezeminin (< 2,0 mg/dL) ayrı hattan 1 ampul TR %15 (1,5 g) MgSO₄ ≥ 1,5–2 saatte yavaş infüzyonla düzeltilmesi gerekir.'
       },
       {
         id: 'c',
@@ -1370,7 +1371,7 @@ export const CALCIUM_CLINICAL_SCENARIOS: ClinicalScenario[] = [
         text: 'Elektif cerrahiyi ertele; %0,9 NaCl 200–300 mL/saat ile agresif hidrasyon (hedef idrar 100–150 mL/saat), köprü Kalsitonin + Zoledronik asit 4 mg IV planla ve digoksin toksisitesi için sürekli EKG izle',
         isCorrect: true,
         feedback:
-          'Doğru! Hiperkalsemik krizde (> 14 mg/dL) elektif cerrahi kesinlikle ertelenir. 1. basamak %0,9 NaCl hidrasyonudur (Furosemid rutin değil!). Hızlı etki için Kalsitonin (4–6 sa) + kalıcı kontrol için Zoledronik asit (CrCl ≥ 30) başlanır ve digoksin toksisitesi izlenir.'
+          'Doğru! Hiperkalsemik krizde (> 14 mg/dL veya iCa²⁺ > 1,65 mmol/L) elektif cerrahi kesinlikle ertelenir. 1. basamak %0,9 NaCl hidrasyonudur (Furosemid rutin değil!). Hızlı etki için Kalsitonin (4–6 sa) + kalıcı kontrol için akut HCM tek doz Zoledronik asit 4 mg IV (≥ 15–30 dk, rehidratasyon sonrası; alternatif olarak Denosumab) başlanır ve digoksin toksisitesi izlenir.'
       },
       {
         id: 'c',
@@ -1388,7 +1389,7 @@ export const CALCIUM_CLINICAL_SCENARIOS: ClinicalScenario[] = [
       }
     ],
     pearl:
-      'Total Ca > 12 mg/dL elektif cerrahiye kontrendikedir. Ringer Laktat yok, erken Furosemid yok, hipoventilasyon yok; CrCl < 30 ise bifosfonat yerine Denosumab 120 mg SC.'
+      'Total Ca > 12 mg/dL (iCa²⁺ > 1,50 mmol/L) elektif cerrahiye kontrendikedir. Ringer Laktat yok, erken Furosemid yok, hipoventilasyon yok; CrCl < 30 ise bifosfonat yerine Denosumab (60–120 mg SC + 25-OH-D ve yakın iCa²⁺ izlemi).'
   },
   {
     id: 'case-hyper-anesthesia',
@@ -1408,10 +1409,10 @@ export const CALCIUM_CLINICAL_SCENARIOS: ClinicalScenario[] = [
     options: [
       {
         id: 'a',
-        text: 'Hipoventilasyonu (PaCO₂ 56) derhal düzelterek normokapni sağla, %0,9 NaCl ile volümü yerine koy, Kalsitonin + Denosumab 120 mg SC (CrCl < 30 olduğu için Zoledronik asit yerine) başla ve düşük/sıfır Ca diyalizatlı acil HD/CRRT planla',
+        text: 'Hipoventilasyonu (PaCO₂ 56) derhal düzelterek normokapni sağla, %0,9 NaCl ile volümü yerine koy, Kalsitonin + Denosumab (60–120 mg SC; 25-OH-D ve yakın iCa²⁺ izlemiyle) başla ve düşük/sıfır Ca diyalizatlı acil HD/CRRT planla',
         isCorrect: true,
         feedback:
-          'Doğru! Respiratuar asidoz (pH 7,22) kalsiyumu albüminden ayırarak iCa²⁺’yı daha da fırlatmıştır; normoventilasyon hemen sağlanmalıdır. Ağır böbrek yetmezliğinde (CrCl < 30 mL/dk) Zoledronik asit nefrotoksik olduğundan Denosumab 120 mg SC + Kalsitonin tercih edilir ve komadaki hiperkalsemik krizde düşük/sıfır Ca diyalizatlı HD/CRRT en hızlı kurtarmadır.'
+          'Doğru! Respiratuar asidoz (pH 7,22) kalsiyumu albüminden ayırarak iCa²⁺’yı daha da fırlatmıştır; normoventilasyon hemen sağlanmalıdır. Ağır böbrek yetmezliğinde (CrCl < 30 mL/dk) Zoledronik asit nefrotoksik olduğundan Denosumab + Kalsitonin tercih edilir; ancak FDA kara kutu uyarısı gereği CrCl < 30’da ciddi/uzamış hipokalsemi riski nedeniyle azaltılmış doz (60 mg veya 0,3 mg/kg SC) değerlendirilir, 25-OH-D ölçülür ve 2–4 hafta yakın iCa²⁺ izlenir. Komadaki krizde düşük/sıfır Ca diyalizatlı HD/CRRT en hızlı kurtarmadır.'
       },
       {
         id: 'b',
@@ -1436,11 +1437,12 @@ export const CALCIUM_CLINICAL_SCENARIOS: ClinicalScenario[] = [
       }
     ],
     pearl:
-      'Anestezili hastada hiperkalsemik kriz: İndüksiyonda ağır hipovolemik şok + EKG’de QTc kısalması/Osborn dalgası + post-op uyanmama (koma). CrCl < 30 mL/dk ise Denosumab + düşük Ca diyalizatlı HD/CRRT.'
+      'Anestezili hastada hiperkalsemik kriz: İndüksiyonda ağır hipovolemik şok + EKG’de QTc kısalması/Osborn dalgası + post-op uyanmama (koma). CrCl < 30 mL/dk ise düşük Ca diyalizatlı HD/CRRT + Denosumab (60–120 mg SC; FDA ağır hipokalsemi uyarısı nedeniyle 25-OH-D ve 2–4 hafta yakın iCa²⁺ takibi).'
   },
   {
     id: 'case-hyperk',
     disorder: 'hipokalsemi',
+    shortTag: 'Hiperkalemi',
     badge: 'Vaka 6 · IV Kalsiyum Endikasyonu · Acil / YBÜ',
     setting: 'Akut Böbrek Hasarı · Monitör Alarmı',
     title: 'Hiperkalemik Geniş QRS (Sine-Wave) & TR Ampul Dozu',
@@ -1456,10 +1458,10 @@ export const CALCIUM_CLINICAL_SCENARIOS: ClinicalScenario[] = [
     options: [
       {
         id: 'a',
-        text: '3 ampul TR kalsiyumu (~285 mg elementel Ca ≈ 1 g CaCl₂) 5–10 dk yavaş IV vererek membranı stabilize et; NaHCO₃’ı aynı hattan ASLA verme (ayrı hat veya bol %0,9 NaCl yıkama)',
+        text: '3 ampul TR kalsiyumu (~285 mg elementel Ca ≈ 1 g CaCl₂) EKG altında 2–5 dk yavaş IV vererek membranı stabilize et (5–10 dk’da QRS daralmazsa tekrarla); NaHCO₃’ı aynı hattan ASLA verme',
         isCorrect: true,
         feedback:
-          'Doğru! Geniş QRS / sine-wave hiperkalemi acilinde 1 g CaCl₂ eşdeğeri olarak 3 ampul TR kalsiyum 5–10 dk yavaş IV uygulanır (1–3 dk’da membran stabilizasyonu). NaHCO₃ ile aynı hattan verilirse CaCO₃ çökelmesi oluşur.'
+          'Doğru! Geniş QRS / sine-wave hiperkalemi acilinde 1 g CaCl₂ eşdeğeri olarak 3 ampul TR kalsiyum EKG altında 2–5 dk yavaş IV uygulanır (etki 1–3 dk’da başlar; 5–10 dk’da EKG düzelmezse tekrarlanır; aktif arrestte 1–2 dk). NaHCO₃ ile aynı hattan verilirse CaCO₃ çökelmesi oluşur — ayrı hat veya bol %0,9 NaCl yıkama şarttır.'
       },
       {
         id: 'b',
@@ -1484,6 +1486,6 @@ export const CALCIUM_CLINICAL_SCENARIOS: ClinicalScenario[] = [
       }
     ],
     pearl:
-      'Hiperkalemide sivri T / PR uzamasında 1–2 ampul TR (3–5 dk), geniş QRS / sine-wave / arrestte 3 ampul TR (5–10 dk); digoksin kullananlarda 20–30 dk yavaş infüzyon.'
+      'Hiperkalemide sivri T / PR uzamasında 1–2 ampul TR (2–5 dk), geniş QRS / sine-wave’de 3 ampul TR (2–5 dk; aktif arrestte 1–2 dk; 5–10 dk’da EKG düzelmezse tekrarla). Digoksin toksisitesi şüphesinde öncelik Digoksin-Fab antikorudur; zorunlu kalsiyum gerekiyorsa 20–30 dk yavaş infüzyon.'
   }
 ];
