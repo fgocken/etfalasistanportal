@@ -2,14 +2,12 @@ import React, { useMemo, useRef, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
-  ArrowRight,
   Baby,
   BookOpen,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  ClipboardCheck,
   ExternalLink,
   FileText,
   GitBranch,
@@ -40,6 +38,7 @@ import {
   NIV_DAY_SCHEDULE,
   NIV_DISEASE_PROTOCOLS,
   NIV_EVIDENCE_MATRIX,
+  NIV_HFNC_COMBINATION_PROTOCOLS,
   NIV_HMV_TRANSITION,
   NIV_MODES,
   NIV_REFERENCES,
@@ -48,7 +47,6 @@ import {
 import {
   NivCalculatorSuite,
   NivDecisionWizard,
-  NivOrderGenerator,
   NivWaveformSimulator,
   NivWeaningAndChronicityPanel
 } from './NivCalculatorsAndMonitor';
@@ -60,7 +58,7 @@ interface NivSupportModuleProps {
 type NivMainTab =
   | 'indications'
   | 'setup'
-  | 'order_weaning'
+  | 'combo_weaning'
   | 'calculators_waves'
   | 'periop_cases';
 
@@ -203,10 +201,10 @@ export const NivSupportModule: React.FC<NivSupportModuleProps> = ({ isDark }) =>
       icon: Sliders
     },
     {
-      id: 'order_weaning',
-      shortLabel: '3 · Order & Weaning',
-      fullLabel: '3 · Order Oluşturucu, Weaning & HMV',
-      icon: ClipboardCheck
+      id: 'combo_weaning',
+      shortLabel: '3 · HFNC+NIV & Weaning',
+      fullLabel: '3 · HFNC + NIV Kombinasyonu, Weaning & HMV',
+      icon: Layers
     },
     {
       id: 'calculators_waves',
@@ -271,7 +269,7 @@ export const NivSupportModule: React.FC<NivSupportModuleProps> = ({ isDark }) =>
             </h1>
 
             <p className={`text-sm leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-              Akut hiperkapnik ve hipoksemik solunum yetmezliği, kardiyojenik akciğer ödemi, preoksijenasyon ve PACU yönetiminde kanıta dayalı karar ağacı; <strong>mavi dirsek (Non-Vented) / Vented donanım güvenliği</strong>, kopyalanabilir <strong>NIV order oluşturucu</strong>, <strong>Updated HACOR (Duan 2022) &amp; P-SILI</strong> hesaplayıcıları ve <strong>canlı SVG asenkroni dalga simülatörü</strong>.
+              Akut hiperkapnik ve hipoksemik solunum yetmezliği, kardiyojenik akciğer ödemi, preoksijenasyon ve PACU yönetiminde kanıta dayalı karar ağacı; <strong>mavi dirsek (Non-Vented) / Vented donanım güvenliği</strong>, <strong>HFNC + NIV hibrit kombinasyon stratejileri</strong> (HIGH-WEAN, OPTINIV, mola rotasyonu), <strong>Updated HACOR (Duan 2022) &amp; P-SILI</strong> hesaplayıcıları ve <strong>canlı SVG asenkroni dalga simülatörü</strong>.
             </p>
           </div>
 
@@ -1230,78 +1228,166 @@ export const NivSupportModule: React.FC<NivSupportModuleProps> = ({ isDark }) =>
       )}
 
       {/* =====================================================================
-          TAB 3: ORDER OLUŞTURUCU, WEANING & KRONİK EV NIV (HMV)
+          TAB 3: HFNC + NIV KOMBİNASYONU, WEANING & KRONİK EV NIV (HMV)
          ===================================================================== */}
-      {activeTab === 'order_weaning' && (
+      {activeTab === 'combo_weaning' && (
         <div className="space-y-6 animate-in fade-in duration-200">
-          {/* 3A. NCEPOD / BTS-ICS 6 Prescription Principles */}
+          {/* 3A. HFNC + NIV COMBINATION (HYBRID / ROTATIONAL & SIMULTANEOUS STRATEGIES) */}
           <div
-            className={`rounded-2xl border p-5 sm:p-6 space-y-3.5 ${
+            className={`rounded-2xl border p-5 sm:p-6 space-y-5 ${
               isDark ? 'bg-slate-900/80 border-slate-800' : 'bg-white border-slate-200 shadow-xs'
             }`}
           >
-            <div>
-              <div className="text-xs font-mono font-bold text-sky-500">NCEPOD &amp; BTS/ICS REÇETE GÜVENLİK STANDARDI</div>
-              <h2 className={`text-lg sm:text-xl font-extrabold mt-0.5 ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                Eksiksiz Bir NIV Order’ında Bulunması Zorunlu 6 Unsur
-              </h2>
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div>
+                <div className="text-xs font-mono font-bold text-sky-500">
+                  HIGH-WEAN (JAMA 2019) · ERS HFNC 2022 · OPTINIV (ICM 2016)
+                </div>
+                <h2 className={`text-lg sm:text-xl font-extrabold mt-0.5 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                  HFNC ve NIV Kombinasyonu: Hibrit, Dönüşümlü ve Eşzamanlı Stratejiler
+                </h2>
+                <p className={`text-xs sm:text-sm mt-1 leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                  HFNC ve NIV birbirinin rakibi değil, farklı fizyolojik açıkları kapatan <strong>tamamlayıcı iki destektir</strong>: NIV aktif basınç farkıyla (<strong>ΔP = IPAP − EPAP</strong>) diyafram yükünü boşaltıp alveolleri açarken, HFNC mola ve apne dönemlerinde <strong>nazofaringeal ölü boşluğu yıkar, sabit FiO₂ sunar ve sıcak %100 nemle mukosiliyer klirensi</strong> korur.
+                </p>
+              </div>
+
+              <PortalLink
+                href="#arac=mechanical-ventilation&sub=oxygen-therapy"
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold shrink-0 transition-colors ${
+                  isDark
+                    ? 'bg-slate-950 border-slate-800 text-sky-300 hover:border-sky-500/50'
+                    : 'bg-sky-50 border-sky-200 text-sky-800 hover:border-sky-400'
+                }`}
+              >
+                Modül 01 · HFNC İlkeleri
+                <ExternalLink className="w-3.5 h-3.5" />
+              </PortalLink>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {[
-                {
-                  n: '1',
-                  t: 'Mod, Devre & Maske Tipi',
-                  d: 'BiPAP ST vs CPAP ve Çift Hatlı (Non-Vented) vs Tek Hatlı (Vented) ayrımı açıkça yazılmalıdır.'
-                },
-                {
-                  n: '2',
-                  t: 'Basınçlar & ΔP (PS) Karşılığı',
-                  d: 'Hem IPAP/EPAP (cihaz dili) hem de PEEP + PS (ΔP = IPAP − EPAP, YBÜ ventilatörü dili) birlikte belirtilmelidir.'
-                },
-                {
-                  n: '3',
-                  t: 'Yedek Hız, Rise Time & Ti/Siklüs',
-                  d: 'Apne/hipopneye karşı Backup Rate (12–16/dk) ve KOAH’ta erken siklüs (%35–50, Ti maks 1,0–1,2 sn) yazılmalıdır.'
-                },
-                {
-                  n: '4',
-                  t: 'Hedef SpO₂ Aralığı (Alt & Üst Sınır!)',
-                  d: 'Yalnız "FiO₂ %40" değil, hedef SpO₂ (%88–92 veya %94–98) yazılarak hiperoksik hiperkapni önlenmelidir.'
-                },
-                {
-                  n: '5',
-                  t: '1. Saat AKG & İzlem Planı',
-                  d: 'Başlangıçtan 60 dk sonra kontrol AKG, VTe/PBW ve HACOR-U yeniden değerlendirme saati order’da yer almalıdır.'
-                },
-                {
-                  n: '6',
-                  t: 'Tavan Tedavi / Eskalasyon Kararı',
-                  d: 'NIV başarısız olursa hastanın entübasyon adayı (Full Code) mı yoksa tavan tedavisinin NIV (DNI) mi olduğu baştan belgelenmelidir.'
-                }
-              ].map((item) => (
-                <div
-                  key={item.n}
-                  className={`rounded-xl border p-3.5 space-y-1 ${
-                    isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50/80 border-slate-200'
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-md bg-sky-600 text-white text-[11px] font-mono font-black flex items-center justify-center shrink-0">
-                      {item.n}
-                    </span>
-                    <h3 className={`text-xs font-extrabold ${isDark ? 'text-white' : 'text-slate-900'}`}>{item.t}</h3>
-                  </div>
-                  <p className={`text-xs leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>{item.d}</p>
+            {/* 3-Column Physiological Synergy Strip */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div
+                className={`rounded-xl border p-3.5 space-y-1 ${
+                  isDark ? 'bg-slate-950/70 border-slate-800' : 'bg-slate-50 border-slate-200'
+                }`}
+              >
+                <div className="text-[11px] font-mono font-bold text-sky-500">NIV FAZI (AKTİF DEŞARJ)</div>
+                <div className={`text-xs font-extrabold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                  Alveoler Ventilasyon &amp; Rekrütman
                 </div>
-              ))}
+                <p className={`text-xs leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                  ΔP (PS) ile tidal volümü artırır, PEEPi’yi dengeler ve solunum kaslarını dinlendirir; ancak yüz basısı, kuruluk ve beslenme/ekspektorasyon engeli nedeniyle 24 saat kesintisiz uygulanamaz.
+                </p>
+              </div>
+
+              <div
+                className={`rounded-xl border p-3.5 space-y-1 ${
+                  isDark ? 'bg-slate-950/70 border-slate-800' : 'bg-slate-50 border-slate-200'
+                }`}
+              >
+                <div className="text-[11px] font-mono font-bold text-teal-500">HFNC FAZI (GÜVENLİ MOLA / APNE)</div>
+                <div className={`text-xs font-extrabold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                  Ölü Boşluk Yıkaması &amp; %100 Nem
+                </div>
+                <p className={`text-xs leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                  35–60 L/dk ısıtılmış akım anatomik CO₂’yi süpürür, PIFR’yi karşılayarak FiO₂ seyrelmesini önler, düşük PEEP (~2–4 cmH₂O) sağlar ve balgam ekspektorasyonu ile oral alıma izin verir.
+                </p>
+              </div>
+
+              <div
+                className={`rounded-xl border p-3.5 space-y-1 ${
+                  isDark ? 'bg-emerald-950/25 border-emerald-800/50' : 'bg-emerald-50/60 border-emerald-200'
+                }`}
+              >
+                <div className="text-[11px] font-mono font-bold text-emerald-500">KOMBİNE KAZANÇ</div>
+                <div className={`text-xs font-extrabold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                  Rebound Çöküşün Önlenmesi
+                </div>
+                <p className={`text-xs leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+                  Standart nazal kanül molalarında görülen ani desatürasyon, taşipne ve PaCO₂ sıçramasını önler; yüksek riskli ekstübasyonda re-entübasyonu tek başına HFNC’ye göre üçte bir oranında azaltır.
+                </p>
+              </div>
+            </div>
+
+            {/* 4 Evidence-Based Combination Protocol Cards */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {NIV_HFNC_COMBINATION_PROTOCOLS.map((card) => {
+                const badgeCls =
+                  card.badgeTone === 'emerald'
+                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30'
+                    : card.badgeTone === 'sky'
+                      ? 'bg-sky-500/15 text-sky-600 dark:text-sky-300 border-sky-500/30'
+                      : card.badgeTone === 'teal'
+                        ? 'bg-teal-500/15 text-teal-600 dark:text-teal-300 border-teal-500/30'
+                        : 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/30';
+
+                return (
+                  <div
+                    key={card.id}
+                    className={`rounded-xl border p-4 flex flex-col justify-between gap-3 ${
+                      isDark ? 'bg-slate-950/65 border-slate-800' : 'bg-slate-50/70 border-slate-200'
+                    }`}
+                  >
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badgeCls}`}>
+                          {card.badge}
+                        </span>
+                        <span className="text-[11px] font-mono text-slate-400">{card.evidence}</span>
+                      </div>
+
+                      <h3 className={`text-sm sm:text-base font-extrabold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                        {card.title}
+                      </h3>
+
+                      <div className={`text-xs leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+                        <strong>Hedef Hasta:</strong> {card.patientGroup}
+                      </div>
+
+                      <div
+                        className={`rounded-lg border p-2.5 text-xs leading-relaxed ${
+                          isDark ? 'bg-slate-900 border-slate-800 text-sky-200' : 'bg-white border-slate-200 text-slate-800'
+                        }`}
+                      >
+                        <strong className="text-sky-500">Uygulama Şeması: </strong>
+                        {card.protocol}
+                      </div>
+
+                      <p className={`text-xs leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                        <strong>Kanıt &amp; Mekanizma:</strong> {card.mechanismAndBenefit}
+                      </p>
+                    </div>
+
+                    <div
+                      className={`rounded-lg border px-3 py-2 text-xs leading-relaxed ${
+                        isDark
+                          ? 'bg-teal-950/30 border-teal-800/50 text-teal-200'
+                          : 'bg-teal-50 border-teal-200 text-teal-950'
+                      }`}
+                    >
+                      <strong>Yatak Başı İpucu:</strong> {card.bedsidePearl}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Safety Red-Flag Callout: Do Not Delay Intubation by Rotating! */}
+            <div
+              className={`rounded-xl border p-3.5 text-xs leading-relaxed flex items-start gap-2.5 ${
+                isDark
+                  ? 'bg-rose-950/35 border-rose-700/60 text-rose-200'
+                  : 'bg-rose-50 border-rose-300 text-rose-950'
+              }`}
+            >
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-rose-500" />
+              <span>
+                <strong>Kırmızı Bayrak — &quot;Rotasyon Tuzağı&quot; ile Entübasyonu Geciktirmeyin!</strong> De novo ağır hipoksemik ASY’de (<strong>PaO₂/FiO₂ &lt; 150</strong>), <strong>Updated HACOR &gt; 10,5–14</strong> veya yüksek solunum çabası (<strong>VTe &gt; 9,5 mL/kg PBW / ROX &lt; 3,85</strong>) varlığında hastayı NIV ↔ HFNC arasında saatlerce döndürerek entübasyonu ertelemek <strong>P-SILI ve YBÜ mortalitesini artırır</strong>. Kombinasyon tedavisi başarısız desteği uzatmak için değil; planlı mola güvenliği, post-ekstübasyon profilaksisi ve güvenli entübasyon hazırlığı için kullanılmalıdır.
+              </span>
             </div>
           </div>
 
-          {/* 3B. Interactive NIV Order Generator */}
-          <NivOrderGenerator isDark={isDark} />
-
-          {/* 3C. Stepwise Day 1–4 Schedule + Sellares 2017 Evidence */}
+          {/* 3B. Stepwise Day 1–4 Schedule + Sellares 2017 Evidence */}
           <div
             className={`rounded-2xl border p-5 sm:p-6 space-y-4 ${
               isDark ? 'bg-slate-900/80 border-slate-800' : 'bg-white border-slate-200 shadow-xs'

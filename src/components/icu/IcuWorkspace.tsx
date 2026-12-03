@@ -356,10 +356,10 @@ export const IcuWorkspace: React.FC<IcuWorkspaceProps> = ({ isDark, initialSubId
 
               <div>
                 <h4 className="text-base font-black text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
-                  Non-İnvaziv Ventilasyon (NIV): Klinik Rehber, Order &amp; Dalga Simülatörü
+                  Non-İnvaziv Ventilasyon (NIV): Klinik Rehber &amp; Dalga Simülatörü
                 </h4>
                 <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mt-1">
-                  KOAH, AKPÖ, de novo hipoksemik ASY, post-ekstübasyon ve preoksijenasyon karar ağacı; mavi dirsek (Non-Vented) / Vented donanım güvenliği, kopyalanabilir NIV order oluşturucu, Updated HACOR (Duan 2022) &amp; P-SILI hesaplayıcıları, canlı SVG asenkroni monitörü ve 6 klinik vaka.
+                  KOAH, AKPÖ, de novo hipoksemik ASY, post-ekstübasyon ve preoksijenasyon karar ağacı; mavi dirsek (Non-Vented) / Vented donanım güvenliği, HFNC + NIV hibrit kombinasyon protokolleri, Updated HACOR (Duan 2022) &amp; P-SILI hesaplayıcıları, canlı SVG asenkroni monitörü ve 6 klinik vaka.
                 </p>
               </div>
             </div>

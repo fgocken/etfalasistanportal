@@ -49,11 +49,11 @@ const VENTILATION_CARDS: VentilationCardItem[] = [
   },
   {
     id: 'niv',
-    title: 'Non-İnvaziv Ventilasyon (NIV): Klinik Rehber & Simülatör',
+    title: 'Non-İnvaziv Ventilasyon (NIV): Klinik Rehber & Dalga Simülatörü',
     category: 'Solunumsal Destek · Modül 02',
-    meta: '5 Sekme · Order & HACOR-U · Dalga Monitörü',
+    meta: '5 Sekme · HFNC+NIV · HACOR-U & Dalga',
     shortDesc:
-      'ERS/ATS, BTS/ICS, ESICM 2023, PREOXI 2024 ve RENOVATE 2025 ışığında karar ağacı, Vented vs Non-Vented (mavi dirsek) ve Helmet donanım kuralları, NIV sedasyon ve VMN aerosol rehberi, kopyalanabilir order oluşturucu, Updated HACOR (2022) & P-SILI (VTe > 9,5 mL/kg) hesaplayıcıları, canlı SVG asenkroni monitörü ve 6 klinik vaka.',
+      'ERS/ATS, BTS/ICS, ESICM 2023, PREOXI 2024 ve RENOVATE 2025 ışığında karar ağacı, Vented vs Non-Vented (mavi dirsek) ve Helmet donanım kuralları, NIV sedasyon ve VMN aerosol rehberi, HFNC + NIV kombinasyon stratejileri (HIGH-WEAN / OPTINIV / mola terapisi), Updated HACOR (2022) & P-SILI (VTe > 9,5 mL/kg) hesaplayıcıları, canlı SVG asenkroni monitörü ve 6 klinik vaka.',
     publisher: 'ERS/ATS 2017 · BTS/ICS · ESICM 2023 · PREOXI · RENOVATE · Duan 2022',
     metrics: [
       { label: 'Altın Pencere', value: '1. – 2. Saat' },

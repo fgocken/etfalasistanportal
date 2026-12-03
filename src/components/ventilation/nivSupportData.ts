@@ -49,6 +49,18 @@ export interface NivDayScheduleRow {
   intensityPct: number;
 }
 
+export interface NivHfncComboCard {
+  id: string;
+  badge: string;
+  badgeTone: 'emerald' | 'sky' | 'teal' | 'amber';
+  title: string;
+  evidence: string;
+  patientGroup: string;
+  protocol: string;
+  mechanismAndBenefit: string;
+  bedsidePearl: string;
+}
+
 export interface NivHmvTransitionRow {
   group: string;
   timing: string;
@@ -317,14 +329,16 @@ export const NIV_SEDATION_AGENTS: NivSedationAgentRow[] = [
 export const NIV_DAY_SCHEDULE: NivDayScheduleRow[] = [
   {
     day: '1. Gün (Akut Faz)',
-    daytimePlan: 'Mümkün olduğunca kesintisiz; yalnızca yemek, su, ağız bakımı ve balgam için 15–30 dk kontrollü O₂ molaları',
+    daytimePlan:
+      'Mümkün olduğunca kesintisiz; yalnızca yemek, su, ağız bakımı ve balgam için 15–30 dk kontrollü O₂ veya HFNC (35–50 L/dk) molaları',
     nightPlan: 'Kesintisiz (6–8 saat)',
     targetHours: '16 – 22 saat',
     intensityPct: 88
   },
   {
     day: '2. Gün (Stabilizasyon)',
-    daytimePlan: 'Gündüz aralıklı seanslar: örn. 2 saat takılı / 2 saat kapalı (kontrollü Ventüri/nazal O₂ ile)',
+    daytimePlan:
+      'Gündüz aralıklı seanslar: örn. 2 saat NIV / 2 saat mola (kontrollü Ventüri/nazal O₂ veya yüksek riskli/sekresyonlu hastada HFNC ile)',
     nightPlan: 'Kesintisiz (6–8 saat)',
     targetHours: '12 – 14 saat',
     intensityPct: 56
@@ -342,6 +356,69 @@ export const NIV_DAY_SCHEDULE: NivDayScheduleRow[] = [
     nightPlan: 'Yüksek relaps riskinde 1 son gece nokturnal NIV, ardından kesme',
     targetHours: '0 – 8 saat',
     intensityPct: 18
+  }
+];
+
+export const NIV_HFNC_COMBINATION_PROTOCOLS: NivHfncComboCard[] = [
+  {
+    id: 'combo-high-wean',
+    badge: 'Güçlü Kanıt · RKÇ Üstünlüğü',
+    badgeTone: 'emerald',
+    title: '1. Yüksek Riskli Post-Ekstübasyon Profilaksisi (HIGH-WEAN Protokolü)',
+    evidence: 'Thille ve ark. (HIGH-WEAN) JAMA 2019 (n=641) · ERS HFNC Kılavuzu 2022',
+    patientGroup:
+      '> 65 yaş veya altta yatan kronik kardiyak/solunumsal hastalığı (KOAH, KKY, obezite, hiperkapni) olan yüksek re-entübasyon riskli hastalar.',
+    protocol:
+      'Ekstübasyondan HEMEN SONRA başlanarak ilk 48 saat boyunca aralıklı NIV seansları (ilk 24 saatte ≥ 4–8 saat, özellikle gece boyunca kesintisiz) + tüm NIV molalarında standart O₂ yerine HFNC (50 L/dk, 37°C, hedef SpO₂ titrasyonlu FiO₂).',
+    mechanismAndBenefit:
+      'Tek başına HFNC’ye kıyasla 7. gün re-entübasyon oranını %18,2’den %11,8’e, post-ekstübasyon solunum yetmezliğini %26,9’dan %17,9’a düşürmüştür; en belirgin mortalite/başarı farkı hiperkapnik (PaCO₂ > 45 mmHg) hastalardadır.',
+    bedsidePearl:
+      'Solunum yetmezliği gelişmesini beklemeyin; tüp çekilir çekilmez profilaktik başlanmalıdır (yerleşmiş post-ekstübasyon yetmezliğinde kurtarma NIV’i zararlıdır!).'
+  },
+  {
+    id: 'combo-break-therapy',
+    badge: 'Mola Terapisi · CO₂ & Mukosiliyer Destek',
+    badgeTone: 'sky',
+    title: '2. Akut NIV Molalarında Dönüşümlü Destek ("Break / Rotational Therapy")',
+    evidence: 'Spoletini ERJ 2015 · Cortegiani / Bruni 2019–2020 · ERS 2022',
+    patientGroup:
+      'Akut KOAH alevlenmesi veya hipoksemik ASY nedeniyle NIV uygulanırken beslenme, su içme, ekspektorasyon, konuşma veya burun köprüsü cildi dinlendirme molası gereken hastalar.',
+    protocol:
+      'NIV maskesi çıkarıldığı anda düşük akımlı nazal kanül/maske yerine önceden ısıtılmış HFNC (KOAH’ta konfor için 35–50 L/dk, hipoksemik ASY’de 50–60 L/dk; hedef SpO₂ %88–92 veya %94–98) bağlanır.',
+    mechanismAndBenefit:
+      'Nazofaringeal anatomik ölü boşluğu yıkayarak (CO₂ washout) mola sırasında rebound hiperkapni, taşipne ve aksesuar kas yorgunluğunu önler; 37°C %100 bağıl nem koyu sekresyonların atılmasını kolaylaştırır.',
+    bedsidePearl:
+      'KOAH hastalarında > 50–60 L/dk aşırı akım ekspiratuvar direnç hissi yaratabilir; 35–45 L/dk akım hem ölü boşluk yıkaması hem hasta toleransı için genellikle idealdir.'
+  },
+  {
+    id: 'combo-optiniv',
+    badge: 'Entübasyon Köprüsü · Eşzamanlı',
+    badgeTone: 'teal',
+    title: '3. Ağır Hipoksemide Eşzamanlı Preoksijenasyon + Apneik O₂ (OPTINIV)',
+    evidence: 'Jaber ve ark. (OPTINIV) Intensive Care Med 2016 · PREOXI NEJM 2024',
+    patientGroup:
+      'YBÜ’de orta-ağır hipoksemik solunum yetmezliği (PaO₂/FiO₂ < 200) nedeniyle acil endotrakeal entübasyon hazırlığı yapılan hastalar.',
+    protocol:
+      '3–4 dk Preoksijenasyon: Buruna HFNC (60 L/dk, FiO₂ 1,0) + üzerine sızdırmaz oro-nazal NIV (PS 5–10, PEEP 5 cmH₂O, FiO₂ 1,0, Backup Rate ≥ 10/dk) eşzamanlı uygulanır. Laringoskopi için NIV maskesi çekildiğinde HFNC kanülü burunda bırakılarak apneik oksijenasyon sürdürülür.',
+    mechanismAndBenefit:
+      'Preoksijenasyonda NIV pozitif basınçla alveolleri rekrüte ederken, apneik pencerede HFNC faringeal O₂ rezervuarını korur; tek başına NIV’e göre entübasyon sırası en düşük SpO₂ değerini anlamlı yükseltir ve SpO₂ < %80 derin desatürasyonu azaltır.',
+    bedsidePearl:
+      'Nazal kanül hortumunun maske yastığı altında oluşturacağı kaçağı çift el C-E maske tutuşu ve ventilatörde NIV kaçak kompanzasyonu ile dengeleyin.'
+  },
+  {
+    id: 'combo-weaning-bridge',
+    badge: 'De-eskalasyon & Gece Koruması',
+    badgeTone: 'amber',
+    title: '4. Kademeli Weaning Köprüsü: Gündüz HFNC + Gece NIV / Helmet Rotasyonu',
+    evidence: 'HENIVOT (Grieco JAMA 2021) Protokolü · Post-op Atelektazi / OHS Pratiği',
+    patientGroup:
+      'Akut fazı kontrol altına alınan (pH ≥ 7,35 veya hipoksemisi gerileyen), ancak doğrudan standart oksijene geçildiğinde bazal atelektazi, takipne veya nokturnal hipoventilasyon gelişen hastalar.',
+    protocol:
+      'Gündüz mobilizasyon, solunum fizyoterapisi ve oral beslenme boyunca HFNC (40–50 L/dk) uygulanır; gece uykuda diyafram dinlenmesi, üst havayolu açıklığı ve FRC koruması için NIV (veya Helmet NIV) bağlanır.',
+    mechanismAndBenefit:
+      'Uzun süreli yüz maskesi veya kask kullanımına bağlı bası ülseri, aksiller bası ve klostrofobi/deliryumu azaltırken uykuda gelişen REM hipoventilasyonunu ve de-rekrütmanı engeller.',
+    bedsidePearl:
+      'Gündüz HFNC altında solunum sayısı < 22–25/dk, ROX ≥ 4,88 ve arter kan gazı stabil seyrediyorsa gece NIV desteği de kesilerek tam ayırma tamamlanır.'
   }
 ];
 
@@ -694,6 +771,7 @@ export const NIV_REFERENCES: string[] = [
   'Carteaux G, Millán-Guilarte T, De Prost N, et al. Failure of Noninvasive Ventilation for De Novo Acute Hypoxemic Respiratory Failure: Role of Tidal Volume (P-SILI > 9.5 mL/kg PBW). Crit Care Med. 2016;44(2):282–290.',
   'Sellares J, Ferrer M, Anton A, et al. Discontinuing noninvasive ventilation in severe chronic obstructive pulmonary disease exacerbations: a randomised controlled trial. Eur Respir J. 2017;50(1):1601448.',
   'Thille AW, Muller G, Gacouin A, et al. (HIGH-WEAN). Effect of Postextubation High-Flow Nasal Oxygen With Noninvasive Ventilation vs High-Flow Nasal Oxygen Alone on Reintubation Among Patients at High Risk of Extubation Failure. JAMA. 2019;322(15):1465–1475. · Esteban A, et al. N Engl J Med. 2004;350:2452–2460.',
+  'Oczkowski S, Ergan B, Bos L, et al. ERS clinical practice guidelines: high-flow nasal cannula in acute respiratory failure. Eur Respir J. 2022;59(4):2101574. · Jaber S, Monnin M, Girard M, et al. (OPTINIV: NIV + HFNC preoxygenation). Intensive Care Med. 2016;42:1877–1887. · Spoletini G, et al. Eur Respir J. 2015;46:1301–1311.',
   'Murphy PB, Rehal S, Arbane G, et al. (HOT-HMV). JAMA. 2017;317:2177–2186. · Struik FM, et al. (RESCUE). Thorax. 2014;69:826–834. · Ergan B, et al. ERS Long-Term Home NIV Guideline. Eur Respir J. 2019;54:1901003.',
   'Mokhlesi B, Masa JF, Brozek JL, et al. Evaluation and Management of Obesity Hypoventilation Syndrome: An Official ATS Clinical Practice Guideline. Am J Respir Crit Care Med. 2019;200(3):e6–e24. · Masa JF, et al. (Pickwick). Lancet. 2019;393:1721–1732.',
   'Frat JP, et al. (FLORALI). N Engl J Med. 2015;372:2185–2196. · Perkins GD, et al. (RECOVERY-RS). JAMA. 2022;327:546–558. · Patel BK, et al. JAMA. 2016;315:2435–2441. · Grieco DL, et al. (HENIVOT). JAMA. 2021;325:1731–1743. · Arabi YM, et al. (ARABIAN). JAMA. 2022;328:1951–1961.',
