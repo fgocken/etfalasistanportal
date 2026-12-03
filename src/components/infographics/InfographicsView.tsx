@@ -35,6 +35,7 @@ import { PerioperativeAntithromboticMatrixInfographic } from './PerioperativeAnt
 import { PONVInfographic } from './PONVInfographic';
 import { CalciumDisordersInfographic } from './CalciumDisordersInfographic';
 import { SodiumDisordersInfographic } from './SodiumDisordersInfographic';
+import { PotassiumDisordersInfographic } from './PotassiumDisordersInfographic';
 import { ShareLinkButton } from '../common/ShareLinkButton';
 import { PortalLink } from '../common/PortalLink';
 import { buildHashHref, parseHashRoute, updateHashRoute } from '../../utils/deepLink';
@@ -427,6 +428,23 @@ const INFOGRAPHIC_COLLECTION: InfographicCardItem[] = [
       { label: 'Simülatör', rate: '6 Vaka', colorClass: 'text-rose-600 dark:text-rose-400', bgClass: 'bg-rose-500/10', borderClass: 'border-rose-500/30' },
     ],
     accentColor: 'teal'
+  },
+  {
+    id: 'potassium-disorders-icu',
+    title: 'Potasyum Bozukluklarına Yaklaşım',
+    source: 'KDIGO 2020 · ERC 2021 · Miller · Stoelting · Marino',
+    sourceBadge: 'Melez Stüdyo · Anestezi & YBÜ',
+    category: 'Sıvı, Elektrolit & YBÜ',
+    shortDesc: '6+6 adımlı Hipokalemi/Hiperkalemi karar ağacı, 8+8 etiyoloji ve uyanık/anestezili tablosu, canlı SVG EKG & Nernst (IV Ca²⁺) simülatörü, %7,5 KCl/Kaliphos hesaplayıcısı, acil hiperkalemi + TR dekstroz, pH–K⁺ şift, idrar K/Cr ve 6 klinik senaryo.',
+    pillsHeader: 'Melez Potasyum Stüdyosu:',
+    publisher: 'KDIGO / ERC / Miller',
+    riskPills: [
+      { label: 'Karar & Neden', rate: '2×6 + 8+8', colorClass: 'text-sky-600 dark:text-sky-400', bgClass: 'bg-sky-500/10', borderClass: 'border-sky-500/30' },
+      { label: 'EKG & Nernst', rate: 'Canlı SVG', colorClass: 'text-teal-600 dark:text-teal-400', bgClass: 'bg-teal-500/10', borderClass: 'border-teal-500/30' },
+      { label: 'HiperK + KCl', rate: 'TR Stok', colorClass: 'text-amber-600 dark:text-amber-400', bgClass: 'bg-amber-500/10', borderClass: 'border-amber-500/30' },
+      { label: 'Simülatör', rate: '6 Vaka', colorClass: 'text-rose-600 dark:text-rose-400', bgClass: 'bg-rose-500/10', borderClass: 'border-rose-500/30' },
+    ],
+    accentColor: 'teal'
   }
 ];
 
@@ -797,6 +815,11 @@ export const InfographicsView: React.FC<InfographicsViewProps> = ({ isDark, init
       {/* VIEW: Sodium Disorders Unified Hybrid Clinical Studio */}
       {activeInfographicId === 'sodium-disorders-icu' && (
         <SodiumDisordersInfographic isDark={isDark} initialTab="pathway" context="infographics" />
+      )}
+
+      {/* VIEW: Potassium Disorders Unified Hybrid Clinical Studio */}
+      {activeInfographicId === 'potassium-disorders-icu' && (
+        <PotassiumDisordersInfographic isDark={isDark} initialTab="pathway" context="infographics" />
       )}
 
       {/* VIEW 2B: ESC 2022 Surgical Risk Infographic */}

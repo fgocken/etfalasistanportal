@@ -24,8 +24,7 @@ import {
 import { parseHashRoute, updateHashRoute } from '../../utils/deepLink';
 import { MagnesiumCalculator } from './MagnesiumCalculator';
 import { HypomagnesemiaInfographic } from './HypomagnesemiaInfographic';
-import { PotassiumCalculator } from './PotassiumCalculator';
-import { HypokalemiaInfographic } from './HypokalemiaInfographic';
+import { PotassiumDisordersInfographic } from '../infographics/PotassiumDisordersInfographic';
 import { SodiumDisordersInfographic } from '../infographics/SodiumDisordersInfographic';
 import { DexmedetomidineProtocol } from './DexmedetomidineProtocol';
 import { RemifentanilProtocol } from './RemifentanilProtocol';
@@ -83,8 +82,6 @@ interface Props {
 
 type TreatmentCategory = 'medications' | 'general_anesthetics' | 'analgesics' | 'antipyretics' | 'antithrombotics' | 'antihypertensives' | 'antibiotics' | 'sedation' | 'antidotes' | 'diuretics' | 'electrolyte' | 'vasoactive' | 'hemostasis';
 type MagnesiumViewMode = 'all' | 'calc' | 'infographic';
-type PotassiumViewMode = 'all' | 'calc' | 'infographic';
-type SodiumViewMode = 'all' | 'calc' | 'infographic';
 
 interface ProtocolCardItem {
   id: string;
@@ -161,9 +158,9 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
     category: 'electrolyte',
     categories: ['electrolyte'],
     categoryLabel: 'Elektrolit Replasmanı',
-    badge: '%7.5 KCl & Kaliphos',
-    title: 'Potasyum & Kaliphos (Potasyum Fosfat) Replasmanı',
-    shortDesc: '%7.5 KCl (10 mL = 10 mEq) ve Kaliphos (10 mL = 30 mEq K⁺ + 60 mEq Fosfat) ampul hesabı, periferik/SVK derişim sınırları, infüzyon hızı ve EKG bulguları.',
+    badge: 'Melez Stüdyo · KCl & HiperK',
+    title: 'Potasyum Bozukluklarına Yaklaşım & KCl / Kaliphos Stüdyosu',
+    shortDesc: '%7,5 KCl ve Kaliphos® ampul/derişim hesaplayıcısı, canlı SVG EKG & Nernst (IV Ca²⁺) simülatörü, 6+6 adımlı hipokalemi/hiperkalemi karar ağacı, 8+8 etiyoloji, acil hiperkalemi + TR dekstroz, pH–K⁺ şift, idrar K/Cr ve 6 klinik vaka tek stüdyoda.',
     status: 'active',
     accentColor: 'teal',
     highlightsHeader: 'Protokol Temel Parametreleri:',
@@ -177,12 +174,12 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
         borderClass: 'border-teal-500/30' 
       },
       { 
-        label: 'Klinik Hedef Düzey', 
-        value: '4.0 – 4.5 mEq/L', 
-        subtext: 'Kardiyak membran stabilitesi',
-        colorClass: 'text-emerald-700 dark:text-emerald-300', 
-        bgClass: 'bg-emerald-500/10', 
-        borderClass: 'border-emerald-500/30' 
+        label: 'Acil Hiperkalemi', 
+        value: 'Ca²⁺ → İnsülin + Salb', 
+        subtext: '1–3 dk membran · 5–10 Ü KBY',
+        colorClass: 'text-rose-700 dark:text-rose-300', 
+        bgClass: 'bg-rose-500/10', 
+        borderClass: 'border-rose-500/30' 
       },
       { 
         label: 'Periferik Damar Yolu', 
@@ -2594,7 +2591,6 @@ export const TreatmentsWorkspace: React.FC<Props> = ({ isDark, initialProtocolId
   // null = kartlar galerisi, 'magnesium', 'potassium', 'sodium', 'dexmedetomidine', 'remifentanil', 'fentanyl', etc.
   const [activeProtocolId, setActiveProtocolId] = useState<string | null>(initialProtocolId || null);
   const [mgViewMode, setMgViewMode] = useState<MagnesiumViewMode>('all');
-  const [kViewMode, setKViewMode] = useState<PotassiumViewMode>('all');
 
   useEffect(() => {
     if (initialProtocolId !== undefined) {
@@ -3373,66 +3369,9 @@ export const TreatmentsWorkspace: React.FC<Props> = ({ isDark, initialProtocolId
         </div>
       )}
 
-      {/* GÖRÜNÜM 2B: SEÇİLİ PROTOKOLÜN DETAYI (activeProtocolId === 'potassium') */}
+      {/* GÖRÜNÜM 2B: SEÇİLİ PROTOKOLÜN DETAYI (activeProtocolId === 'potassium') — Melez Stüdyo (Hesaplayıcı Sekmesi Öncelikli) */}
       {activeProtocolId === 'potassium' && (
-        <div className="space-y-6">
-          {/* Alt Görünüm Modu Filtresi */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl border bg-slate-50/80 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                Görünüm Seçimi:
-              </span>
-            </div>
-
-            <div className={`inline-flex p-1 rounded-lg border text-xs font-medium self-start sm:self-auto ${
-              isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200 shadow-xs'
-            }`}>
-              <button
-                type="button"
-                onClick={() => setKViewMode('all')}
-                className={`px-3 py-1 rounded-md transition-all cursor-pointer ${
-                  kViewMode === 'all'
-                    ? isDark ? 'bg-slate-800 text-teal-400 font-bold shadow-xs' : 'bg-teal-50 text-teal-800 font-bold shadow-xs'
-                    : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-                }`}
-              >
-                Tam Görünüm (Tümü)
-              </button>
-              <button
-                type="button"
-                onClick={() => setKViewMode('calc')}
-                className={`px-3 py-1 rounded-md transition-all cursor-pointer ${
-                  kViewMode === 'calc'
-                    ? isDark ? 'bg-slate-800 text-teal-400 font-bold shadow-xs' : 'bg-teal-50 text-teal-800 font-bold shadow-xs'
-                    : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-                }`}
-              >
-                Hesaplayıcı &amp; Protokol
-              </button>
-              <button
-                type="button"
-                onClick={() => setKViewMode('infographic')}
-                className={`px-3 py-1 rounded-md transition-all cursor-pointer ${
-                  kViewMode === 'infographic'
-                    ? isDark ? 'bg-slate-800 text-teal-400 font-bold shadow-xs' : 'bg-teal-50 text-teal-800 font-bold shadow-xs'
-                    : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-                }`}
-              >
-                Klinik &amp; EKG İnfografiği
-              </button>
-            </div>
-          </div>
-
-          {/* Potasyum & Kaliphos Hesaplayıcısı */}
-          {(kViewMode === 'all' || kViewMode === 'calc') && (
-            <PotassiumCalculator isDark={isDark} />
-          )}
-
-          {/* Hipokalemi Klinik Bulguları ve EKG İnfografiği */}
-          {(kViewMode === 'all' || kViewMode === 'infographic') && (
-            <HypokalemiaInfographic isDark={isDark} />
-          )}
-        </div>
+        <PotassiumDisordersInfographic isDark={isDark} initialTab="calculator" context="treatments" />
       )}
 
       {/* GÖRÜNÜM 2C: SEÇİLİ PROTOKOLÜN DETAYI (activeProtocolId === 'sodium') — Melez Stüdyo (Hesaplayıcı Sekmesi Öncelikli) */}

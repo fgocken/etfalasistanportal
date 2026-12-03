@@ -47,11 +47,12 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
   const [showCalculationSteps, setShowCalculationSteps] = useState<boolean>(false);
   const [activeHoverTooltip, setActiveHoverTooltip] = useState<string | null>(null);
 
-  // Parse girdiler (boş / sıfır / negatif koruma)
-  const rawCurK = parseFloat(currentK);
-  const rawTarK = parseFloat(targetK);
-  const rawPtWeight = parseFloat(weight);
-  const rawCustomBag = parseFloat(customBagVolume);
+  // Parse girdiler (Türkçe ondalık virgül, boş / sıfır / negatif koruma)
+  const parseTrNum = (v: string) => parseFloat(v.trim().replace(',', '.'));
+  const rawCurK = parseTrNum(currentK);
+  const rawTarK = parseTrNum(targetK);
+  const rawPtWeight = parseTrNum(weight);
+  const rawCustomBag = parseTrNum(customBagVolume);
 
   const hasValidInputs = !isNaN(rawCurK) && !isNaN(rawTarK) && rawCurK > 0 && rawTarK > 0;
   const curK = hasValidInputs ? rawCurK : 0;
@@ -81,14 +82,15 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
     : 0;
 
   // Güvenli tek seans / ilk basamak dozu:
-  // eGFR'ye göre düzeltme (Böbrek yetmezliğinde potasyum retansiyonu ve sahte pik riski)
+  // eGFR'ye göre düzeltme (Ağır KBY'de tek seans üst tavanı 30 mEq ile sınırlandırılır!)
   let renalFactor = 1.0;
   if (renalStatus === 'mild_moderate') renalFactor = 0.8;
   if (renalStatus === 'severe') renalFactor = 0.5;
+  const maxSessionCapMeq = renalStatus === 'severe' ? 30 : 80;
 
   // İlk etap seansı için hedeflenen mEq (yalnızca replasman gerektiğinde):
   const initialSessionMeqTarget = needsReplacement
-    ? Math.min(80, Math.max(10, Math.round(estimatedDeficitTotal * 0.4 * renalFactor)))
+    ? Math.min(maxSessionCapMeq, Math.max(10, Math.round(estimatedDeficitTotal * 0.4 * renalFactor)))
     : 0;
 
   // İlaç parametreleri:
@@ -113,9 +115,11 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
   const totalPDeliveredMeq = suggestedAmpCount * pPerAmp;
   const totalAmpVolumeMl = suggestedAmpCount * mlPerAmp;
 
-  // Çözelti hacmi ve fiziksel drenaj imkansızlığı kontrolü
+  // Çözelti hacmi, fiziksel drenaj imkansızlığı ve 50 mL perfüzör taşma kontrolü
   const isDrainImpossible = needsReplacement && drainBagVolume && (totalAmpVolumeMl >= safeBagVolume);
   const finalVolumeMl = (drainBagVolume && !isDrainImpossible) ? safeBagVolume : (safeBagVolume + totalAmpVolumeMl);
+  const isPerfusorOverflow =
+    needsReplacement && !isCustomBag && bagVolumePreset === 50 && !drainBagVolume && finalVolumeMl > 50;
 
   // Derişim hesabı (mEq/L)
   const concentrationMeqL = (needsReplacement && finalVolumeMl > 0)
@@ -272,10 +276,8 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
                 Mevcut K⁺ (mEq/L)
               </label>
               <input
-                type="number"
-                step="0.1"
-                min="1.0"
-                max="6.0"
+                type="text"
+                inputMode="decimal"
                 value={currentK}
                 onChange={(e) => setCurrentK(e.target.value)}
                 className={`w-full p-2.5 rounded-xl border font-mono font-bold text-sm transition-colors ${
@@ -290,10 +292,8 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
                 Hedef K⁺ (mEq/L)
               </label>
               <input
-                type="number"
-                step="0.1"
-                min="2.5"
-                max="5.5"
+                type="text"
+                inputMode="decimal"
                 value={targetK}
                 onChange={(e) => setTargetK(e.target.value)}
                 className={`w-full p-2.5 rounded-xl border font-mono font-bold text-sm transition-colors ${
@@ -308,10 +308,8 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
                 Hasta Ağırlığı (kg)
               </label>
               <input
-                type="number"
-                step="1"
-                min="20"
-                max="250"
+                type="text"
+                inputMode="decimal"
                 value={weight}
                 onChange={(e) => setWeight(e.target.value)}
                 className={`w-full p-2.5 rounded-xl border font-mono font-bold text-sm transition-colors ${
@@ -366,7 +364,7 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
               <div className="mt-2 p-2.5 rounded-lg text-xs bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/30 flex items-start gap-2">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-rose-500" />
                 <span>
-                  <strong>Dikkat:</strong> Ağır böbrek yetmezliğinde potasyum atılımı bozulur. Doz %50 azaltılmış seanslarla verilip sık kan gazı/serum takibi yapılmalıdır.
+                  <strong>Ağır KBY Güvenlik Tavanı (Maks 30 mEq/seans):</strong> eGFR &lt; 30 veya oligüride potasyum atılımı ciddi bozulur. İlk seans dozu %50 azaltılmış ve <strong>en fazla 30 mEq</strong> ile sınırlandırılmıştır; her seans sonrası kontrol K⁺ bakınız.
                 </span>
               </div>
             )}
@@ -377,7 +375,7 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
               4. Damar Yolu Erişimi
             </label>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => setRoute('peripheral')}
@@ -400,9 +398,9 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
                     : isDark ? 'bg-slate-800/60 border-slate-700 text-slate-400' : 'bg-slate-50 border-slate-200 text-slate-600'
                 }`}
               >
-                <div className="font-bold text-xs sm:text-sm flex items-center justify-between">
+                <div className="font-bold text-xs sm:text-sm flex items-center justify-between gap-2">
                   <span>Santral Venöz Kateter (SVK)</span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/20 font-mono">YB / Sıvı Kısıtı</span>
+                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/20 font-mono shrink-0">YB / Sıvı Kısıtı</span>
                 </div>
                 <div className="text-[11px] opacity-80 mt-0.5">Standart: ≤ 80–100 mEq/L · Sıvı Kısıtlı YB: ≤ 400 mEq/L · Hız 20–40 mEq/saat</div>
               </button>
@@ -420,7 +418,7 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
               </span>
             </div>
             
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() => setFluidRestriction(false)}
@@ -440,6 +438,7 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
                   setFluidRestriction(true);
                   if (bagVolumePreset > 100 && !isCustomBag) {
                     setBagVolumePreset(50);
+                    setDrainBagVolume(true);
                   }
                 }}
                 className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
@@ -582,22 +581,24 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
               </div>
             )}
 
-            {/* Torbadan Sıvı Boşaltma Toggle */}
+            {/* Torbadan Sıvı Boşaltma / Perfüzör Tamamlama Toggle */}
             <div className={`p-3 rounded-xl border space-y-2 ${
               isDark ? 'bg-slate-800/40 border-slate-800' : 'bg-slate-50 border-slate-200'
             }`}>
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div>
                   <div className="text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-                    <Droplet className="w-3.5 h-3.5 text-teal-500" />
-                    <span>Torbadan Ampul Hacmi Boşaltılsın mı?</span>
+                    <Droplet className="w-3.5 h-3.5 text-teal-500 shrink-0" />
+                    <span>Torbadan Boşalt / Hedef Hacme Tamamla</span>
                   </div>
                   <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                    Hemşire {totalAmpVolumeMl} mL ampul için torbadan {totalAmpVolumeMl} mL çekip atsın mı?
+                    {safeBagVolume === 50
+                      ? `50 mL perfüzör için ${totalAmpVolumeMl} mL ampul + SF ile toplam 50 mL’ye tamamla`
+                      : `Hemşire ${totalAmpVolumeMl} mL ampul için torbadan ${totalAmpVolumeMl} mL çekip atsın mı?`}
                   </div>
                 </div>
 
-                <div className="flex gap-1">
+                <div className="flex gap-1 self-start sm:self-auto shrink-0">
                   <button
                     type="button"
                     onClick={() => setDrainBagVolume(false)}
@@ -607,7 +608,7 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
                         : 'text-slate-400 hover:text-slate-200'
                     }`}
                   >
-                    Hayır (Üzerine Ekle)
+                    Üzerine Ekle
                   </button>
                   <button
                     type="button"
@@ -618,10 +619,19 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
                         : 'text-slate-400 hover:text-slate-200'
                     }`}
                   >
-                    Evet (Boşalt)
+                    {safeBagVolume === 50 ? '50 mL’ye Tamamla' : 'Evet (Boşalt)'}
                   </button>
                 </div>
               </div>
+
+              {isPerfusorOverflow && (
+                <div className="p-2 rounded-lg text-[11px] bg-amber-500/15 text-amber-900 dark:text-amber-200 border border-amber-500/40 flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-500" />
+                  <span>
+                    <strong>50 mL Perfüzör Hacim Uyarısı:</strong> 50 mL enjektöre {totalAmpVolumeMl} mL ampul eklendiğinde toplam {finalVolumeMl} mL sığmaz! Perfüzör hazırlarken <strong>&quot;50 mL’ye Tamamla&quot;</strong> seçeneğini kullanın (veya dozu iki 50 mL enjektöre bölün).
+                  </span>
+                </div>
+              )}
 
               {isDrainImpossible && (
                 <div className="p-2 rounded-lg text-[11px] bg-rose-500/15 text-rose-800 dark:text-rose-200 border border-rose-500/40 flex items-start gap-2">
@@ -721,13 +731,13 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
               <div className="p-2.5 rounded-lg bg-slate-900/10 dark:bg-slate-950/40 border border-slate-200/50 dark:border-slate-800 space-y-1">
                 <div className="font-bold text-teal-600 dark:text-teal-400 flex items-center justify-between">
                   <span>2. 1. Seans Hedef Dozu (Açığın %40'ı + Renal Katsayı)</span>
-                  <span className="font-mono text-[10px]">Açık × %40 × Renal</span>
+                  <span className="font-mono text-[10px]">Tavan: {maxSessionCapMeq} mEq</span>
                 </div>
                 <div className="text-[11px] text-slate-600 dark:text-slate-300">
-                  İntraselüler şift saatler sürer, fatal aritmiyi önlemek için ilk etapta açığın en çok %40'ı verilir. Renal katsayı: {renalFactor} (eGFR: {renalStatus === 'normal' ? '≥90' : renalStatus === 'mild_moderate' ? '30–89' : '<30'}):
+                  İntraselüler şift saatler sürer, fatal aritmiyi önlemek için ilk etapta açığın en çok %40'ı verilir (tavan: {maxSessionCapMeq} mEq). Renal katsayı: {renalFactor} (eGFR: {renalStatus === 'normal' ? '≥90' : renalStatus === 'mild_moderate' ? '30–89' : '<30'}):
                 </div>
                 <div className="font-mono font-bold text-teal-700 dark:text-teal-300 text-[11px]">
-                  {estimatedDeficitTotal} mEq × 0.40 × {renalFactor} = ~{initialSessionMeqTarget} mEq K⁺
+                  min({maxSessionCapMeq}, {estimatedDeficitTotal} × 0.40 × {renalFactor}) = ~{initialSessionMeqTarget} mEq K⁺
                 </div>
               </div>
 
@@ -1050,6 +1060,21 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
               <ShieldAlert className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0 mt-0.5" />
               <div className="text-[11px] leading-relaxed">
                 <strong>Refrakter Hipokalemi &amp; Mg İlişkisi:</strong> Serum Magnezyum düzeyi kontrol edilmelidir (Hedef ≥ 2.0 mg/dL). Mg eksikliği varsa böbrek ROMK kanallarından potasyum kaçağı durdurulamaz; potasyumla birlikte veya öncesinde Magnezyum replasmanı yapılmalıdır.
+              </div>
+            </div>
+
+            {/* DKA, Şift Rebound & Oral K+ Hatırlatması */}
+            <div className={`p-3 rounded-xl border flex items-start gap-2.5 ${
+              isDark ? 'bg-amber-950/20 border-amber-900/60 text-amber-200' : 'bg-amber-50 border-amber-200 text-amber-950'
+            }`}>
+              <Info className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+              <div className="text-[11px] leading-relaxed space-y-1">
+                <div>
+                  <strong>DKA &amp; Rebound Kuralı:</strong> DKA’da <strong>K⁺ &lt; 3,3 mEq/L</strong> iken insülin başlanmaz (önce KCl!). Tirotoksik periyodik paralizi, hipotermi veya β₂-agonist kaynaklı şift hipokalemisinde yüksek doz KCl <strong>rebound hiperkalemi</strong> yapar.
+                </div>
+                <div>
+                  <strong>Oral / Enteral Seçenek:</strong> Hafif-orta asemptomatik ve GİS çalışan hastada en güvenli yol oral replasmandır (TR: <strong>Kalinor®</strong> efervesan = 40 mEq K⁺).
+                </div>
               </div>
             </div>
             </>
