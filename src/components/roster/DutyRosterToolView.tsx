@@ -115,7 +115,7 @@ export const DutyRosterToolView: React.FC<DutyRosterToolViewProps> = ({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Refs for auto-centering on today's row inside the table container only (no outer page jump)
+  // Refs for auto-centering on today's row (supports both modal inner-scroll and full-page window-scroll)
   const tableContainerRef = useRef<HTMLDivElement>(null);
   const todayRowRef = useRef<HTMLTableRowElement>(null);
 
@@ -123,21 +123,42 @@ export const DutyRosterToolView: React.FC<DutyRosterToolViewProps> = ({
     const runScroll = () => {
       const container = tableContainerRef.current;
       const todayEl = todayRowRef.current;
+      if (!todayEl) return;
 
-      if (container && todayEl && container.scrollHeight > container.clientHeight) {
+      const behavior: ScrollBehavior = smooth ? 'smooth' : 'auto';
+
+      // 1) Modal or constrained-height container with internal vertical scroll
+      if (container && container.scrollHeight > container.clientHeight + 4) {
         const containerRect = container.getBoundingClientRect();
         const todayRect = todayEl.getBoundingClientRect();
-        const offsetDiff =
-          todayRect.top - containerRect.top - container.clientHeight / 2 + todayRect.height / 2;
-        container.scrollBy({
-          top: offsetDiff,
-          behavior: smooth ? 'smooth' : 'auto'
-        });
+        const targetTop = Math.max(
+          0,
+          container.scrollTop +
+            (todayRect.top - containerRect.top) -
+            container.clientHeight / 2 +
+            todayRect.height / 2
+        );
+        container.scrollTo({ top: targetTop, behavior });
+        return;
       }
+
+      // 2) Full-page view (no inner vertical scroll): center today's row in viewport below 64px sticky header
+      const headerOffset = 64;
+      const todayRect = todayEl.getBoundingClientRect();
+      const visibleHeight = Math.max(200, window.innerHeight - headerOffset);
+      const targetY = Math.max(
+        0,
+        window.scrollY + todayRect.top - headerOffset - visibleHeight / 2 + todayRect.height / 2
+      );
+      window.scrollTo({ top: targetY, behavior });
     };
 
-    const timer = setTimeout(runScroll, 150);
-    return () => clearTimeout(timer);
+    const t1 = setTimeout(runScroll, 140);
+    const t2 = setTimeout(runScroll, 420);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
   }, []);
 
   // Sync with server on initial mount and register event listeners
@@ -159,6 +180,7 @@ export const DutyRosterToolView: React.FC<DutyRosterToolViewProps> = ({
             : ''
       );
       setActiveShiftKey(curShift.activeDateKey);
+      scrollToToday(true);
     });
 
     const handleRostersUpdated = () => {
@@ -206,13 +228,14 @@ export const DutyRosterToolView: React.FC<DutyRosterToolViewProps> = ({
       window.removeEventListener('etfal-active-month-changed', handleActiveMonthChanged);
       window.removeEventListener('etfal-sync-status-changed', handleSyncStatusChanged);
     };
-  }, []);
+  }, [scrollToToday]);
 
-  // Auto-center inside the scrollable container whenever activeMonth or activeShiftKey changes
+  // Auto-center on today's row whenever activeMonth, activeShiftKey, or roster rows change
+  const rosterDayCount = Object.keys(roster.days || {}).length;
   useEffect(() => {
     const cleanup = scrollToToday(true);
     return cleanup;
-  }, [activeMonth, activeShiftKey, scrollToToday]);
+  }, [activeMonth, activeShiftKey, rosterDayCount, scrollToToday]);
 
   // Live timer to keep current active shift up to date
   useEffect(() => {
@@ -803,6 +826,21 @@ export const DutyRosterToolView: React.FC<DutyRosterToolViewProps> = ({
                 Sey: {searchStats.seyrantepe}, Sar: {searchStats.sariyer}
               </span>
             </span>
+          )}
+          {activeShiftKey && roster.days[activeShiftKey] && (
+            <button
+              type="button"
+              onClick={() => {
+                if (searchDoctor) setSearchDoctor('');
+                setSelectedDateKey(activeShiftKey);
+                scrollToToday(true);
+              }}
+              title="Bugünün nöbet satırına ortala"
+              className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-md border whitespace-nowrap text-teal-700 dark:text-teal-300 bg-teal-500/15 hover:bg-teal-500/25 border-teal-500/35 transition-colors cursor-pointer"
+            >
+              <CalendarClock className="w-3 h-3" />
+              <span>Bugüne Ortala</span>
+            </button>
           )}
           <span
             title={`En fazla son ${MAX_RETAINED_MONTHS} ay saklanır; yeni ay yüklendikçe eski aylar otomatik temizlenir.`}
