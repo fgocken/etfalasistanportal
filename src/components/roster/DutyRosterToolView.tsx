@@ -230,12 +230,14 @@ export const DutyRosterToolView: React.FC<DutyRosterToolViewProps> = ({
     };
   }, [scrollToToday]);
 
-  // Auto-center on today's row whenever activeMonth, activeShiftKey, or roster rows change
+  // Auto-center on today's row ONLY if today actually exists in the opened month
+  const isTodayInThisMonth = Boolean(activeShiftKey && roster.days && roster.days[activeShiftKey]);
   const rosterDayCount = Object.keys(roster.days || {}).length;
   useEffect(() => {
+    if (!isTodayInThisMonth) return;
     const cleanup = scrollToToday(true);
     return cleanup;
-  }, [activeMonth, activeShiftKey, rosterDayCount, scrollToToday]);
+  }, [activeMonth, activeShiftKey, rosterDayCount, isTodayInThisMonth, scrollToToday]);
 
   // Live timer to keep current active shift up to date
   useEffect(() => {
@@ -827,21 +829,6 @@ export const DutyRosterToolView: React.FC<DutyRosterToolViewProps> = ({
               </span>
             </span>
           )}
-          {activeShiftKey && roster.days[activeShiftKey] && (
-            <button
-              type="button"
-              onClick={() => {
-                if (searchDoctor) setSearchDoctor('');
-                setSelectedDateKey(activeShiftKey);
-                scrollToToday(true);
-              }}
-              title="Bugünün nöbet satırına ortala"
-              className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-md border whitespace-nowrap text-teal-700 dark:text-teal-300 bg-teal-500/15 hover:bg-teal-500/25 border-teal-500/35 transition-colors cursor-pointer"
-            >
-              <CalendarClock className="w-3 h-3" />
-              <span>Bugüne Ortala</span>
-            </button>
-          )}
           <span
             title={`En fazla son ${MAX_RETAINED_MONTHS} ay saklanır; yeni ay yüklendikçe eski aylar otomatik temizlenir.`}
             className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400"
@@ -969,8 +956,7 @@ export const DutyRosterToolView: React.FC<DutyRosterToolViewProps> = ({
                 filteredDates.map((dateKey) => {
                   const day = roster.days[dateKey];
                   const isSelected = dateKey === selectedDateKey;
-                  const isToday = dateKey === activeShiftKey;
-                  const isTargetToday = isToday || (!activeShiftKey && isSelected);
+                  const isToday = Boolean(activeShiftKey && dateKey === activeShiftKey);
                   const isWeekend = isWeekendOrHolidayDay(day);
                   const hasHolidayNote = Boolean(day.notes && day.notes.trim().length > 0);
 
@@ -1055,7 +1041,7 @@ export const DutyRosterToolView: React.FC<DutyRosterToolViewProps> = ({
                   return (
                     <tr
                       key={dateKey}
-                      ref={isTargetToday ? todayRowRef : undefined}
+                      ref={isToday ? todayRowRef : undefined}
                       onClick={() => setSelectedDateKey(dateKey)}
                       className={`transition-colors text-[11px] ${
                         isSelected

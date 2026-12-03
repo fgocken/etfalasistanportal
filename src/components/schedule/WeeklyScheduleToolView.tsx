@@ -116,12 +116,13 @@ export const WeeklyScheduleToolView: React.FC<WeeklyScheduleToolViewProps> = ({ 
     };
   }, []);
 
-  // Auto-center horizontally & bring table into view on mount and whenever active week/days change
+  // Auto-center horizontally & bring table into view on mount/week change ONLY if today exists in this week
   const scheduleDayCount = (safeSchedule.days || []).length;
   useEffect(() => {
+    if (!isTodayInThisWeek) return;
     const cleanup = scrollToToday(true);
     return cleanup;
-  }, [safeSchedule.weekKey, scheduleDayCount, scrollToToday]);
+  }, [safeSchedule.weekKey, scheduleDayCount, isTodayInThisWeek, scrollToToday]);
 
   // Escape closes PDF viewer modal
   useEffect(() => {
@@ -554,17 +555,6 @@ export const WeeklyScheduleToolView: React.FC<WeeklyScheduleToolViewProps> = ({ 
               {searchResultsCount} görev bulundu
             </span>
           )}
-          {isTodayInThisWeek && (
-            <button
-              type="button"
-              onClick={() => scrollToToday(true)}
-              title="Bugünün sütununa ortala"
-              className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-md border whitespace-nowrap text-teal-700 dark:text-teal-300 bg-teal-500/15 hover:bg-teal-500/25 border-teal-500/35 transition-colors cursor-pointer"
-            >
-              <Calendar className="w-3 h-3" />
-              <span>Bugüne Ortala</span>
-            </button>
-          )}
           {syncState === 'offline' ? (
             <button
               type="button"
@@ -660,13 +650,12 @@ export const WeeklyScheduleToolView: React.FC<WeeklyScheduleToolViewProps> = ({ 
                 >
                   GÖREV YERİ / BİRİM
                 </th>
-                {(safeSchedule.days || []).map((day, idx) => {
+                {(safeSchedule.days || []).map((day) => {
                   const isToday = day.dateKey === todayInfo.dateKey;
-                  const isTargetCol = isToday || (!isTodayInThisWeek && idx === 0);
                   return (
                     <th 
                       key={day.dateKey}
-                      ref={isTargetCol ? todayHeaderRef : undefined}
+                      ref={isToday ? todayHeaderRef : undefined}
                       id={isToday ? 'weekly-schedule-today-col' : undefined}
                       className={`py-2 px-3 border-l border-slate-700 min-w-[120px] transition-colors ${
                         isToday ? 'bg-teal-900/90 text-teal-200 ring-2 ring-teal-400/60 shadow-inner' : ''
