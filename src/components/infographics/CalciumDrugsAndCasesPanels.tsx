@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Ban,
   AlertTriangle,
@@ -20,6 +20,11 @@ import {
   HYPERCALCEMIA_AVOID_MATRIX,
   CALCIUM_CLINICAL_SCENARIOS
 } from './calciumDisordersData';
+import {
+  MobileStickyStepBar,
+  scrollToCardTop,
+  useHorizontalSwipe
+} from './MobileStepNavigator';
 
 interface PanelProps {
   isDark: boolean;
@@ -620,6 +625,7 @@ export const CalciumCaseSimulatorPanel: React.FC<PanelProps> = ({ isDark, active
   const [filterMode, setFilterMode] = useState<'active' | 'all'>('active');
   const [activeCaseIdx, setActiveCaseIdx] = useState<number>(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const caseCardRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setActiveCaseIdx(0);
@@ -634,6 +640,21 @@ export const CalciumCaseSimulatorPanel: React.FC<PanelProps> = ({ isDark, active
   const activeCase = visibleCases[safeIdx] || CALCIUM_CLINICAL_SCENARIOS[0];
   const selectedOptionId = answers[activeCase.id];
   const selectedOption = activeCase.options.find((o) => o.id === selectedOptionId);
+
+  const goToCase = (nextIdx: number) => {
+    const clamped = Math.max(0, Math.min(visibleCases.length - 1, nextIdx));
+    setActiveCaseIdx(clamped);
+    requestAnimationFrame(() => scrollToCardTop(caseCardRef.current));
+  };
+
+  const caseSwipeHandlers = useHorizontalSwipe(
+    () => {
+      if (safeIdx < visibleCases.length - 1) goToCase(safeIdx + 1);
+    },
+    () => {
+      if (safeIdx > 0) goToCase(safeIdx - 1);
+    }
+  );
 
   const answeredCount = visibleCases.filter((sc) => Boolean(answers[sc.id])).length;
   const correctCount = visibleCases.filter((sc) => {
@@ -658,7 +679,7 @@ export const CalciumCaseSimulatorPanel: React.FC<PanelProps> = ({ isDark, active
           isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
         }`}
       >
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="hidden lg:flex flex-wrap items-center gap-2">
           {visibleCases.map((sc, idx) => {
             const picked = answers[sc.id];
             const isCorrect = picked ? sc.options.find((o) => o.id === picked)?.isCorrect : undefined;
@@ -668,7 +689,7 @@ export const CalciumCaseSimulatorPanel: React.FC<PanelProps> = ({ isDark, active
               <button
                 key={sc.id}
                 type="button"
-                onClick={() => setActiveCaseIdx(idx)}
+                onClick={() => goToCase(idx)}
                 className={`px-3 py-2 rounded-lg border text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1.5 ${
                   isCurrent
                     ? isDark
@@ -731,8 +752,24 @@ export const CalciumCaseSimulatorPanel: React.FC<PanelProps> = ({ isDark, active
         </div>
       </div>
 
-      {/* Active Case Card */}
+      {/* Mobile Sticky Mini Case Bar (< lg) */}
+      <MobileStickyStepBar
+        steps={visibleCases.map((sc) => ({
+          id: sc.id,
+          shortTitle: sc.shortTag || sc.title
+        }))}
+        stepIndex={safeIdx}
+        onSelectStep={goToCase}
+        isDark={isDark}
+        accent="sky"
+        unitLabel="Vaka"
+      />
+
+      {/* Active Case Card (Swipe-enabled + Auto Scroll-to-Top Anchor) */}
       <div
+        ref={caseCardRef}
+        onTouchStart={caseSwipeHandlers.onTouchStart}
+        onTouchEnd={caseSwipeHandlers.onTouchEnd}
         className={`rounded-2xl border overflow-hidden ${
           isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
         }`}
@@ -870,7 +907,7 @@ export const CalciumCaseSimulatorPanel: React.FC<PanelProps> = ({ isDark, active
             <button
               type="button"
               disabled={safeIdx === 0}
-              onClick={() => setActiveCaseIdx((i) => Math.max(0, i - 1))}
+              onClick={() => goToCase(safeIdx - 1)}
               className={`px-3.5 py-2 rounded-lg border text-xs font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                 isDark
                   ? 'bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700'
@@ -882,7 +919,7 @@ export const CalciumCaseSimulatorPanel: React.FC<PanelProps> = ({ isDark, active
             <button
               type="button"
               disabled={safeIdx === visibleCases.length - 1}
-              onClick={() => setActiveCaseIdx((i) => Math.min(visibleCases.length - 1, i + 1))}
+              onClick={() => goToCase(safeIdx + 1)}
               className={`inline-flex items-center gap-1 px-3.5 py-2 rounded-lg border text-xs font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                 isDark
                   ? 'bg-sky-600 border-sky-500 text-white hover:bg-sky-500'

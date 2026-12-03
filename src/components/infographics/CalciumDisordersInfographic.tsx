@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   GitBranch,
   Activity,
@@ -28,6 +28,11 @@ import {
   CalciumDrugsAndCompatibilityPanel,
   CalciumCaseSimulatorPanel
 } from './CalciumDrugsAndCasesPanels';
+import {
+  MobileStickyStepBar,
+  scrollToCardTop,
+  useHorizontalSwipe
+} from './MobileStepNavigator';
 
 interface CalciumDisordersInfographicProps {
   isDark: boolean;
@@ -42,10 +47,26 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
   const [pathway, setPathway] = useState<CalciumPathwayId>('hipokalsemi');
   const [stepIndex, setStepIndex] = useState<number>(0);
   const [etiologyFilter, setEtiologyFilter] = useState<EtiologyFilterGroup>('all');
+  const stepDetailRef = useRef<HTMLDivElement | null>(null);
 
   const steps = CALCIUM_PATHWAYS[pathway];
   const activeStep = steps[stepIndex] || steps[0];
   const activeProfile = DISORDER_CLINICAL_PROFILES[pathway];
+
+  const goToStep = (nextIdx: number) => {
+    const clamped = Math.max(0, Math.min(steps.length - 1, nextIdx));
+    setStepIndex(clamped);
+    requestAnimationFrame(() => scrollToCardTop(stepDetailRef.current));
+  };
+
+  const swipeHandlers = useHorizontalSwipe(
+    () => {
+      if (stepIndex < steps.length - 1) goToStep(stepIndex + 1);
+    },
+    () => {
+      if (stepIndex > 0) goToStep(stepIndex - 1);
+    }
+  );
 
   const allEtiologies =
     pathway === 'hipokalsemi' ? HYPOCALCEMIA_ETIOLOGIES : HYPERCALCEMIA_ETIOLOGIES;
@@ -319,12 +340,12 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
         <div className="space-y-6">
           {/* SECTION 1: Interactive 6-Step Decision Tree for Active Disorder */}
           <div
-            className={`rounded-2xl border overflow-hidden ${
+            className={`rounded-2xl border overflow-x-clip ${
               isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
             }`}
           >
             <div
-              className={`px-5 py-3.5 border-b flex flex-wrap items-center justify-between gap-3 ${
+              className={`px-4 sm:px-5 py-3.5 border-b flex flex-wrap items-center justify-between gap-3 rounded-t-2xl ${
                 isDark ? 'bg-slate-950/50 border-slate-800' : 'bg-slate-50 border-slate-200'
               }`}
             >
@@ -339,14 +360,14 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
                 </h3>
               </div>
 
-              <div className="flex items-center gap-2">
-                <span className="hidden md:inline text-[11px] text-slate-500 dark:text-slate-400 mr-1">
+              <div className="hidden lg:flex items-center gap-2">
+                <span className="text-[11px] text-slate-500 dark:text-slate-400 mr-1">
                   Klavye ← / → destekli
                 </span>
                 <button
                   type="button"
                   disabled={stepIndex === 0}
-                  onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
+                  onClick={() => goToStep(stepIndex - 1)}
                   className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                     isDark
                       ? 'bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700'
@@ -362,7 +383,7 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
                 <button
                   type="button"
                   disabled={stepIndex === steps.length - 1}
-                  onClick={() => setStepIndex((i) => Math.min(steps.length - 1, i + 1))}
+                  onClick={() => goToStep(stepIndex + 1)}
                   className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                     isDark
                       ? 'bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700'
@@ -375,10 +396,19 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
               </div>
             </div>
 
+            {/* Mobile Sticky Mini Step Bar (< lg) — direct child so sticky tracks full card */}
+            <MobileStickyStepBar
+              steps={steps.map((s) => ({ id: s.id, shortTitle: s.title }))}
+              stepIndex={stepIndex}
+              onSelectStep={goToStep}
+              isDark={isDark}
+              accent={pathway === 'hiperkalsemi' ? 'rose' : 'sky'}
+            />
+
             <div className="grid grid-cols-1 lg:grid-cols-12">
-              {/* Left Flow Nodes */}
+              {/* Left Flow Nodes (Desktop lg+ only — mobile uses Sticky Step Bar above) */}
               <div
-                className={`lg:col-span-6 p-5 space-y-2 lg:border-r ${
+                className={`hidden lg:block lg:col-span-6 p-5 space-y-2 lg:border-r ${
                   isDark ? 'border-slate-800' : 'border-slate-200'
                 }`}
               >
@@ -395,7 +425,7 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
                       )}
                       <button
                         type="button"
-                        onClick={() => setStepIndex(idx)}
+                        onClick={() => goToStep(idx)}
                         className={`w-full p-3 rounded-xl border text-left transition-colors cursor-pointer ${st.node}`}
                       >
                         <div className="flex items-center justify-between gap-2">
@@ -416,9 +446,12 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
                 })}
               </div>
 
-              {/* Right Detail Inspector */}
+              {/* Right Detail Inspector (Swipe-enabled + Auto Scroll-to-Top Anchor) */}
               <div
-                className={`lg:col-span-6 p-5 flex flex-col justify-between gap-5 ${
+                ref={stepDetailRef}
+                onTouchStart={swipeHandlers.onTouchStart}
+                onTouchEnd={swipeHandlers.onTouchEnd}
+                className={`lg:col-span-6 p-4 sm:p-5 flex flex-col justify-between gap-5 rounded-b-2xl lg:rounded-bl-none ${
                   isDark ? 'bg-slate-950/35' : 'bg-slate-50/40'
                 }`}
               >
@@ -471,23 +504,60 @@ export const CalciumDisordersInfographic: React.FC<CalciumDisordersInfographicPr
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
-                    <span className="text-sky-600 dark:text-sky-400 font-semibold">Tanı</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="text-amber-700 dark:text-amber-400 font-semibold">Karar</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="text-teal-700 dark:text-teal-400 font-semibold">Tedavi</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="text-rose-600 dark:text-rose-400 font-semibold">Uyarı / Kurtarma</span>
+                <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+                  {/* Bottom Prev / Next (Auto-scrolls back to top of next step) */}
+                  <div className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      disabled={stepIndex === 0}
+                      onClick={() => goToStep(stepIndex - 1)}
+                      className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                        isDark
+                          ? 'bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700'
+                          : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100'
+                      }`}
+                    >
+                      <ChevronLeft className="w-3.5 h-3.5" />
+                      <span>Önceki Adım</span>
+                    </button>
+                    <span className="font-mono tabular-nums text-xs font-semibold text-slate-500">
+                      {stepIndex + 1} / {steps.length}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={stepIndex === steps.length - 1}
+                      onClick={() => goToStep(stepIndex + 1)}
+                      className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                        stepIndex === steps.length - 1
+                          ? isDark
+                            ? 'bg-slate-800 border-slate-700 text-slate-400'
+                            : 'bg-slate-100 border-slate-200 text-slate-400'
+                          : 'bg-teal-600 border-teal-600 text-white hover:bg-teal-700'
+                      }`}
+                    >
+                      <span>Sonraki Adım</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('simulator')}
-                    className="text-xs font-semibold text-teal-700 dark:text-teal-400 hover:underline cursor-pointer whitespace-nowrap"
-                  >
-                    EKG &amp; pH Simülatörünü Aç →
-                  </button>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
+                      <span className="text-sky-600 dark:text-sky-400 font-semibold">Tanı</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="text-amber-700 dark:text-amber-400 font-semibold">Karar</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="text-teal-700 dark:text-teal-400 font-semibold">Tedavi</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="text-rose-600 dark:text-rose-400 font-semibold">Uyarı / Kurtarma</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('simulator')}
+                      className="text-xs font-semibold text-teal-700 dark:text-teal-400 hover:underline cursor-pointer whitespace-nowrap"
+                    >
+                      EKG &amp; pH Simülatörünü Aç →
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

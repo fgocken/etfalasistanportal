@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
   BookOpen,
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
   ChevronUp,
   Info,
   RotateCcw,
@@ -18,6 +19,11 @@ import {
   PERIOPERATIVE_POTASSIUM_RULES,
   POTASSIUM_CLINICAL_CASES
 } from './potassiumDisordersData';
+import {
+  MobileStickyStepBar,
+  scrollToCardTop,
+  useHorizontalSwipe
+} from './MobileStepNavigator';
 
 interface PanelProps {
   isDark: boolean;
@@ -317,10 +323,26 @@ export const PotassiumProtocolsAndAgentsPanel: React.FC<PanelProps> = ({ isDark 
 export const PotassiumCaseSimulatorPanel: React.FC<CasesPanelProps> = ({ isDark, onJumpToTab }) => {
   const [activeCaseIdx, setActiveCaseIdx] = useState<number>(0);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
+  const caseCardRef = useRef<HTMLDivElement | null>(null);
 
   const activeCase = POTASSIUM_CLINICAL_CASES[activeCaseIdx] || POTASSIUM_CLINICAL_CASES[0];
   const chosenOptionId = selectedAnswers[activeCase.id];
   const chosenOption = activeCase.options.find((o) => o.id === chosenOptionId);
+
+  const goToCase = (nextIdx: number) => {
+    const clamped = Math.max(0, Math.min(POTASSIUM_CLINICAL_CASES.length - 1, nextIdx));
+    setActiveCaseIdx(clamped);
+    requestAnimationFrame(() => scrollToCardTop(caseCardRef.current));
+  };
+
+  const caseSwipeHandlers = useHorizontalSwipe(
+    () => {
+      if (activeCaseIdx < POTASSIUM_CLINICAL_CASES.length - 1) goToCase(activeCaseIdx + 1);
+    },
+    () => {
+      if (activeCaseIdx > 0) goToCase(activeCaseIdx - 1);
+    }
+  );
 
   const solvedCount = Object.keys(selectedAnswers).length;
   const correctCount = POTASSIUM_CLINICAL_CASES.filter((c) => {
@@ -377,8 +399,18 @@ export const PotassiumCaseSimulatorPanel: React.FC<CasesPanelProps> = ({ isDark,
         </div>
       </div>
 
-      {/* Case Selector Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+      {/* Mobile Sticky Mini Case Bar (< lg) */}
+      <MobileStickyStepBar
+        steps={POTASSIUM_CLINICAL_CASES.map((c) => ({ id: c.id, shortTitle: c.shortTag }))}
+        stepIndex={activeCaseIdx}
+        onSelectStep={goToCase}
+        isDark={isDark}
+        accent="teal"
+        unitLabel="Vaka"
+      />
+
+      {/* Desktop Case Selector Strip (lg+) */}
+      <div className="hidden lg:grid lg:grid-cols-6 gap-2">
         {POTASSIUM_CLINICAL_CASES.map((c, idx) => {
           const isCurrent = idx === activeCaseIdx;
           const ans = selectedAnswers[c.id];
@@ -389,7 +421,7 @@ export const PotassiumCaseSimulatorPanel: React.FC<CasesPanelProps> = ({ isDark,
             <button
               key={c.id}
               type="button"
-              onClick={() => setActiveCaseIdx(idx)}
+              onClick={() => goToCase(idx)}
               className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                 isCurrent
                   ? isDark
@@ -410,8 +442,11 @@ export const PotassiumCaseSimulatorPanel: React.FC<CasesPanelProps> = ({ isDark,
         })}
       </div>
 
-      {/* Active Case Card */}
+      {/* Active Case Card (Swipe-enabled + Auto Scroll-to-Top Anchor) */}
       <div
+        ref={caseCardRef}
+        onTouchStart={caseSwipeHandlers.onTouchStart}
+        onTouchEnd={caseSwipeHandlers.onTouchEnd}
         className={`rounded-2xl border p-4 sm:p-6 space-y-4 ${
           isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200 shadow-xs'
         }`}
@@ -512,7 +547,7 @@ export const PotassiumCaseSimulatorPanel: React.FC<CasesPanelProps> = ({ isDark,
         {/* Footer nav */}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
           {onJumpToTab ? (
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-3">
               <button
                 type="button"
                 onClick={() => onJumpToTab('calculator')}
@@ -534,16 +569,32 @@ export const PotassiumCaseSimulatorPanel: React.FC<CasesPanelProps> = ({ isDark,
             <div />
           )}
 
-          {activeCaseIdx < POTASSIUM_CLINICAL_CASES.length - 1 && (
-            <button
-              type="button"
-              onClick={() => setActiveCaseIdx((i) => Math.min(POTASSIUM_CLINICAL_CASES.length - 1, i + 1))}
-              className="px-3.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-            >
-              <span>Sonraki Vaka</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          )}
+          <div className="flex items-center gap-2 ml-auto">
+            {activeCaseIdx > 0 && (
+              <button
+                type="button"
+                onClick={() => goToCase(activeCaseIdx - 1)}
+                className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1 cursor-pointer ${
+                  isDark
+                    ? 'bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700'
+                    : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+                <span>Önceki Vaka</span>
+              </button>
+            )}
+            {activeCaseIdx < POTASSIUM_CLINICAL_CASES.length - 1 && (
+              <button
+                type="button"
+                onClick={() => goToCase(activeCaseIdx + 1)}
+                className="px-3.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              >
+                <span>Sonraki Vaka</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>

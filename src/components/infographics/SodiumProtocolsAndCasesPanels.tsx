@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   Droplet,
   ShieldAlert,
@@ -9,7 +9,9 @@ import {
   AlertTriangle,
   Info,
   Syringe,
-  ArrowRight
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import {
   SODIUM_FLUID_MATRIX,
@@ -17,6 +19,11 @@ import {
   PERIOPERATIVE_SODIUM_RULES,
   SODIUM_CLINICAL_CASES
 } from './sodiumDisordersData';
+import {
+  MobileStickyStepBar,
+  scrollToCardTop,
+  useHorizontalSwipe
+} from './MobileStepNavigator';
 
 interface PanelProps {
   isDark: boolean;
@@ -375,9 +382,25 @@ export const SodiumCaseSimulatorPanel: React.FC<CasesPanelProps> = ({ isDark, on
   const [selectedCaseIndex, setSelectedCaseIndex] = useState<number>(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
 
+  const caseCardRef = useRef<HTMLDivElement | null>(null);
   const activeCase = SODIUM_CLINICAL_CASES[selectedCaseIndex] || SODIUM_CLINICAL_CASES[0];
   const chosenOptionId = answers[activeCase.id];
   const chosenOption = activeCase.options.find((o) => o.id === chosenOptionId);
+
+  const goToCase = (nextIdx: number) => {
+    const clamped = Math.max(0, Math.min(SODIUM_CLINICAL_CASES.length - 1, nextIdx));
+    setSelectedCaseIndex(clamped);
+    requestAnimationFrame(() => scrollToCardTop(caseCardRef.current));
+  };
+
+  const caseSwipeHandlers = useHorizontalSwipe(
+    () => {
+      if (selectedCaseIndex < SODIUM_CLINICAL_CASES.length - 1) goToCase(selectedCaseIndex + 1);
+    },
+    () => {
+      if (selectedCaseIndex > 0) goToCase(selectedCaseIndex - 1);
+    }
+  );
 
   const totalAnswered = Object.keys(answers).length;
   const totalCorrect = SODIUM_CLINICAL_CASES.reduce((acc, c) => {
@@ -433,8 +456,18 @@ export const SodiumCaseSimulatorPanel: React.FC<CasesPanelProps> = ({ isDark, on
         </div>
       </div>
 
-      {/* Case Selector Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+      {/* Mobile Sticky Mini Case Bar (< lg) */}
+      <MobileStickyStepBar
+        steps={SODIUM_CLINICAL_CASES.map((c) => ({ id: c.id, shortTitle: c.shortTag }))}
+        stepIndex={selectedCaseIndex}
+        onSelectStep={goToCase}
+        isDark={isDark}
+        accent="teal"
+        unitLabel="Vaka"
+      />
+
+      {/* Desktop Case Selector Strip (lg+) */}
+      <div className="hidden lg:grid lg:grid-cols-6 gap-2">
         {SODIUM_CLINICAL_CASES.map((c, idx) => {
           const isActive = idx === selectedCaseIndex;
           const ansId = answers[c.id];
@@ -443,7 +476,7 @@ export const SodiumCaseSimulatorPanel: React.FC<CasesPanelProps> = ({ isDark, on
             <button
               key={c.id}
               type="button"
-              onClick={() => setSelectedCaseIndex(idx)}
+              onClick={() => goToCase(idx)}
               className={`px-3 py-2 rounded-xl border text-left text-xs font-semibold transition-colors cursor-pointer flex items-center justify-between gap-1.5 ${
                 isActive
                   ? isDark
@@ -468,8 +501,11 @@ export const SodiumCaseSimulatorPanel: React.FC<CasesPanelProps> = ({ isDark, on
         })}
       </div>
 
-      {/* Active Case Card */}
+      {/* Active Case Card (Swipe-enabled + Auto Scroll-to-Top Anchor) */}
       <div
+        ref={caseCardRef}
+        onTouchStart={caseSwipeHandlers.onTouchStart}
+        onTouchEnd={caseSwipeHandlers.onTouchEnd}
         className={`rounded-xl border p-4 sm:p-5 space-y-4 ${
           isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50/60 border-slate-200'
         }`}
@@ -584,6 +620,41 @@ export const SodiumCaseSimulatorPanel: React.FC<CasesPanelProps> = ({ isDark, on
             )}
           </div>
         )}
+
+        {/* Prev / Next Case Navigation (Auto-scrolls to top of next case) */}
+        <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+          <button
+            type="button"
+            disabled={selectedCaseIndex === 0}
+            onClick={() => goToCase(selectedCaseIndex - 1)}
+            className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+              isDark
+                ? 'bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800'
+                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'
+            }`}
+          >
+            <ChevronLeft className="w-3.5 h-3.5" />
+            <span>Önceki Vaka</span>
+          </button>
+          <span className="font-mono text-xs text-slate-500">
+            {selectedCaseIndex + 1} / {SODIUM_CLINICAL_CASES.length}
+          </span>
+          <button
+            type="button"
+            disabled={selectedCaseIndex === SODIUM_CLINICAL_CASES.length - 1}
+            onClick={() => goToCase(selectedCaseIndex + 1)}
+            className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+              selectedCaseIndex === SODIUM_CLINICAL_CASES.length - 1
+                ? isDark
+                  ? 'bg-slate-900 border-slate-700 text-slate-400'
+                  : 'bg-slate-100 border-slate-200 text-slate-400'
+                : 'bg-teal-600 border-teal-600 text-white hover:bg-teal-700'
+            }`}
+          >
+            <span>Sonraki Vaka</span>
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   GitBranch,
   Calculator,
@@ -32,6 +32,11 @@ import {
   SodiumCaseSimulatorPanel
 } from './SodiumProtocolsAndCasesPanels';
 import { SodiumCalculator, SodiumReferencesAccordion } from '../treatments/SodiumCalculator';
+import {
+  MobileStickyStepBar,
+  scrollToCardTop,
+  useHorizontalSwipe
+} from './MobileStepNavigator';
 
 export type SodiumStudioTabId = 'pathway' | 'calculator' | 'protocols' | 'cases';
 
@@ -50,6 +55,7 @@ export const SodiumDisordersInfographic: React.FC<SodiumDisordersInfographicProp
   const [pathway, setPathway] = useState<SodiumPathwayId>('hiponatremi');
   const [stepIndex, setStepIndex] = useState<number>(0);
   const [etiologyFilter, setEtiologyFilter] = useState<string>('all');
+  const stepDetailRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setActiveTab(initialTab);
@@ -58,6 +64,21 @@ export const SodiumDisordersInfographic: React.FC<SodiumDisordersInfographicProp
   const steps = SODIUM_PATHWAYS[pathway];
   const activeStep = steps[stepIndex] || steps[0];
   const activeProfile = SODIUM_CLINICAL_PROFILES[pathway];
+
+  const goToStep = (nextIdx: number) => {
+    const clamped = Math.max(0, Math.min(steps.length - 1, nextIdx));
+    setStepIndex(clamped);
+    requestAnimationFrame(() => scrollToCardTop(stepDetailRef.current));
+  };
+
+  const swipeHandlers = useHorizontalSwipe(
+    () => {
+      if (stepIndex < steps.length - 1) goToStep(stepIndex + 1);
+    },
+    () => {
+      if (stepIndex > 0) goToStep(stepIndex - 1);
+    }
+  );
 
   const activeEtiologies = pathway === 'hiponatremi' ? HYPONATREMIA_ETIOLOGIES : HYPERNATREMIA_ETIOLOGIES;
   const etiologyFilters = useMemo(() => {
@@ -313,10 +334,19 @@ export const SodiumDisordersInfographic: React.FC<SodiumDisordersInfographicProp
               </div>
             </div>
 
+            {/* Mobile Sticky Mini Step Bar (< lg) */}
+            <MobileStickyStepBar
+              steps={steps.map((s) => ({ id: s.id, shortTitle: s.shortTitle }))}
+              stepIndex={stepIndex}
+              onSelectStep={goToStep}
+              isDark={isDark}
+              accent={pathway === 'hipernatremi' ? 'sky' : 'teal'}
+            />
+
             {/* Two-Column Interactive Decision Tree */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-              {/* Left 5 cols: Step List */}
-              <div className="lg:col-span-5 space-y-2">
+              {/* Left 5 cols: Step List (Desktop lg+ only — mobile uses Sticky Step Bar above) */}
+              <div className="hidden lg:block lg:col-span-5 space-y-2">
                 {steps.map((step, idx) => {
                   const isActive = idx === stepIndex;
                   const catStyle = getCategoryStyles(step.category, isActive);
@@ -324,7 +354,7 @@ export const SodiumDisordersInfographic: React.FC<SodiumDisordersInfographicProp
                     <button
                       key={step.id}
                       type="button"
-                      onClick={() => setStepIndex(idx)}
+                      onClick={() => goToStep(idx)}
                       className={`w-full p-3 rounded-xl border text-left transition-colors cursor-pointer flex items-start gap-3 ${catStyle.node}`}
                     >
                       <span className="font-mono tabular-nums text-xs font-bold opacity-70 pt-0.5 shrink-0">
@@ -344,8 +374,11 @@ export const SodiumDisordersInfographic: React.FC<SodiumDisordersInfographicProp
                 })}
               </div>
 
-              {/* Right 7 cols: Active Step Detail */}
+              {/* Right 7 cols: Active Step Detail (Swipe-enabled + Auto Scroll-to-Top Anchor) */}
               <div
+                ref={stepDetailRef}
+                onTouchStart={swipeHandlers.onTouchStart}
+                onTouchEnd={swipeHandlers.onTouchEnd}
                 className={`lg:col-span-7 rounded-xl border p-4 sm:p-5 space-y-4 ${
                   isDark ? 'bg-slate-950/70 border-slate-800' : 'bg-slate-50/70 border-slate-200'
                 }`}
@@ -431,12 +464,12 @@ export const SodiumDisordersInfographic: React.FC<SodiumDisordersInfographicProp
                   </div>
                 )}
 
-                {/* Prev / Next Step Controls */}
+                {/* Prev / Next Step Controls (Auto-scrolls back to top of next step) */}
                 <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                   <button
                     type="button"
                     disabled={stepIndex === 0}
-                    onClick={() => setStepIndex((prev) => Math.max(0, prev - 1))}
+                    onClick={() => goToStep(stepIndex - 1)}
                     className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                       isDark
                         ? 'bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800'
@@ -450,7 +483,7 @@ export const SodiumDisordersInfographic: React.FC<SodiumDisordersInfographicProp
                   {stepIndex < steps.length - 1 ? (
                     <button
                       type="button"
-                      onClick={() => setStepIndex((prev) => Math.min(steps.length - 1, prev + 1))}
+                      onClick={() => goToStep(stepIndex + 1)}
                       className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer"
                     >
                       Sonraki Adım

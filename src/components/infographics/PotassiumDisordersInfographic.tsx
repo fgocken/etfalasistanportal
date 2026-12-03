@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   AlertTriangle,
   Calculator,
@@ -31,6 +31,11 @@ import {
   PotassiumCaseSimulatorPanel
 } from './PotassiumProtocolsAndCasesPanels';
 import { PotassiumCalculator } from '../treatments/PotassiumCalculator';
+import {
+  MobileStickyStepBar,
+  scrollToCardTop,
+  useHorizontalSwipe
+} from './MobileStepNavigator';
 
 export type PotassiumStudioTabId = 'pathway' | 'calculator' | 'protocols' | 'cases';
 
@@ -49,6 +54,7 @@ export const PotassiumDisordersInfographic: React.FC<PotassiumDisordersInfograph
   const [pathway, setPathway] = useState<PotassiumPathwayId>('hiperkalemi');
   const [stepIndex, setStepIndex] = useState<number>(0);
   const [etiologyFilter, setEtiologyFilter] = useState<string>('all');
+  const stepDetailRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setActiveTab(initialTab);
@@ -57,6 +63,21 @@ export const PotassiumDisordersInfographic: React.FC<PotassiumDisordersInfograph
   const steps = POTASSIUM_PATHWAYS[pathway];
   const activeStep = steps[stepIndex] || steps[0];
   const activeProfile = POTASSIUM_CLINICAL_PROFILES[pathway];
+
+  const goToStep = (nextIdx: number) => {
+    const clamped = Math.max(0, Math.min(steps.length - 1, nextIdx));
+    setStepIndex(clamped);
+    requestAnimationFrame(() => scrollToCardTop(stepDetailRef.current));
+  };
+
+  const swipeHandlers = useHorizontalSwipe(
+    () => {
+      if (stepIndex < steps.length - 1) goToStep(stepIndex + 1);
+    },
+    () => {
+      if (stepIndex > 0) goToStep(stepIndex - 1);
+    }
+  );
 
   const activeEtiologies = pathway === 'hipokalemi' ? HYPOKALEMIA_ETIOLOGIES : HYPERKALEMIA_ETIOLOGIES;
   const etiologyFilters = useMemo(() => {
@@ -282,8 +303,17 @@ export const PotassiumDisordersInfographic: React.FC<PotassiumDisordersInfograph
               isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200 shadow-xs'
             }`}
           >
-            {/* Step Strip */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+            {/* Mobile Sticky Mini Step Bar (< lg) */}
+            <MobileStickyStepBar
+              steps={steps.map((s) => ({ id: s.id, shortTitle: s.shortTitle }))}
+              stepIndex={stepIndex}
+              onSelectStep={goToStep}
+              isDark={isDark}
+              accent={pathway === 'hiperkalemi' ? 'rose' : 'amber'}
+            />
+
+            {/* Desktop Step Strip (lg+) */}
+            <div className="hidden lg:grid lg:grid-cols-6 gap-2">
               {steps.map((s, idx) => {
                 const isCurrent = idx === stepIndex;
                 const styles = getCategoryStyles(s.category, isCurrent);
@@ -291,7 +321,7 @@ export const PotassiumDisordersInfographic: React.FC<PotassiumDisordersInfograph
                   <button
                     key={s.id}
                     type="button"
-                    onClick={() => setStepIndex(idx)}
+                    onClick={() => goToStep(idx)}
                     className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${styles.node} ${
                       isCurrent ? 'ring-1 ring-teal-500/40 shadow-xs' : ''
                     }`}
@@ -306,8 +336,11 @@ export const PotassiumDisordersInfographic: React.FC<PotassiumDisordersInfograph
               })}
             </div>
 
-            {/* Active Step Detail */}
+            {/* Active Step Detail (Swipe-enabled + Auto Scroll-to-Top Anchor) */}
             <div
+              ref={stepDetailRef}
+              onTouchStart={swipeHandlers.onTouchStart}
+              onTouchEnd={swipeHandlers.onTouchEnd}
               className={`rounded-xl border p-4 sm:p-5 space-y-4 ${
                 isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50/70 border-slate-200'
               }`}
@@ -374,12 +407,12 @@ export const PotassiumDisordersInfographic: React.FC<PotassiumDisordersInfograph
                 </div>
               </div>
 
-              {/* Prev / Next */}
-              <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800">
+              {/* Prev / Next (Auto-scrolls back to top of next step) */}
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                 <button
                   type="button"
                   disabled={stepIndex === 0}
-                  onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
+                  onClick={() => goToStep(stepIndex - 1)}
                   className={`px-3 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1 ${
                     stepIndex === 0
                       ? 'opacity-40 cursor-not-allowed border-slate-300 dark:border-slate-700'
@@ -395,7 +428,7 @@ export const PotassiumDisordersInfographic: React.FC<PotassiumDisordersInfograph
                 <button
                   type="button"
                   disabled={stepIndex === steps.length - 1}
-                  onClick={() => setStepIndex((i) => Math.min(steps.length - 1, i + 1))}
+                  onClick={() => goToStep(stepIndex + 1)}
                   className={`px-3 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1 ${
                     stepIndex === steps.length - 1
                       ? 'opacity-40 cursor-not-allowed border-slate-300 dark:border-slate-700'
