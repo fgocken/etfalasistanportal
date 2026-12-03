@@ -128,10 +128,10 @@ export const ALL_CLINICAL_TOOLS: Record<ToolTabId, ToolItemDef> = {
   'mechanical-ventilation': {
     id: 'mechanical-ventilation',
     title: 'Solunumsal Destek',
-    badge: 'Oksijen Tedavisi Aktif',
+    badge: 'O₂ & NIV Aktif',
     badgeHighlight: true,
-    desc: 'Solunumsal destek kart panosu: Klinik ve Perioperatif Oksijen Tedavisi (BTS hedefleri, CaO₂/DO₂/VO₂ formülleri, KOAH hiperkapni fizyolojisi, Ventüri/HAFOE, preoksijenasyon, apneik O₂), HFNC, NIV ve mekanik ventilasyon modülleri.',
-    clinicalKey: '01 · Klinik ve Perioperatif Oksijen Tedavisi modülü yayında: hedef SpO₂, temel formüller, ekipmanlar ve perioperatif güvenlik.',
+    desc: 'Solunumsal destek kart panosu: 01 Klinik ve Perioperatif Oksijen Tedavisi ve 02 Non-İnvaziv Ventilasyon (NIV: karar ağacı, order oluşturucu, Updated HACOR 2022, P-SILI ve canlı SVG asenkroni dalga monitörü).',
+    clinicalKey: '01 Oksijen Tedavisi & 02 Non-İnvaziv Ventilasyon (NIV) modülleri yayında: karar ağacı, order, HACOR-U ve asenkroni monitörü.',
     icon: Gauge,
     iconBgDark: 'bg-sky-500/15',
     iconBgLight: 'bg-sky-50',
@@ -1715,6 +1715,8 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
                     shareTitle = 'Kardiyovasküler Fizyoloji Bağlantısını Kopyala';
                   } else if (activeTab === 'mechanical-ventilation' && resolvedSubId === 'oxygen-therapy') {
                     shareTitle = 'Klinik ve Perioperatif Oksijen Tedavisi Bağlantısını Kopyala';
+                  } else if (activeTab === 'mechanical-ventilation' && resolvedSubId === 'niv') {
+                    shareTitle = 'Non-İnvaziv Ventilasyon (NIV) Klinik Rehberi Bağlantısını Kopyala';
                   }
                 }
               }

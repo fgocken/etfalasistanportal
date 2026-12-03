@@ -3,10 +3,11 @@ import { ArrowLeft, ChevronRight, Gauge, Wind } from 'lucide-react';
 import { ShareLinkButton } from '../common/ShareLinkButton';
 import { PortalLink } from '../common/PortalLink';
 import { OxygenTherapyModule } from './OxygenTherapyModule';
+import { NivSupportModule } from './NivSupportModule';
 import { MedicalText } from '../basics/respiratory/MedicalText';
 import { buildHashHref, parseHashRoute, updateHashRoute } from '../../utils/deepLink';
 
-export type VentilationCardId = 'oxygen-therapy';
+export type VentilationCardId = 'oxygen-therapy' | 'niv';
 
 interface MechanicalVentilationWorkspaceProps {
   isDark: boolean;
@@ -15,7 +16,7 @@ interface MechanicalVentilationWorkspaceProps {
 }
 
 const isValidVentilationCardId = (id: string | null | undefined): id is VentilationCardId =>
-  id === 'oxygen-therapy';
+  id === 'oxygen-therapy' || id === 'niv';
 
 interface VentilationCardItem {
   id: VentilationCardId;
@@ -44,6 +45,21 @@ const VENTILATION_CARDS: VentilationCardItem[] = [
       { label: 'Normal Hedef', value: '%94 – %98' },
       { label: 'KOAH / OHS', value: '%88 – %92' },
       { label: 'Referanslar', value: '6 Kılavuz / Kaynak' },
+    ],
+  },
+  {
+    id: 'niv',
+    title: 'Non-İnvaziv Ventilasyon (NIV): Klinik Rehber & Simülatör',
+    category: 'Solunumsal Destek · Modül 02',
+    meta: '5 Sekme · Order & HACOR-U · Dalga Monitörü',
+    shortDesc:
+      'ERS/ATS, BTS/ICS, ESICM 2023, PREOXI 2024 ve RENOVATE 2025 ışığında karar ağacı, Vented vs Non-Vented (mavi dirsek) ve Helmet donanım kuralları, NIV sedasyon ve VMN aerosol rehberi, kopyalanabilir order oluşturucu, Updated HACOR (2022) & P-SILI (VTe > 9,5 mL/kg) hesaplayıcıları, canlı SVG asenkroni monitörü ve 6 klinik vaka.',
+    publisher: 'ERS/ATS 2017 · BTS/ICS · ESICM 2023 · PREOXI · RENOVATE · Duan 2022',
+    metrics: [
+      { label: 'Altın Pencere', value: '1. – 2. Saat' },
+      { label: 'P-SILI Eşiği', value: 'VTe > 9,5 mL/kg' },
+      { label: 'Tek Hatlı EPAP', value: '≥ 4 cmH₂O' },
+      { label: 'Simülasyon', value: '6 Dalga + 6 Vaka' },
     ],
   },
 ];
@@ -133,6 +149,36 @@ export const MechanicalVentilationWorkspace: React.FC<MechanicalVentilationWorks
         </div>
 
         <OxygenTherapyModule isDark={isDark} />
+      </div>
+    );
+  }
+
+  if (selectedCardId === 'niv') {
+    return (
+      <div className="space-y-5 animate-in fade-in duration-300">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={handleCloseCard}
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold border transition-colors cursor-pointer ${
+              isDark
+                ? 'bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800'
+                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 shadow-2xs'
+            }`}
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Solunumsal Destek Kart Panosuna Dön</span>
+          </button>
+
+          <ShareLinkButton
+            type="arac"
+            id="mechanical-ventilation&sub=niv"
+            title="Non-İnvaziv Ventilasyon (NIV) Klinik Rehberi Bağlantısını Kopyala"
+            isDark={isDark}
+          />
+        </div>
+
+        <NivSupportModule isDark={isDark} />
       </div>
     );
   }
@@ -261,7 +307,7 @@ export const MechanicalVentilationWorkspace: React.FC<MechanicalVentilationWorks
 
       {/* Quiet Roadmap Note (non-interactive) */}
       <p className={`text-xs px-1 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-        Planlanan sonraki modüller: Yüksek Akımlı Nazal Oksijen (HFNC) &amp; NIV, İnvaziv Mekanik Ventilasyon Modları, ARDS PEEP Titrasyonu ve Weaning Protokolleri.
+        Planlanan sonraki modüller: İnvaziv Mekanik Ventilasyon Modları, Akciğer Koruyucu ARDS &amp; PEEP Titrasyonu ve İnvaziv Weaning / SBT Protokolleri.
       </p>
     </div>
   );
