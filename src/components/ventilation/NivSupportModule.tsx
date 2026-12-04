@@ -316,7 +316,18 @@ export const NivSupportModule: React.FC<NivSupportModuleProps> = ({ isDark }) =>
                 : 'bg-white border-slate-200 text-sky-700 hover:border-sky-400'
             }`}
           >
-            Modül 01 · Oksijen Tedavisi &amp; HFNC
+            Modül 01 · Oksijen Tedavisi
+            <ExternalLink className="w-3 h-3" />
+          </PortalLink>
+          <PortalLink
+            href="#arac=mechanical-ventilation&sub=hfnc"
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border font-semibold transition-colors ${
+              isDark
+                ? 'bg-slate-950/80 border-slate-800 text-cyan-300 hover:border-cyan-500/50'
+                : 'bg-white border-slate-200 text-cyan-700 hover:border-cyan-400'
+            }`}
+          >
+            Modül 03 · HFNO / HFNC Rehberi
             <ExternalLink className="w-3 h-3" />
           </PortalLink>
           <PortalLink
@@ -1252,14 +1263,14 @@ export const NivSupportModule: React.FC<NivSupportModuleProps> = ({ isDark }) =>
               </div>
 
               <PortalLink
-                href="#arac=mechanical-ventilation&sub=oxygen-therapy"
+                href="#arac=mechanical-ventilation&sub=hfnc"
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold shrink-0 transition-colors ${
                   isDark
-                    ? 'bg-slate-950 border-slate-800 text-sky-300 hover:border-sky-500/50'
-                    : 'bg-sky-50 border-sky-200 text-sky-800 hover:border-sky-400'
+                    ? 'bg-slate-950 border-slate-800 text-cyan-300 hover:border-cyan-500/50'
+                    : 'bg-cyan-50 border-cyan-200 text-cyan-800 hover:border-cyan-400'
                 }`}
               >
-                Modül 01 · HFNC İlkeleri
+                Modül 03 · HFNO / HFNC Rehberi
                 <ExternalLink className="w-3.5 h-3.5" />
               </PortalLink>
             </div>

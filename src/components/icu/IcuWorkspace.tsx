@@ -336,7 +336,7 @@ export const IcuWorkspace: React.FC<IcuWorkspaceProps> = ({ isDark, initialSubId
           {/* 6. Non-İnvaziv Ventilasyon (NIV) Klinik Rehberi & Dalga Stüdyosu */}
           <PortalLink
             href="#arac=mechanical-ventilation&sub=niv"
-            className={`group text-left p-5 rounded-2xl border transition-all flex flex-col justify-between cursor-pointer md:col-span-2 ${
+            className={`group text-left p-5 rounded-2xl border transition-all flex flex-col justify-between cursor-pointer ${
               isDark
                 ? 'bg-slate-800/40 hover:bg-slate-800/70 border-slate-800 hover:border-sky-500/50'
                 : 'bg-white hover:bg-sky-50/30 border-slate-200 hover:border-sky-300 shadow-2xs'
@@ -350,7 +350,7 @@ export const IcuWorkspace: React.FC<IcuWorkspaceProps> = ({ isDark, initialSubId
                   <Wind className="w-5 h-5" />
                 </div>
                 <span className="text-[11px] font-semibold text-sky-600 dark:text-sky-400">
-                  ERS/ATS · ESICM 2023 · PREOXI · RENOVATE · HACOR-U
+                  ERS/ATS · ESICM 2023 · PREOXI · HACOR-U
                 </span>
               </div>
 
@@ -371,6 +371,48 @@ export const IcuWorkspace: React.FC<IcuWorkspaceProps> = ({ isDark, initialSubId
               </span>
               <span className="text-[11px] text-slate-400 font-medium">
                 Solunumsal Destek · Modül 02
+              </span>
+            </div>
+          </PortalLink>
+
+          {/* 7. Yüksek Akımlı Nazal Oksijen Tedavisi (HFNO / HFNC) & ROX Stüdyosu */}
+          <PortalLink
+            href="#arac=mechanical-ventilation&sub=hfnc"
+            className={`group text-left p-5 rounded-2xl border transition-all flex flex-col justify-between cursor-pointer ${
+              isDark
+                ? 'bg-slate-800/40 hover:bg-slate-800/70 border-slate-800 hover:border-cyan-500/50'
+                : 'bg-white hover:bg-cyan-50/30 border-slate-200 hover:border-cyan-300 shadow-2xs'
+            }`}
+          >
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${
+                  isDark ? 'bg-cyan-500/15 text-cyan-400' : 'bg-cyan-100 text-cyan-700'
+                }`}>
+                  <Wind className="w-5 h-5" />
+                </div>
+                <span className="text-[11px] font-semibold text-cyan-600 dark:text-cyan-400">
+                  ERS 2022 · Global ARDS 2024 · SOHO 2026 · ROX
+                </span>
+              </div>
+
+              <div>
+                <h4 className="text-base font-black text-slate-900 dark:text-white group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors">
+                  Yüksek Akımlı Nazal Oksijen (HFNO / HFNC) &amp; ROX Stüdyosu
+                </h4>
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mt-1">
+                  Canlı PIFR / oda havası sürüklenmesi / dinamik PEEP / Trakeostomi (HFT) simülatörü, 2024 Küresel ARDS (≥30 L/dk) &amp; Uyanık Pron rehberi, &quot;Önce FiO₂, Sonra Akım&quot; weaning değerlendiricisi, ROX / ROX-HR &amp; türbinli tüp süresi hesaplayıcıları ve 6 klinik vaka.
+                </p>
+              </div>
+            </div>
+
+            <div className="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <span className="text-xs font-bold text-cyan-600 dark:text-cyan-400 flex items-center gap-1">
+                HFNO / ROX Stüdyosunu Aç
+                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+              </span>
+              <span className="text-[11px] text-slate-400 font-medium">
+                Solunumsal Destek · Modül 03
               </span>
             </div>
           </PortalLink>

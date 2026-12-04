@@ -4,10 +4,11 @@ import { ShareLinkButton } from '../common/ShareLinkButton';
 import { PortalLink } from '../common/PortalLink';
 import { OxygenTherapyModule } from './OxygenTherapyModule';
 import { NivSupportModule } from './NivSupportModule';
+import { HfncSupportModule } from './HfncSupportModule';
 import { MedicalText } from '../basics/respiratory/MedicalText';
 import { buildHashHref, parseHashRoute, updateHashRoute } from '../../utils/deepLink';
 
-export type VentilationCardId = 'oxygen-therapy' | 'niv';
+export type VentilationCardId = 'oxygen-therapy' | 'niv' | 'hfnc';
 
 interface MechanicalVentilationWorkspaceProps {
   isDark: boolean;
@@ -16,7 +17,7 @@ interface MechanicalVentilationWorkspaceProps {
 }
 
 const isValidVentilationCardId = (id: string | null | undefined): id is VentilationCardId =>
-  id === 'oxygen-therapy' || id === 'niv';
+  id === 'oxygen-therapy' || id === 'niv' || id === 'hfnc';
 
 interface VentilationCardItem {
   id: VentilationCardId;
@@ -60,6 +61,21 @@ const VENTILATION_CARDS: VentilationCardItem[] = [
       { label: 'P-SILI Eşiği', value: 'VTe > 9,5 mL/kg' },
       { label: 'Tek Hatlı EPAP', value: '≥ 4 cmH₂O' },
       { label: 'Simülasyon', value: '6 Dalga + 6 Vaka' },
+    ],
+  },
+  {
+    id: 'hfnc',
+    title: 'Yüksek Akımlı Nazal Oksijen Tedavisi (HFNO / HFNC): Rehber & ROX Stüdyosu',
+    category: 'Solunumsal Destek · Modül 03',
+    meta: '5 Sekme · Dinamik PEEP & HFT · ROX/ROX-HR',
+    shortDesc:
+      'ERS 2022, ESICM 2023, 2024 Küresel ARDS (HFNO ≥ 30 L/dk), RENOVATE 2025 ve SOHO 2026 ışığında 5 fizyolojik mekanizma, canlı PIFR / oda havası sürüklenmesi / PEEP / Trakeostomi (HFT) simülatörü, Uyanık Pron, "Önce FiO₂, Sonra Akım" weaning değerlendiricisi, ROX / ROX-HR & türbinli tüp süresi hesaplayıcıları, THRIVE yangın/PaCO₂ güvenliği ve 6 vaka.',
+    publisher: 'ERS 2022 · ESICM 2023 · Global ARDS 2024 · SOHO 2026 · Roca 2019',
+    metrics: [
+      { label: 'Fizyolojik Nem', value: '37 °C · 44 mg/L' },
+      { label: 'Kanül Çapı', value: '< %50 Nares' },
+      { label: 'ROX Eşiği', value: '≥ 4,88 (2/6/12.sa)' },
+      { label: 'Global ARDS', value: '≥ 30 L/dk' },
     ],
   },
 ];
@@ -179,6 +195,36 @@ export const MechanicalVentilationWorkspace: React.FC<MechanicalVentilationWorks
         </div>
 
         <NivSupportModule isDark={isDark} />
+      </div>
+    );
+  }
+
+  if (selectedCardId === 'hfnc') {
+    return (
+      <div className="space-y-5 animate-in fade-in duration-300">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={handleCloseCard}
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold border transition-colors cursor-pointer ${
+              isDark
+                ? 'bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800'
+                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 shadow-2xs'
+            }`}
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Solunumsal Destek Kart Panosuna Dön</span>
+          </button>
+
+          <ShareLinkButton
+            type="arac"
+            id="mechanical-ventilation&sub=hfnc"
+            title="Yüksek Akımlı Nazal Oksijen (HFNO / HFNC) Rehberi Bağlantısını Kopyala"
+            isDark={isDark}
+          />
+        </div>
+
+        <HfncSupportModule isDark={isDark} />
       </div>
     );
   }

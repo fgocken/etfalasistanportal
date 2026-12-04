@@ -128,10 +128,10 @@ export const ALL_CLINICAL_TOOLS: Record<ToolTabId, ToolItemDef> = {
   'mechanical-ventilation': {
     id: 'mechanical-ventilation',
     title: 'Solunumsal Destek',
-    badge: 'O₂ & NIV Aktif',
+    badge: 'O₂ · NIV · HFNO Aktif',
     badgeHighlight: true,
-    desc: 'Solunumsal destek kart panosu: 01 Klinik ve Perioperatif Oksijen Tedavisi ve 02 Non-İnvaziv Ventilasyon (NIV: karar ağacı, HFNC + NIV kombinasyonu, Updated HACOR 2022, P-SILI ve canlı SVG asenkroni dalga monitörü).',
-    clinicalKey: '01 Oksijen Tedavisi & 02 Non-İnvaziv Ventilasyon (NIV) modülleri yayında: karar ağacı, HFNC+NIV kombinasyonu, HACOR-U ve asenkroni monitörü.',
+    desc: 'Solunumsal destek kart panosu: 01 Oksijen Tedavisi, 02 Non-İnvaziv Ventilasyon (NIV: HACOR-U, P-SILI, dalga monitörü) ve 03 Yüksek Akımlı Nazal Oksijen (HFNO/HFNC: PEEP/HFT simülatörü, 2024 Global ARDS, Uyanık Pron, ROX/ROX-HR ve THRIVE).',
+    clinicalKey: '01 Oksijen Tedavisi, 02 NIV ve 03 HFNO/HFNC (ROX/ROX-HR & PEEP simülatörü) modülleri yayında.',
     icon: Gauge,
     iconBgDark: 'bg-sky-500/15',
     iconBgLight: 'bg-sky-50',
@@ -1717,6 +1717,8 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
                     shareTitle = 'Klinik ve Perioperatif Oksijen Tedavisi Bağlantısını Kopyala';
                   } else if (activeTab === 'mechanical-ventilation' && resolvedSubId === 'niv') {
                     shareTitle = 'Non-İnvaziv Ventilasyon (NIV) Klinik Rehberi Bağlantısını Kopyala';
+                  } else if (activeTab === 'mechanical-ventilation' && resolvedSubId === 'hfnc') {
+                    shareTitle = 'Yüksek Akımlı Nazal Oksijen (HFNO / HFNC) Rehberi Bağlantısını Kopyala';
                   }
                 }
               }
