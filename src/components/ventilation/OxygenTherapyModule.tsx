@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Baby,
@@ -13,6 +13,11 @@ import {
   Wind,
 } from 'lucide-react';
 import { MedicalText } from '../basics/respiratory/MedicalText';
+import {
+  VentilationMobileStickyTabBar,
+  VentilationSectionFooterNav,
+  scrollToVentilationTabTop,
+} from './VentilationSectionNav';
 import {
   COPD_HYPERCAPNIA_MECHANISMS,
   DELIVERY_DEVICES,
@@ -284,17 +289,27 @@ export const OxygenTherapyModule: React.FC<OxygenTherapyModuleProps> = ({ isDark
     ? 'bg-slate-950/70 border-slate-800'
     : 'bg-slate-50 border-slate-200';
 
+  const sectionContentTopRef = useRef<HTMLDivElement | null>(null);
+
+  const selectSectionFilter = (nextId: string) => {
+    setSectionFilter(nextId as OxygenSectionFilter);
+    requestAnimationFrame(() => {
+      scrollToVentilationTabTop(sectionContentTopRef.current);
+    });
+  };
+
   const FILTERS: {
     id: OxygenSectionFilter;
-    label: string;
+    shortLabel: string;
+    fullLabel: string;
     icon: React.ComponentType<{ className?: string }>;
   }[] = [
-    { id: 'all', label: 'Tümü (Kesintisiz Okuma)', icon: Filter },
-    { id: 'targets', label: '1. Hedefler, Sistemler & Fizyoloji', icon: HeartPulse },
-    { id: 'devices', label: '2. Akım & Ventüri Fiziği', icon: Wind },
-    { id: 'perioperative', label: '3. Perioperatif & Özel', icon: Flame },
-    { id: 'safety', label: '4. Güvenlik & Boyle Tüp Hesabı', icon: ShieldAlert },
-    { id: 'ltot', label: '5. Uzun Süreli O₂ (USOT)', icon: Home },
+    { id: 'all', shortLabel: 'Tümü', fullLabel: 'Tümü (Kesintisiz Okuma)', icon: Filter },
+    { id: 'targets', shortLabel: '1 · Hedef & Fizyoloji', fullLabel: '1. Hedefler, Sistemler & Fizyoloji', icon: HeartPulse },
+    { id: 'devices', shortLabel: '2 · Akım & Ventüri', fullLabel: '2. Akım & Ventüri Fiziği', icon: Wind },
+    { id: 'perioperative', shortLabel: '3 · Periop & Özel', fullLabel: '3. Perioperatif & Özel', icon: Flame },
+    { id: 'safety', shortLabel: '4 · Güvenlik & Tüp', fullLabel: '4. Güvenlik & Boyle Tüp Hesabı', icon: ShieldAlert },
+    { id: 'ltot', shortLabel: '5 · USOT (Ev O₂)', fullLabel: '5. Uzun Süreli O₂ (USOT)', icon: Home },
   ];
 
   // SVG Palette
@@ -368,9 +383,9 @@ export const OxygenTherapyModule: React.FC<OxygenTherapyModuleProps> = ({ isDark
           </div>
         </div>
 
-        {/* Optional Section Filter (Default: All visible continuously) */}
+        {/* Desktop Section Filter (lg+) */}
         <div
-          className={`mt-5 pt-4 border-t flex flex-wrap items-center gap-2 ${
+          className={`hidden lg:flex mt-5 pt-4 border-t flex-wrap items-center gap-2 ${
             isDark ? 'border-slate-800' : 'border-slate-200'
           }`}
           role="group"
@@ -386,7 +401,7 @@ export const OxygenTherapyModule: React.FC<OxygenTherapyModuleProps> = ({ isDark
               <button
                 key={f.id}
                 type="button"
-                onClick={() => setSectionFilter(f.id)}
+                onClick={() => selectSectionFilter(f.id)}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer border ${
                   isActive
                     ? isDark
@@ -398,12 +413,23 @@ export const OxygenTherapyModule: React.FC<OxygenTherapyModuleProps> = ({ isDark
                 }`}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" />
-                <span>{f.label}</span>
+                <span>{f.fullLabel}</span>
               </button>
             );
           })}
         </div>
       </section>
+
+      {/* Mobile Sticky Section Bar (< lg) */}
+      <VentilationMobileStickyTabBar
+        tabs={FILTERS}
+        activeTabId={sectionFilter}
+        onSelectTab={selectSectionFilter}
+        isDark={isDark}
+        accent="sky"
+      />
+
+      <div ref={sectionContentTopRef} />
 
       {/* BÖLÜM 1: HEDEFLER, FORMÜLLER & FİZYOLOJİ */}
       {showSection('targets') && (
@@ -2217,6 +2243,15 @@ export const OxygenTherapyModule: React.FC<OxygenTherapyModuleProps> = ({ isDark
           </section>
         </div>
       )}
+
+      {/* BÖLÜM SONU BAŞLIK GEÇİŞİ */}
+      <VentilationSectionFooterNav
+        tabs={FILTERS}
+        activeTabId={sectionFilter}
+        onSelectTab={selectSectionFilter}
+        isDark={isDark}
+        accent="sky"
+      />
 
       {/* KAYNAKLAR (Tüm bölüm filtrelerinde erişilebilir) */}
       <section className={`rounded-xl border p-5 sm:p-6 space-y-4 ${surfaceCard}`}>

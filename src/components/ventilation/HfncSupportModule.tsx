@@ -27,6 +27,11 @@ import {
   useHorizontalSwipe
 } from '../infographics/MobileStepNavigator';
 import {
+  VentilationMobileStickyTabBar,
+  VentilationSectionFooterNav,
+  scrollToVentilationTabTop
+} from './VentilationSectionNav';
+import {
   HFNC_CLINICAL_CASES,
   HFNC_COMPONENTS,
   HFNC_COMPLICATIONS,
@@ -84,7 +89,15 @@ export const HfncSupportModule: React.FC<HfncSupportModuleProps> = ({ isDark }) 
   const [caseAnswers, setCaseAnswers] = useState<Record<string, string>>({});
   const [showRefs, setShowRefs] = useState<boolean>(false);
 
+  const tabContentTopRef = useRef<HTMLDivElement | null>(null);
   const caseCardRef = useRef<HTMLDivElement | null>(null);
+
+  const selectMainTab = (nextTabId: string) => {
+    setActiveTab(nextTabId as HfncMainTab);
+    requestAnimationFrame(() => {
+      scrollToVentilationTabTop(tabContentTopRef.current);
+    });
+  };
 
   const selectCase = (idx: number, shouldScroll = true) => {
     const clamped = Math.max(0, Math.min(HFNC_CLINICAL_CASES.length - 1, idx));
@@ -295,23 +308,30 @@ export const HfncSupportModule: React.FC<HfncSupportModuleProps> = ({ isDark }) 
       </div>
 
       {/* =====================================================================
-          5-TAB NAVIGATION BAR
+          5-TAB NAVIGATION BAR (Sticky on mobile < lg, 5-col grid on desktop lg+)
          ===================================================================== */}
+      <VentilationMobileStickyTabBar
+        tabs={TABS}
+        activeTabId={activeTab}
+        onSelectTab={selectMainTab}
+        isDark={isDark}
+        accent="cyan"
+      />
+
       <div
-        className={`rounded-2xl border p-1.5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5 ${
+        className={`hidden lg:grid lg:grid-cols-5 rounded-2xl border p-1.5 gap-1.5 ${
           isDark ? 'bg-slate-900/90 border-slate-800' : 'bg-slate-100/90 border-slate-200'
         }`}
       >
-        {TABS.map((tab, idx) => {
+        {TABS.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
-          const spanLast = idx === TABS.length - 1 ? 'col-span-2 sm:col-span-1' : '';
           return (
             <button
               key={tab.id}
               type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`${spanLast} flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              onClick={() => selectMainTab(tab.id)}
+              className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 isActive
                   ? isDark
                     ? 'bg-cyan-600 text-white shadow-sm'
@@ -328,6 +348,8 @@ export const HfncSupportModule: React.FC<HfncSupportModuleProps> = ({ isDark }) 
           );
         })}
       </div>
+
+      <div ref={tabContentTopRef} />
 
       {/* =====================================================================
           TAB 1: FİZYOLOJİ, SİMÜLATÖR, KONTRENDİKASYONLAR & HFNO vs NIV
@@ -1387,7 +1409,7 @@ export const HfncSupportModule: React.FC<HfncSupportModuleProps> = ({ isDark }) 
               </div>
             </div>
 
-            {/* Mobile Sticky Step Bar */}
+            {/* Mobile Case Step Bar */}
             <MobileStickyStepBar
               steps={mobileCaseSteps}
               stepIndex={activeCaseIdx}
@@ -1395,6 +1417,7 @@ export const HfncSupportModule: React.FC<HfncSupportModuleProps> = ({ isDark }) 
               isDark={isDark}
               accent="teal"
               unitLabel="Vaka"
+              sticky={false}
             />
 
             {/* Desktop Case Selector Pills */}
@@ -1584,6 +1607,17 @@ export const HfncSupportModule: React.FC<HfncSupportModuleProps> = ({ isDark }) 
           </div>
         </div>
       )}
+
+      {/* =====================================================================
+          BOTTOM SECTION SWITCHER (Prev / Next + Direct Jump to Any Heading)
+         ===================================================================== */}
+      <VentilationSectionFooterNav
+        tabs={TABS}
+        activeTabId={activeTab}
+        onSelectTab={selectMainTab}
+        isDark={isDark}
+        accent="cyan"
+      />
 
       {/* =====================================================================
           COLLAPSIBLE LANDMARK GUIDELINES & TEXTBOOKS ACCORDION

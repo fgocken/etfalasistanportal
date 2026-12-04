@@ -13,6 +13,7 @@ interface MobileStickyStepBarProps {
   isDark: boolean;
   accent?: 'teal' | 'sky' | 'rose' | 'amber';
   unitLabel?: string;
+  sticky?: boolean;
 }
 
 /**
@@ -76,7 +77,8 @@ export const MobileStickyStepBar: React.FC<MobileStickyStepBarProps> = ({
   onSelectStep,
   isDark,
   accent = 'teal',
-  unitLabel = 'Adım'
+  unitLabel = 'Adım',
+  sticky = true
 }) => {
   const activeStep = steps[stepIndex] || steps[0];
 
@@ -100,7 +102,7 @@ export const MobileStickyStepBar: React.FC<MobileStickyStepBarProps> = ({
 
   return (
     <div
-      className={`lg:hidden sticky top-16 z-20 -mx-1 px-2.5 py-2 rounded-xl border shadow-sm backdrop-blur-md transition-colors ${
+      className={`lg:hidden ${sticky ? 'sticky top-16 z-20 -mx-1 shadow-sm backdrop-blur-md' : ''} px-2.5 py-2 rounded-xl border transition-colors ${
         isDark
           ? 'bg-slate-900/95 border-slate-700/90'
           : 'bg-white/95 border-slate-200'

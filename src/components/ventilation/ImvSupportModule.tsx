@@ -26,6 +26,11 @@ import {
   useHorizontalSwipe
 } from '../infographics/MobileStepNavigator';
 import {
+  VentilationMobileStickyTabBar,
+  VentilationSectionFooterNav,
+  scrollToVentilationTabTop
+} from './VentilationSectionNav';
+import {
   IMV_ARDS_EVIDENCE,
   IMV_CAPNOGRAPHY_PATTERNS,
   IMV_CLINICAL_CASES,
@@ -85,7 +90,15 @@ export const ImvSupportModule: React.FC<ImvSupportModuleProps> = ({ isDark }) =>
   const [caseAnswers, setCaseAnswers] = useState<Record<string, string>>({});
   const [showRefs, setShowRefs] = useState<boolean>(false);
 
+  const tabContentTopRef = useRef<HTMLDivElement | null>(null);
   const caseCardRef = useRef<HTMLDivElement | null>(null);
+
+  const selectMainTab = (nextTabId: string) => {
+    setActiveTab(nextTabId as ImvMainTab);
+    requestAnimationFrame(() => {
+      scrollToVentilationTabTop(tabContentTopRef.current);
+    });
+  };
 
   const filteredModes = useMemo(() => {
     if (modeCategory === 'all') return IMV_MODES_CHATBURN;
@@ -291,10 +304,18 @@ export const ImvSupportModule: React.FC<ImvSupportModuleProps> = ({ isDark }) =>
       </div>
 
       {/* =====================================================================
-          6-TAB NAVIGATION BAR
+          6-TAB NAVIGATION BAR (Sticky on mobile < lg, 6-col grid on desktop lg+)
          ===================================================================== */}
+      <VentilationMobileStickyTabBar
+        tabs={TABS}
+        activeTabId={activeTab}
+        onSelectTab={selectMainTab}
+        isDark={isDark}
+        accent="sky"
+      />
+
       <div
-        className={`rounded-2xl border p-1.5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 ${
+        className={`hidden lg:grid lg:grid-cols-6 rounded-2xl border p-1.5 gap-1.5 ${
           isDark ? 'bg-slate-900/90 border-slate-800' : 'bg-slate-100/90 border-slate-200'
         }`}
       >
@@ -305,7 +326,7 @@ export const ImvSupportModule: React.FC<ImvSupportModuleProps> = ({ isDark }) =>
             <button
               key={t.id}
               type="button"
-              onClick={() => setActiveTab(t.id)}
+              onClick={() => selectMainTab(t.id)}
               className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-left text-xs font-extrabold transition-all cursor-pointer ${
                 isActive
                   ? 'bg-sky-600 text-white shadow-sm'
@@ -321,6 +342,8 @@ export const ImvSupportModule: React.FC<ImvSupportModuleProps> = ({ isDark }) =>
           );
         })}
       </div>
+
+      <div ref={tabContentTopRef} />
 
       {/* =====================================================================
           TAB 1: ENDİKASYONLAR, 20-30-40, HEDEFLER & MEKANİK / VILI
@@ -1407,7 +1430,7 @@ export const ImvSupportModule: React.FC<ImvSupportModuleProps> = ({ isDark }) =>
               </span>
             </div>
 
-            {/* Sticky Mobile Navigator */}
+            {/* Mobile Case Navigator */}
             <MobileStickyStepBar
               steps={mobileCaseSteps}
               stepIndex={activeCaseIdx}
@@ -1415,6 +1438,7 @@ export const ImvSupportModule: React.FC<ImvSupportModuleProps> = ({ isDark }) =>
               isDark={isDark}
               accent="sky"
               unitLabel="Vaka"
+              sticky={false}
             />
 
             {/* Desktop Pill Selector */}
@@ -1558,8 +1582,8 @@ export const ImvSupportModule: React.FC<ImvSupportModuleProps> = ({ isDark }) =>
                     </div>
                   )}
 
-                  {/* Desktop Prev/Next Footer */}
-                  <div className="hidden lg:flex items-center justify-between pt-2">
+                  {/* Prev/Next Case Footer */}
+                  <div className="flex items-center justify-between pt-2 gap-3">
                     <button
                       type="button"
                       disabled={activeCaseIdx === 0}
@@ -1596,6 +1620,17 @@ export const ImvSupportModule: React.FC<ImvSupportModuleProps> = ({ isDark }) =>
           </div>
         </div>
       )}
+
+      {/* =====================================================================
+          BOTTOM SECTION SWITCHER (Prev / Next + Direct Jump to Any Heading)
+         ===================================================================== */}
+      <VentilationSectionFooterNav
+        tabs={TABS}
+        activeTabId={activeTab}
+        onSelectTab={selectMainTab}
+        isDark={isDark}
+        accent="sky"
+      />
 
       {/* =====================================================================
           LANDMARK REFERENCES ACCORDION
