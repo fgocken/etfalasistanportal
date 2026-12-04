@@ -331,6 +331,17 @@ export const NivSupportModule: React.FC<NivSupportModuleProps> = ({ isDark }) =>
             <ExternalLink className="w-3 h-3" />
           </PortalLink>
           <PortalLink
+            href="#arac=mechanical-ventilation&sub=imv"
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border font-semibold transition-colors ${
+              isDark
+                ? 'bg-slate-950/80 border-slate-800 text-indigo-300 hover:border-indigo-500/50'
+                : 'bg-white border-slate-200 text-indigo-700 hover:border-indigo-400'
+            }`}
+          >
+            Modül 04 · İnvaziv Mekanik Ventilasyon (IMV)
+            <ExternalLink className="w-3 h-3" />
+          </PortalLink>
+          <PortalLink
             href="#arac=abg"
             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border font-semibold transition-colors ${
               isDark

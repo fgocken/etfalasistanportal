@@ -6790,7 +6790,7 @@ export const ANESTHESIA_EMERGENCIES_DATA: Record<string, EmergencyProtocol> = {
       { label: 'Pulmoner Emboli (PE) Kriz Protokolü', href: '#arac=emergencies&sub=pe', badge: 'Ayırıcı Tanı' },
       { label: 'Venöz Hava Embolisi (VAE)', href: '#arac=emergencies&sub=vae', badge: 'İntraop Emboli' },
       { label: 'İntraoperatif Hipotansiyon (IOH)', href: '#arac=emergencies&sub=hypotension', badge: 'RV / Şok' },
-      { label: 'Mekanik Ventilasyon & ARDS', href: '#arac=mechanical-ventilation', badge: 'ARDSNet' },
+      { label: 'Mekanik Ventilasyon & ARDS (IMV)', href: '#arac=mechanical-ventilation&sub=imv', badge: 'Modül 04' },
       { label: 'ARDS PBW & Doz Hesaplayıcıları', href: '#arac=calculator', badge: 'Hesaplayıcı' }
     ]
   },

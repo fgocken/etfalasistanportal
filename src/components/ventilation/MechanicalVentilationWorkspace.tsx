@@ -5,10 +5,11 @@ import { PortalLink } from '../common/PortalLink';
 import { OxygenTherapyModule } from './OxygenTherapyModule';
 import { NivSupportModule } from './NivSupportModule';
 import { HfncSupportModule } from './HfncSupportModule';
+import { ImvSupportModule } from './ImvSupportModule';
 import { MedicalText } from '../basics/respiratory/MedicalText';
 import { buildHashHref, parseHashRoute, updateHashRoute } from '../../utils/deepLink';
 
-export type VentilationCardId = 'oxygen-therapy' | 'niv' | 'hfnc';
+export type VentilationCardId = 'oxygen-therapy' | 'niv' | 'hfnc' | 'imv';
 
 interface MechanicalVentilationWorkspaceProps {
   isDark: boolean;
@@ -17,7 +18,7 @@ interface MechanicalVentilationWorkspaceProps {
 }
 
 const isValidVentilationCardId = (id: string | null | undefined): id is VentilationCardId =>
-  id === 'oxygen-therapy' || id === 'niv' || id === 'hfnc';
+  id === 'oxygen-therapy' || id === 'niv' || id === 'hfnc' || id === 'imv';
 
 interface VentilationCardItem {
   id: VentilationCardId;
@@ -76,6 +77,21 @@ const VENTILATION_CARDS: VentilationCardItem[] = [
       { label: 'Kanül Çapı', value: '< %50 Nares' },
       { label: 'ROX Eşiği', value: '≥ 4,88 (2/6/12.sa)' },
       { label: 'Global ARDS', value: '≥ 30 L/dk' },
+    ],
+  },
+  {
+    id: 'imv',
+    title: 'İnvaziv Mekanik Ventilasyon (IMV): 12 Mod, ARDS, Ameliyathane & Dalga Stüdyosu',
+    category: 'Solunumsal Destek · Modül 04',
+    meta: '6 Sekme · Chatburn 12 Mod · Canlı 10 Dalga',
+    shortDesc:
+      'ESICM 2023, ATS 2024, ATS/CHEST Liberation, TAME 2023 ve Miller’s ışığında Tip 1–4 endikasyonlar ve 20–30–40 kuralı (GBS vs Myastenia Gravis farmakolojisi), hareket denklemi, ΔP (< 15), Mekanik Güç (< 17 J/dk) ve PL; 12 modluk Chatburn matrisi; 9 klinik fenotip (ARDS, KOAH, Astım, TBI, RV, Post-ROSC, Tek Akciğer OLV ve Laparoskopi); fizyolojik düzeltmeli 10 senaryolu canlı SVG dalga monitörü, 5’li hesaplayıcı ve 6 vaka.',
+    publisher: 'ESICM 2023 · ATS 2024 · Chatburn · ATS/CHEST · TAME · Miller’s',
+    metrics: [
+      { label: 'ARDS Hedef VT', value: '6 mL/kg PBW' },
+      { label: 'Pplat & ΔP', value: '≤30 & <15 cmH₂O' },
+      { label: 'Mekanik Güç', value: '< 17 J/dk' },
+      { label: 'Simülasyon', value: '10 Dalga + 6 Vaka' },
     ],
   },
 ];
@@ -229,6 +245,36 @@ export const MechanicalVentilationWorkspace: React.FC<MechanicalVentilationWorks
     );
   }
 
+  if (selectedCardId === 'imv') {
+    return (
+      <div className="space-y-5 animate-in fade-in duration-300">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={handleCloseCard}
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold border transition-colors cursor-pointer ${
+              isDark
+                ? 'bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800'
+                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 shadow-2xs'
+            }`}
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Solunumsal Destek Kart Panosuna Dön</span>
+          </button>
+
+          <ShareLinkButton
+            type="arac"
+            id="mechanical-ventilation&sub=imv"
+            title="İnvaziv Mekanik Ventilasyon (IMV) Klinik Rehberi Bağlantısını Kopyala"
+            isDark={isDark}
+          />
+        </div>
+
+        <ImvSupportModule isDark={isDark} />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       {/* Solunumsal Destek Card Board Header */}
@@ -247,13 +293,13 @@ export const MechanicalVentilationWorkspace: React.FC<MechanicalVentilationWorks
           </div>
           <div>
             <div className="text-xs font-mono font-semibold text-sky-500">
-              Solunum Desteği &amp; Mekanik Ventilasyon · Klinik Kart Panosu
+              Solunum Desteği &amp; Mekanik Ventilasyon · 4 Modüllü Klinik Seri
             </div>
             <h2 className={`text-xl sm:text-2xl font-extrabold mt-0.5 ${isDark ? 'text-white' : 'text-slate-900'}`}>
               Solunumsal Destek
             </h2>
             <p className={`text-sm mt-1 max-w-3xl leading-relaxed ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-              Konvansiyonel ve perioperatif oksijen tedavisinden yüksek akımlı nazal oksijene (HFNC), non-invaziv ve invaziv mekanik ventilasyon stratejilerine uzanan sistematik klinik modüller.
+              Konvansiyonel ve perioperatif oksijen tedavisinden yüksek akımlı nazal oksijene (HFNC), non-invaziv (NIV) ve invaziv mekanik ventilasyon (IMV) stratejilerine uzanan tam basamaklı klinik kılavuz ve simülasyon stüdyoları.
             </p>
           </div>
         </div>
@@ -351,9 +397,9 @@ export const MechanicalVentilationWorkspace: React.FC<MechanicalVentilationWorks
         ))}
       </div>
 
-      {/* Quiet Roadmap Note (non-interactive) */}
+      {/* Continuum Summary Note */}
       <p className={`text-xs px-1 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-        Planlanan sonraki modüller: İnvaziv Mekanik Ventilasyon Modları, Akciğer Koruyucu ARDS &amp; PEEP Titrasyonu ve İnvaziv Weaning / SBT Protokolleri.
+        Solunumsal Destek basamak zinciri: 01 Konvansiyonel &amp; Perioperatif O₂ → 02 Non-İnvaziv Ventilasyon (NIV) → 03 Yüksek Akımlı Nazal Oksijen (HFNO/HFNC) → 04 İnvaziv Mekanik Ventilasyon (IMV, ARDS, Ameliyathane &amp; Liberation).
       </p>
     </div>
   );

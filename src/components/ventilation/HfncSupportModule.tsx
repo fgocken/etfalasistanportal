@@ -270,6 +270,17 @@ export const HfncSupportModule: React.FC<HfncSupportModuleProps> = ({ isDark }) 
             <ExternalLink className="w-3 h-3" />
           </PortalLink>
           <PortalLink
+            href="#arac=mechanical-ventilation&sub=imv"
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border font-semibold transition-colors ${
+              isDark
+                ? 'bg-slate-950/80 border-slate-800 text-emerald-300 hover:border-emerald-500/50'
+                : 'bg-white border-slate-200 text-emerald-700 hover:border-emerald-400'
+            }`}
+          >
+            Modül 04 · İnvaziv Mekanik Ventilasyon (IMV)
+            <ExternalLink className="w-3 h-3" />
+          </PortalLink>
+          <PortalLink
             href="#arac=abg"
             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border font-semibold transition-colors ${
               isDark

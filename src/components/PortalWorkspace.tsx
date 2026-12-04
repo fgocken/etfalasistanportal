@@ -128,10 +128,10 @@ export const ALL_CLINICAL_TOOLS: Record<ToolTabId, ToolItemDef> = {
   'mechanical-ventilation': {
     id: 'mechanical-ventilation',
     title: 'Solunumsal Destek',
-    badge: 'O₂ · NIV · HFNO Aktif',
+    badge: 'O₂ · NIV · HFNO · IMV',
     badgeHighlight: true,
-    desc: 'Solunumsal destek kart panosu: 01 Oksijen Tedavisi, 02 Non-İnvaziv Ventilasyon (NIV: HACOR-U, P-SILI, dalga monitörü) ve 03 Yüksek Akımlı Nazal Oksijen (HFNO/HFNC: PEEP/HFT simülatörü, 2024 Global ARDS, Uyanık Pron, ROX/ROX-HR ve THRIVE).',
-    clinicalKey: '01 Oksijen Tedavisi, 02 NIV ve 03 HFNO/HFNC (ROX/ROX-HR & PEEP simülatörü) modülleri yayında.',
+    desc: 'Solunumsal destek 4 modüllü klinik seri: 01 Oksijen Tedavisi, 02 Non-İnvaziv Ventilasyon (NIV), 03 Yüksek Akımlı Nazal Oksijen (HFNO/HFNC & ROX) ve 04 İnvaziv Mekanik Ventilasyon (IMV: Chatburn 12 mod, ARDS 2023/2024, ameliyathane/OLV, canlı 10 dalga monitörü, ΔP & Mekanik Güç, WIPO ve Liberation).',
+    clinicalKey: '01 Oksijen Tedavisi, 02 NIV, 03 HFNO/HFNC ve 04 İnvaziv Mekanik Ventilasyon (IMV) modülleri yayında.',
     icon: Gauge,
     iconBgDark: 'bg-sky-500/15',
     iconBgLight: 'bg-sky-50',
@@ -1719,6 +1719,8 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
                     shareTitle = 'Non-İnvaziv Ventilasyon (NIV) Klinik Rehberi Bağlantısını Kopyala';
                   } else if (activeTab === 'mechanical-ventilation' && resolvedSubId === 'hfnc') {
                     shareTitle = 'Yüksek Akımlı Nazal Oksijen (HFNO / HFNC) Rehberi Bağlantısını Kopyala';
+                  } else if (activeTab === 'mechanical-ventilation' && resolvedSubId === 'imv') {
+                    shareTitle = 'İnvaziv Mekanik Ventilasyon (IMV) Klinik Rehberi Bağlantısını Kopyala';
                   }
                 }
               }
