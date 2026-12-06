@@ -7,6 +7,7 @@ import {
   RefreshCw
 } from 'lucide-react';
 import {
+  formatDurationClock,
   PODCAST_CHANNELS,
   PodcastChannelDefinition,
   PodcastChannelId,
@@ -20,12 +21,22 @@ import {
 } from '../../types/podcast';
 import { parsePodcastRssXml } from '../../utils/podcastRssParser';
 import { ShareLinkButton } from '../common/ShareLinkButton';
-import { PodcastPlayerCard } from './PodcastPlayerCard';
+import { PodcastPlayerCard, SleepTimerSetting } from './PodcastPlayerCard';
 import { PodcastDetailTab, PodcastNotesPanel } from './PodcastNotesPanel';
 import { PodcastEpisodeList, PodcastStatusFilter } from './PodcastEpisodeList';
+import { PodcastMiniPlayer } from './PodcastMiniPlayer';
 
 interface PodcastWorkspaceProps {
   isDark: boolean;
+  /**
+   * Podcast sekmesi şu an görünür mü? Bileşen ilk ziyaretten sonra portalda canlı tutulur;
+   * görünmezken yalnızca ses motoru + mini oynatıcı çalışır (sekme değişse de ses kesilmez).
+   */
+  isVisible?: boolean;
+  /** Mini oynatıcıdan Podcast sekmesine dönüş */
+  onOpenPodcast?: () => void;
+  /** Mini oynatıcı görünürlüğü değiştiğinde üst kapsayıcıyı bilgilendir (footer boşluğu için) */
+  onMiniPlayerVisibleChange?: (visible: boolean) => void;
 }
 
 const PROGRESS_STORAGE_KEY = 'etfal_podcast_progress_v1';
@@ -34,6 +45,21 @@ const FEED_CACHE_STORAGE_PREFIX = 'etfal_podcast_feed_cache_v3_';
 const LEGACY_FEED_CACHE_PREFIX_V2 = 'etfal_podcast_feed_cache_v2_';
 const LEGACY_FEED_CACHE_KEY = 'etfal_podcast_feed_cache_v1';
 const TAB_RETURN_REVALIDATE_MS = 60 * 1000;
+
+// Kilit ekranı / medya bildirimi için bölüm kapağı yoksa kullanılacak portal ikonu
+const FALLBACK_ARTWORK: MediaImage[] = [
+  { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+  { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' }
+];
+
+function guessImageMime(url: string): string | undefined {
+  const clean = url.split('?')[0].toLowerCase();
+  if (clean.endsWith('.png')) return 'image/png';
+  if (clean.endsWith('.jpg') || clean.endsWith('.jpeg')) return 'image/jpeg';
+  if (clean.endsWith('.webp')) return 'image/webp';
+  return undefined;
+}
+
 
 // Remember whether Express /api/podcast/feed proxy exists in this deployment
 // (on static Vercel hosting it returns 404/HTML, so skip extra round-trips after first check)
@@ -249,7 +275,12 @@ function getSafeAudioDuration(audio: HTMLAudioElement | null, fallbackSec = 0): 
   return Number.isFinite(fallbackSec) && fallbackSec > 0 ? fallbackSec : 0;
 }
 
-export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) => {
+export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({
+  isDark,
+  isVisible = true,
+  onOpenPodcast,
+  onMiniPlayerVisibleChange
+}) => {
   const [activeChannelId, setActiveChannelId] = useState<PodcastChannelId>(() => getInitialChannelId());
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
@@ -295,6 +326,21 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
   const [audioDuration, setAudioDuration] = useState<number>(0);
   const [audioError, setAudioError] = useState<string | null>(null);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
+
+  // Ses kaynağı React `src` prop'u yerine elle yönetilir: kilit ekranında otomatik sonraki
+  // bölüme geçişte `play()` aynı olay içinde, kaynak değiştirildikten hemen sonra çağrılabilsin.
+  const loadedSrcRef = useRef<string | null>(null);
+
+  // Mini oynatıcı: bu oturumda oynatma başladıysa Podcast sekmesi dışındayken gösterilir
+  const [miniSessionActive, setMiniSessionActive] = useState<boolean>(false);
+
+  // Uyku zamanlayıcısı (gerçek zamanlı; oynatma hızından bağımsız)
+  const [sleepSetting, setSleepSetting] = useState<SleepTimerSetting>('off');
+  const [sleepRemainingSec, setSleepRemainingSec] = useState<number>(0);
+  const sleepSettingRef = useRef<SleepTimerSetting>('off');
+  const sleepRemainingRef = useRef<number>(0);
+  const sleepLastTickRef = useRef<number | null>(null);
+  sleepSettingRef.current = sleepSetting;
 
   activeChannelRef.current = activeChannelId;
   localStateRef.current = localState;
@@ -422,10 +468,14 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
     };
   }, []);
 
-  // Revalidate live feed when user returns to this browser tab after > 60s
+  const isVisibleRef = useRef<boolean>(isVisible);
+  isVisibleRef.current = isVisible;
+
+  // Revalidate live feed when user returns to this browser tab after > 60s (only while Podcast tab is open)
   useEffect(() => {
     const handleTabVisible = () => {
       if (
+        isVisibleRef.current &&
         document.visibilityState === 'visible' &&
         Date.now() - lastNetworkSyncMsRef.current > TAB_RETURN_REVALIDATE_MS
       ) {
@@ -617,6 +667,8 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
     }
 
     autoPlayPendingRef.current = false;
+    pendingSeekRef.current = null;
+    sleepLastTickRef.current = null;
     setIsPlaying(false);
     setIsBuffering(false);
     setAudioError(null);
@@ -634,6 +686,40 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
     }
     setActiveChannelId(nextChannelId);
   };
+
+  const attemptSafePlay = useCallback(async (audio: HTMLAudioElement) => {
+    try {
+      audio.playbackRate = localStateRef.current.playbackRate;
+      audio.volume = localStateRef.current.volume ?? 1;
+      audio.muted = localStateRef.current.isMuted ?? false;
+      await audio.play();
+      autoPlayPendingRef.current = false;
+      setIsPlaying(true);
+      setIsBuffering(false);
+      setAudioError(null);
+    } catch (err: any) {
+      // Ignore AbortError caused by rapid next/prev track switches
+      if (err?.name === 'AbortError') return;
+      // Kaynak henüz yüklenmeden reddedildiyse onCanPlay bir kez daha deneyecek
+      if (autoPlayPendingRef.current) return;
+      setIsPlaying(false);
+      setIsBuffering(false);
+      setAudioError(
+        'Ses tarayıcıda başlatılamadı. Tekrar deneyin veya "Spotify’da Aç" bağlantısını kullanın.'
+      );
+    }
+  }, []);
+
+  /** Ses öğesine yeni bölüm kaynağını (gerekirse) yükler. `src` ataması yüklemeyi kendiliğinden başlatır. */
+  const loadSourceIfNeeded = useCallback((audio: HTMLAudioElement, ep: PodcastEpisode): boolean => {
+    if (loadedSrcRef.current === ep.audioUrl) return false;
+    loadedSrcRef.current = ep.audioUrl;
+    audio.src = ep.audioUrl;
+    audio.playbackRate = localStateRef.current.playbackRate;
+    audio.volume = localStateRef.current.volume ?? 1;
+    audio.muted = localStateRef.current.isMuted ?? false;
+    return true;
+  }, []);
 
   const selectEpisode = useCallback(
     (ep: PodcastEpisode, autoPlay = false) => {
@@ -662,6 +748,29 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
         setIsPlaying(false);
       }
 
+      // Kaynağı hemen değiştir ve (gerekirse) aynı olay döngüsünde oynat:
+      // kilit ekranında `ended` → sonraki bölüm geçişinin güvenilir çalışması için şart.
+      const audio = audioRef.current;
+      if (audio) {
+        const changed = loadSourceIfNeeded(audio, ep);
+        if (!changed) {
+          if (audio.readyState >= 1) {
+            const target =
+              Number.isFinite(audio.duration) && audio.duration > 0
+                ? Math.min(resumeFrom, Math.max(0, audio.duration - 2))
+                : resumeFrom;
+            audio.currentTime = target;
+            pendingSeekRef.current = null;
+          }
+          if (!autoPlay && !audio.paused) {
+            audio.pause();
+          }
+        }
+        if (autoPlay) {
+          void attemptSafePlay(audio);
+        }
+      }
+
       setLocalState((prev) => {
         const next: PodcastLocalState = {
           ...prev,
@@ -675,17 +784,15 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
         return next;
       });
     },
-    [updateEpisodeProgress]
+    [updateEpisodeProgress, loadSourceIfNeeded, attemptSafePlay]
   );
 
-  // Sync audio element settings & load new source cleanly whenever activeEpisode changes
+  // Aktif bölüm selectEpisode dışında değiştiğinde (ilk açılış, kanal değişimi, akış yenileme)
+  // kaynağı yükle. selectEpisode zaten yüklediyse hiçbir şey yapma.
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio || !activeEpisode) return;
-
-    audio.playbackRate = localStateRef.current.playbackRate;
-    audio.volume = localStateRef.current.volume ?? 1;
-    audio.muted = localStateRef.current.isMuted ?? false;
+    if (loadedSrcRef.current === activeEpisode.audioUrl) return;
 
     const saved = localStateRef.current.episodes[activeEpisode.guid];
     const startSec = saved && !saved.completed && saved.positionSec > 2 ? saved.positionSec : 0;
@@ -696,29 +803,8 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
     setAudioDuration(activeEpisode.durationSec || 0);
     setAudioError(null);
 
-    // Ensure browser initiates fresh load for the new src; autoplay triggers reliably on onCanPlay
-    audio.load();
-  }, [activeEpisode?.guid]);
-
-  const attemptSafePlay = useCallback(async (audio: HTMLAudioElement) => {
-    try {
-      audio.playbackRate = localStateRef.current.playbackRate;
-      audio.volume = localStateRef.current.volume ?? 1;
-      audio.muted = localStateRef.current.isMuted ?? false;
-      await audio.play();
-      setIsPlaying(true);
-      setIsBuffering(false);
-      setAudioError(null);
-    } catch (err: any) {
-      // Ignore AbortError caused by rapid next/prev track switches
-      if (err?.name === 'AbortError') return;
-      setIsPlaying(false);
-      setIsBuffering(false);
-      setAudioError(
-        'Ses tarayıcıda başlatılamadı. Tekrar deneyin veya "Spotify’da Aç" bağlantısını kullanın.'
-      );
-    }
-  }, []);
+    loadSourceIfNeeded(audio, activeEpisode);
+  }, [activeEpisode?.guid, activeEpisode?.audioUrl, loadSourceIfNeeded]);
 
   const togglePlayPause = useCallback(async () => {
     const audio = audioRef.current;
@@ -727,6 +813,7 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
     setAudioError(null);
 
     if (audio.paused) {
+      loadSourceIfNeeded(audio, ep);
       autoPlayPendingRef.current = false;
       setIsBuffering(audio.readyState < 3);
       await attemptSafePlay(audio);
@@ -740,7 +827,7 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
         durationSec: getSafeAudioDuration(audio, ep.durationSec)
       });
     }
-  }, [attemptSafePlay, updateEpisodeProgress]);
+  }, [attemptSafePlay, loadSourceIfNeeded, updateEpisodeProgress]);
 
   const seekToSeconds = useCallback(
     (targetSec: number) => {
@@ -844,6 +931,67 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
     [updateEpisodeProgress]
   );
 
+  // Uyku zamanlayıcısı: arka planda setTimeout/setInterval kısıtlandığı için süre, ses öğesinin
+  // `timeupdate` olayları arasındaki gerçek (duvar saati) süre farkıyla düşülür.
+  const handleSetSleepTimer = useCallback((setting: SleepTimerSetting) => {
+    setSleepSetting(setting);
+    if (typeof setting === 'number') {
+      const total = setting * 60;
+      sleepRemainingRef.current = total;
+      setSleepRemainingSec(total);
+      const audio = audioRef.current;
+      sleepLastTickRef.current = audio && !audio.paused ? Date.now() : null;
+    } else {
+      sleepRemainingRef.current = 0;
+      setSleepRemainingSec(0);
+      sleepLastTickRef.current = null;
+    }
+  }, []);
+
+  const tickSleepTimer = useCallback(
+    (el: HTMLAudioElement, allowWhilePaused = false) => {
+      if (typeof sleepSettingRef.current !== 'number') return;
+      const now = Date.now();
+      const last = sleepLastTickRef.current;
+      sleepLastTickRef.current = now;
+      if (last === null || (!allowWhilePaused && el.paused)) return;
+      const deltaSec = Math.min(600, Math.max(0, (now - last) / 1000));
+      sleepRemainingRef.current -= deltaSec;
+      const rounded = Math.max(0, Math.ceil(sleepRemainingRef.current));
+      setSleepRemainingSec((prev) => (prev === rounded ? prev : rounded));
+      if (sleepRemainingRef.current <= 0) {
+        el.pause();
+        setIsPlaying(false);
+        setIsBuffering(false);
+        flushCurrentPosition();
+        handleSetSleepTimer('off');
+      }
+    },
+    [flushCurrentPosition, handleSetSleepTimer]
+  );
+
+  useEffect(() => {
+    if (!isPlaying || typeof sleepSetting !== 'number') return;
+    const id = window.setInterval(() => {
+      const audio = audioRef.current;
+      if (audio) tickSleepTimer(audio);
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [isPlaying, sleepSetting, tickSleepTimer]);
+
+  const handleCloseMiniPlayer = useCallback(() => {
+    const audio = audioRef.current;
+    autoPlayPendingRef.current = false;
+    if (audio && !audio.paused) {
+      audio.pause();
+    }
+    setIsPlaying(false);
+    setIsBuffering(false);
+    flushCurrentPosition();
+    handleSetSleepTimer('off');
+    setMiniSessionActive(false);
+  }, [flushCurrentPosition, handleSetSleepTimer]);
+
   // Media Session API: lock-screen, Bluetooth headphone & OS media controls
   useEffect(() => {
     if (typeof navigator === 'undefined' || !('mediaSession' in navigator) || !activeEpisode) return;
@@ -851,13 +999,15 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
 
     try {
       if (typeof MediaMetadata !== 'undefined') {
+        const cover = activeEpisode.coverImage && !brokenImages[activeEpisode.guid] ? activeEpisode.coverImage : '';
+        const coverMime = cover ? guessImageMime(cover) : undefined;
         ms.metadata = new MediaMetadata({
           title: activeEpisode.title,
           artist: show?.author || 'Şişli Etfal Anestezi & Reanimasyon',
           album: show?.title || activeChannelDef.title,
-          artwork: activeEpisode.coverImage
-            ? [{ src: activeEpisode.coverImage, sizes: '512x512', type: 'image/jpeg' }]
-            : []
+          artwork: cover
+            ? [{ src: cover, sizes: '512x512', ...(coverMime ? { type: coverMime } : {}) }]
+            : FALLBACK_ARTWORK
         });
       }
     } catch {
@@ -914,6 +1064,7 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
     activeEpisode,
     show,
     activeChannelDef.title,
+    brokenImages,
     prevEpisode,
     nextEpisode,
     isPlaying,
@@ -933,9 +1084,9 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
     }
   }, [isPlaying]);
 
-  // Keyboard shortcuts when not focused on form fields
+  // Keyboard shortcuts when not focused on form fields (yalnızca Podcast sekmesi görünürken)
   useEffect(() => {
-    if (!activeEpisode) return;
+    if (!activeEpisode || !isVisible) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -973,12 +1124,172 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeEpisode, togglePlayPause, skipBySeconds, prevEpisode, nextEpisode, selectEpisode, isPlaying]);
+  }, [activeEpisode, isVisible, togglePlayPause, skipBySeconds, prevEpisode, nextEpisode, selectEpisode, isPlaying]);
 
   const effectiveDuration = audioDuration || activeEpisode?.durationSec || 0;
 
+  const showMiniPlayer = !isVisible && miniSessionActive && Boolean(activeEpisode);
+
+  useEffect(() => {
+    onMiniPlayerVisibleChange?.(showMiniPlayer);
+    return () => onMiniPlayerVisibleChange?.(false);
+  }, [showMiniPlayer, onMiniPlayerVisibleChange]);
+
+  const miniCover =
+    activeEpisode?.coverImage && !brokenImages[activeEpisode.guid] ? activeEpisode.coverImage : null;
+  const sleepLabel =
+    sleepSetting === 'end'
+      ? 'Bölüm sonu'
+      : typeof sleepSetting === 'number'
+        ? formatDurationClock(sleepRemainingSec)
+        : null;
+
+  // Gizli yerel ses motoru: Podcast sekmesi görünmezken ve akış yüklenirken de DOM'da kalır
+  const audioEngine = (
+    <audio
+      ref={audioRef}
+      preload="metadata"
+      className="hidden"
+      onLoadedMetadata={(e) => {
+        const el = e.currentTarget;
+        const ep = activeEpisodeRef.current;
+        el.playbackRate = localStateRef.current.playbackRate;
+        el.volume = localStateRef.current.volume ?? 1;
+        el.muted = localStateRef.current.isMuted ?? false;
+
+        const validDur = getSafeAudioDuration(el, ep?.durationSec || 0);
+        if (validDur > 0) {
+          setAudioDuration(validDur);
+        }
+
+        if (pendingSeekRef.current !== null && pendingSeekRef.current > 0) {
+          const seekTo =
+            Number.isFinite(el.duration) && el.duration > 0
+              ? Math.min(pendingSeekRef.current, Math.max(0, el.duration - 2))
+              : pendingSeekRef.current;
+          el.currentTime = seekTo;
+          setCurrentTime(seekTo);
+        }
+        pendingSeekRef.current = null;
+      }}
+      onCanPlay={(e) => {
+        setIsBuffering(false);
+        if (autoPlayPendingRef.current) {
+          autoPlayPendingRef.current = false;
+          if (e.currentTarget.paused) {
+            void attemptSafePlay(e.currentTarget);
+          }
+        }
+      }}
+      onWaiting={() => {
+        if (isPlaying || autoPlayPendingRef.current) {
+          setIsBuffering(true);
+        }
+      }}
+      onPlaying={() => {
+        setIsBuffering(false);
+        setIsPlaying(true);
+      }}
+      onTimeUpdate={(e) => {
+        const el = e.currentTarget;
+        const ep = activeEpisodeRef.current;
+        if (!ep) return;
+        const t = Number.isFinite(el.currentTime) ? el.currentTime : 0;
+        const d = getSafeAudioDuration(el, ep.durationSec);
+        tickSleepTimer(el);
+
+        // Kaldığı yere atlama henüz uygulanmadıysa 0 konumunu kaydedip ilerlemeyi ezme
+        if (pendingSeekRef.current !== null && pendingSeekRef.current > 0) return;
+        setCurrentTime(t);
+
+        if (typeof navigator !== 'undefined' && 'mediaSession' in navigator && d > 0) {
+          try {
+            navigator.mediaSession.setPositionState({
+              duration: d,
+              playbackRate: el.playbackRate || 1,
+              position: Math.min(t, d)
+            });
+          } catch {
+            // ignore position state errors in unsupported browsers
+          }
+        }
+
+        const now = Date.now();
+        if (now - lastSavedTickRef.current >= 2500) {
+          lastSavedTickRef.current = now;
+          const autoCompleted = d > 15 && t / d >= 0.95;
+          updateEpisodeProgress(ep.guid, {
+            positionSec: t,
+            durationSec: d,
+            ...(autoCompleted ? { completed: true } : {})
+          });
+        }
+      }}
+      onPlay={() => {
+        setIsPlaying(true);
+        setMiniSessionActive(true);
+        sleepLastTickRef.current = Date.now();
+      }}
+      onPause={(e) => {
+        tickSleepTimer(e.currentTarget, true);
+        setIsPlaying(false);
+        setIsBuffering(false);
+        sleepLastTickRef.current = null;
+      }}
+      onEnded={() => {
+        const ep = activeEpisodeRef.current;
+        setIsPlaying(false);
+        setIsBuffering(false);
+        if (!ep) return;
+        const finalDur = getSafeAudioDuration(audioRef.current, ep.durationSec);
+        updateEpisodeProgress(ep.guid, {
+          positionSec: finalDur,
+          durationSec: finalDur,
+          completed: true
+        });
+        // Uyku zamanlayıcısı "Bölüm sonu" modundaysa sıradakine geçme
+        if (sleepSettingRef.current === 'end') {
+          handleSetSleepTimer('off');
+          return;
+        }
+        if (autoPlayNext && nextEpisode) {
+          selectEpisode(nextEpisode, true);
+        }
+      }}
+      onError={() => {
+        autoPlayPendingRef.current = false;
+        setIsPlaying(false);
+        setIsBuffering(false);
+        setAudioError(
+          'Ses dosyası doğrudan yüklenemedi. Aşağıdan "Spotify’da Aç" veya "Spotify Embed" seçeneğini kullanabilirsiniz.'
+        );
+      }}
+    />
+  );
+
   return (
-    <div className="space-y-5">
+    <>
+      {audioEngine}
+
+      {showMiniPlayer && activeEpisode && (
+        <PodcastMiniPlayer
+          isDark={isDark}
+          episode={activeEpisode}
+          channelShortTitle={activeChannelDef.shortTitle}
+          isPlaying={isPlaying}
+          isBuffering={isBuffering}
+          currentTime={currentTime}
+          duration={effectiveDuration}
+          coverSrc={miniCover}
+          sleepLabel={sleepLabel}
+          onTogglePlayPause={togglePlayPause}
+          onSkipBySeconds={skipBySeconds}
+          onOpen={() => onOpenPodcast?.()}
+          onClose={handleCloseMiniPlayer}
+        />
+      )}
+
+    <div className={isVisible ? 'space-y-5' : 'hidden'} aria-hidden={!isVisible}>
       {/* Header */}
       <div
         className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b ${
@@ -1274,7 +1585,6 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
               nextEpisode={nextEpisode}
               currentIndex={currentQueueIndex}
               totalInQueue={playbackQueue.length}
-              audioRef={audioRef}
               isPlaying={isPlaying}
               isBuffering={isBuffering}
               currentTime={currentTime}
@@ -1283,6 +1593,8 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
               volume={volume}
               isMuted={isMuted}
               autoPlayNext={autoPlayNext}
+              sleepSetting={sleepSetting}
+              sleepRemainingSec={sleepRemainingSec}
               audioError={audioError}
               showSpotifyEmbed={showSpotifyEmbed}
               isImageBroken={Boolean(brokenImages[activeEpisode.guid])}
@@ -1296,100 +1608,9 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
               onVolumeChange={handleVolumeChange}
               onToggleMute={handleToggleMute}
               onToggleAutoPlayNext={handleToggleAutoPlayNext}
+              onSetSleepTimer={handleSetSleepTimer}
               onToggleSpotifyEmbed={() => setShowSpotifyEmbed((v) => !v)}
               onToggleCompleted={handleToggleCompleted}
-              onAudioLoadedMetadata={(e) => {
-                const el = e.currentTarget;
-                el.playbackRate = localStateRef.current.playbackRate;
-                el.volume = localStateRef.current.volume ?? 1;
-                el.muted = localStateRef.current.isMuted ?? false;
-
-                const validDur = getSafeAudioDuration(el, activeEpisode.durationSec);
-                if (validDur > 0) {
-                  setAudioDuration(validDur);
-                }
-
-                if (pendingSeekRef.current !== null && pendingSeekRef.current > 0) {
-                  const seekTo =
-                    Number.isFinite(el.duration) && el.duration > 0
-                      ? Math.min(pendingSeekRef.current, Math.max(0, el.duration - 2))
-                      : pendingSeekRef.current;
-                  el.currentTime = seekTo;
-                  setCurrentTime(seekTo);
-                  pendingSeekRef.current = null;
-                }
-              }}
-              onAudioCanPlay={(e) => {
-                setIsBuffering(false);
-                if (autoPlayPendingRef.current) {
-                  autoPlayPendingRef.current = false;
-                  void attemptSafePlay(e.currentTarget);
-                }
-              }}
-              onAudioWaiting={() => {
-                if (isPlaying || autoPlayPendingRef.current) {
-                  setIsBuffering(true);
-                }
-              }}
-              onAudioPlaying={() => {
-                setIsBuffering(false);
-                setIsPlaying(true);
-              }}
-              onAudioTimeUpdate={(e) => {
-                const el = e.currentTarget;
-                const t = Number.isFinite(el.currentTime) ? el.currentTime : 0;
-                const d = getSafeAudioDuration(el, activeEpisode.durationSec);
-                setCurrentTime(t);
-
-                if (typeof navigator !== 'undefined' && 'mediaSession' in navigator && d > 0) {
-                  try {
-                    navigator.mediaSession.setPositionState({
-                      duration: d,
-                      playbackRate: el.playbackRate || 1,
-                      position: Math.min(t, d)
-                    });
-                  } catch {
-                    // ignore position state errors in unsupported browsers
-                  }
-                }
-
-                const now = Date.now();
-                if (now - lastSavedTickRef.current >= 2500) {
-                  lastSavedTickRef.current = now;
-                  const autoCompleted = d > 15 && t / d >= 0.95;
-                  updateEpisodeProgress(activeEpisode.guid, {
-                    positionSec: t,
-                    durationSec: d,
-                    ...(autoCompleted ? { completed: true } : {})
-                  });
-                }
-              }}
-              onAudioPlay={() => setIsPlaying(true)}
-              onAudioPause={() => {
-                setIsPlaying(false);
-                setIsBuffering(false);
-              }}
-              onAudioEnded={() => {
-                setIsPlaying(false);
-                setIsBuffering(false);
-                const finalDur = getSafeAudioDuration(audioRef.current, activeEpisode.durationSec);
-                updateEpisodeProgress(activeEpisode.guid, {
-                  positionSec: finalDur,
-                  durationSec: finalDur,
-                  completed: true
-                });
-                if (autoPlayNext && nextEpisode) {
-                  selectEpisode(nextEpisode, true);
-                }
-              }}
-              onAudioError={() => {
-                autoPlayPendingRef.current = false;
-                setIsPlaying(false);
-                setIsBuffering(false);
-                setAudioError(
-                  'Ses dosyası doğrudan yüklenemedi. Aşağıdan "Spotify’da Aç" veya "Spotify Embed" seçeneğini kullanabilirsiniz.'
-                );
-              }}
             />
 
             <PodcastNotesPanel
@@ -1427,5 +1648,6 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({ isDark }) =>
         </div>
       )}
     </div>
+    </>
   );
 };

@@ -569,6 +569,16 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
     return 'tools';
   });
 
+  // Podcast sekmesi ilk açıldıktan sonra portalda canlı tutulur; araç değişse de ses kesilmez
+  const [podcastMounted, setPodcastMounted] = useState<boolean>(() => activeTab === 'podcast');
+  const [podcastMiniVisible, setPodcastMiniVisible] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (activeTab === 'podcast' && !podcastMounted) {
+      setPodcastMounted(true);
+    }
+  }, [activeTab, podcastMounted]);
+
   // Keep activeTab synced if initialRoute changes via hash / Back / ESC
   useEffect(() => {
     const route = (initialRoute?.type && initialRoute.id) ? initialRoute : parseHashRoute();
@@ -1869,9 +1879,17 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
           />
         )}
 
-        {/* 11B. Podcast */}
-        {activeTab === 'podcast' && (
-          <PodcastWorkspace isDark={isDark} />
+        {/* 11B. Podcast (ilk ziyaretten sonra arka planda canlı kalır) */}
+        {podcastMounted && (
+          <PodcastWorkspace
+            isDark={isDark}
+            isVisible={activeTab === 'podcast'}
+            onOpenPodcast={() => {
+              handleSelectTab('podcast');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onMiniPlayerVisibleChange={setPodcastMiniVisible}
+          />
         )}
 
         {/* 11C. Soru Bankası */}
@@ -1927,7 +1945,9 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
       </main>
 
       {/* Footer */}
-      <footer className={`mt-auto border-t py-4 px-4 sm:px-6 transition-colors ${
+      <footer className={`mt-auto border-t px-4 sm:px-6 transition-colors ${
+        podcastMiniVisible ? 'pt-4 pb-24' : 'py-4'
+      } ${
         isDark ? 'bg-slate-900 border-slate-800 text-slate-400' : 'bg-white border-slate-200 text-slate-500'
       }`}>
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
