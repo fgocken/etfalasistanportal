@@ -70,6 +70,28 @@ import { ShareLinkButton } from './common/ShareLinkButton';
 import { InstallAppButton } from './common/InstallAppButton';
 import { BugReportModal, ReportCategory } from './common/BugReportModal';
 import { HashRouteType, ParsedHashRoute, updateHashRoute, parseHashRoute, getParentRoute } from '../utils/deepLink';
+import { REGISTERED_PROCEDURES, SURGICAL_SPECIALTIES } from '../data/procedures';
+import { ABG_PRESETS } from '../utils/abgAnalysis';
+
+const COMPACT_SPECIALTY_LABELS: Partial<Record<string, string>> = {
+  goz: 'Göz',
+  gastroenteroloji: 'Gastro',
+  gogus_cerrahisi: 'Göğüs'
+};
+
+const PROCEDURE_TOTAL_COUNT = REGISTERED_PROCEDURES.length;
+const ACTIVE_PROCEDURE_SPECIALTIES = SURGICAL_SPECIALTIES
+  .map((spec) => ({
+    id: spec.id,
+    label: COMPACT_SPECIALTY_LABELS[spec.id] || spec.shortName,
+    count: REGISTERED_PROCEDURES.filter((p) => p.specialty === spec.id).length
+  }))
+  .filter((spec) => spec.count > 0)
+  .sort((a, b) => b.count - a.count);
+
+const ACTIVE_PROCEDURE_SUMMARY = ACTIVE_PROCEDURE_SPECIALTIES
+  .map((spec) => `${spec.label} (${spec.count})`)
+  .join(', ');
 
 export type ToolTabId = 'calculator' | 'abg' | 'mechanical-ventilation' | 'monitoring' | 'basics' | 'intraop' | 'infusion' | 'preop' | 'airway' | 'treatments' | 'nerve-blocks' | 'vascular-access' | 'emergencies' | 'infographics' | 'podcast' | 'question-bank' | 'contacts' | 'roster' | 'schedule' | 'icu' | 'procedures' | 'ekt' | 'references';
 
@@ -112,7 +134,7 @@ export const ALL_CLINICAL_TOOLS: Record<ToolTabId, ToolItemDef> = {
   abg: {
     id: 'abg',
     title: 'Yatak Başı Kan Gazı Analizi',
-    badge: 'AKG · Stewart',
+    badge: 'AKG · VBG · Stewart',
     badgeHighlight: true,
     desc: 'Henderson-Hasselbalch tutarlılığı, Winter/Boston kompanzasyonu, Figge albümin düzeltmeli anyon açığı, Delta oranı, Story (BJA) Stewart SBE dökümü, CaO₂, P/F, A–a gradiyenti, VBG çevrimi ve seri trend karşılaştırması.',
     clinicalKey: 'Hipoalbüminemi ve eş zamanlı metabolik alkalozun gizlediği yüksek anyon açıklı asidozları Stewart SBE ve Delta oranı ile açığa çıkarır.',
@@ -456,9 +478,9 @@ export const ALL_CLINICAL_TOOLS: Record<ToolTabId, ToolItemDef> = {
   procedures: {
     id: 'procedures',
     title: 'Sistematik Prosedür Bazlı Anestezi Yönetimi',
-    badge: 'Cerrahi Rehber',
+    badge: `${PROCEDURE_TOTAL_COUNT} Prosedür`,
     badgeHighlight: true,
-    desc: 'Cerrahi branşlara göre prosedür bazlı anestezi yönetimi. 5 temel aşama: Tanım/Süre, Anestezi Teknikleri, Pre-op, İntra-op (havayolu, vasküler, cerrahi kritik anlar), Post-op (ağrı, ERAS & PROSPECT).',
+    desc: `${ACTIVE_PROCEDURE_SPECIALTIES.length} aktif cerrahi branşta ${PROCEDURE_TOTAL_COUNT} prosedür (${ACTIVE_PROCEDURE_SUMMARY}). 5 aşamalı akış: Tanım, Teknik, Pre-op, İntra-op, Post-op / ERAS.`,
     clinicalKey: 'Jaffe 5. Baskı, ERAS ve PROSPECT rehberleriyle uyumlu sistematik cerrahi anestezi yönetimi.',
     icon: BookOpen,
     iconBgDark: 'bg-blue-500/15',
@@ -1673,6 +1695,66 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
                             ))}
                           </div>
                         </div>
+                      ) : tool.id === 'procedures' ? (
+                        <div className="mt-2.5 space-y-2">
+                          <div className="space-y-0.5">
+                            <div className="flex items-center justify-between text-[11px] font-semibold">
+                              <span className={isDark ? 'text-blue-400' : 'text-blue-700'}>
+                                Aktif Branş Dağılımı
+                              </span>
+                              <span className={`font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                {ACTIVE_PROCEDURE_SPECIALTIES.length}
+                              </span>
+                            </div>
+                            <p className={`text-[11px] leading-snug ${isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'}`}>
+                              {ACTIVE_PROCEDURE_SUMMARY}
+                            </p>
+                          </div>
+
+                          <div className={`pt-2 border-t space-y-0.5 ${isDark ? 'border-slate-800/80' : 'border-slate-100'}`}>
+                            <div className="flex items-center justify-between text-[11px] font-semibold">
+                              <span className={isDark ? 'text-teal-400' : 'text-teal-700'}>
+                                Standart Klinik Akış
+                              </span>
+                              <span className={`font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                5 Aşama
+                              </span>
+                            </div>
+                            <p className={`text-[11px] leading-snug ${isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'}`}>
+                              Tanım · Teknik · Pre-op · İntra-op · Post-op / ERAS
+                            </p>
+                          </div>
+                        </div>
+                      ) : tool.id === 'abg' ? (
+                        <div className="mt-2.5 space-y-2">
+                          <div className="space-y-0.5">
+                            <div className="flex items-center justify-between text-[11px] font-semibold">
+                              <span className={isDark ? 'text-teal-400' : 'text-teal-700'}>
+                                Asit-Baz &amp; Fizikokimya
+                              </span>
+                              <span className={`font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                H-H · AG · SBE
+                              </span>
+                            </div>
+                            <p className={`text-[11px] leading-snug ${isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'}`}>
+                              Henderson-Hasselbalch, Winter/Boston, Figge albümin AG, Delta oranı, Stewart SBE ve canlı harita
+                            </p>
+                          </div>
+
+                          <div className={`pt-2 border-t space-y-0.5 ${isDark ? 'border-slate-800/80' : 'border-slate-100'}`}>
+                            <div className="flex items-center justify-between text-[11px] font-semibold">
+                              <span className={isDark ? 'text-sky-400' : 'text-sky-700'}>
+                                Oksijenasyon &amp; Ventilasyon
+                              </span>
+                              <span className={`font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                P/F · CaO₂
+                              </span>
+                            </div>
+                            <p className={`text-[11px] leading-snug ${isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'}`}>
+                              P/F, A–a gradiyenti, CaO₂, VBG çevrimi, hedef PaCO₂ → MV hesabı ve seri trend
+                            </p>
+                          </div>
+                        </div>
                       ) : (
                         <p className={`text-xs mt-2 leading-relaxed ${
                           isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'
@@ -1707,6 +1789,14 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
                       ) : tool.id === 'monitoring' ? (
                         <span className={`text-[11px] font-mono tabular-nums font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                           12 Temel · 17 İleri
+                        </span>
+                      ) : tool.id === 'procedures' ? (
+                        <span className={`text-[11px] font-mono tabular-nums font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                          {ACTIVE_PROCEDURE_SPECIALTIES.length} Branş · Jaffe / ERAS
+                        </span>
+                      ) : tool.id === 'abg' ? (
+                        <span className={`text-[11px] font-mono tabular-nums font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                          {ABG_PRESETS.length} Hazır Vaka · Trend
                         </span>
                       ) : (
                         <span className={`text-[11px] font-medium ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
