@@ -144,10 +144,10 @@ export const ALL_CLINICAL_TOOLS: Record<ToolTabId, ToolItemDef> = {
   abg: {
     id: 'abg',
     title: 'Yatak Başı Kan Gazı Analizi',
-    badge: 'AKG · VBG · Stewart',
+    badge: 'AKG · VBG · 2 Aşama',
     badgeHighlight: true,
-    desc: 'Henderson-Hasselbalch tutarlılığı, Winter/Boston kompanzasyonu, Figge albümin düzeltmeli anyon açığı, Delta oranı, Story (BJA) Stewart SBE dökümü, CaO₂, P/F, A–a gradiyenti, VBG çevrimi ve seri trend karşılaştırması.',
-    clinicalKey: 'Hipoalbüminemi ve eş zamanlı metabolik alkalozun gizlediği yüksek anyon açıklı asidozları Stewart SBE ve Delta oranı ile açığa çıkarır.',
+    desc: '2 aşamalı yatak başı kan gazı analizi: 1) Henderson–Hasselbalch, Winter/Boston, Figge AG, Stewart SBE, oksijen kaskadı, VBG çevrimi ve trend; 2) Canlı AKG eşleştirmeli ayırıcı tanı tabloları (GOLDMARK, NAGMA/RTA, metabolik alkaloz, solunumsal bozukluklar) ve yatak başı klinik uyarılar.',
+    clinicalKey: 'Hipoalbüminemi ve eş zamanlı metabolik alkalozun gizlediği yüksek anyon açıklı asidozları açığa çıkarır; 2. aşamada canlı AKG eşleştirmeli ayırıcı tanı tabloları sunar.',
     icon: FlaskConical,
     iconBgDark: 'bg-teal-500/15',
     iconBgLight: 'bg-teal-50',
@@ -1754,21 +1754,35 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
                               </span>
                             </div>
                             <p className={`text-[11px] leading-snug ${isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'}`}>
-                              Henderson-Hasselbalch, Winter/Boston, Figge albümin AG, Delta oranı, Stewart SBE ve canlı harita
+                              Winter/Boston, Figge AG, Delta oranı, Stewart SBE ve canlı harita
                             </p>
                           </div>
 
-                          <div className={`pt-2 border-t space-y-0.5 ${isDark ? 'border-slate-800/80' : 'border-slate-100'}`}>
+                          <div className={`pt-1.5 border-t space-y-0.5 ${isDark ? 'border-slate-800/80' : 'border-slate-100'}`}>
                             <div className="flex items-center justify-between text-[11px] font-semibold">
                               <span className={isDark ? 'text-sky-400' : 'text-sky-700'}>
                                 Oksijenasyon &amp; Ventilasyon
                               </span>
                               <span className={`font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                                P/F · CaO₂
+                                P/F · A–a · CaO₂
                               </span>
                             </div>
                             <p className={`text-[11px] leading-snug ${isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'}`}>
-                              P/F, A–a gradiyenti, CaO₂, VBG çevrimi, hedef PaCO₂ → MV hesabı ve seri trend
+                              Oksijen kaskadı, VBG çevrimi, hedef PaCO₂ → MV ve seri trend
+                            </p>
+                          </div>
+
+                          <div className={`pt-1.5 border-t space-y-0.5 ${isDark ? 'border-slate-800/80' : 'border-slate-100'}`}>
+                            <div className="flex items-center justify-between text-[11px] font-semibold">
+                              <span className={isDark ? 'text-amber-400' : 'text-amber-700'}>
+                                Olası Nedenler &amp; Ayırıcı Tanı
+                              </span>
+                              <span className={`font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                2. Aşama · 4 Tablo
+                              </span>
+                            </div>
+                            <p className={`text-[11px] leading-snug ${isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'}`}>
+                              GOLDMARK, NAGMA/RTA, İdrar Cl⁻, solunumsal tablolar &amp; canlı uyarılar
                             </p>
                           </div>
                         </div>
@@ -2035,7 +2049,7 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
                         </span>
                       ) : tool.id === 'abg' ? (
                         <span className={`text-[11px] font-mono tabular-nums font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                          {ABG_PRESETS.length} Hazır Vaka · Trend
+                          {ABG_PRESETS.length} Vaka · 2 Aşama
                         </span>
                       ) : tool.id === 'calculator' ? (
                         <span className={`text-[11px] font-mono tabular-nums font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
