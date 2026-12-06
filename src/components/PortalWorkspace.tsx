@@ -33,7 +33,8 @@ import {
   Headphones,
   HelpCircle,
   HeartPulse,
-  BookOpenCheck
+  BookOpenCheck,
+  Bug
 } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
 import { LiveClock } from './LiveClock';
@@ -66,6 +67,8 @@ import { QuestionBankWorkspace } from './question-bank/QuestionBankWorkspace';
 import { BasicsWorkspace } from './basics/BasicsWorkspace';
 import { CampusWeatherBar } from './campus/CampusWeatherBar'; /* [MODULAR_CAMPUS_WIDGET: Unified Weather & Nav Bar] */
 import { ShareLinkButton } from './common/ShareLinkButton';
+import { InstallAppButton } from './common/InstallAppButton';
+import { BugReportModal } from './common/BugReportModal';
 import { HashRouteType, ParsedHashRoute, updateHashRoute, parseHashRoute, getParentRoute } from '../utils/deepLink';
 
 export type ToolTabId = 'calculator' | 'abg' | 'mechanical-ventilation' | 'monitoring' | 'basics' | 'intraop' | 'infusion' | 'preop' | 'airway' | 'treatments' | 'nerve-blocks' | 'vascular-access' | 'emergencies' | 'infographics' | 'podcast' | 'question-bank' | 'contacts' | 'roster' | 'schedule' | 'icu' | 'procedures' | 'ekt' | 'references';
@@ -572,6 +575,7 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
   // Podcast sekmesi ilk açıldıktan sonra portalda canlı tutulur; araç değişse de ses kesilmez
   const [podcastMounted, setPodcastMounted] = useState<boolean>(() => activeTab === 'podcast');
   const [podcastMiniVisible, setPodcastMiniVisible] = useState<boolean>(false);
+  const [isBugReportOpen, setIsBugReportOpen] = useState<boolean>(false);
 
   useEffect(() => {
     if (activeTab === 'podcast' && !podcastMounted) {
@@ -1444,6 +1448,8 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
                   isDark={isDark}
                 />
 
+                <InstallAppButton isDark={isDark} variant="bar" />
+
                 {isCustomOrder && (
                   <button
                     onClick={resetToolOrder}
@@ -1951,32 +1957,52 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
         isDark ? 'bg-slate-900 border-slate-800 text-slate-400' : 'bg-white border-slate-200 text-slate-500'
       }`}>
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-          <span>Şişli Hamidiye Etfal EAH · Anestezi ve Reanimasyon Kliniği Asistan Portalı</span>
-          
-          {/* Instagram Account Link */}
-          <a
-            href="https://www.instagram.com/etfalanestezi/"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="Şişli Etfal Anestezi Resmi Instagram Hesabı: @etfalanestezi"
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-medium transition-all group cursor-pointer ${
-              isDark 
-                ? 'bg-slate-800/80 border-slate-700 text-slate-300 hover:text-pink-400 hover:border-pink-500/50 hover:bg-slate-800' 
-                : 'bg-slate-50 border-slate-200 text-slate-700 hover:text-pink-600 hover:border-pink-300 hover:shadow-2xs'
-            }`}
-          >
-            <Instagram className="w-3.5 h-3.5 text-pink-500 group-hover:scale-110 transition-transform" />
-            <span>@etfalanestezi</span>
-          </a>
+          <span className="text-center sm:text-left">Şişli Hamidiye Etfal EAH · Anestezi ve Reanimasyon Kliniği Asistan Portalı</span>
 
-          <button
-            onClick={onOpenDisclaimer}
-            className={`transition-colors underline underline-offset-4 cursor-pointer ${
-              isDark ? 'text-slate-400 hover:text-teal-400' : 'text-slate-600 hover:text-teal-700'
-            }`}
-          >
-            Sorumluluk Reddi
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <InstallAppButton isDark={isDark} variant="pill" />
+
+            {/* Instagram Account Link */}
+            <a
+              href="https://www.instagram.com/etfalanestezi/"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Şişli Etfal Anestezi Resmi Instagram Hesabı: @etfalanestezi"
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-medium transition-all group cursor-pointer ${
+                isDark 
+                  ? 'bg-slate-800/80 border-slate-700 text-slate-300 hover:text-pink-400 hover:border-pink-500/50 hover:bg-slate-800' 
+                  : 'bg-slate-50 border-slate-200 text-slate-700 hover:text-pink-600 hover:border-pink-300 hover:shadow-2xs'
+              }`}
+            >
+              <Instagram className="w-3.5 h-3.5 text-pink-500 group-hover:scale-110 transition-transform" />
+              <span>@etfalanestezi</span>
+            </a>
+
+            {/* Bug Report / Feedback Trigger */}
+            <button
+              type="button"
+              onClick={() => setIsBugReportOpen(true)}
+              title="Hata bildir veya içerik düzeltme önerisi gönder"
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-medium transition-all cursor-pointer ${
+                isDark
+                  ? 'bg-slate-800/80 border-slate-700 text-slate-300 hover:text-amber-300 hover:border-amber-500/50 hover:bg-slate-800'
+                  : 'bg-slate-50 border-slate-200 text-slate-700 hover:text-amber-700 hover:border-amber-300 hover:shadow-2xs'
+              }`}
+            >
+              <Bug className="w-3.5 h-3.5 text-amber-500" />
+              <span>Hata Bildir</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenDisclaimer}
+              className={`transition-colors underline underline-offset-4 cursor-pointer px-1 ${
+                isDark ? 'text-slate-400 hover:text-teal-400' : 'text-slate-600 hover:text-teal-700'
+              }`}
+            >
+              Sorumluluk Reddi
+            </button>
+          </div>
         </div>
       </footer>
 
@@ -1993,6 +2019,14 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
         onClose={() => setIsSearchModalOpen(false)}
         onSelectItem={handleSelectSearchResult}
         isDark={isDark}
+      />
+
+      {/* Bug Report / Feedback Modal */}
+      <BugReportModal
+        isOpen={isBugReportOpen}
+        onClose={() => setIsBugReportOpen(false)}
+        isDark={isDark}
+        activeToolTitle={activeTab === 'tools' ? 'Dashboard' : ALL_CLINICAL_TOOLS[activeTab]?.title || activeTab}
       />
     </div>
   );
