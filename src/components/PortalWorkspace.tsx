@@ -150,8 +150,10 @@ export const ALL_CLINICAL_TOOLS: Record<ToolTabId, ToolItemDef> = {
   monitoring: {
     id: 'monitoring',
     title: 'Monitörizasyon ve İntraoperatif Takip',
-    desc: 'Perioperatif monitörizasyon ve intraoperatif takip panosu: ASA Standartları, SpO₂, Kapnografi, Spirometri, EKG, NIBP, IBP, CVP, PAC, TEE, SVV/PPV, Transpulmoner Termodilüsyon (PiCCO / VolumeView), BIS, SedLine/PSI, NIRS, Multigaz, TcCO₂, Özofageal Basınç, SSEP/MEP, ICP, TOF/AMG/EMG, Foley İdrar, AKG, Kanama Takibi ve TEG/ROTEM.',
-    clinicalKey: 'Temel, invaziv hemodinamik, nöromonitörizasyon, solunum mekaniği ve intraoperatif yatak başı takip modülleri.',
+    badge: '29 Modül',
+    badgeHighlight: true,
+    desc: '12 Temel (ASA, SpO₂, EKG, NIBP, Kapnografi, Multigaz, Spirometri, Sıcaklık, Kanama, İdrar) ve 17 İleri Modül (IBP, AKG, CVP, BIS/PSI, TOF/EMG, PiCCO/SVV, NIRS, TEG/ROTEM, TEE, ICP, PAC).',
+    clinicalKey: 'Temel (12) ve sıklık sıralı İleri (17) perioperatif monitörizasyon modülleri.',
     icon: HeartPulse,
     iconBgDark: 'bg-emerald-500/15',
     iconBgLight: 'bg-emerald-50',
@@ -1605,11 +1607,79 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
                       </h3>
 
                       {/* Kısa Kritik Temel Açıklama */}
-                      <p className={`text-xs mt-2 leading-relaxed ${
-                        isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'
-                      }`}>
-                        {tool.desc}
-                      </p>
+                      {tool.id === 'monitoring' ? (
+                        <div className="mt-2.5 space-y-2">
+                          <div className="space-y-0.5">
+                            <div className="flex items-center justify-between text-[11px] font-semibold">
+                              <span className={isDark ? 'text-emerald-400' : 'text-emerald-700'}>
+                                Temel Monitörizasyon
+                              </span>
+                              <span className={`font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                12
+                              </span>
+                            </div>
+                            <p className={`text-[11px] leading-snug ${isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'}`}>
+                              ASA Std, SpO₂, EKG, NIBP, Kapnografi, Multigaz, Spirometri, Sıcaklık, Kanama, İdrar
+                            </p>
+                          </div>
+
+                          <div className={`pt-2 border-t space-y-0.5 ${isDark ? 'border-slate-800/80' : 'border-slate-100'}`}>
+                            <div className="flex items-center justify-between text-[11px] font-semibold">
+                              <span className={isDark ? 'text-indigo-400' : 'text-indigo-700'}>
+                                İleri Yöntemler
+                              </span>
+                              <span className={`font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                17
+                              </span>
+                            </div>
+                            <p className={`text-[11px] leading-snug ${isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'}`}>
+                              IBP, AKG, CVP, BIS/PSI, TOF/EMG, PiCCO/SVV, NIRS, TEG/ROTEM, TEE, ICP, PAC
+                            </p>
+                          </div>
+
+                          <div className={`relative z-20 pt-2 border-t flex items-center flex-wrap gap-x-1.5 gap-y-1 text-[11px] ${
+                            isDark ? 'border-slate-800/80 text-slate-500' : 'border-slate-100 text-slate-400'
+                          }`}>
+                            <span className="font-medium shrink-0">Hızlı:</span>
+                            {[
+                              { id: 'asa-basic-monitoring', label: 'ASA' },
+                              { id: 'capnography', label: 'EtCO₂' },
+                              { id: 'ibp-monitoring', label: 'IBP' },
+                              { id: 'bis-monitoring', label: 'BIS' }
+                            ].map((shortcut, idx) => (
+                              <React.Fragment key={shortcut.id}>
+                                {idx > 0 && <span aria-hidden="true">·</span>}
+                                <a
+                                  href={`#arac=monitoring&sub=${shortcut.id}`}
+                                  onClick={(e) => {
+                                    if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                      setSelectedMonitoringModuleId(shortcut.id);
+                                      handleSelectTab('monitoring', { preserveMonitoringModule: true });
+                                      updateHashRoute('arac', `monitoring&sub=${shortcut.id}`);
+                                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                                    }
+                                  }}
+                                  className={`font-semibold whitespace-nowrap hover:underline underline-offset-2 transition-colors ${
+                                    isDark
+                                      ? 'text-emerald-400 hover:text-emerald-300'
+                                      : 'text-emerald-700 hover:text-emerald-900'
+                                  }`}
+                                >
+                                  {shortcut.label}
+                                </a>
+                              </React.Fragment>
+                            ))}
+                          </div>
+                        </div>
+                      ) : (
+                        <p className={`text-xs mt-2 leading-relaxed ${
+                          isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'
+                        }`}>
+                          {tool.desc}
+                        </p>
+                      )}
                     </div>
 
                     <div className="pt-2.5 mt-3 border-t border-slate-100 dark:border-slate-800/70 flex items-center justify-between gap-2 text-xs">
@@ -1634,12 +1704,16 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
                           <span>Spinal Talimatı</span>
                           <span>→</span>
                         </a>
+                      ) : tool.id === 'monitoring' ? (
+                        <span className={`text-[11px] font-mono tabular-nums font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                          12 Temel · 17 İleri
+                        </span>
                       ) : (
                         <span className={`text-[11px] font-medium ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
                           Klinik Protokol
                         </span>
                       )}
-                      <span className={`font-semibold text-xs flex items-center gap-1 ${
+                      <span className={`font-semibold text-xs flex items-center gap-1 whitespace-nowrap ${
                         isDark ? 'text-teal-400 group-hover:translate-x-0.5 transition-transform' : 'text-teal-700 group-hover:translate-x-0.5 transition-transform'
                       }`}>
                         <span>Aracı Aç</span>
