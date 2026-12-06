@@ -1379,27 +1379,19 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
           }.`
         : `Hedef pCO₂ ${defaultTargetPco2} mmHg için dakika ventilasyonunun yaklaşık %${formatTr(Math.abs(percentChange), 0)} azaltılması önerilir.`;
 
-  // Differential & Bedside Clinical Notes
-  const causesByDisorder: Record<DisorderKey, string> = {
-    mA: highAg
-      ? 'MUDPILES / GOLDMARK: Laktik asidoz (sepsis, şok, hipoksi), ketoasidoz (DKA, açlık, alkol), üremi, toksinler (metanol, etilen glikol, salisilat, propilen glikol), rabdomiyoliz.'
-      : 'HARDUPS / GİS & Renal kayıplar: İshal, GİS fistülü, renal tübüler asidoz (RTA), yüksek hacimli %0,9 NaCl infüzyonu (dilüsyonel/hiperkloremik), asetazolamid.',
-    mK: `Kusma / NG drenaj, loop-tiyazid diüretikleri, hiperkapni sonrası alkaloz, hipovolemi${
-      urcl !== null
-        ? urcl < 20
-          ? ` (İdrar Cl⁻ ${formatTr(urcl, 0)} mEq/L: klora yanıtlı — izotonik NaCl ve KCl replasmanı)`
-          : ` (İdrar Cl⁻ ${formatTr(urcl, 0)} mEq/L: klora dirençli — mineralokortikoid fazlalığı, ağır hipokalemi veya aktif diüretik)`
-        : ' (İdrar Cl⁻ <20 klora yanıtlı, >20 klora dirençli)'
-    }.`,
-    rA: 'Merkezi solunum depresyonu (opioid, propofol, volatil anestezikler, sedatifler), KOAH, nöromüsküler rezidüel blokaj, bronkospazm / üst havayolu obstrüksiyonu, obezite hipoventilasyonu.',
-    rK: 'Ağrı, anksiyete, iatrojenik hiperventilasyon, pulmoner emboli, sepsis, erken dönem hipoksemi, karaciğer yetmezliği, salisilat toksisitesi, gebelik.'
-  };
+  // Koşula Bağlı Yatak Başı Klinik Uyarılar (genel etiyoloji listeleri 2. Aşama tablosuna taşındı)
+  const hasMA = disorders.some((d) => d.key === 'mA');
+  const hasMK = disorders.some((d) => d.key === 'mK');
+  const hasRA = disorders.some((d) => d.key === 'rA');
+  const hasRK = disorders.some((d) => d.key === 'rK');
 
-  const clinicalNotes: string[] = disorders.map((d) => `${d.label}: ${causesByDisorder[d.key]}`);
+  const clinicalNotes: string[] = [];
 
   if (lacMmol !== null && lacMmol > 2) {
     clinicalNotes.push(
-      `Laktat ${formatTr(lacMmol, 1)} mmol/L: doku perfüzyonunu, volüm durumunu ve sepsisi değerlendirin; resüsitasyon sonrası seri laktat klirensi (%10–20↓ / 2 saat) takip edilmelidir.`
+      `Laktat ${formatTr(lacMmol, 1)} mmol/L: Doku perfüzyonunu, volüm durumunu ve sepsisi değerlendirin; resüsitasyon sonrası seri laktat klirensi (%10–20↓ / 2 saat) takip edilmelidir.${
+        lacMmol > 4 ? ' Uzamış yüksek doz propofol infüzyonu varsa PRIS (Propofol İnfüzyon Sendromu) dışlanmalıdır.' : ''
+      }`
     );
   }
   if (k !== null) {
@@ -1409,32 +1401,85 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
       );
     } else if (k < 3.5) {
       clinicalNotes.push(
-        `Hipokalemi uyarısı (K⁺ ${formatTr(k, 1)} mmol/L): Alkaloz K⁺'yı hücre içine iter. DKA veya asidoz tedavisinde insülin/bikarbonat öncesi K⁺ < 3,3 mmol/L ise önce potasyum replasmanı gerekir.`
+        `Hipokalemi uyarısı (K⁺ ${formatTr(k, 1)} mmol/L): Alkaloz K⁺’yı hücre içine iter. DKA veya asidoz tedavisinde insülin/bikarbonat öncesi K⁺ < 3,3 mmol/L ise önce potasyum replasmanı gerekir.`
       );
     }
   }
   if (correctedNa !== null && na !== null) {
     clinicalNotes.push(
-      `Hiperglisemi düzeltmeli Na⁺ (Glukoz ${formatTr(glucoseMgDl!, 0)} mg/dL): Ölçülen Na⁺ ${formatTr(na, 0)} → düzeltilmiş Na⁺ ${formatTr(correctedNa, 1)} mmol/L (Katz/Hillier). Gerçek tonisite ve sıvı seçimi düzeltilmiş Na⁺'ya göre planlanmalıdır.`
+      `Hiperglisemi düzeltmeli Na⁺ (Glukoz ${formatTr(glucoseMgDl!, 0)} mg/dL): Ölçülen Na⁺ ${formatTr(na, 0)} → düzeltilmiş Na⁺ ${formatTr(correctedNa, 1)} mmol/L (Katz/Hillier). Gerçek tonisite ve sıvı seçimi düzeltilmiş Na⁺’ya göre planlanmalıdır.`
     );
   }
-  if (disorders.some((d) => d.key === 'mA') && ph < 7.15) {
+  if (hasMA && ph < 7.15) {
     clinicalNotes.push(
       'Ciddi metabolik asidemi (pH < 7,15): NaHCO₃ tedavisi etiyolojiye bağlıdır; DKA’da pH < 6,90 olmadıkça ve laktik asidozda hemodinamik refrakter şok/hiperkalemi dışında rutin önerilmez. Verilecekse etkin ventilasyon mutlaka sağlanmalıdır (CO₂ retansiyonu paradoksal intraselüler asidoz yapar).'
     );
   }
-  if (knownElectrolytes && !highAg && mA) {
+  if (anionGapAnalysis?.hiddenByHypoalbuminemia) {
+    clinicalNotes.push(
+      'Hipoalbüminemi maskeli HAGMA: Düzeltilmemiş AG normal görünse de albümin düşüklüğü nedeniyle düzeltmeli AG yüksek (> 14 mEq/L); laktat, keton, üremi ve toksin taraması atlanmamalıdır.'
+    );
+  }
+  if (osmolalGap !== null && osmolalGap > 10) {
+    clinicalNotes.push(
+      `Yüksek Ozmolal Açık (${formatSignedTr(osmolalGap, 0)} mOsm/kg): Toksik alkol (metanol, etilen glikol, propilen glikol) açısından antidot (fomepizol/etanol), idrarda oksalat kristali ve erken hemodiyaliz endikasyonu değerlendirilmelidir.`
+    );
+  }
+  if (hasMA && highAg && (lacMmol === null || lacMmol <= 2) && (glucoseMgDl === null || glucoseMgDl < 250)) {
+    clinicalNotes.push(
+      'Normoglisemik / normal laktatlı HAGMA: Perioperatif SGLT2 inhibitörüne bağlı öglisemik DKA, alkolik/açlık ketoasidozu, kronik parasetamole bağlı 5-oksoprolin veya D-laktik asidoz için kan/idrar ketonu ve ilaç öyküsü gözden geçirilmelidir.'
+    );
+  }
+  if (knownElectrolytes && !highAg && hasMA) {
     clinicalNotes.push(
       'Hiperkloremik NAGMA’da güçlü iyon farkı (SID) sıfır olan %0,9 NaCl yerine dengeli kristaloid (İsolyte-S, Plasma-Lyte veya Ringer Laktat) tercih edilmesi önerilir.'
     );
   }
-  if (disorders.some((d) => d.key === 'rA') && ph < 7.3) {
+  if (hasMA && hasRK) {
+    clinicalNotes.push(
+      'Mikst metabolik asidoz + primer respiratuar alkaloz: Salisilat toksisitesi, erken dönem sepsis (+ laktik asidoz) veya ileri karaciğer yetmezliği mutlaka dışlanmalıdır.'
+    );
+  }
+  if (hasMK && urcl !== null) {
+    clinicalNotes.push(
+      urcl < 20
+        ? `Klora duyarlı metabolik alkaloz (İdrar Cl⁻ ${formatTr(urcl, 0)} mEq/L < 20): Ekstraselüler volüm/klor açığı mevcut; %0,9 NaCl ve gerekirse KCl replasmanı ile düzelir.`
+        : `Klora dirençli metabolik alkaloz (İdrar Cl⁻ ${formatTr(urcl, 0)} mEq/L ≥ 20): İzotonik salin tabloyu düzeltmez (hipertansif hastada kötüleştirebilir); aktif diüretik, mineralokortikoid fazlalığı, şiddetli hipokalemi ve hipomagnezemi araştırılmalıdır.`
+    );
+  }
+  if (ph > 7.55) {
+    clinicalNotes.push(
+      `Şiddetli alkalemi (pH ${formatTr(ph, 2)} > 7,55): İyonize hipokalsemi (tetani, QT uzaması, aritmi), oksihemoglobin eğrisinde sola kayma (Bohr etkisi), serebral/koroner vazokonstriksiyon ve hipokalemi/hipofosfatemi açısından iyonize Ca²⁺, K⁺ ve Mg²⁺ kontrol edin.`
+    );
+  }
+  if (hasRA && ph < 7.3) {
     clinicalNotes.push(
       'Akut respiratuar asidoz (pH < 7,30): Havayolu açıklığı, rezidüel nöromüsküler blokaj (TOF < 0,9), opioid antagonizması (nalokson) veya mekanik ventilasyon / NIV desteği acilen değerlendirilmelidir.'
     );
   }
-  if (!clinicalNotes.length) {
-    clinicalNotes.push('Klinik açıdan belirgin asit-baz veya oksijenasyon sapması saptanmadı.');
+  if (hasRA && chronic && pco2 > 50) {
+    clinicalNotes.push(
+      'Kronik hiperkapni uyarısı: PaCO₂’nin hızla 40 mmHg’ye düşürülmesi post-hiperkapnik metabolik alkaloza ve oto-PEEP’e yol açar; kademeli düzeltme ve KOAH’ta SpO₂ %88–92 hedefi korunmalıdır.'
+    );
+  }
+  if (alveolarOxygen && !alveolarOxygen.isNegativeAa) {
+    if (hasRA && !alveolarOxygen.isAaElevated) {
+      clinicalNotes.push(
+        `Normal A–a gradyenti (${formatTr(alveolarOxygen.aaGradient, 0)} mmHg) ile hiperkapni: Akciğer parankimi sağlam; santral depresyon (opioid/sedatif), rezidüel NMB, nöromüsküler güçsüzlük veya OHS ön planda düşünülmelidir.`
+      );
+    } else if (hasRA && alveolarOxygen.isAaElevated) {
+      clinicalNotes.push(
+        `Artmış A–a gradyenti (${formatTr(alveolarOxygen.aaGradient, 0)} mmHg) ile hiperkapni: Parankim/havayolu yükü ve ölü boşluk artışı mevcut (KOAH alevlenme, ağır astım, ARDS, pnömoni); KOAH’ta kontrolsüz yüksek FiO₂ hiperkapniyi derinleştirebilir.`
+      );
+    } else if (hasRK && alveolarOxygen.isAaElevated) {
+      clinicalNotes.push(
+        `Artmış A–a gradyenti (${formatTr(alveolarOxygen.aaGradient, 0)} mmHg) ile hipokapni: Pulmoner nedenler ön planda — pulmoner emboli, erken dönem astım, pnömoni veya erken pulmoner ödem mutlaka dışlanmalıdır.`
+      );
+    } else if (hasRK && !alveolarOxygen.isAaElevated) {
+      clinicalNotes.push(
+        `Normal A–a gradyenti (${formatTr(alveolarOxygen.aaGradient, 0)} mmHg) ile hipokapni: Akciğer parankimi sağlam; erken sepsis, ağrı/anksiyete, siroz, gebelik, salisilat veya aşırı mekanik ventilasyon değerlendirilmelidir.`
+      );
+    }
   }
 
   const subLine = `${isVbg ? 'VBG → Tahmini AKG: ' : ''}pH ${formatTr(ph, 2)}, pCO₂ ${formatTr(pco2, 0)} mmHg, HCO₃⁻ ${formatTr(hco3)} mmol/L, SBE ${formatSignedTr(sbe)} mEq/L${
@@ -1458,9 +1503,7 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
     '',
     'Değerlendirme Basamakları:',
     ...steps.map((s, idx) => `${idx + 1}. ${s.title}: ${s.body}`),
-    '',
-    'Klinik Notlar:',
-    ...clinicalNotes.map((n) => `• ${n}`)
+    ...(clinicalNotes.length > 0 ? ['', 'Yatak Başı Klinik Uyarılar:', ...clinicalNotes.map((n) => `• ${n}`)] : [])
   ]
     .filter(Boolean)
     .join('\n');

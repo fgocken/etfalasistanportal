@@ -451,14 +451,14 @@ export const AbgDifferentialStage: React.FC<AbgDifferentialStageProps> = ({
         )}
 
         {/* Bedside urgent clinical alerts carried over from Stage 1 */}
-        {analysis.valid && analysis.clinicalNotes.length > 0 && hasDetectedDisorders && (
+        {analysis.valid && analysis.clinicalNotes.length > 0 && (
           <div
             className={`pt-2.5 border-t space-y-1 ${
               isDark ? 'border-slate-800' : 'border-slate-100'
             }`}
           >
             <div className={`text-[11px] font-bold uppercase tracking-wider ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-              Aktif AKG İçin Yatak Başı Klinik Notlar
+              Aktif AKG İçin Yatak Başı Klinik Uyarılar
             </div>
             <ul className={`space-y-1 text-xs leading-relaxed list-disc pl-4 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
               {analysis.clinicalNotes.map((note, idx) => (

@@ -2450,9 +2450,9 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
                 </ol>
               </div>
 
-              {/* 6. Differential Diagnosis & Bedside Notes */}
+              {/* 6. Differential Diagnosis (Stage 2 Links) & Conditional Bedside Alerts */}
               <div
-                className={`rounded-xl border p-4 space-y-3 ${
+                className={`rounded-xl border p-4 space-y-3.5 ${
                   isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
                 }`}
               >
@@ -2475,51 +2475,69 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
                   </button>
                 </div>
 
-                <ul className={`space-y-1.5 text-xs leading-relaxed list-disc pl-4 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                  {analysis.clinicalNotes.map((note, idx) => (
-                    <li key={idx}>{note}</li>
-                  ))}
-                </ul>
-
-                {/* Direct Disorder Deep-Jump Pills into Stage 2 */}
+                {/* Olası Nedenler -> Doğrudan 2. Aşama Tablo Bağlantıları */}
                 {analysis.disorders.length > 0 && (
-                  <div
-                    className={`pt-2.5 border-t flex flex-wrap items-center gap-1.5 ${
-                      isDark ? 'border-slate-800' : 'border-slate-100'
-                    }`}
-                  >
-                    <span className={`text-[11px] font-medium mr-1 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                      Detaylı etiyoloji tablosuna geç:
-                    </span>
-                    {analysis.disorders.map((d) => (
-                      <button
-                        key={d.key}
-                        type="button"
-                        onClick={() => openDifferentialStage(d.key)}
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold rounded-md border transition-colors cursor-pointer ${
-                          isDark
-                            ? 'bg-slate-950 border-slate-700 text-slate-200 hover:border-teal-500/60 hover:text-teal-300'
-                            : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-teal-400 hover:text-teal-800'
-                        }`}
-                      >
-                        <span>
-                          {d.key === 'mA'
-                            ? analysis.cag !== null
-                              ? analysis.highAg
-                                ? '1.1 HAGMA (GOLDMARK)'
-                                : '1.2 NAGMA / RTA'
-                              : '1. Metabolik Asidoz'
-                            : d.key === 'mK'
-                              ? '2. Metabolik Alkaloz'
-                              : d.key === 'rA'
-                                ? '3. Respiratuar Asidoz'
-                                : '4. Respiratuar Alkaloz'}
-                        </span>
-                        <ArrowRight className="w-3 h-3 text-teal-500" />
-                      </button>
-                    ))}
+                  <div className="space-y-1.5">
+                    <div className={`text-[11px] font-bold uppercase tracking-wider ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                      Olası Nedenler (2. Aşama Etiyoloji Tabloları)
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {analysis.disorders.map((d) => (
+                        <button
+                          key={d.key}
+                          type="button"
+                          onClick={() => openDifferentialStage(d.key)}
+                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
+                            isDark
+                              ? 'bg-slate-950 border-slate-700 text-slate-100 hover:border-teal-500/60 hover:text-teal-300'
+                              : 'bg-slate-50 border-slate-200 text-slate-800 hover:border-teal-400 hover:text-teal-800'
+                          }`}
+                        >
+                          <span>
+                            {d.key === 'mA'
+                              ? analysis.cag !== null
+                                ? analysis.highAg
+                                  ? '1.1 HAGMA (GOLDMARK)'
+                                  : '1.2 NAGMA / RTA'
+                                : '1. Metabolik Asidoz'
+                              : d.key === 'mK'
+                                ? '2. Metabolik Alkaloz'
+                                : d.key === 'rA'
+                                  ? '3. Respiratuar Asidoz'
+                                  : '4. Respiratuar Alkaloz'}
+                          </span>
+                          <ArrowRight className="w-3.5 h-3.5 text-teal-500" />
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 )}
+
+                {/* Koşula Bağlı Yatak Başı Klinik Uyarılar */}
+                <div
+                  className={
+                    analysis.disorders.length > 0
+                      ? `pt-3 border-t space-y-1.5 ${isDark ? 'border-slate-800' : 'border-slate-100'}`
+                      : 'space-y-1.5'
+                  }
+                >
+                  <div className={`text-[11px] font-bold uppercase tracking-wider ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                    Yatak Başı Klinik Uyarılar
+                  </div>
+                  {analysis.clinicalNotes.length > 0 ? (
+                    <ul className={`space-y-1.5 text-xs leading-relaxed list-disc pl-4 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+                      {analysis.clinicalNotes.map((note, idx) => (
+                        <li key={idx}>{note}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                      {analysis.disorders.length === 0
+                        ? 'Klinik açıdan belirgin asit-baz veya oksijenasyon sapması saptanmadı.'
+                        : 'Bu değerler için ek acil yatak başı uyarısı tetiklenmedi.'}
+                    </p>
+                  )}
+                </div>
               </div>
 
               {/* 7. Authoritative Sources & References */}
