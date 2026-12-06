@@ -3893,6 +3893,17 @@ export const PORTAL_SEARCH_ITEMS: PortalSearchItem[] = [
     popular: true
   },
   {
+    id: 'icu-crrt-guide',
+    title: 'Prismaflex CRRT Takip Rehberi & Hesaplayıcı (M150 · Kalmar & Dialisan)',
+    category: 'Kılavuzlar & Protokoller',
+    badge: 'YBÜ · CRRT',
+    description: 'Baxter Kalmar Sitratlı CVVHDF (Prismocitrate 18/0 + Prism0cal B22) ve Dialisan BG 0/2/4 karar desteği, KDIGO eflüent/FF% hesabı, 3×3 kalsiyum matrisi, HCO₃⁻(std), sitrat akümülasyonu, UFH ve M150 basınç rehberi.',
+    keywords: ['crrt', 'prismaflex', 'm150', 'kalmar', 'sitrat', 'prismocitrate', 'prism0cal', 'dialisan', 'cvvhdf', 'cvvhd', 'cvvh', 'scuf', 'hemodiyafiltrasyon', 'diyaliz', 'eflüent', 'filtrasyon fraksiyonu', 'sitrat akümülasyonu', 'heparin', 'tmp'],
+    tabId: 'icu',
+    subId: 'crrt',
+    popular: true
+  },
+  {
     id: 'icu-sccm-priority',
     title: 'SCCM Önceliklendirme Modeli (Priority 1, 2, 3, 4A, 4B)',
     category: 'Kılavuzlar & Protokoller',

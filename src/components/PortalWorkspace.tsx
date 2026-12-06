@@ -474,10 +474,10 @@ export const ALL_CLINICAL_TOOLS: Record<ToolTabId, ToolItemDef> = {
   icu: {
     id: 'icu',
     title: 'Yoğun Bakım',
-    badge: 'Kabul Kriterleri',
+    badge: 'YBÜ · CRRT',
     badgeHighlight: true,
-    desc: 'SCCM, ESICM ve T.C. Sağlık Bakanlığı Yoğun Bakım Endikasyonları (Kabul Kriterleri). 4 Model: Triyaj (Priority 1-4), 9 Organ Sistemi, Kritik Eşikler ve Basamaklar/Skorlama (SOFA, NEWS2).',
-    clinicalKey: 'Kritik hasta kabulünde reversibilite, organ yetmezliği basamakları ve objektif kritik eşik değerlerine dayalı YBÜ yatış protokolü.',
+    desc: 'YBÜ Kabul Kriterleri (SCCM/ESICM), SOFA/NEWS2 skorları, Prismaflex CRRT Takip Rehberi (Kalmar Sitrat & Dialisan · M150) ve elektrolit/ventilasyon stüdyoları.',
+    clinicalKey: 'Kritik hasta kabulü, organ yetmezliği skorlaması ve Prismaflex M150 CRRT takip protokolleri.',
     icon: Activity,
     iconBgDark: 'bg-rose-500/15',
     iconBgLight: 'bg-rose-50',
