@@ -26,6 +26,7 @@ import {
   saveWeeklyScheduleRegistry, 
   getActiveWeekKey, 
   setActiveWeekKey,
+  getUnsyncedWeeklyKeys,
   pruneWeeklyScheduleRegistry,
   markWeeklySyncStatus,
   MAX_RETAINED_WEEKS
@@ -106,32 +107,53 @@ export function initFirestoreRealtimeSync(): void {
       }
 
       const localRegistry = getWeeklyScheduleRegistry();
-      let hasNewData = false;
+      const unsyncedKeys = new Set(getUnsyncedWeeklyKeys());
+      const remoteRegistry: WeeklyScheduleRegistry = {};
+      const mergedRegistry: WeeklyScheduleRegistry = {};
 
-      snapshot.docChanges().forEach((change) => {
-        if (change.type === 'removed') {
-          const removedId = change.doc.id;
-          markWeeklySyncStatus(removedId, true);
-          if (localRegistry[removedId]) {
-            delete localRegistry[removedId];
-            hasNewData = true;
-            console.log(`[Firestore] Haftalık program silindi (bulut senkron): ${removedId}`);
-          }
-          return;
+      // Preserve any locally created/edited unsynced schedules first
+      for (const [key, sch] of Object.entries(localRegistry)) {
+        if (unsyncedKeys.has(key)) {
+          mergedRegistry[key] = sch;
         }
-        const data = change.doc.data() as WeeklyWorkSchedule;
-        if (data && data.weekKey && data.days && data.rows) {
-          localRegistry[data.weekKey] = data;
+      }
+
+      // Overlay all valid schedules from Firestore snapshot
+      snapshot.docs.forEach((docSnap) => {
+        const data = docSnap.data() as WeeklyWorkSchedule;
+        if (data && data.weekKey && Array.isArray(data.days) && data.days.length > 0 && Array.isArray(data.rows)) {
+          remoteRegistry[data.weekKey] = data;
+          mergedRegistry[data.weekKey] = data;
           markWeeklySyncStatus(data.weekKey, true);
-          hasNewData = true;
-          console.log(`[Firestore] Güncel haftalık program alındı: ${data.weekKey} (${data.title})`);
         }
       });
 
-      if (hasNewData) {
-        const { pruned } = pruneWeeklyScheduleRegistry(localRegistry, MAX_RETAINED_WEEKS);
+      snapshot.docChanges().forEach((change) => {
+        if (change.type === 'removed') {
+          markWeeklySyncStatus(change.doc.id, true);
+          console.log(`[Firestore] Haftalık program silindi (bulut senkron): ${change.doc.id}`);
+        } else {
+          const data = change.doc.data() as WeeklyWorkSchedule;
+          if (data?.weekKey) {
+            console.log(`[Firestore] Güncel haftalık program alındı: ${data.weekKey} (${data.title})`);
+          }
+        }
+      });
+
+      const { pruned } = pruneWeeklyScheduleRegistry(mergedRegistry, MAX_RETAINED_WEEKS);
+      if (Object.keys(pruned).length > 0) {
         saveWeeklyScheduleRegistry(pruned);
         window.dispatchEvent(new CustomEvent('etfal-weekly-schedule-updated', { detail: { registry: pruned } }));
+      }
+
+      // If an admin is signed in and Firestore still holds > MAX_RETAINED_WEEKS (2), clean up older remote docs
+      if (isFirebaseAdminSignedIn()) {
+        const { removedKeys: excessRemoteKeys } = pruneWeeklyScheduleRegistry(remoteRegistry, MAX_RETAINED_WEEKS);
+        if (excessRemoteKeys.length > 0) {
+          void Promise.allSettled(
+            excessRemoteKeys.map((oldKey) => deleteWeeklyScheduleFromFirestore(oldKey))
+          );
+        }
       }
     }, (error) => {
       console.warn('[Firestore] Haftalık program dinleme hatası:', error);
@@ -287,6 +309,38 @@ export async function deleteWeeklyScheduleFromFirestore(weekKey: string): Promis
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
     return false;
+  }
+}
+
+/**
+ * Queries Firestore `weekly_schedules` and deletes any documents older than the latest `maxWeeks` (default: 2).
+ */
+export async function pruneExcessWeeklySchedulesInFirestore(maxWeeks = MAX_RETAINED_WEEKS): Promise<string[]> {
+  try {
+    const snap = await getDocs(collection(db, 'weekly_schedules'));
+    if (snap.size <= maxWeeks) return [];
+
+    const remoteRegistry: WeeklyScheduleRegistry = {};
+    snap.docs.forEach((docSnap) => {
+      const data = docSnap.data() as WeeklyWorkSchedule;
+      if (data && data.weekKey && Array.isArray(data.days) && data.days.length > 0 && Array.isArray(data.rows)) {
+        remoteRegistry[data.weekKey] = data;
+      }
+    });
+
+    const { removedKeys } = pruneWeeklyScheduleRegistry(remoteRegistry, maxWeeks);
+    const deleted: string[] = [];
+    for (const oldKey of removedKeys) {
+      const ok = await deleteWeeklyScheduleFromFirestore(oldKey);
+      if (ok) {
+        markWeeklySyncStatus(oldKey, true);
+        deleted.push(oldKey);
+      }
+    }
+    return deleted;
+  } catch (error) {
+    console.warn('[Firestore] Eski haftalık programlar temizlenirken uyarı:', error);
+    return [];
   }
 }
 

@@ -1,547 +1,6 @@
 {
   "activeWeekKey": "2026-W46",
   "schedules": {
-    "2026-W44": {
-      "weekKey": "2026-W44",
-      "title": "26 - 30 Ekim 2026 Haftalık Mesai Programı",
-      "dateRangeText": "26.10.2026 - 30.10.2026",
-      "updatedAt": "2026-10-30T08:00:00Z",
-      "days": [
-        {
-          "dateKey": "2026-10-26",
-          "dateFormatted": "26.10.2026",
-          "dayName": "Pazartesi"
-        },
-        {
-          "dateKey": "2026-10-27",
-          "dateFormatted": "27.10.2026",
-          "dayName": "Salı"
-        },
-        {
-          "dateKey": "2026-10-28",
-          "dateFormatted": "28.10.2026",
-          "dayName": "Çarşamba"
-        },
-        {
-          "dateKey": "2026-10-29",
-          "dateFormatted": "29.10.2026",
-          "dayName": "Perşembe",
-          "isHoliday": true,
-          "holidayNote": "29 Ekim Cumhuriyet Bayramı"
-        },
-        {
-          "dateKey": "2026-10-30",
-          "dateFormatted": "30.10.2026",
-          "dayName": "Cuma"
-        }
-      ],
-      "rows": [
-        {
-          "unitId": "genel-cerrahi",
-          "unitName": "GENEL CERRAHİ",
-          "category": "ameliyathane",
-          "assignments": {
-            "2026-10-26": [
-              "EBRU",
-              "HAMİT"
-            ],
-            "2026-10-27": [
-              "FN YÜCE",
-              "HAMİT"
-            ],
-            "2026-10-28": [
-              "EBRU",
-              "HAMİT"
-            ],
-            "2026-10-29": [],
-            "2026-10-30": [
-              "EBRU",
-              "MUSTAFA"
-            ]
-          }
-        },
-        {
-          "unitId": "nrs",
-          "unitName": "NRŞ (BEYİN CERRAHİSİ)",
-          "category": "ameliyathane",
-          "assignments": {
-            "2026-10-26": [
-              "Y.DERTSİZ"
-            ],
-            "2026-10-27": [
-              "FURKAN G."
-            ],
-            "2026-10-28": [
-              "Y.DERTSİZ"
-            ],
-            "2026-10-29": [],
-            "2026-10-30": [
-              "FURKAN G.",
-              "Y.DERTSİZ"
-            ]
-          }
-        },
-        {
-          "unitId": "ortopedi-acil",
-          "unitName": "ORTOPEDİ - ACİL",
-          "category": "ameliyathane",
-          "assignments": {
-            "2026-10-26": [
-              "FN YÜCE",
-              "ALPER"
-            ],
-            "2026-10-27": [
-              "HANİFE",
-              "ZEHRA E.",
-              "YAKUP"
-            ],
-            "2026-10-28": [
-              "HANİFE",
-              "AYŞEGÜL",
-              "ALPER"
-            ],
-            "2026-10-29": [],
-            "2026-10-30": [
-              "HANİFE",
-              "ZEHRA E.",
-              "ALPER"
-            ]
-          }
-        },
-        {
-          "unitId": "kbb",
-          "unitName": "KBB",
-          "category": "ameliyathane",
-          "assignments": {
-            "2026-10-26": [
-              "İMRAN"
-            ],
-            "2026-10-27": [
-              "İMRAN",
-              "İBRAHİM"
-            ],
-            "2026-10-28": [
-              "İMRAN",
-              "İBRAHİM"
-            ],
-            "2026-10-29": [],
-            "2026-10-30": [
-              "İMRAN",
-              "İBRAHİM"
-            ]
-          }
-        },
-        {
-          "unitId": "plastik-cerrahi",
-          "unitName": "PLASTİK CERRAHİ",
-          "category": "ameliyathane",
-          "assignments": {
-            "2026-10-26": [
-              "MERVE A."
-            ],
-            "2026-10-27": [
-              "MERVE A."
-            ],
-            "2026-10-28": [
-              "MERVE A."
-            ],
-            "2026-10-29": [],
-            "2026-10-30": [
-              "MERVE A."
-            ]
-          }
-        },
-        {
-          "unitId": "uroloji",
-          "unitName": "ÜROLOJİ",
-          "category": "ameliyathane",
-          "assignments": {
-            "2026-10-26": [
-              "YAĞMUR M."
-            ],
-            "2026-10-27": [
-              "Y.DERTSİZ"
-            ],
-            "2026-10-28": [
-              "YAĞMUR M."
-            ],
-            "2026-10-29": [],
-            "2026-10-30": [
-              "YAĞMUR M.",
-              "HAMİT"
-            ]
-          }
-        },
-        {
-          "unitId": "arka-kbb-goz",
-          "unitName": "ARKA KBB + GÖZ",
-          "category": "ameliyathane",
-          "assignments": {
-            "2026-10-26": [
-              "EMİR"
-            ],
-            "2026-10-27": [
-              "EMİR"
-            ],
-            "2026-10-28": [
-              "EMİR"
-            ],
-            "2026-10-29": [],
-            "2026-10-30": [
-              "EMİR"
-            ]
-          }
-        },
-        {
-          "unitId": "kvc",
-          "unitName": "KVC",
-          "category": "ameliyathane",
-          "assignments": {
-            "2026-10-26": [
-              "AYŞEGÜL"
-            ],
-            "2026-10-27": [
-              "AYŞEGÜL",
-              "EREN"
-            ],
-            "2026-10-28": [
-              "EREN"
-            ],
-            "2026-10-29": [],
-            "2026-10-30": [
-              "AYŞEGÜL",
-              "EREN"
-            ]
-          }
-        },
-        {
-          "unitId": "ybu",
-          "unitName": "YBÜ (YOĞUN BAKIM)",
-          "category": "yogun_bakim",
-          "assignments": {
-            "2026-10-26": [
-              "FATMA",
-              "İNCİ",
-              "ECEM"
-            ],
-            "2026-10-27": [
-              "FATMA",
-              "İNCİ",
-              "MUSTAFA"
-            ],
-            "2026-10-28": [
-              "FATMA",
-              "YAKUP",
-              "ECEM"
-            ],
-            "2026-10-29": [],
-            "2026-10-30": [
-              "FATMA",
-              "İNCİ",
-              "ECEM"
-            ]
-          }
-        },
-        {
-          "unitId": "post-op-ybu",
-          "unitName": "POST-OP YBÜ (SEYRANTEPE)",
-          "category": "yogun_bakim",
-          "isPostOp": "seyrantepe",
-          "assignments": {
-            "2026-10-26": [
-              "EREN"
-            ],
-            "2026-10-27": [
-              "CAN"
-            ],
-            "2026-10-28": [
-              "CAN"
-            ],
-            "2026-10-29": [],
-            "2026-10-30": [
-              "CAN"
-            ]
-          }
-        },
-        {
-          "unitId": "dis-anestezi",
-          "unitName": "DIŞ ANESTEZİ / ENDOSKOPİ",
-          "category": "ameliyathane",
-          "assignments": {
-            "2026-10-26": [
-              "ÇAĞATAY",
-              "BURÇAK"
-            ],
-            "2026-10-27": [
-              "ÇAĞATAY",
-              "BURÇAK"
-            ],
-            "2026-10-28": [
-              "ÇAĞATAY",
-              "FNYÜCE"
-            ],
-            "2026-10-29": [],
-            "2026-10-30": [
-              "ÇAĞATAY",
-              "BURÇAK"
-            ]
-          }
-        },
-        {
-          "unitId": "poliklinik",
-          "unitName": "ANESTEZİ POLİKLİNİĞİ",
-          "category": "poliklinik",
-          "assignments": {
-            "2026-10-26": [
-              "ORKUT",
-              "NUMAN"
-            ],
-            "2026-10-27": [
-              "ORKUT",
-              "NUMAN"
-            ],
-            "2026-10-28": [
-              "ORKUT",
-              "NUMAN"
-            ],
-            "2026-10-29": [],
-            "2026-10-30": [
-              "ORKUT",
-              "NUMAN"
-            ]
-          }
-        },
-        {
-          "unitId": "sariyer-ybu",
-          "unitName": "SARIYER YBÜ",
-          "category": "yogun_bakim",
-          "assignments": {
-            "2026-10-26": [
-              "ŞEVKİ",
-              "BERKAN",
-              "MUSTAFA"
-            ],
-            "2026-10-27": [
-              "YAĞMUR D",
-              "BERKAN",
-              "CEYDA"
-            ],
-            "2026-10-28": [
-              "ŞEVKİ",
-              "FURKAN G",
-              "CEYDA"
-            ],
-            "2026-10-29": [],
-            "2026-10-30": [
-              "ŞEVKİ",
-              "BERKAN",
-              "CEYDA"
-            ]
-          }
-        },
-        {
-          "unitId": "sariyer-1-ybu",
-          "unitName": "SARIYER -1 YBÜ (SARIYER POST-OP)",
-          "category": "yogun_bakim",
-          "isPostOp": "sariyer",
-          "assignments": {
-            "2026-10-26": [
-              "BERKAN"
-            ],
-            "2026-10-27": [
-              "BERKAN"
-            ],
-            "2026-10-28": [
-              "FURKAN G."
-            ],
-            "2026-10-29": [],
-            "2026-10-30": [
-              "BERKAN"
-            ]
-          }
-        },
-        {
-          "unitId": "sariyer-2-ybu",
-          "unitName": "SARIYER -2 YBÜ",
-          "category": "yogun_bakim",
-          "assignments": {
-            "2026-10-26": [
-              "SÜLEYMAN"
-            ],
-            "2026-10-27": [
-              "SÜHEYLA O."
-            ],
-            "2026-10-28": [
-              "SÜHEYLA O."
-            ],
-            "2026-10-29": [],
-            "2026-10-30": [
-              "SÜHEYLA O."
-            ]
-          }
-        },
-        {
-          "unitId": "sariyer-pol",
-          "unitName": "SARIYER ANESTEZİ POLİKLİNİK",
-          "category": "poliklinik",
-          "assignments": {
-            "2026-10-26": [
-              "ZEHRA P."
-            ],
-            "2026-10-27": [
-              "ZEHRA P."
-            ],
-            "2026-10-28": [
-              "ZEHRA P."
-            ],
-            "2026-10-29": [],
-            "2026-10-30": [
-              "ZEHRA P."
-            ]
-          }
-        },
-        {
-          "unitId": "cocuk-cerrahisi",
-          "unitName": "ÇOCUK CERRAHİSİ",
-          "category": "ameliyathane",
-          "assignments": {
-            "2026-10-26": [
-              "FN GÜNLÜ"
-            ],
-            "2026-10-27": [
-              "FN GÜNLÜ"
-            ],
-            "2026-10-28": [
-              "FN GÜNLÜ"
-            ],
-            "2026-10-29": [],
-            "2026-10-30": [
-              "FN GÜNLÜ"
-            ]
-          }
-        },
-        {
-          "unitId": "dogumhane",
-          "unitName": "DOĞUMHANE (C/S)",
-          "category": "ameliyathane",
-          "assignments": {
-            "2026-10-26": [
-              "MERVE İ."
-            ],
-            "2026-10-27": [
-              "MERVE İ."
-            ],
-            "2026-10-28": [
-              "MERVE İ."
-            ],
-            "2026-10-29": [],
-            "2026-10-30": [
-              "MERVE İ"
-            ]
-          }
-        },
-        {
-          "unitId": "kadin-dogum",
-          "unitName": "KADIN DOĞUM",
-          "category": "ameliyathane",
-          "assignments": {
-            "2026-10-26": [
-              "CELİL"
-            ],
-            "2026-10-27": [
-              "CELİL"
-            ],
-            "2026-10-28": [
-              "CELİL"
-            ],
-            "2026-10-29": [],
-            "2026-10-30": [
-              "CELİL"
-            ]
-          }
-        },
-        {
-          "unitId": "gogus-cerrahisi",
-          "unitName": "GÖĞÜS CERRAHİSİ / MR-GÖĞÜS",
-          "category": "ameliyathane",
-          "assignments": {
-            "2026-10-26": [],
-            "2026-10-27": [
-              "SÜLEYMAN"
-            ],
-            "2026-10-28": [
-              "SÜLEYMAN"
-            ],
-            "2026-10-29": [],
-            "2026-10-30": [
-              "SÜLEYMAN"
-            ]
-          }
-        },
-        {
-          "unitId": "nobet-ertesi",
-          "unitName": "NÖBET ERTESİ",
-          "category": "diger",
-          "assignments": {
-            "2026-10-26": [],
-            "2026-10-27": [],
-            "2026-10-28": [],
-            "2026-10-29": [],
-            "2026-10-30": [
-              "YAĞMUR D.",
-              "FN.YÜCE",
-              "YAKUP"
-            ]
-          }
-        },
-        {
-          "unitId": "izin",
-          "unitName": "İZİNLİ HEKİMLER",
-          "category": "diger",
-          "assignments": {
-            "2026-10-26": [
-              "SEVCAN"
-            ],
-            "2026-10-27": [],
-            "2026-10-28": [],
-            "2026-10-29": [],
-            "2026-10-30": []
-          }
-        },
-        {
-          "unitId": "rotasyoner",
-          "unitName": "ROTASYONER ASİSTANLAR",
-          "category": "diger",
-          "assignments": {
-            "2026-10-26": [
-              "PELİN",
-              "ZEYNEP",
-              "BATUHAN",
-              "BETÜL"
-            ],
-            "2026-10-27": [
-              "PELİN",
-              "ZEYNEP",
-              "BATUHAN",
-              "BETÜL"
-            ],
-            "2026-10-28": [
-              "PELİN",
-              "ZEYNEP",
-              "BATUHAN",
-              "BETÜL"
-            ],
-            "2026-10-29": [],
-            "2026-10-30": [
-              "PELİN",
-              "ZEYNEP",
-              "BATUHAN",
-              "BETÜL"
-            ]
-          }
-        }
-      ]
-    },
     "2026-W45": {
       "weekKey": "2026-W45",
       "title": "02 - 06 Kasım 2026 Haftalık Mesai Programı",
@@ -1114,11 +573,31 @@
       "dateRangeText": "09.11.2026 - 13.11.2026",
       "updatedAt": "2026-11-09T08:00:00Z",
       "days": [
-        { "dateKey": "2026-11-09", "dateFormatted": "09.11.2026", "dayName": "Pazartesi" },
-        { "dateKey": "2026-11-10", "dateFormatted": "10.11.2026", "dayName": "Salı" },
-        { "dateKey": "2026-11-11", "dateFormatted": "11.11.2026", "dayName": "Çarşamba" },
-        { "dateKey": "2026-11-12", "dateFormatted": "12.11.2026", "dayName": "Perşembe" },
-        { "dateKey": "2026-11-13", "dateFormatted": "13.11.2026", "dayName": "Cuma" }
+        {
+          "dateKey": "2026-11-09",
+          "dateFormatted": "09.11.2026",
+          "dayName": "Pazartesi"
+        },
+        {
+          "dateKey": "2026-11-10",
+          "dateFormatted": "10.11.2026",
+          "dayName": "Salı"
+        },
+        {
+          "dateKey": "2026-11-11",
+          "dateFormatted": "11.11.2026",
+          "dayName": "Çarşamba"
+        },
+        {
+          "dateKey": "2026-11-12",
+          "dateFormatted": "12.11.2026",
+          "dayName": "Perşembe"
+        },
+        {
+          "dateKey": "2026-11-13",
+          "dateFormatted": "13.11.2026",
+          "dayName": "Cuma"
+        }
       ],
       "rows": [
         {
@@ -1126,11 +605,23 @@
           "unitName": "GENEL CERRAHİ",
           "category": "ameliyathane",
           "assignments": {
-            "2026-11-09": ["SÜLEYMAN"],
-            "2026-11-10": ["EBRU"],
-            "2026-11-11": ["EBRU"],
-            "2026-11-12": ["EBRU"],
-            "2026-11-13": ["ZEYNEP", "EBRU", "MUSTAFA"]
+            "2026-11-09": [
+              "SÜLEYMAN"
+            ],
+            "2026-11-10": [
+              "EBRU"
+            ],
+            "2026-11-11": [
+              "EBRU"
+            ],
+            "2026-11-12": [
+              "EBRU"
+            ],
+            "2026-11-13": [
+              "ZEYNEP",
+              "EBRU",
+              "MUSTAFA"
+            ]
           }
         },
         {
@@ -1138,11 +629,21 @@
           "unitName": "NRŞ (BEYİN CERRAHİSİ)",
           "category": "ameliyathane",
           "assignments": {
-            "2026-11-09": ["FURKAN G."],
-            "2026-11-10": ["Y.DERTSİZ"],
-            "2026-11-11": ["FURKAN G."],
-            "2026-11-12": ["YAKUP"],
-            "2026-11-13": ["Y.DERTSİZ"]
+            "2026-11-09": [
+              "FURKAN G."
+            ],
+            "2026-11-10": [
+              "Y.DERTSİZ"
+            ],
+            "2026-11-11": [
+              "FURKAN G."
+            ],
+            "2026-11-12": [
+              "YAKUP"
+            ],
+            "2026-11-13": [
+              "Y.DERTSİZ"
+            ]
           }
         },
         {
@@ -1150,11 +651,27 @@
           "unitName": "ORTOPEDİ - ACİL",
           "category": "ameliyathane",
           "assignments": {
-            "2026-11-09": ["HANİFE", "ZEHRA E."],
-            "2026-11-10": ["HANİFE", "YAĞMUR M"],
-            "2026-11-11": ["ZEHRA E.", "YAKUP"],
-            "2026-11-12": ["HANİFE", "ZEHRA E."],
-            "2026-11-13": ["HANİFE", "ZEHRA E.", "ALPER"]
+            "2026-11-09": [
+              "HANİFE",
+              "ZEHRA E."
+            ],
+            "2026-11-10": [
+              "HANİFE",
+              "YAĞMUR M"
+            ],
+            "2026-11-11": [
+              "ZEHRA E.",
+              "YAKUP"
+            ],
+            "2026-11-12": [
+              "HANİFE",
+              "ZEHRA E."
+            ],
+            "2026-11-13": [
+              "HANİFE",
+              "ZEHRA E.",
+              "ALPER"
+            ]
           }
         },
         {
@@ -1162,11 +679,23 @@
           "unitName": "KBB",
           "category": "ameliyathane",
           "assignments": {
-            "2026-11-09": ["İMRAN"],
-            "2026-11-10": ["İMRAN", "İBRAHİM"],
-            "2026-11-11": ["İMRAN"],
-            "2026-11-12": ["İMRAN"],
-            "2026-11-13": ["İMRAN", "İBRAHİM"]
+            "2026-11-09": [
+              "İMRAN"
+            ],
+            "2026-11-10": [
+              "İMRAN",
+              "İBRAHİM"
+            ],
+            "2026-11-11": [
+              "İMRAN"
+            ],
+            "2026-11-12": [
+              "İMRAN"
+            ],
+            "2026-11-13": [
+              "İMRAN",
+              "İBRAHİM"
+            ]
           }
         },
         {
@@ -1174,11 +703,22 @@
           "unitName": "PLASTİK CERRAHİ",
           "category": "ameliyathane",
           "assignments": {
-            "2026-11-09": ["AYŞEGÜL"],
-            "2026-11-10": ["AYŞEGÜL"],
-            "2026-11-11": ["AYŞEGÜL"],
-            "2026-11-12": ["MUSTAFA", "PELİN"],
-            "2026-11-13": ["AYŞEGÜL"]
+            "2026-11-09": [
+              "AYŞEGÜL"
+            ],
+            "2026-11-10": [
+              "AYŞEGÜL"
+            ],
+            "2026-11-11": [
+              "AYŞEGÜL"
+            ],
+            "2026-11-12": [
+              "MUSTAFA",
+              "PELİN"
+            ],
+            "2026-11-13": [
+              "AYŞEGÜL"
+            ]
           }
         },
         {
@@ -1186,11 +726,22 @@
           "unitName": "ÜROLOJİ",
           "category": "ameliyathane",
           "assignments": {
-            "2026-11-09": ["YAĞMUR M."],
-            "2026-11-10": ["İBRAHİM"],
-            "2026-11-11": ["İBRAHİM"],
-            "2026-11-12": ["YAĞMUR M."],
-            "2026-11-13": ["MUSTAFA", "HAMİT"]
+            "2026-11-09": [
+              "YAĞMUR M."
+            ],
+            "2026-11-10": [
+              "İBRAHİM"
+            ],
+            "2026-11-11": [
+              "İBRAHİM"
+            ],
+            "2026-11-12": [
+              "YAĞMUR M."
+            ],
+            "2026-11-13": [
+              "MUSTAFA",
+              "HAMİT"
+            ]
           }
         },
         {
@@ -1198,11 +749,21 @@
           "unitName": "ARKA KBB + GÖZ",
           "category": "ameliyathane",
           "assignments": {
-            "2026-11-09": ["EMİR"],
-            "2026-11-10": ["HAMİT"],
-            "2026-11-11": ["HAMİT"],
-            "2026-11-12": ["ZEYNEP"],
-            "2026-11-13": ["İBRAHİM"]
+            "2026-11-09": [
+              "EMİR"
+            ],
+            "2026-11-10": [
+              "HAMİT"
+            ],
+            "2026-11-11": [
+              "HAMİT"
+            ],
+            "2026-11-12": [
+              "ZEYNEP"
+            ],
+            "2026-11-13": [
+              "İBRAHİM"
+            ]
           }
         },
         {
@@ -1210,11 +771,23 @@
           "unitName": "KVC",
           "category": "ameliyathane",
           "assignments": {
-            "2026-11-09": ["EREN", "MERVE A."],
-            "2026-11-10": ["EREN"],
-            "2026-11-11": ["EREN"],
-            "2026-11-12": ["MERVE A."],
-            "2026-11-13": ["EREN", "MERVE A."]
+            "2026-11-09": [
+              "EREN",
+              "MERVE A."
+            ],
+            "2026-11-10": [
+              "EREN"
+            ],
+            "2026-11-11": [
+              "EREN"
+            ],
+            "2026-11-12": [
+              "MERVE A."
+            ],
+            "2026-11-13": [
+              "EREN",
+              "MERVE A."
+            ]
           }
         },
         {
@@ -1222,11 +795,31 @@
           "unitName": "YBÜ (YOĞUN BAKIM)",
           "category": "yogun_bakim",
           "assignments": {
-            "2026-11-09": ["FATMA", "ALPER", "ECEM"],
-            "2026-11-10": ["MERVE A.", "İNCİ", "ECEM"],
-            "2026-11-11": ["FATMA", "İNCİ", "ECEM"],
-            "2026-11-12": ["FATMA", "İNCİ", "İBRAHİM"],
-            "2026-11-13": ["FATMA", "YAĞMUR M", "ECEM"]
+            "2026-11-09": [
+              "FATMA",
+              "ALPER",
+              "ECEM"
+            ],
+            "2026-11-10": [
+              "MERVE A.",
+              "İNCİ",
+              "ECEM"
+            ],
+            "2026-11-11": [
+              "FATMA",
+              "İNCİ",
+              "ECEM"
+            ],
+            "2026-11-12": [
+              "FATMA",
+              "İNCİ",
+              "İBRAHİM"
+            ],
+            "2026-11-13": [
+              "FATMA",
+              "YAĞMUR M",
+              "ECEM"
+            ]
           }
         },
         {
@@ -1235,11 +828,21 @@
           "category": "yogun_bakim",
           "isPostOp": "seyrantepe",
           "assignments": {
-            "2026-11-09": ["YAKUP"],
-            "2026-11-10": ["CAN"],
-            "2026-11-11": ["CAN"],
-            "2026-11-12": ["EMİR"],
-            "2026-11-13": ["CAN"]
+            "2026-11-09": [
+              "YAKUP"
+            ],
+            "2026-11-10": [
+              "CAN"
+            ],
+            "2026-11-11": [
+              "CAN"
+            ],
+            "2026-11-12": [
+              "EMİR"
+            ],
+            "2026-11-13": [
+              "CAN"
+            ]
           }
         },
         {
@@ -1247,11 +850,26 @@
           "unitName": "DIŞ ANESTEZİ / ENDOSKOPİ",
           "category": "ameliyathane",
           "assignments": {
-            "2026-11-09": ["ÇAĞATAY", "YAĞMUR D"],
-            "2026-11-10": ["SÜHEYLA O.", "BURÇAK"],
-            "2026-11-11": ["ORKUT", "BURÇAK"],
-            "2026-11-12": ["ÇAĞATAY", "FURKAN G"],
-            "2026-11-13": ["ÇAĞATAY", "BURÇAK"]
+            "2026-11-09": [
+              "ÇAĞATAY",
+              "YAĞMUR D"
+            ],
+            "2026-11-10": [
+              "SÜHEYLA O.",
+              "BURÇAK"
+            ],
+            "2026-11-11": [
+              "ORKUT",
+              "BURÇAK"
+            ],
+            "2026-11-12": [
+              "ÇAĞATAY",
+              "FURKAN G"
+            ],
+            "2026-11-13": [
+              "ÇAĞATAY",
+              "BURÇAK"
+            ]
           }
         },
         {
@@ -1259,11 +877,26 @@
           "unitName": "ANESTEZİ POLİKLİNİĞİ",
           "category": "poliklinik",
           "assignments": {
-            "2026-11-09": ["MUSTAFA", "Y.DERTSİZ"],
-            "2026-11-10": ["MUSTAFA", "NUMAN"],
-            "2026-11-11": ["EMİR", "NUMAN"],
-            "2026-11-12": ["ORKUT", "NUMAN"],
-            "2026-11-13": ["ORKUT", "NUMAN"]
+            "2026-11-09": [
+              "MUSTAFA",
+              "Y.DERTSİZ"
+            ],
+            "2026-11-10": [
+              "MUSTAFA",
+              "NUMAN"
+            ],
+            "2026-11-11": [
+              "EMİR",
+              "NUMAN"
+            ],
+            "2026-11-12": [
+              "ORKUT",
+              "NUMAN"
+            ],
+            "2026-11-13": [
+              "ORKUT",
+              "NUMAN"
+            ]
           }
         },
         {
@@ -1271,11 +904,31 @@
           "unitName": "SARIYER YBÜ",
           "category": "yogun_bakim",
           "assignments": {
-            "2026-11-09": ["ŞEVKİ", "BERKAN", "İBRAHİM"],
-            "2026-11-10": ["ORKUT", "ALPER", "CEYDA"],
-            "2026-11-11": ["ŞEVKİ", "BERKAN", "CEYDA"],
-            "2026-11-12": ["ŞEVKİ", "BERKAN", "HAMİT"],
-            "2026-11-13": ["ŞEVKİ", "BERKAN", "CEYDA"]
+            "2026-11-09": [
+              "ŞEVKİ",
+              "BERKAN",
+              "İBRAHİM"
+            ],
+            "2026-11-10": [
+              "ORKUT",
+              "ALPER",
+              "CEYDA"
+            ],
+            "2026-11-11": [
+              "ŞEVKİ",
+              "BERKAN",
+              "CEYDA"
+            ],
+            "2026-11-12": [
+              "ŞEVKİ",
+              "BERKAN",
+              "HAMİT"
+            ],
+            "2026-11-13": [
+              "ŞEVKİ",
+              "BERKAN",
+              "CEYDA"
+            ]
           }
         },
         {
@@ -1284,11 +937,21 @@
           "category": "yogun_bakim",
           "isPostOp": "sariyer",
           "assignments": {
-            "2026-11-09": ["BERKAN"],
-            "2026-11-10": ["ALPER"],
-            "2026-11-11": ["BERKAN"],
-            "2026-11-12": ["BERKAN"],
-            "2026-11-13": ["BERKAN"]
+            "2026-11-09": [
+              "BERKAN"
+            ],
+            "2026-11-10": [
+              "ALPER"
+            ],
+            "2026-11-11": [
+              "BERKAN"
+            ],
+            "2026-11-12": [
+              "BERKAN"
+            ],
+            "2026-11-13": [
+              "BERKAN"
+            ]
           }
         },
         {
@@ -1296,11 +959,21 @@
           "unitName": "SARIYER -2 YBÜ",
           "category": "yogun_bakim",
           "assignments": {
-            "2026-11-09": ["SÜHEYLA O."],
-            "2026-11-10": ["ÇAĞATAY"],
-            "2026-11-11": ["YAĞMUR D"],
-            "2026-11-12": ["SÜHEYLA O."],
-            "2026-11-13": ["SÜHEYLA O."]
+            "2026-11-09": [
+              "SÜHEYLA O."
+            ],
+            "2026-11-10": [
+              "ÇAĞATAY"
+            ],
+            "2026-11-11": [
+              "YAĞMUR D"
+            ],
+            "2026-11-12": [
+              "SÜHEYLA O."
+            ],
+            "2026-11-13": [
+              "SÜHEYLA O."
+            ]
           }
         },
         {
@@ -1308,11 +981,21 @@
           "unitName": "SARIYER ANESTEZİ POLİKLİNİK",
           "category": "poliklinik",
           "assignments": {
-            "2026-11-09": ["ZEHRA P."],
-            "2026-11-10": ["ZEHRA P."],
-            "2026-11-11": ["Y.DERTSİZ"],
-            "2026-11-12": ["ZEHRA P."],
-            "2026-11-13": ["ZEHRA P."]
+            "2026-11-09": [
+              "ZEHRA P."
+            ],
+            "2026-11-10": [
+              "ZEHRA P."
+            ],
+            "2026-11-11": [
+              "Y.DERTSİZ"
+            ],
+            "2026-11-12": [
+              "ZEHRA P."
+            ],
+            "2026-11-13": [
+              "ZEHRA P."
+            ]
           }
         },
         {
@@ -1320,11 +1003,21 @@
           "unitName": "ÇOCUK CERRAHİSİ",
           "category": "ameliyathane",
           "assignments": {
-            "2026-11-09": ["FN GÜNLÜ"],
-            "2026-11-10": ["FN GÜNLÜ"],
-            "2026-11-11": ["FN GÜNLÜ"],
-            "2026-11-12": ["FN GÜNLÜ"],
-            "2026-11-13": ["YAĞMUR D."]
+            "2026-11-09": [
+              "FN GÜNLÜ"
+            ],
+            "2026-11-10": [
+              "FN GÜNLÜ"
+            ],
+            "2026-11-11": [
+              "FN GÜNLÜ"
+            ],
+            "2026-11-12": [
+              "FN GÜNLÜ"
+            ],
+            "2026-11-13": [
+              "YAĞMUR D."
+            ]
           }
         },
         {
@@ -1332,11 +1025,21 @@
           "unitName": "DOĞUMHANE (C/S)",
           "category": "ameliyathane",
           "assignments": {
-            "2026-11-09": ["MERVE İ."],
-            "2026-11-10": ["MERVE İ."],
-            "2026-11-11": ["MERVE İ."],
-            "2026-11-12": ["MERVE İ."],
-            "2026-11-13": ["MERVE İ."]
+            "2026-11-09": [
+              "MERVE İ."
+            ],
+            "2026-11-10": [
+              "MERVE İ."
+            ],
+            "2026-11-11": [
+              "MERVE İ."
+            ],
+            "2026-11-12": [
+              "MERVE İ."
+            ],
+            "2026-11-13": [
+              "MERVE İ."
+            ]
           }
         },
         {
@@ -1344,11 +1047,21 @@
           "unitName": "KADIN DOĞUM",
           "category": "ameliyathane",
           "assignments": {
-            "2026-11-09": ["CELİL"],
-            "2026-11-10": ["CELİL"],
-            "2026-11-11": ["ALPER"],
-            "2026-11-12": ["CELİL"],
-            "2026-11-13": ["CELİL"]
+            "2026-11-09": [
+              "CELİL"
+            ],
+            "2026-11-10": [
+              "CELİL"
+            ],
+            "2026-11-11": [
+              "ALPER"
+            ],
+            "2026-11-12": [
+              "CELİL"
+            ],
+            "2026-11-13": [
+              "CELİL"
+            ]
           }
         },
         {
@@ -1357,10 +1070,18 @@
           "category": "ameliyathane",
           "assignments": {
             "2026-11-09": [],
-            "2026-11-10": ["YAĞMUR D."],
-            "2026-11-11": ["SÜLEYMAN"],
-            "2026-11-12": ["SÜLEYMAN"],
-            "2026-11-13": ["PELİN"]
+            "2026-11-10": [
+              "YAĞMUR D."
+            ],
+            "2026-11-11": [
+              "SÜLEYMAN"
+            ],
+            "2026-11-12": [
+              "SÜLEYMAN"
+            ],
+            "2026-11-13": [
+              "PELİN"
+            ]
           }
         },
         {
@@ -1372,7 +1093,11 @@
             "2026-11-10": [],
             "2026-11-11": [],
             "2026-11-12": [],
-            "2026-11-13": ["YAĞMUR D.", "FN.YÜCE", "YAKUP"]
+            "2026-11-13": [
+              "YAĞMUR D.",
+              "FN.YÜCE",
+              "YAKUP"
+            ]
           }
         },
         {
@@ -1380,7 +1105,9 @@
           "unitName": "İZİNLİ HEKİMLER",
           "category": "diger",
           "assignments": {
-            "2026-11-09": ["SEVCAN"],
+            "2026-11-09": [
+              "SEVCAN"
+            ],
             "2026-11-10": [],
             "2026-11-11": [],
             "2026-11-12": [],
@@ -1392,11 +1119,40 @@
           "unitName": "ROTASYONER ASİSTANLAR",
           "category": "diger",
           "assignments": {
-            "2026-11-09": ["PELİN", "ZEYNEP", "BATUHAN", "BETÜL", "FN YÜCE"],
-            "2026-11-10": ["PELİN", "ZEYNEP", "BATUHAN", "BETÜL", "FN YÜCE"],
-            "2026-11-11": ["PELİN", "ZEYNEP", "BATUHAN", "BETÜL", "FN YÜCE"],
-            "2026-11-12": ["PELİN", "ZEYNEP", "BATUHAN", "BETÜL", "FN YÜCE"],
-            "2026-11-13": ["PELİN", "ZEYNEP", "BATUHAN", "BETÜL"]
+            "2026-11-09": [
+              "PELİN",
+              "ZEYNEP",
+              "BATUHAN",
+              "BETÜL",
+              "FN YÜCE"
+            ],
+            "2026-11-10": [
+              "PELİN",
+              "ZEYNEP",
+              "BATUHAN",
+              "BETÜL",
+              "FN YÜCE"
+            ],
+            "2026-11-11": [
+              "PELİN",
+              "ZEYNEP",
+              "BATUHAN",
+              "BETÜL",
+              "FN YÜCE"
+            ],
+            "2026-11-12": [
+              "PELİN",
+              "ZEYNEP",
+              "BATUHAN",
+              "BETÜL",
+              "FN YÜCE"
+            ],
+            "2026-11-13": [
+              "PELİN",
+              "ZEYNEP",
+              "BATUHAN",
+              "BETÜL"
+            ]
           }
         }
       ]

@@ -19,7 +19,6 @@ import {
 } from 'lucide-react';
 import { WeeklyWorkSchedule } from '../../types/weeklySchedule';
 import { 
-  OFFICIAL_OCTOBER_WEEK_SCHEDULE, 
   OFFICIAL_NOVEMBER_WEEK_SCHEDULE,
   OFFICIAL_NOVEMBER_9_13_SCHEDULE,
   SaveWeeklyScheduleResult,
@@ -174,7 +173,7 @@ export const WeeklyScheduleUploadModal: React.FC<WeeklyScheduleUploadModalProps>
 
     setIsProcessing(true);
     try {
-      // Single authoritative save (respects cleanOverwrite + auto-prunes > 2 weeks prior)
+      // Single authoritative save (respects cleanOverwrite + auto-prunes older weeks beyond latest 2)
       const result = await saveWeeklyScheduleToServer(parsedPreview, cleanOverwrite);
       onSaveSchedule(parsedPreview, result);
 
@@ -203,12 +202,11 @@ export const WeeklyScheduleUploadModal: React.FC<WeeklyScheduleUploadModalProps>
     }
   };
 
-  const handleApplyPreset = async (preset: 'nov-9-13' | 'nov' | 'oct') => {
+  const handleApplyPreset = async (preset: 'nov-9-13' | 'nov') => {
     setIsProcessing(true);
     try {
-      let scheduleToApply = OFFICIAL_NOVEMBER_9_13_SCHEDULE;
-      if (preset === 'nov') scheduleToApply = OFFICIAL_NOVEMBER_WEEK_SCHEDULE;
-      if (preset === 'oct') scheduleToApply = OFFICIAL_OCTOBER_WEEK_SCHEDULE;
+      const scheduleToApply =
+        preset === 'nov' ? OFFICIAL_NOVEMBER_WEEK_SCHEDULE : OFFICIAL_NOVEMBER_9_13_SCHEDULE;
 
       const result = await saveWeeklyScheduleToServer(scheduleToApply, true);
       onSaveSchedule(scheduleToApply, result);
@@ -254,7 +252,7 @@ export const WeeklyScheduleUploadModal: React.FC<WeeklyScheduleUploadModalProps>
             <div>
               <h3 className="text-base font-bold tracking-tight">Haftalık Mesai Programı Yükle</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Excel (.xlsx, .xls) veya PDF (.pdf) • En fazla son 2 hafta öncesi saklanır
+                Excel (.xlsx, .xls) veya PDF (.pdf) • Yalnızca en güncel 2 hafta saklanır
               </p>
             </div>
           </div>
@@ -327,7 +325,7 @@ export const WeeklyScheduleUploadModal: React.FC<WeeklyScheduleUploadModalProps>
                       : 'Excel (.xlsx, .xls) veya PDF (.pdf) dosyasını buraya bırakın veya seçin'}
                   </p>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                    Tarihler, salonlar ve hekim görevlendirmeleri otomatik algılanır; 2 haftadan eski listeler otomatik temizlenir
+                    Tarihler, salonlar ve hekim görevlendirmeleri otomatik algılanır; yeni hafta geldikçe en güncel 2 haftadan eskiler otomatik silinir
                   </p>
                 </div>
               </>
@@ -534,7 +532,7 @@ export const WeeklyScheduleUploadModal: React.FC<WeeklyScheduleUploadModalProps>
           <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
             Veya Hazır Resmi Haftaları Seçin
           </label>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => handleApplyPreset('nov-9-13')}
@@ -572,26 +570,6 @@ export const WeeklyScheduleUploadModal: React.FC<WeeklyScheduleUploadModalProps>
               </div>
               <span className="text-[10px] text-slate-500 dark:text-slate-400">
                 02-06 Kasım Mesai Programı
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleApplyPreset('oct')}
-              className={`p-2.5 rounded-xl border text-left flex flex-col gap-1 transition-all cursor-pointer ${
-                currentSchedule.weekKey === '2026-W44'
-                  ? 'border-teal-500 bg-teal-500/10 text-teal-600 dark:text-teal-400'
-                  : isDark
-                    ? 'border-slate-800 hover:border-slate-700 bg-slate-800/50 text-slate-200'
-                    : 'border-slate-200 hover:border-slate-300 bg-slate-50 text-slate-800'
-              }`}
-            >
-              <div className="flex items-center justify-between text-xs font-bold">
-                <span>26 - 30 Ekim</span>
-                {currentSchedule.weekKey === '2026-W44' && <Check className="w-3.5 h-3.5 text-teal-500" />}
-              </div>
-              <span className="text-[10px] text-slate-500 dark:text-slate-400">
-                29 Ekim Cumhuriyet Bayramı
               </span>
             </button>
           </div>

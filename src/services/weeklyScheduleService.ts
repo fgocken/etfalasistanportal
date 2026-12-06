@@ -891,10 +891,10 @@ export const OFFICIAL_NOVEMBER_9_13_SCHEDULE: WeeklyWorkSchedule = {
 };
 
 /**
- * En fazla aktif/en yeni hafta + 2 hafta öncesi tutulur (toplam 3 hafta).
- * Yeni haftalık liste geldikçe 2 haftadan daha eski listeler otomatik silinir.
+ * Yalnızca en güncel 2 hafta tutulur.
+ * Yeni haftalık program eklendikçe en eski haftalar otomatik silinir.
  */
-export const MAX_RETAINED_WEEKS = 3;
+export const MAX_RETAINED_WEEKS = 2;
 
 export function toTrUpper(value: string): string {
   return (value || '').toLocaleUpperCase('tr-TR');
@@ -909,7 +909,7 @@ function getScheduleSortKey(sch: WeeklyWorkSchedule | undefined, fallbackKey: st
 }
 
 /**
- * Keeps only the latest `maxWeeks` (default: newest + 2 weeks prior = 3 weeks)
+ * Keeps only the latest `maxWeeks` (default: latest 2 weeks)
  * sorted chronologically descending, returning the pruned registry and removed keys.
  */
 export function pruneWeeklyScheduleRegistry(
@@ -950,7 +950,7 @@ function getNewestWeekKey(registry: WeeklyScheduleRegistry): string {
 /**
  * Retrieves the multi-week schedule registry from LocalStorage.
  * Seeds built-in defaults only when storage has no valid schedules,
- * and enforces the 2-weeks-prior (max 3 weeks) retention cap.
+ * and enforces the latest-2-weeks retention cap.
  */
 export function getWeeklyScheduleRegistry(): WeeklyScheduleRegistry {
   let registry: WeeklyScheduleRegistry = {};
@@ -972,7 +972,6 @@ export function getWeeklyScheduleRegistry(): WeeklyScheduleRegistry {
 
   if (!hasValidStoredWeeks) {
     registry = {
-      '2026-W44': OFFICIAL_OCTOBER_WEEK_SCHEDULE,
       '2026-W45': OFFICIAL_NOVEMBER_WEEK_SCHEDULE,
       '2026-W46': OFFICIAL_NOVEMBER_9_13_SCHEDULE
     };
@@ -1048,8 +1047,8 @@ export function getSavedWeeklySchedule(specificWeekKey?: string): WeeklyWorkSche
 }
 
 /**
- * Save schedule locally, enforce max 3 retained weeks (newest + 2 prior), and notify.
- * Returns any weekKeys that were automatically pruned for being older than 2 weeks prior.
+ * Save schedule locally, enforce max 2 retained weeks (latest 2 weeks only), and notify.
+ * Returns any weekKeys that were automatically pruned.
  */
 export function saveWeeklyScheduleLocally(schedule: WeeklyWorkSchedule, cleanOverwrite = true): string[] {
   try {
@@ -1113,13 +1112,14 @@ export interface SaveWeeklyScheduleResult {
 
 /**
  * Save schedule to Firestore and local storage / Express backend with clean overwrite guarantee,
- * and automatically delete any old schedules exceeding the 2-weeks-prior retention policy.
+ * and automatically delete any old schedules exceeding the latest-2-weeks retention policy.
  */
 export async function saveWeeklyScheduleToServer(
   schedule: WeeklyWorkSchedule,
   cleanOverwrite = true
 ): Promise<SaveWeeklyScheduleResult> {
-  const prunedWeeks = saveWeeklyScheduleLocally(schedule, cleanOverwrite);
+  const localPrunedWeeks = saveWeeklyScheduleLocally(schedule, cleanOverwrite);
+  const prunedSet = new Set<string>(localPrunedWeeks);
 
   let firestoreOk = false;
   let apiOk = false;
@@ -1127,26 +1127,38 @@ export async function saveWeeklyScheduleToServer(
 
   // Push to Firebase Firestore for permanent real-time cloud sync with clean overwrite
   try {
-    const { pushWeeklyScheduleToFirestore, deleteWeeklyScheduleFromFirestore } = await import('./firestoreSyncService');
+    const {
+      pushWeeklyScheduleToFirestore,
+      deleteWeeklyScheduleFromFirestore,
+      pruneExcessWeeklySchedulesInFirestore
+    } = await import('./firestoreSyncService');
     firestoreOk = await pushWeeklyScheduleToFirestore(schedule, cleanOverwrite);
     if (firestoreOk) {
       console.log('[Firestore] Haftalık çalışma programı buluta kaydedildi (Temiz Üzerine Yazma):', schedule.weekKey);
     }
 
-    // Auto-delete pruned old weeks (> 2 weeks prior) from Firestore
-    for (const oldKey of prunedWeeks) {
+    // Auto-delete locally pruned old weeks from Firestore
+    for (const oldKey of localPrunedWeeks) {
       try {
         await deleteWeeklyScheduleFromFirestore(oldKey);
         markWeeklySyncStatus(oldKey, true);
-        console.log('[Firestore] 2 haftadan eski program otomatik silindi:', oldKey);
+        console.log('[Firestore] Eski haftalık program otomatik silindi:', oldKey);
       } catch (pruneErr) {
         console.warn('[Firestore] Eski hafta silinirken uyarı:', oldKey, pruneErr);
       }
+    }
+
+    // Also prune any pre-existing older weeks in Firestore beyond the latest MAX_RETAINED_WEEKS (2)
+    if (firestoreOk) {
+      const cloudPruned = await pruneExcessWeeklySchedulesInFirestore(MAX_RETAINED_WEEKS);
+      cloudPruned.forEach((k) => prunedSet.add(k));
     }
   } catch (fsErr: any) {
     lastError = fsErr?.message || String(fsErr);
     console.warn('[Firestore] Haftalık program kaydında Firestore uyarısı:', fsErr);
   }
+
+  const prunedWeeks = Array.from(prunedSet);
 
   try {
     const res = await fetch('/api/schedule', {

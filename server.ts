@@ -405,7 +405,7 @@ function saveWeeklySchedule(data: any): boolean {
   }
 }
 
-const MAX_SERVER_RETAINED_WEEKS = 3; // Aktif/en yeni hafta + en fazla 2 hafta öncesi
+const MAX_SERVER_RETAINED_WEEKS = 2; // Yalnızca en güncel 2 hafta tutulur
 
 function pruneServerSchedules(schedules: Record<string, any>): { pruned: Record<string, any>; removedKeys: string[] } {
   const entries = Object.entries(schedules || {}).filter(
@@ -457,7 +457,7 @@ app.post('/api/schedule', (req, res) => {
       return res.status(400).json({ success: false, error: 'Geçersiz haftalık program verisi' });
     }
 
-    // En fazla en yeni hafta + 2 hafta öncesini tut, daha eski haftaları otomatik sil
+    // Yalnızca en güncel 2 haftayı tut, daha eski haftaları otomatik sil
     const { pruned, removedKeys } = pruneServerSchedules(existing.schedules);
     existing.schedules = pruned;
     if (!existing.schedules[existing.activeWeekKey]) {

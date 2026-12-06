@@ -439,7 +439,7 @@ export const WeeklyScheduleToolView: React.FC<WeeklyScheduleToolViewProps> = ({ 
         </div>
       </div>
 
-      {/* 2. Week Switcher Strip (Son 3 Hafta: Aktif + En Fazla 2 Hafta Öncesi) */}
+      {/* 2. Week Switcher Strip (Yalnızca En Güncel 2 Hafta) */}
       <div className={`px-4 sm:px-5 py-2 border-b flex items-center justify-between gap-3 overflow-x-auto ${
         isDark ? 'bg-slate-900/90 border-slate-800' : 'bg-slate-100/70 border-slate-200'
       }`}>
