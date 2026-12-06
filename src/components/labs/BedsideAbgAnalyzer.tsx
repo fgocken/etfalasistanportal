@@ -54,6 +54,7 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
 
   const [activeStage, setActiveStage] = useState<'calculator' | 'differential'>('calculator');
   const [stage2Filter, setStage2Filter] = useState<Stage2FilterTarget>('detected');
+  const [showFootnotes, setShowFootnotes] = useState<boolean>(false);
 
   const openDifferentialStage = (target: Stage2FilterTarget = 'detected') => {
     setStage2Filter(target);
@@ -2576,22 +2577,25 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
         </section>
       </div>
 
-      {/* En Alt Bölüm: Dipnotlar */}
+      {/* En Alt Bölüm: Dipnotlar (Varsayılan kapalı akordiyon) */}
       <section
         aria-labelledby="abg-footnotes-heading"
-        className={`rounded-xl border p-5 space-y-5 ${
+        className={`rounded-xl border overflow-hidden transition-colors ${
           isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
         }`}
       >
-        <div
-          className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b ${
-            isDark ? 'border-slate-800' : 'border-slate-200'
+        <button
+          type="button"
+          aria-expanded={showFootnotes}
+          onClick={() => setShowFootnotes((prev) => !prev)}
+          className={`w-full text-left px-5 py-4 flex items-center justify-between gap-3 transition-colors cursor-pointer ${
+            isDark ? 'hover:bg-slate-800/60' : 'hover:bg-slate-50/90'
           }`}
         >
-          <div>
+          <div className="min-w-0">
             <h3
               id="abg-footnotes-heading"
-              className={`text-base font-bold tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}
+              className={`text-sm sm:text-base font-bold tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}
             >
               Dipnotlar: Parametre Tanımları, Klinik Önemi, Normal Aralıklar ve Formüller
             </h3>
@@ -2599,11 +2603,29 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
               Yatak başı asit-baz ve oksijenasyon değerlendirmesinde kullanılan temel indekslerin fizyolojik özeti
             </p>
           </div>
-          <span className={`text-[11px] font-mono ${isDark ? 'text-teal-400' : 'text-teal-700'}`}>
-            Miller · Morgan &amp; Mikhail · Story (BJA)
-          </span>
-        </div>
+          <div className="flex items-center gap-2.5 shrink-0">
+            <span className={`hidden sm:inline text-[11px] font-mono ${isDark ? 'text-teal-400' : 'text-teal-700'}`}>
+              Miller · Morgan &amp; Mikhail · Story (BJA)
+            </span>
+            <span
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-semibold ${
+                isDark
+                  ? 'bg-slate-950 border-slate-700 text-slate-200'
+                  : 'bg-slate-50 border-slate-200 text-slate-700'
+              }`}
+            >
+              <span>{showFootnotes ? 'Gizle' : 'Aç'}</span>
+              {showFootnotes ? <ChevronUp className="w-3.5 h-3.5 text-teal-500" /> : <ChevronDown className="w-3.5 h-3.5 text-teal-500" />}
+            </span>
+          </div>
+        </button>
 
+        {showFootnotes && (
+          <div
+            className={`px-5 pb-5 pt-4 space-y-5 border-t ${
+              isDark ? 'border-slate-800' : 'border-slate-200'
+            }`}
+          >
         {/* 1 - 7 Temel Parametreler (AG, Delta Gap ve Delta Oranı Ayrı Kartlarda) */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FootnoteCard
@@ -2908,6 +2930,8 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
             <strong>Altın Kural:</strong> Kronik respiratuar alkaloz dışında fizyolojik kompanzasyon pH’yı asla tam normale (7,38–7,42) döndürmez. Normal pH ile birlikte pCO₂ ve HCO₃⁻ zıt yönlerde belirgin anormalse eş zamanlı mikst bozukluk düşünülmelidir.
           </p>
         </div>
+          </div>
+        )}
       </section>
         </>
       )}

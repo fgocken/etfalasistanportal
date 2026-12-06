@@ -3863,7 +3863,7 @@ export const PORTAL_SEARCH_ITEMS: PortalSearchItem[] = [
   },
   {
     id: 'weekly-work-schedule',
-    title: 'Haftalık Çalışma Programı (Salon & Birim Dağılımı)',
+    title: 'Haftalık Mesai Programı (Salon & Birim Dağılımı)',
     category: 'Rehber & Nöbet',
     badge: 'Mesai Programı',
     description: 'Haftalık ameliyathane salonları, yoğun bakımlar, poliklinik ve hekim yerleşimleri tablosu.',

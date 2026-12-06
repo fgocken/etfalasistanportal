@@ -387,10 +387,12 @@ export const WeeklyScheduleToolView: React.FC<WeeklyScheduleToolViewProps> = ({ 
           </div>
           <div>
             <h2 className="text-base sm:text-lg font-black tracking-tight">
-              {safeSchedule.title}
+              Haftalık Mesai Programı
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-              Ameliyathane salonları, yoğun bakımlar ve poliklinik hekim dağılımı
+              {safeSchedule.dateRangeText
+                ? `${safeSchedule.dateRangeText} · Ameliyathane salonları, yoğun bakımlar ve poliklinik hekim dağılımı`
+                : 'Ameliyathane salonları, yoğun bakımlar ve poliklinik hekim dağılımı'}
             </p>
           </div>
         </div>

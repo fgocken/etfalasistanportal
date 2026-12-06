@@ -440,7 +440,7 @@ export const ALL_CLINICAL_TOOLS: Record<ToolTabId, ToolItemDef> = {
     title: 'Asistan Nöbet Çizelgesi',
     badge: 'Ekim 2026',
     badgeHighlight: true,
-    desc: 'Seyrantepe ve Çayırbaşı güncel aylık asistan nöbet listesi, salon dağılımları, hekim nöbet takas yönetimi ve Excel (.xlsx) dışa/içe aktarma desteği.',
+    desc: '',
     clinicalKey: 'Klinik içi nöbet organizasyonu, günlük nöbetçi hekim listesi ve adil çalışma düzeni takibi.',
     icon: Calendar,
     iconBgDark: 'bg-emerald-500/15',
@@ -456,10 +456,10 @@ export const ALL_CLINICAL_TOOLS: Record<ToolTabId, ToolItemDef> = {
   },
   schedule: {
     id: 'schedule',
-    title: 'Haftalık Çalışma Programı',
+    title: 'Haftalık Mesai Programı',
     badge: '26-30 Ekim',
     badgeHighlight: true,
-    desc: 'Haftalık ameliyathane salonları, yoğun bakımlar ve poliklinik hekim yerleşimleri. Günün Seyrantepe & Sarıyer post-op sorumluları ve hekim bazlı arama.',
+    desc: '',
     clinicalKey: 'Haftalık ameliyathane salon dağılımı, günün post-op hekimleri ve hekim görev yeri sorgulama.',
     icon: Calendar,
     iconBgDark: 'bg-teal-500/15',
@@ -1228,7 +1228,7 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
                   handleSelectTab('schedule');
                 }
               }}
-              title="Haftalık Çalışma Programı ve Salon Dağılımlarını Aç"
+              title="Haftalık Mesai Programı ve Salon Dağılımlarını Aç"
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-bold transition-all cursor-pointer shadow-2xs ${
                 activeTab === 'schedule'
                   ? 'bg-teal-600 text-white border-teal-600 shadow-teal-500/20'
@@ -1238,7 +1238,7 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
               }`}
             >
               <Calendar className="w-3.5 h-3.5 text-teal-500" />
-              <span className="hidden sm:inline">Haftalık Program</span>
+              <span className="hidden sm:inline">Haftalık Mesai Programı</span>
             </a>
 
             <a
@@ -1249,7 +1249,7 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
                   handleSelectTab('roster');
                 }
               }}
-              title="Aylık Nöbet Çizelgesi Aracını Aç"
+              title="Asistan Nöbet Çizelgesi Aracını Aç"
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-bold transition-all cursor-pointer shadow-2xs ${
                 activeTab === 'roster'
                   ? 'bg-teal-600 text-white border-teal-600 shadow-teal-500/20'
@@ -1259,7 +1259,7 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
               }`}
             >
               <FileSpreadsheet className="w-3.5 h-3.5 text-teal-500" />
-              <span className="hidden sm:inline">Nöbet Listesi</span>
+              <span className="hidden sm:inline">Asistan Nöbet Çizelgesi</span>
             </a>
             <LiveClock isDark={isDark} />
             <ThemeToggle isDark={isDark} onToggle={onToggleTheme} />
@@ -2008,13 +2008,13 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
                             </p>
                           </div>
                         </div>
-                      ) : (
+                      ) : tool.desc.trim() ? (
                         <p className={`text-xs mt-2 leading-relaxed ${
                           isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'
                         }`}>
                           {tool.desc}
                         </p>
-                      )}
+                      ) : null}
                     </div>
 
                     <div className="pt-2.5 mt-3 border-t border-slate-100 dark:border-slate-800/70 flex items-center justify-between gap-2 text-xs">

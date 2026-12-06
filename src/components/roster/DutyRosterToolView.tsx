@@ -616,8 +616,13 @@ export const DutyRosterToolView: React.FC<DutyRosterToolViewProps> = ({
           </div>
           <div className="min-w-0">
             <h2 className="text-sm sm:text-base md:text-lg font-extrabold tracking-tight truncate py-0.5">
-              {roster.monthName}
+              Asistan Nöbet Çizelgesi
             </h2>
+            {roster.monthName && (
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium truncate">
+                {roster.monthName}
+              </p>
+            )}
           </div>
         </div>
 
