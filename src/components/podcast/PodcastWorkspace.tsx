@@ -852,15 +852,18 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({
     [updateEpisodeProgress]
   );
 
+  const currentTimeRef = useRef<number>(currentTime);
+  currentTimeRef.current = currentTime;
+
   const skipBySeconds = useCallback(
     (delta: number) => {
       const audio = audioRef.current;
       const ep = activeEpisodeRef.current;
       if (!audio || !ep) return;
-      const base = Number.isFinite(audio.currentTime) ? audio.currentTime : currentTime;
+      const base = Number.isFinite(audio.currentTime) ? audio.currentTime : currentTimeRef.current;
       seekToSeconds(base + delta);
     },
-    [currentTime, seekToSeconds]
+    [seekToSeconds]
   );
 
   const handleSelectPrevious = useCallback(() => {
@@ -990,18 +993,49 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({
     flushCurrentPosition();
     handleSetSleepTimer('off');
     setMiniSessionActive(false);
+    if (typeof navigator !== 'undefined' && 'mediaSession' in navigator) {
+      try {
+        navigator.mediaSession.playbackState = 'none';
+      } catch {
+        // ignore
+      }
+    }
   }, [flushCurrentPosition, handleSetSleepTimer]);
 
-  // Media Session API: lock-screen, Bluetooth headphone & OS media controls
+  // Güncel değerleri MediaSession işleyicilerine ref üzerinden ilet:
+  // duraklatma veya zaman ilerlemesi sırasında işleyiciler asla `null` yapılmaz.
+  const mediaHandlersRef = useRef({
+    attemptSafePlay,
+    loadSourceIfNeeded,
+    flushCurrentPosition,
+    skipBySeconds,
+    seekToSeconds,
+    selectEpisode,
+    prevEpisode,
+    nextEpisode,
+    isPlaying
+  });
+  mediaHandlersRef.current = {
+    attemptSafePlay,
+    loadSourceIfNeeded,
+    flushCurrentPosition,
+    skipBySeconds,
+    seekToSeconds,
+    selectEpisode,
+    prevEpisode,
+    nextEpisode,
+    isPlaying
+  };
+
+  // 1) Media Session metadata: yalnızca bölüm / yayın / kapak değiştiğinde güncelle
+  const isActiveCoverBroken = Boolean(activeEpisode && brokenImages[activeEpisode.guid]);
   useEffect(() => {
     if (typeof navigator === 'undefined' || !('mediaSession' in navigator) || !activeEpisode) return;
-    const ms = navigator.mediaSession;
-
     try {
       if (typeof MediaMetadata !== 'undefined') {
-        const cover = activeEpisode.coverImage && !brokenImages[activeEpisode.guid] ? activeEpisode.coverImage : '';
+        const cover = activeEpisode.coverImage && !isActiveCoverBroken ? activeEpisode.coverImage : '';
         const coverMime = cover ? guessImageMime(cover) : undefined;
-        ms.metadata = new MediaMetadata({
+        navigator.mediaSession.metadata = new MediaMetadata({
           title: activeEpisode.title,
           artist: show?.author || 'Şişli Etfal Anestezi & Reanimasyon',
           album: show?.title || activeChannelDef.title,
@@ -1013,6 +1047,21 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({
     } catch {
       // ignore unsupported MediaMetadata errors
     }
+  }, [
+    activeEpisode?.guid,
+    activeEpisode?.title,
+    activeEpisode?.coverImage,
+    isActiveCoverBroken,
+    show?.author,
+    show?.title,
+    activeChannelDef.title
+  ]);
+
+  // 2) Temel Media Session kontrolleri: yalnızca bileşen mount/unmount olurken bağla.
+  // Böylece duraklatınca tarayıcı oturumu bozulmaz ve kilit ekranı kontrolü başka uygulamaya düşmez.
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+    const ms = navigator.mediaSession;
 
     const safeSetHandler = (
       action: MediaSessionAction,
@@ -1027,29 +1076,31 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({
 
     safeSetHandler('play', () => {
       const audio = audioRef.current;
-      if (audio && audio.paused) void attemptSafePlay(audio);
+      const ep = activeEpisodeRef.current;
+      if (audio && ep && audio.paused) {
+        mediaHandlersRef.current.loadSourceIfNeeded(audio, ep);
+        void mediaHandlersRef.current.attemptSafePlay(audio);
+      }
     });
     safeSetHandler('pause', () => {
       const audio = audioRef.current;
       if (audio && !audio.paused) {
         audio.pause();
         setIsPlaying(false);
-        flushCurrentPosition();
+        mediaHandlersRef.current.flushCurrentPosition();
       }
     });
     safeSetHandler('seekbackward', (details) => {
-      skipBySeconds(-(details?.seekOffset || 15));
+      mediaHandlersRef.current.skipBySeconds(-(details?.seekOffset || 15));
     });
     safeSetHandler('seekforward', (details) => {
-      skipBySeconds(details?.seekOffset || 30);
+      mediaHandlersRef.current.skipBySeconds(details?.seekOffset || 30);
     });
     safeSetHandler('seekto', (details) => {
       if (typeof details?.seekTime === 'number' && Number.isFinite(details.seekTime)) {
-        seekToSeconds(details.seekTime);
+        mediaHandlersRef.current.seekToSeconds(details.seekTime);
       }
     });
-    safeSetHandler('previoustrack', prevEpisode ? () => selectEpisode(prevEpisode, isPlaying) : null);
-    safeSetHandler('nexttrack', nextEpisode ? () => selectEpisode(nextEpisode, isPlaying) : null);
 
     return () => {
       safeSetHandler('play', null);
@@ -1060,29 +1111,47 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({
       safeSetHandler('previoustrack', null);
       safeSetHandler('nexttrack', null);
     };
-  }, [
-    activeEpisode,
-    show,
-    activeChannelDef.title,
-    brokenImages,
-    prevEpisode,
-    nextEpisode,
-    isPlaying,
-    attemptSafePlay,
-    flushCurrentPosition,
-    skipBySeconds,
-    seekToSeconds,
-    selectEpisode
-  ]);
+  }, []);
+
+  // 3) Önceki / sonraki bölüm düğmeleri: yalnızca kuyrukta önceki/sonraki varlığı değişince güncelle
+  const hasPrevEpisode = Boolean(prevEpisode);
+  const hasNextEpisode = Boolean(nextEpisode);
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+    const ms = navigator.mediaSession;
+    try {
+      ms.setActionHandler(
+        'previoustrack',
+        hasPrevEpisode
+          ? () => {
+              const { prevEpisode: prev, selectEpisode: sel, isPlaying: playing } = mediaHandlersRef.current;
+              if (prev) sel(prev, playing);
+            }
+          : null
+      );
+      ms.setActionHandler(
+        'nexttrack',
+        hasNextEpisode
+          ? () => {
+              const { nextEpisode: next, selectEpisode: sel, isPlaying: playing } = mediaHandlersRef.current;
+              if (next) sel(next, playing);
+            }
+          : null
+      );
+    } catch {
+      // ignore
+    }
+  }, [hasPrevEpisode, hasNextEpisode]);
 
   useEffect(() => {
     if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+    if (!isPlaying && !miniSessionActive) return;
     try {
       navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
     } catch {
       // ignore
     }
-  }, [isPlaying]);
+  }, [isPlaying, miniSessionActive]);
 
   // Keyboard shortcuts when not focused on form fields (yalnızca Podcast sekmesi görünürken)
   useEffect(() => {
