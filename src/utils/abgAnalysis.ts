@@ -30,6 +30,8 @@ export interface AbgInputValues {
   ureaMode: UreaMode;
   measuredOsm: string;
   tempC: string;
+  urna: string;
+  urk: string;
   urcl: string;
   respChronicity: RespChronicity;
   barometricPressure: string;
@@ -52,8 +54,8 @@ export const DEFAULT_ABG_INPUTS: AbgInputValues = {
   na: '140',
   k: '4.2',
   cl: '104',
-  alb: '4.2',
-  albUnit: 'g/dL',
+  alb: '42',
+  albUnit: 'g/L',
   lac: '1.0',
   lacUnit: 'mmol/L',
   pao2: '95',
@@ -68,6 +70,8 @@ export const DEFAULT_ABG_INPUTS: AbgInputValues = {
   ureaMode: 'urea',
   measuredOsm: '',
   tempC: '37.0',
+  urna: '',
+  urk: '',
   urcl: '',
   respChronicity: 'acute',
   barometricPressure: '',
@@ -94,7 +98,7 @@ export const ABG_PRESETS: AbgPreset[] = [
       na: '134',
       k: '5.4',
       cl: '96',
-      alb: '4.2',
+      alb: '42',
       lac: '2.1',
       pao2: '100',
       fio2: '0.21',
@@ -118,7 +122,7 @@ export const ABG_PRESETS: AbgPreset[] = [
       na: '138',
       k: '4.8',
       cl: '100',
-      alb: '2.6',
+      alb: '26',
       lac: '6.5',
       pao2: '72',
       fio2: '0.40',
@@ -142,7 +146,7 @@ export const ABG_PRESETS: AbgPreset[] = [
       na: '141',
       k: '4.4',
       cl: '98',
-      alb: '3.8',
+      alb: '38',
       lac: '1.2',
       pao2: '62',
       fio2: '0.28',
@@ -165,7 +169,7 @@ export const ABG_PRESETS: AbgPreset[] = [
       na: '136',
       k: '3.0',
       cl: '84',
-      alb: '4.0',
+      alb: '40',
       lac: '1.0',
       pao2: '90',
       fio2: '0.21',
@@ -177,7 +181,7 @@ export const ABG_PRESETS: AbgPreset[] = [
   {
     id: 'diarrhea',
     label: 'İshal · Normal AG Asidoz',
-    summary: 'Hiperkloremik metabolik asidoz (NAGMA)',
+    summary: 'Hiperkloremik metabolik asidoz (NAGMA) · Negatif UAG',
     values: {
       ...DEFAULT_ABG_INPUTS,
       ph: '7.28',
@@ -187,11 +191,14 @@ export const ABG_PRESETS: AbgPreset[] = [
       na: '136',
       k: '3.1',
       cl: '112',
-      alb: '4.0',
+      alb: '40',
       lac: '1.0',
       pao2: '95',
       fio2: '0.21',
       age: '30',
+      urna: '45',
+      urk: '25',
+      urcl: '95',
       respChronicity: 'acute'
     }
   },
@@ -208,7 +215,7 @@ export const ABG_PRESETS: AbgPreset[] = [
       na: '140',
       k: '3.6',
       cl: '92',
-      alb: '4.0',
+      alb: '40',
       lac: '1.0',
       pao2: '95',
       fio2: '0.21',
@@ -229,7 +236,7 @@ export const ABG_PRESETS: AbgPreset[] = [
       na: '138',
       k: '3.9',
       cl: '106',
-      alb: '4.0',
+      alb: '40',
       lac: '1.5',
       pao2: '98',
       fio2: '0.21',
@@ -250,7 +257,7 @@ export const ABG_PRESETS: AbgPreset[] = [
       na: '142',
       k: '5.6',
       cl: '110',
-      alb: '2.1',
+      alb: '21',
       lac: '5.8',
       pao2: '145',
       fio2: '0.60',
@@ -275,7 +282,7 @@ export const ABG_PRESETS: AbgPreset[] = [
       na: '140',
       k: '4.1',
       cl: '102',
-      alb: '4.0',
+      alb: '40',
       lac: '1.1',
       pao2: '58',
       fio2: '0.21',
@@ -302,10 +309,40 @@ export interface StewartRow {
   detail?: string;
 }
 
+export interface AbgStepSubItem {
+  label: string;
+  metric?: string;
+  text: string;
+  tone?: SeverityTone;
+}
+
+export interface AbgStewartStepBreakdown {
+  rows: {
+    label: string;
+    value: number;
+    direction: 'acid' | 'alkali' | 'neutral';
+    note?: string;
+  }[];
+  warnings: string[];
+}
+
 export interface AbgStep {
   tone: SeverityTone;
   title: string;
   body: string;
+  subItems?: AbgStepSubItem[];
+  stewartBreakdown?: AbgStewartStepBreakdown;
+}
+
+export interface UrineAnionGapAnalysis {
+  una: number;
+  uk: number;
+  ucl: number;
+  uag: number;
+  category: 'negative' | 'positive' | 'borderline';
+  tone: SeverityTone;
+  summary: string;
+  detail: string;
 }
 
 export interface AbgComparisonSnapshot {
@@ -338,9 +375,6 @@ export interface AnionGapAnalysis {
   highCorrAg: boolean;
   hiddenByHypoalbuminemia: boolean;
   interpretation: string;
-  verdictTone: SeverityTone;
-  verdictTitle: string;
-  verdictBullets: string[];
 }
 
 export interface AlveolarOxygenAnalysis {
@@ -364,8 +398,6 @@ export interface AlveolarOxygenAnalysis {
   diffTone: SeverityTone;
   diffCategory: string;
   diffDetail: string;
-  diffTag: string;
-  diffBullets: { label: string; text: string }[];
 }
 
 export interface AbgAnalysisResult {
@@ -412,6 +444,7 @@ export interface AbgAnalysisResult {
   albuminGL: number | null;
   stewartRows: StewartRow[] | null;
   stewartUnmeasured: number | null;
+  urineAnionGap: UrineAnionGapAnalysis | null;
   tempCorrection: {
     tempC: number;
     phStatPh: number;
@@ -509,6 +542,7 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
       albuminGL: null,
       stewartRows: null,
       stewartUnmeasured: null,
+      urineAnionGap: null,
       tempCorrection: null,
       ventilationGuidance: {
         currentPco2: 40,
@@ -609,6 +643,10 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
   const measuredOsm = rawMeasuredOsm !== null && rawMeasuredOsm >= 150 && rawMeasuredOsm <= 600 ? rawMeasuredOsm : null;
   const rawTempC = parseNum(input.tempC);
   const tempC = rawTempC !== null && rawTempC >= 20 && rawTempC <= 45 ? rawTempC : null;
+  const rawUrna = parseNum(input.urna);
+  const urna = rawUrna !== null && rawUrna >= 0 && rawUrna <= 400 ? rawUrna : null;
+  const rawUrk = parseNum(input.urk);
+  const urk = rawUrk !== null && rawUrk >= 0 && rawUrk <= 400 ? rawUrk : null;
   const rawUrcl = parseNum(input.urcl);
   const urcl = rawUrcl !== null && rawUrcl >= 0 && rawUrcl <= 400 ? rawUrcl : null;
   const chronic = input.respChronicity === 'chronic';
@@ -662,17 +700,17 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
     steps.push({
       tone: 'warn',
       title: 'Henderson–Hasselbalch Tutarsızlığı',
-      body: `Girilen HCO₃⁻ (${formatTr(hco3)} mmol/L), pH ve pCO₂'den hesaplanan değerle (${formatTr(hhCalculatedHco3)} mmol/L) >2 mmol/L sapma gösteriyor. Numune havalanması veya yazım hatasını kontrol edin.`
+      body: `Girilen gerçek HCO₃⁻(act) (${formatTr(hco3)} mmol/L), pH ve pCO₂’den hesaplanan değerle (${formatTr(hhCalculatedHco3)} mmol/L) >2 mmol/L sapma gösteriyor. Cihaz çıktısından HCO₃⁻(std) yerine HCO₃⁻(act) girildiğini ve numune doğruluğunu kontrol edin.`
     });
   } else if (!hco3Given) {
     steps.push({
       tone: 'ok',
-      title: 'HCO₃⁻ Hesaplaması',
-      body: `HCO₃⁻ girilmediği için Henderson–Hasselbalch denklemiyle ${formatTr(hhCalculatedHco3)} mmol/L olarak hesaplandı.`
+      title: 'Gerçek Bikarbonat — HCO₃⁻(act) Hesaplaması',
+      body: `HCO₃⁻(act) girilmediği için Henderson–Hasselbalch denklemiyle ${formatTr(hhCalculatedHco3)} mmol/L olarak hesaplandı (tüm asit-baz ve kompanzasyon formülleri standart değil gerçek bikarbonatı kullanır).`
     });
   }
 
-  // Step 2: Primary Disorder & Compensation (Boston rules + Winter)
+  // Step 2: Primary Disorder Identification + Dedicated Step 3: Compensation Assessment
   const mA = hco3 < 22;
   const mK = hco3 > 26;
   const rA = pco2 > 45;
@@ -698,16 +736,26 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
     addDisorder('rA', 'primary');
     steps.push({
       tone: 'bad',
-      title: `Primer Bozukluk: Karma Asidoz (HCO₃⁻ ${formatTr(hco3, 1)} mmol/L, pCO₂ ${formatTr(pco2, 1)} mmHg)`,
-      body: `HCO₃⁻ düşük (${formatTr(hco3, 1)} mmol/L) ve pCO₂ yüksek (${formatTr(pco2, 1)} mmHg); solunumsal ve metabolik bileşenler birbirini kompanse etmiyor, pH’yı sinerjik olarak düşürüyor.`
+      title: `Primer Bozukluk: Karma Asidoz (HCO₃⁻(act) ${formatTr(hco3, 1)} mmol/L, pCO₂ ${formatTr(pco2, 1)} mmHg)`,
+      body: `HCO₃⁻(act) düşük (${formatTr(hco3, 1)} mmol/L; SBE ${formatSignedTr(sbe, 1)} mEq/L) ve pCO₂ yüksek (${formatTr(pco2, 1)} mmHg); hem metabolik hem solunumsal asidoz aynı anda mevcut.`
+    });
+    steps.push({
+      tone: 'bad',
+      title: 'Kompanzasyon Değerlendirmesi: Kompanzasyon Yok (Mikst Asidoz)',
+      body: 'Beklenen fizyolojik kompanzasyonda pCO₂ ile HCO₃⁻ aynı yönde hareket eder. Burada iki parametre ters yönde (HCO₃⁻ ↓, pCO₂ ↑) olduğu için kompanzasyon gerçekleşmiyor; iki primer bozukluk pH’yı sinerjik olarak düşürüyor.'
     });
   } else if (pattern === 'bk') {
     addDisorder('mK', 'primary');
     addDisorder('rK', 'primary');
     steps.push({
       tone: 'bad',
-      title: `Primer Bozukluk: Karma Alkaloz (HCO₃⁻ ${formatTr(hco3, 1)} mmol/L, pCO₂ ${formatTr(pco2, 1)} mmHg)`,
-      body: `HCO₃⁻ yüksek (${formatTr(hco3, 1)} mmol/L) ve pCO₂ düşük (${formatTr(pco2, 1)} mmHg); her iki sistem pH’yı birlikte yükseltiyor.`
+      title: `Primer Bozukluk: Karma Alkaloz (HCO₃⁻(act) ${formatTr(hco3, 1)} mmol/L, pCO₂ ${formatTr(pco2, 1)} mmHg)`,
+      body: `HCO₃⁻(act) yüksek (${formatTr(hco3, 1)} mmol/L; SBE ${formatSignedTr(sbe, 1)} mEq/L) ve pCO₂ düşük (${formatTr(pco2, 1)} mmHg); hem metabolik hem solunumsal alkaloz aynı anda mevcut.`
+    });
+    steps.push({
+      tone: 'bad',
+      title: 'Kompanzasyon Değerlendirmesi: Kompanzasyon Yok (Mikst Alkaloz)',
+      body: 'Beklenen fizyolojik kompanzasyonda pCO₂ ile HCO₃⁻ aynı yönde değişmelidir. Burada HCO₃⁻ ↑ ve pCO₂ ↓ olduğundan kompanzasyon yoktur; her iki bozukluk pH’yı birlikte yükseltiyor.'
     });
   } else if (pattern) {
     addDisorder(pattern, 'primary');
@@ -716,8 +764,12 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
     let observed = 0;
     let highKey: DisorderKey = 'rA';
     let lowKey: DisorderKey = 'rK';
-    let formulaText = '';
+    let ruleName = '';
+    let expectedMetricLabel = '';
+    let unitLabel = '';
+    let limitNote = '';
     let primaryMetricText = '';
+    let primaryBody = '';
 
     if (pattern === 'mA') {
       const rawExpected = 1.5 * hco3 + 8;
@@ -727,8 +779,12 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
       observed = pco2;
       highKey = 'rA';
       lowKey = 'rK';
-      primaryMetricText = `HCO₃⁻ ${formatTr(hco3, 1)} mmol/L`;
-      formulaText = `Primer metabolik belirteç: HCO₃⁻ ${formatTr(hco3, 1)} mmol/L (SBE ${formatSignedTr(sbe, 1)} mEq/L). Winter formülü: beklenen pCO₂ ${formatTr(expected)} ± 2 mmHg (${formatTr(expected - 2)}–${formatTr(expected + 2)} mmHg${floored ? '; maksimal hiperventilasyon tabanı ≈ 10 mmHg' : ''}), ölçülen ${formatTr(pco2)} mmHg`;
+      ruleName = 'Winter Formülü';
+      expectedMetricLabel = 'pCO₂';
+      unitLabel = 'mmHg';
+      limitNote = floored ? ' (maksimal hiperventilasyon tabanı ≈ 10 mmHg)' : '';
+      primaryMetricText = `HCO₃⁻(act) ${formatTr(hco3, 1)} mmol/L`;
+      primaryBody = `pH sapma yönüyle uyumlu primer metabolik asidoz: HCO₃⁻(act) ${formatTr(hco3, 1)} mmol/L (Ref: 22–26), SBE ${formatSignedTr(sbe, 1)} mEq/L.`;
     } else if (pattern === 'mK') {
       const rawExpected = 40 + 0.7 * (hco3 - 24);
       const capped = rawExpected > 55;
@@ -737,8 +793,12 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
       observed = pco2;
       highKey = 'rA';
       lowKey = 'rK';
-      primaryMetricText = `HCO₃⁻ ${formatTr(hco3, 1)} mmol/L`;
-      formulaText = `Primer metabolik belirteç: HCO₃⁻ ${formatTr(hco3, 1)} mmol/L (SBE ${formatSignedTr(sbe, 1)} mEq/L). Metabolik alkaloz kompanzasyonu: beklenen pCO₂ ${formatTr(expected)} ± 5 mmHg (${formatTr(expected - 5)}–${formatTr(expected + 5)} mmHg${capped ? '; hipoksik ventilasyon tavanı ≈ 55 mmHg ile sınırlandı' : ''}), ölçülen ${formatTr(pco2)} mmHg`;
+      ruleName = 'Metabolik Alkaloz Kuralı';
+      expectedMetricLabel = 'pCO₂';
+      unitLabel = 'mmHg';
+      limitNote = capped ? ' (hipoksik ventilasyon tavanı ≈ 55 mmHg ile sınırlandı)' : '';
+      primaryMetricText = `HCO₃⁻(act) ${formatTr(hco3, 1)} mmol/L`;
+      primaryBody = `pH sapma yönüyle uyumlu primer metabolik alkaloz: HCO₃⁻(act) ${formatTr(hco3, 1)} mmol/L (Ref: 22–26), SBE ${formatSignedTr(sbe, 1)} mEq/L.`;
     } else if (pattern === 'rA') {
       const rawExpected = 24 + (chronic ? 0.35 : 0.1) * (pco2 - 40);
       const ceiling = chronic ? 45 : 32;
@@ -748,8 +808,14 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
       observed = hco3;
       highKey = 'mK';
       lowKey = 'mA';
+      ruleName = `Boston · ${chronic ? 'Kronik' : 'Akut'} Resp. Asidoz`;
+      expectedMetricLabel = 'HCO₃⁻(act)';
+      unitLabel = 'mmol/L';
+      limitNote = capped
+        ? ` (${chronic ? 'renal kompanzasyon tavanı ≈ 45' : 'akut tampon tavanı ≈ 32'} mmol/L)`
+        : '';
       primaryMetricText = `pCO₂ ${formatTr(pco2, 1)} mmHg`;
-      formulaText = `Primer solunumsal belirteç: pCO₂ ${formatTr(pco2, 1)} mmHg. ${chronic ? 'Kronik' : 'Akut'} respiratuar asidoz (Boston): beklenen HCO₃⁻ ${formatTr(expected)} ± ${tol} mmol/L (${formatTr(expected - tol)}–${formatTr(expected + tol)} mmol/L${capped ? `; ${chronic ? 'renal kompanzasyon tavanı ≈ 45' : 'akut tampon tavanı ≈ 32'} mmol/L` : ''}), ölçülen ${formatTr(hco3)} mmol/L`;
+      primaryBody = `pH sapma yönüyle uyumlu primer ${chronic ? 'kronik' : 'akut'} respiratuar asidoz: pCO₂ ${formatTr(pco2, 1)} mmHg (Ref: 35–45).`;
     } else {
       const rawExpected = 24 - (chronic ? 0.4 : 0.2) * (40 - pco2);
       const floor = chronic ? 12 : 18;
@@ -759,29 +825,42 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
       observed = hco3;
       highKey = 'mK';
       lowKey = 'mA';
+      ruleName = `Boston · ${chronic ? 'Kronik' : 'Akut'} Resp. Alkaloz`;
+      expectedMetricLabel = 'HCO₃⁻(act)';
+      unitLabel = 'mmol/L';
+      limitNote = floored
+        ? ` (${chronic ? 'renal kompanzasyon tabanı ≈ 12' : 'akut tampon tabanı ≈ 18'} mmol/L)`
+        : '';
       primaryMetricText = `pCO₂ ${formatTr(pco2, 1)} mmHg`;
-      formulaText = `Primer solunumsal belirteç: pCO₂ ${formatTr(pco2, 1)} mmHg. ${chronic ? 'Kronik' : 'Akut'} respiratuar alkaloz (Boston): beklenen HCO₃⁻ ${formatTr(expected)} ± ${tol} mmol/L (${formatTr(expected - tol)}–${formatTr(expected + tol)} mmol/L${floored ? `; ${chronic ? 'renal kompanzasyon tabanı ≈ 12' : 'akut tampon tabanı ≈ 18'} mmol/L` : ''}), ölçülen ${formatTr(hco3)} mmol/L`;
+      primaryBody = `pH sapma yönüyle uyumlu primer ${chronic ? 'kronik' : 'akut'} respiratuar alkaloz: pCO₂ ${formatTr(pco2, 1)} mmHg (Ref: 35–45).`;
     }
 
-    let compConclusion = 'Uygun kompanzasyon sınırları içinde.';
+    let compStatus = 'Uygun Kompanzasyon';
+    let compConclusion = 'Ölçülen değer beklenen fizyolojik kompanzasyon sınırları içinde — ek primer bozukluk saptanmadı.';
     let compTone: SeverityTone = 'ok';
 
     if (observed > expected + tol) {
       addDisorder(highKey, 'extra');
-      compConclusion = `Beklenenden yüksek: eşlik eden ${shortNames[highKey]} mevcut.`;
+      compStatus = `Yetersiz / Ek ${shortNames[highKey].charAt(0).toUpperCase() + shortNames[highKey].slice(1)}`;
+      compConclusion = `Ölçülen ${expectedMetricLabel} (${formatTr(observed)} ${unitLabel}) beklenen üst sınırın üzerinde → eşlik eden ${shortNames[highKey]} mevcut.`;
       compTone = 'bad';
     } else if (observed < expected - tol) {
       addDisorder(lowKey, 'extra');
-      compConclusion = `Beklenenden düşük: eşlik eden ${shortNames[lowKey]} mevcut.`;
+      compStatus = `Aşırı / Ek ${shortNames[lowKey].charAt(0).toUpperCase() + shortNames[lowKey].slice(1)}`;
+      compConclusion = `Ölçülen ${expectedMetricLabel} (${formatTr(observed)} ${unitLabel}) beklenen alt sınırın altında → eşlik eden ${shortNames[lowKey]} mevcut.`;
       compTone = 'bad';
     } else if (((mA && rK) || (mK && rA)) && ph >= 7.38 && ph <= 7.42) {
       if (pattern === 'rK' && chronic) {
+        compStatus = 'Tam Kompanzasyon';
         compConclusion =
-          'Uygun kompanzasyon sınırları içinde (kronik respiratuar alkaloz pH’yı normale yaklaştırabilen tek basit bozukluktur).';
+          'Uygun kompanzasyon sınırları içinde (kronik respiratuar alkaloz pH’yı normale döndürebilen tek basit bozukluktur).';
       } else if (pattern === 'rA' && chronic && ph < 7.4 && pco2 <= 50) {
-        compConclusion = 'Hafif kronik hiperkapnide beklenen kompanzasyon aralığında (yine de eşlik eden metabolik alkaloz dışlanmalıdır).';
+        compStatus = 'Uygun Aralığa Yakın (Dikkat)';
+        compConclusion =
+          'Hafif kronik hiperkapnide beklenen kompanzasyon aralığında; ancak pH normale çok yakın olduğundan eşlik eden metabolik alkaloz klinik olarak dışlanmalıdır.';
       } else {
         compTone = 'warn';
+        compStatus = 'Altın Kural Uyarısı · Olası Mikst Bozukluk';
         compConclusion =
           'Sayısal olarak kompanzasyon aralığında görünse de, kronik respiratuar alkaloz dışında basit kompanzasyon pH’yı tam normale (7,38–7,42) döndürmez — eş zamanlı mikst bozukluk olasılığı yüksektir!';
         extraFlags.push('Normal pH’da olası mikst bozukluk');
@@ -789,18 +868,24 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
     }
 
     steps.push({
-      tone: compTone,
+      tone: ph < 7.2 || ph > 7.6 ? 'bad' : 'warn',
       title: `Primer Bozukluk: ${shortNames[pattern].charAt(0).toUpperCase() + shortNames[pattern].slice(1)} (${primaryMetricText})`,
-      body: `${formulaText}. Değerlendirme: ${compConclusion}`
+      body: primaryBody
+    });
+
+    steps.push({
+      tone: compTone,
+      title: `Kompanzasyon Değerlendirmesi (${ruleName}): ${compStatus}`,
+      body: `Beklenen ${expectedMetricLabel}: ${formatTr(expected)} ± ${tol} ${unitLabel} (${formatTr(expected - tol)}–${formatTr(expected + tol)} ${unitLabel})${limitNote} · Ölçülen: ${formatTr(observed)} ${unitLabel}. ${compConclusion}`
     });
   } else {
     const phAbnormal = ph < 7.35 || ph > 7.45;
     steps.push({
       tone: phAbnormal ? 'warn' : 'ok',
-      title: `Primer Bozukluk Taraması (HCO₃⁻ ${formatTr(hco3, 1)} mmol/L, pCO₂ ${formatTr(pco2, 1)} mmHg)`,
+      title: `Primer Bozukluk Taraması (HCO₃⁻(act) ${formatTr(hco3, 1)} mmol/L, pCO₂ ${formatTr(pco2, 1)} mmHg)`,
       body: phAbnormal
-        ? `HCO₃⁻ (${formatTr(hco3, 1)} mmol/L) ve pCO₂ (${formatTr(pco2, 1)} mmHg) referans sınırları içinde olmasına karşın pH anormal (${formatTr(ph, 2)}). Sınırda hafif mikst bozukluk veya Henderson–Hasselbalch / veri giriş tutarsızlığını kontrol edin.`
-        : `HCO₃⁻ ${formatTr(hco3, 1)} mmol/L (Ref: 22–26 mmol/L) ve pCO₂ ${formatTr(pco2, 1)} mmHg (Ref: 35–45 mmHg) normal aralıkta; gizli yüksek anyon açığı kontrolü yapılıyor.`
+        ? `HCO₃⁻(act) (${formatTr(hco3, 1)} mmol/L) ve pCO₂ (${formatTr(pco2, 1)} mmHg) referans sınırları içinde olmasına karşın pH anormal (${formatTr(ph, 2)}). Sınırda hafif mikst bozukluk veya Henderson–Hasselbalch / veri giriş tutarsızlığını kontrol edin.`
+        : `HCO₃⁻(act) ${formatTr(hco3, 1)} mmol/L (Ref: 22–26 mmol/L) ve pCO₂ ${formatTr(pco2, 1)} mmHg (Ref: 35–45 mmHg) normal aralıkta; gizli yüksek anyon açığı kontrolü yapılıyor.`
     });
   }
 
@@ -853,53 +938,24 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
     const hiddenByHypoalbuminemia = isHypoalbuminemic && !highRawAg && highCorrAg;
 
     let agInterpretation = '';
-    let agVerdictTone: SeverityTone = 'ok';
-    let agVerdictTitle = 'Anyon Açığı Normal Sınırlarda';
-    const agVerdictBullets: string[] = [];
-
     if (!highCorrAg) {
-      if (mA) {
-        agVerdictTone = 'warn';
-        agVerdictTitle = 'Normal Anyon Açıklı Metabolik Asidoz (NAGMA)';
-        agVerdictBullets.push('Ölçülemeyen anyon birikimi saptanmadı; asidoz hiperkloremik (NAGMA) karakterde.');
-        agVerdictBullets.push('Delta oranı yalnızca yüksek anyon açığı varlığında tanısaldır.');
-        agInterpretation = agVerdictBullets.join(' ');
-      } else {
-        agVerdictTone = 'ok';
-        agVerdictTitle = 'Anyon Açığı Normal Sınırlarda';
-        agVerdictBullets.push('Ölçülemeyen anyon birikimi lehine bulgu yok.');
-        agInterpretation = agVerdictBullets[0];
-      }
+      agInterpretation = mA
+        ? 'Hem düzeltilmemiş hem albümin düzeltmeli anyon açığı ≤ 14 mEq/L — metabolik asidoz normal anyon açıklı (hiperkloremik, NAGMA) tiptedir; delta oranının klinik tanı gücü HAGMA varlığında anlamlıdır.'
+        : 'Anyon açığı ve albümin düzeltmeli anyon açığı normal sınırlarda (≤ 14 mEq/L); delta indeksleri referans amaçlı sunulmuştur.';
     } else if (deltaHco3 <= 0) {
-      agVerdictTone = 'bad';
-      agVerdictTitle = 'HAGMA + Gizli Metabolik Alkaloz / Kronik Retansiyon';
-      if (hiddenByHypoalbuminemia) {
-        agVerdictBullets.push('Hipoalbüminemi nedeniyle düzeltilmemiş AG normal görünse de albümin düzeltmeli AG yüksek.');
-      }
-      agVerdictBullets.push(
-        'Anyon açığı yükselmesine karşın bikarbonat düşmemiş; eşlik eden metabolik alkaloz veya kronik CO₂ retansiyonu asidozu maskeliyor.'
-      );
-      agInterpretation = agVerdictBullets.join(' ');
+      agInterpretation =
+        'Anyon açığı yükselmiş olmasına karşın HCO₃⁻ düşmemiş (ΔHCO₃⁻ ≤ 0); altta yatan gizli bir metabolik alkaloz veya kronik CO₂ retansiyonu HAGMA’yı maskeliyor.';
     } else {
       const refRatio = corrDeltaRatio ?? rawDeltaRatio!;
-      agVerdictTone = 'bad';
-      if (hiddenByHypoalbuminemia) {
-        agVerdictBullets.push('Hipoalbüminemi nedeniyle düzeltilmemiş AG normal görünse de albümin düzeltmeli AG yüksek.');
-      }
-      if (refRatio < 0.4) {
-        agVerdictTitle = 'Hiperkloremik (NAGMA) Baskın Mikst Asidoz';
-        agVerdictBullets.push('Bikarbonat düşüşü anyon açığı artışından belirgin fazla; normal anyon açıklı asidoz ön planda.');
-      } else if (refRatio < 1) {
-        agVerdictTitle = 'Mikst Metabolik Asidoz: HAGMA + NAGMA';
-        agVerdictBullets.push('Yüksek anyon açıklı asidoza ek olarak normal anyon açıklı (hiperkloremik) kayıp eşlik ediyor.');
-      } else if (refRatio <= 2) {
-        agVerdictTitle = 'Saf Yüksek Anyon Açıklı Metabolik Asidoz (HAGMA)';
-        agVerdictBullets.push('Bikarbonat düşüşü anyon açığı artışıyla uyumlu; eşlik eden başka bir metabolik bozukluk bulgusu yok.');
-      } else {
-        agVerdictTitle = 'HAGMA + Eşlik Eden Metabolik Alkaloz / Kronik Retansiyon';
-        agVerdictBullets.push('Bikarbonat beklenenden az düşmüş; eş zamanlı metabolik alkaloz veya kronik respiratuar asidoz kompanzasyonu mevcut.');
-      }
-      agInterpretation = agVerdictBullets.join(' ');
+      const ratioDesc =
+        refRatio < 0.4
+          ? 'Normal anyon açıklı (hiperkloremik) metabolik asidoz baskın (<0,4).'
+          : refRatio < 1
+            ? 'Yüksek AG’li asidoz (HAGMA) ile normal AG’li asidoz (NAGMA) birlikte (0,4–0,99).'
+            : refRatio <= 2
+              ? 'Saf yüksek anyon açıklı metabolik asidoz (HAGMA) ile uyumlu (1,0–2,0).'
+              : 'Eşlik eden metabolik alkaloz veya kronik respiratuar asidoz kompanzasyonu mevcut (>2,0).';
+      agInterpretation = `${hiddenByHypoalbuminemia ? 'Dikkat: Albümin <35 g/L (3,5 g/dL) olduğu için düzeltilmemiş AG normal görünse de hipoalbüminemi nedeniyle albümin düzeltmeli AG yüksek (>14) saptandı! ' : ''}${ratioDesc}`;
     }
 
     anionGapAnalysis = {
@@ -918,10 +974,7 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
       highRawAg,
       highCorrAg,
       hiddenByHypoalbuminemia,
-      interpretation: agInterpretation,
-      verdictTone: agVerdictTone,
-      verdictTitle: agVerdictTitle,
-      verdictBullets: agVerdictBullets
+      interpretation: agInterpretation
     };
 
     steps.push({
@@ -929,7 +982,7 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
       title: `Anyon Açığı (AG): ${formatTr(ag)} mEq/L${albGL !== null ? ` · Albümin Düzeltmeli (Figge): ${formatTr(cag)} mEq/L` : ''}`,
       body: highAg
         ? `Düzeltilmiş AG > 14 mEq/L — ölçülemeyen anyon birikimi (HAGMA) saptandı.${agWithK !== null ? ` Potasyumlu AG: ${formatTr(agWithK)} mEq/L.` : ''}`
-        : `Normal sınırlar içinde (≤ 14 mEq/L).${isHypoalbuminemic ? ' Hipoalbüminemi (<3,5 g/dL) nedeniyle düzeltilmiş değer özellikle önemlidir.' : ''}`
+        : `Normal sınırlar içinde (≤ 14 mEq/L).${isHypoalbuminemic ? ' Hipoalbüminemi (<35 g/L / 3,5 g/dL) nedeniyle düzeltilmiş değer özellikle önemlidir.' : ''}`
     });
 
     if (highAg) {
@@ -1000,14 +1053,105 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
       { label: 'Ölçülemeyen İyon', value: stewartUnmeasured }
     ];
 
+    const stewartWarnings: string[] = [];
+    if (stewartUnmeasured < -5) {
+      stewartWarnings.push(
+        'Belirgin ölçülemeyen anyon yükü (< −5 mEq/L): keton cisimleri, üremi, salisilat veya toksik alkol araştırılmalıdır.'
+      );
+    }
+    if (albGL < 35 && albEffect > 2) {
+      stewartWarnings.push(
+        'Hipoalbüminemi (<35 g/L / 3,5 g/dL) alkalozlaştırıcı etki yaratarak altta yatan metabolik asidozu kısmen maskeliyor olabilir.'
+      );
+    }
+
+    const dirOf = (v: number): 'acid' | 'alkali' | 'neutral' =>
+      v < -1 ? 'acid' : v > 1 ? 'alkali' : 'neutral';
+
     steps.push({
       tone: stewartUnmeasured < -5 ? 'bad' : 'neutral',
       title: `Stewart SBE Dökümü (Story BJA): SBE ${formatSignedTr(sbe)} mEq/L${sbeGiven ? '' : ' (tahmini)'}`,
       body: `Na–Cl katkısı ${formatSignedTr(naClEffect)}, albümin ${formatSignedTr(albEffect)}, laktat ${formatSignedTr(lacEffect)}, ölçülemeyen iyonlar ${formatSignedTr(stewartUnmeasured)} mEq/L.${
-        stewartUnmeasured < -5
-          ? ' Belirgin ölçülemeyen anyon (keton, üremi, salisilat veya toksik alkol) yükü araştırılmalıdır.'
-          : ''
-      }${albGL < 35 && albEffect > 2 ? ' Hipoalbüminemi (<3,5 g/dL; alkalozlaştırıcı etki) metabolik asidozu kısmen maskeliyor olabilir.' : ''}`
+        stewartWarnings.length ? ` ${stewartWarnings.join(' ')}` : ''
+      }`,
+      stewartBreakdown: {
+        rows: [
+          {
+            label: 'Na–Cl (SID / Klor)',
+            value: naClEffect,
+            direction: dirOf(naClEffect),
+            note: freeWaterNaEffect !== null ? `Serbest su etkisi: ${formatSignedTr(freeWaterNaEffect)} mEq/L` : undefined
+          },
+          {
+            label: 'Albümin (Zayıf Asit)',
+            value: albEffect,
+            direction: dirOf(albEffect),
+            note: `Albümin ${formatTr(albGL, 0)} g/L (Ref: 42 g/L)`
+          },
+          {
+            label: 'Laktat Etkisi',
+            value: lacEffect,
+            direction: dirOf(lacEffect),
+            note: `Laktat ${formatTr(lacMmol, 1)} mmol/L (Ref: 1,0)`
+          },
+          {
+            label: 'Ölçülemeyen İyon',
+            value: stewartUnmeasured,
+            direction: dirOf(stewartUnmeasured),
+            note: stewartUnmeasured < -5 ? 'Yüksek ölçülemeyen anyon!' : 'Ref: −2 ile +2 mEq/L'
+          }
+        ],
+        warnings: stewartWarnings
+      }
+    });
+  }
+
+  // Step 4B: Urine Anion Gap (UAG = (İdrar Na⁺ + İdrar K⁺) − İdrar Cl⁻)
+  let urineAnionGap: UrineAnionGapAnalysis | null = null;
+  if (urna !== null && urk !== null && urcl !== null) {
+    const uag = urna + urk - urcl;
+    const isNagmaContext = mA && !highAg;
+    const category: UrineAnionGapAnalysis['category'] =
+      uag < 0 ? 'negative' : uag > 10 ? 'positive' : 'borderline';
+    const uagTone: SeverityTone =
+      isNagmaContext
+        ? category === 'positive'
+          ? 'warn'
+          : category === 'negative'
+            ? 'ok'
+            : 'neutral'
+        : 'neutral';
+
+    const summary =
+      category === 'negative'
+        ? 'Negatif UAG (< 0 mEq/L) · Renal NH₄⁺ Atılımı Sağlam (GI Kayıp / neGUTive)'
+        : category === 'positive'
+          ? 'Pozitif UAG (> +10 mEq/L) · Renal Asidifikasyon Defekti (RTA / Erken KBH)'
+          : 'Sınırda / Pozitife Yakın UAG (0 ile +10 mEq/L)';
+
+    const detail = isNagmaContext
+      ? category === 'negative'
+        ? `İdrar Na⁺ (${formatTr(urna, 0)}) + İdrar K⁺ (${formatTr(urk, 0)}) − İdrar Cl⁻ (${formatTr(urcl, 0)}) = ${formatSignedTr(uag, 0)} mEq/L. Böbrek asidoza uygun biçimde yüksek NH₄⁺ atılımıyla yanıt veriyor → NAGMA nedeni ekstrarenaldir (ishal, GİS fistülü, %0,9 NaCl yükü).`
+        : category === 'positive'
+          ? `İdrar Na⁺ (${formatTr(urna, 0)}) + İdrar K⁺ (${formatTr(urk, 0)}) − İdrar Cl⁻ (${formatTr(urcl, 0)}) = ${formatSignedTr(uag, 0)} mEq/L. İdrar NH₄⁺ atılımı yetersiz → distal/proksimal RTA, Tip 4 RTA (hipoaldosteronizm) veya erken KBH araştırın.`
+          : `İdrar Na⁺ (${formatTr(urna, 0)}) + İdrar K⁺ (${formatTr(urk, 0)}) − İdrar Cl⁻ (${formatTr(urcl, 0)}) = ${formatSignedTr(uag, 0)} mEq/L. Sınırda değer; renal asidifikasyon bozukluğunu dışlamak için idrar pH ve serum K⁺ ile birlikte yorumlayın (not: idrarda keton/hippurat gibi ölçülemeyen anyonlar UAG’yi yalancı pozitif yapabilir).`
+      : `UAG = ${formatSignedTr(uag, 0)} mEq/L (İdrar Na⁺ ${formatTr(urna, 0)} + İdrar K⁺ ${formatTr(urk, 0)} − İdrar Cl⁻ ${formatTr(urcl, 0)}). Not: UAG tanısal olarak Normal Anyon Açıklı Metabolik Asidoz (NAGMA) ayırıcı tanısında kullanılır.`;
+
+    urineAnionGap = {
+      una: urna,
+      uk: urk,
+      ucl: urcl,
+      uag,
+      category,
+      tone: uagTone,
+      summary,
+      detail
+    };
+
+    steps.push({
+      tone: uagTone,
+      title: `İdrar Anyon Açığı (UAG): ${formatSignedTr(uag, 0)} mEq/L — ${category === 'negative' ? 'Negatif (GI / Ekstrarenal)' : category === 'positive' ? 'Pozitif (Renal / RTA)' : 'Sınırda'}`,
+      body: detail
     });
   }
 
@@ -1071,119 +1215,42 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
 
     let diffTone: SeverityTone = 'ok';
     let diffCategory = 'Normal Alveolo-Arteriyel Gaz Değişimi';
-    let diffTag = 'Normal A–a';
     let diffDetail =
       'A–a oksijen farkı ve PaCO₂, girilen yaş ve FiO₂ düzeyine göre fizyolojik sınırlar içindedir.';
-    let diffBullets: { label: string; text: string }[] = [
-      {
-        label: 'Durum',
-        text: 'A–a oksijen farkı ve PaCO₂, girilen yaş ve FiO₂ düzeyi için beklenen sınırlar içinde.'
-      }
-    ];
 
     if (isNegativeAa) {
       diffTone = 'warn';
-      diffCategory = 'Negatif A–a Gradiyenti — Ölçüm / FiO₂ Hatası';
-      diffTag = 'A–a < 0';
+      diffCategory = 'Negatif A–a Gradiyenti (Fizyolojik Olarak İmkânsız — FiO₂ / Numune Hatası!)';
       diffDetail =
-        'Ölçülen PaO₂ hesaplanan alveoler PAO₂’den yüksek çıktı. FiO₂ girişini, enjektör hava kabarcığını veya cihaz kalibrasyonunu kontrol edin.';
-      diffBullets = [
-        {
-          label: 'Sorun',
-          text: 'Ölçülen PaO₂, hesaplanan alveoler PAO₂’den yüksek çıktı (fizyolojik olarak mümkün değil).'
-        },
-        {
-          label: 'Kontrol',
-          text: 'Hasta ek oksijen alıyorsa FiO₂ değerini güncelleyin; değilse enjektörde hava kabarcığı veya cihaz kalibrasyonunu kontrol edin.'
-        }
-      ];
+        'Arteriyel PaO₂, hesaplanan alveoler PAO₂’den yüksek çıktı (A–a < 0 mmHg). Hasta ek oksijen alıyorsa FiO₂ eksik girilmiş (örn. 0,21 bırakılmış) olabilir; değilse enjektörde hava kabarcığı veya analizör kalibrasyon hatasını kontrol edin.';
     } else if (!isAaElevated && isHypercapnic) {
       diffTone = 'warn';
-      diffCategory = 'Saf Alveoler Hipoventilasyon (Tip 2)';
-      diffTag = 'Normal A–a · PaCO₂ ↑';
+      diffCategory = 'Normal A–a Gradiyenti + Hiperkapni → Saf Alveoler Hipoventilasyon (Tip 2)';
       diffDetail =
-        'Akciğer parankimi sağlamdır; hipoksemi yüksek PaCO₂’nin alveolde oksijenin yerini almasından kaynaklanır.';
-      diffBullets = [
-        {
-          label: 'Mekanizma',
-          text: 'Akciğer parankimi sağlam; hipoksemi alveolde CO₂ artışına bağlı PAO₂ düşüşünden kaynaklanıyor.'
-        },
-        {
-          label: 'Olası Nedenler',
-          text: 'Opioid/sedatif depresyonu, rezidüel nöromüsküler blokaj, nöromüsküler güçsüzlük veya santral dürtü baskılanması.'
-        }
-      ];
+        'Akciğer parankimi sağlamdır; hipoksemi yüksek PaCO₂’nin alveolde oksijenin yerini almasından (PAO₂ ↓) kaynaklanır. Nedenler: Opioid/sedatif depresyonu, rezidüel NMB, nöromusküler zayıflık veya santral dürtü baskılanması.';
     } else if (!isAaElevated && isLowPio2) {
       diffTone = 'warn';
-      diffCategory = 'Düşük İnspire Oksijen Basıncı (PiO₂ ↓)';
-      diffTag = 'Normal A–a';
+      diffCategory = 'Normal A–a Gradiyenti + Normal/↓ PaCO₂ → Düşük İnspire O₂ Basıncı (PiO₂ ↓)';
       diffDetail =
-        'Alveolokapiller gaz değişimi normaldir; hipoksemi düşük barometrik basınç veya düşük inspire oksijen basıncından kaynaklanır.';
-      diffBullets = [
-        {
-          label: 'Mekanizma',
-          text: 'Alveolokapiller gaz değişimi normal; hipoksemi düşük barometrik basınç (yüksek irtifa) veya düşük inspire O₂ basıncından kaynaklanıyor.'
-        }
-      ];
+        'Alveolokapiller gaz değişimi normaldir; hipoksemi düşük barometrik basınç (yüksek irtifa) veya düşük inspire oksijen basıncından kaynaklanır.';
     } else if (isAaElevated && isHypercapnic) {
       diffTone = 'bad';
-      diffCategory = 'Mikst Patoloji: Parankim + Pompa Yetmezliği';
-      diffTag = 'A–a ↑ · PaCO₂ ↑';
+      diffCategory = 'Artmış A–a Gradiyenti + Hiperkapni → Mikst Patoloji (Parankim + Pompa Yetmezliği)';
       diffDetail =
-        'Hem alveoler hipoventilasyon (PaCO₂ ↑) hem de intrapulmoner V/Q uyumsuzluğu veya şant (A–a ↑) bir aradadır.';
-      diffBullets = [
-        {
-          label: 'Mekanizma',
-          text: 'Alveoler hipoventilasyon ile intrapulmoner V/Q uyumsuzluğu veya şant bir arada.'
-        },
-        {
-          label: 'Olası Nedenler',
-          text: 'KOAH alevlenme + pnömoni, ağır astım kas yorgunluğu veya postop atelektazi + opioid.'
-        }
-      ];
+        'Hem alveoler hipoventilasyon (PaCO₂ ↑) hem de intrapulmoner V/Q uyumsuzluğu/şant (A–a ↑) bir aradadır (örn. KOAH alevlenme + pnömoni, ağır astım yorgunluğu veya postop atelektazi + opioid).';
     } else if (isAaElevated) {
       diffTone = pfRatio < 200 ? 'bad' : 'warn';
-      diffCategory = 'İntrapulmoner Gaz Değişimi Bozukluğu (Tip 1 / Tip 3)';
-      diffTag = 'Artmış A–a';
+      diffCategory = 'Artmış A–a Gradiyenti → İntrapulmoner Gaz Değişimi Bozukluğu (Tip 1 / Tip 3)';
       diffDetail =
-        'Sorun akciğer parankimi veya pulmoner dolaşımdadır: V/Q eşitsizliği, sağ–sol şant veya difüzyon bozukluğu.';
-      diffBullets = [
-        {
-          label: 'Mekanizma',
-          text: 'Sorun akciğer parankimi veya pulmoner dolaşımda; alveolden kana oksijen geçişi bozulmuş.'
-        },
-        {
-          label: 'Ayırıcı',
-          text: 'V/Q uyumsuzluğu (ek O₂’ye yanıtlı), sağ–sol şant (ARDS/atelektazi — PEEP gerektirir) veya difüzyon bozukluğu.'
-        }
-      ];
+        'Sorun akciğer parankimi veya pulmoner dolaşımdadır: V/Q eşitsizliği (ek O₂’ye yanıtlı), sağdan-sola şant (ARDS/atelektazi — PEEP gerektirir) veya difüzyon bozukluğu.';
     } else if (isHypoxemic) {
       diffTone = 'warn';
-      if (isRoomAirMildHypoxemia) {
-        diffCategory = 'Oda Havasında Hafif Hipoksemi';
-        diffTag = 'PaO₂ 60–79 · Normal A–a';
-        diffDetail = 'Oda havasında PaO₂ 60–79 mmHg aralığındadır.';
-        diffBullets = [
-          {
-            label: 'Durum',
-            text: 'P/F > 300 olsa da oda havasında PaO₂ 60–79 mmHg aralığında.'
-          },
-          {
-            label: 'Değerlendirme',
-            text: 'Yaşa bağlı fizyolojik düşüş, hafif V/Q eşitsizliği veya erken hipoventilasyonu gözden geçirin.'
-          }
-        ];
-      } else {
-        diffCategory = 'Sınırda A–a Değerleri / Hipoksemi';
-        diffTag = 'Sınırda';
-        diffDetail = 'PaO₂ veya P/F düşük ancak A–a farkı üst sınırda; FiO₂ doğruluğunu kontrol edin.';
-        diffBullets = [
-          {
-            label: 'Kontrol',
-            text: 'PaO₂ veya P/F düşük ancak A–a farkı eşikte; FiO₂ doğruluğunu ve ölçüm zamanlamasını kontrol edin.'
-          }
-        ];
-      }
+      diffCategory = isRoomAirMildHypoxemia
+        ? 'Oda Havasında Hafif Hipoksemi (PaO₂ 60–79 mmHg · Normal/Sınırda A–a)'
+        : 'Sınırda A–a Değerleri / Hipoksemi — Klinik Bağlamla Değerlendirin';
+      diffDetail = isRoomAirMildHypoxemia
+        ? 'Oda havasında PaO₂ 60–79 mmHg arasındadır (P/F > 300 olsa dahi hafif hipoksemi); yaşa bağlı fizyolojik düşüş, hafif V/Q eşitsizliği veya erken hipoventilasyonu değerlendirin.'
+        : 'PaO₂ veya P/F düşük ancak A–a farkı eşikte; FiO₂ doğruluğunu ve ölçüm zamanlamasını kontrol edin.';
     }
 
     const safePio2 = Math.max(1, pio2);
@@ -1211,9 +1278,7 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
       aaBarPct,
       diffTone,
       diffCategory,
-      diffDetail,
-      diffTag,
-      diffBullets
+      diffDetail
     };
 
     if (pfRatio <= 100) {
@@ -1230,12 +1295,18 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
 
     let oxTone: SeverityTone =
       pfRatio <= 100 ? 'bad' : pfRatio <= 300 || isRoomAirMildHypoxemia || isNegativeAa ? 'warn' : 'ok';
-    let oxText = `PaO₂/FiO₂ oranı ${formatTr(pfRatio, 0)} mmHg (${ardsCategory}${peep !== null ? `, PEEP ${formatTr(peep, 0)} cmH₂O` : ''}).`;
-    oxText += ` Alveoler Gaz Denklemi: PiO₂ ${formatTr(pio2, 0)} → PAO₂ ${formatTr(paO2Alveolar, 0)} mmHg, A–a gradiyenti ${formatTr(aaGradient, 0)} mmHg`;
+    const pfTone: SeverityTone =
+      pfRatio <= 100 ? 'bad' : pfRatio <= 300 || isRoomAirMildHypoxemia ? 'warn' : 'ok';
+    const aaTone: SeverityTone =
+      isNegativeAa ? 'warn' : isAaElevated ? (pfRatio < 200 ? 'bad' : 'warn') : isHypercapnic ? 'warn' : 'ok';
+
+    const pfDetailText = `${ardsCategory}${peep !== null ? ` · PEEP ${formatTr(peep, 0)} cmH₂O` : ''} (PaO₂ ${formatTr(pao2, 0)} mmHg / FiO₂ %${formatTr(fio2Pct, 0)}).`;
+
+    let aaDetailText = `PiO₂ ${formatTr(pio2, 0)} → PAO₂ ${formatTr(paO2Alveolar, 0)} → PaO₂ ${formatTr(pao2, 0)} mmHg · A–a gradiyenti ${formatTr(aaGradient, 0)} mmHg`;
     if (isNegativeAa) {
-      oxText += ' (UYARI: Negatif A–a fizyolojik olarak imkânsızdır — FiO₂ girişini veya numune hava kabarcığını kontrol edin!).';
+      aaDetailText += ' — UYARI: Negatif A–a fizyolojik olarak imkânsızdır; FiO₂ girişini veya numune hava kabarcığını kontrol edin!';
     } else if (expectedAa !== null) {
-      oxText += ` (oda havası beklenen ≤ ${formatTr(expectedAa, 0)}${
+      aaDetailText += ` (oda havası beklenen ≤ ${formatTr(expectedAa, 0)}${
         fio2Pct > 21 ? `, FiO₂ düzeltmeli sınır ≤ ${formatTr(adjustedAaUpper, 0)}` : ''
       } mmHg — ${
         isAaElevated
@@ -1248,12 +1319,27 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
       }).`;
       if (isAaElevated && oxTone === 'ok') oxTone = 'warn';
     } else {
-      oxText += '.';
+      aaDetailText += '.';
     }
+
     steps.push({
       tone: oxTone,
-      title: `Oksijenasyon, Alveoler Gaz Denklemi & A–a Gradyenti`,
-      body: oxText
+      title: 'Oksijenasyon, Alveoler Gaz Denklemi & A–a Gradyenti',
+      body: `a) PaO₂/FiO₂ Oranı: ${formatTr(pfRatio, 0)} mmHg — ${pfDetailText} b) Alveoler Gaz Denklemi & A–a Gradyenti: ${aaDetailText}`,
+      subItems: [
+        {
+          label: 'a) PaO₂/FiO₂ Oranı',
+          metric: `${formatTr(pfRatio, 0)} mmHg`,
+          text: pfDetailText,
+          tone: pfTone
+        },
+        {
+          label: 'b) Alveoler Gaz Denklemi & A–a Gradyenti',
+          metric: `A–a ${formatTr(aaGradient, 0)} mmHg`,
+          text: aaDetailText,
+          tone: aaTone
+        }
+      ]
     });
   } else if (isVbg) {
     steps.push({
@@ -1379,19 +1465,27 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
           }.`
         : `Hedef pCO₂ ${defaultTargetPco2} mmHg için dakika ventilasyonunun yaklaşık %${formatTr(Math.abs(percentChange), 0)} azaltılması önerilir.`;
 
-  // Koşula Bağlı Yatak Başı Klinik Uyarılar (genel etiyoloji listeleri 2. Aşama tablosuna taşındı)
-  const hasMA = disorders.some((d) => d.key === 'mA');
-  const hasMK = disorders.some((d) => d.key === 'mK');
-  const hasRA = disorders.some((d) => d.key === 'rA');
-  const hasRK = disorders.some((d) => d.key === 'rK');
+  // Differential & Bedside Clinical Notes
+  const causesByDisorder: Record<DisorderKey, string> = {
+    mA: highAg
+      ? 'MUDPILES / GOLDMARK: Laktik asidoz (sepsis, şok, hipoksi), ketoasidoz (DKA, açlık, alkol), üremi, toksinler (metanol, etilen glikol, salisilat, propilen glikol), rabdomiyoliz.'
+      : 'HARDUPS / GİS & Renal kayıplar: İshal, GİS fistülü, renal tübüler asidoz (RTA), yüksek hacimli %0,9 NaCl infüzyonu (dilüsyonel/hiperkloremik), asetazolamid.',
+    mK: `Kusma / NG drenaj, loop-tiyazid diüretikleri, hiperkapni sonrası alkaloz, hipovolemi${
+      urcl !== null
+        ? urcl < 20
+          ? ` (İdrar Cl⁻ ${formatTr(urcl, 0)} mEq/L: klora yanıtlı — izotonik NaCl ve KCl replasmanı)`
+          : ` (İdrar Cl⁻ ${formatTr(urcl, 0)} mEq/L: klora dirençli — mineralokortikoid fazlalığı, ağır hipokalemi veya aktif diüretik)`
+        : ' (İdrar Cl⁻ <20 klora yanıtlı, >20 klora dirençli)'
+    }.`,
+    rA: 'Merkezi solunum depresyonu (opioid, propofol, volatil anestezikler, sedatifler), KOAH, nöromüsküler rezidüel blokaj, bronkospazm / üst havayolu obstrüksiyonu, obezite hipoventilasyonu.',
+    rK: 'Ağrı, anksiyete, iatrojenik hiperventilasyon, pulmoner emboli, sepsis, erken dönem hipoksemi, karaciğer yetmezliği, salisilat toksisitesi, gebelik.'
+  };
 
-  const clinicalNotes: string[] = [];
+  const clinicalNotes: string[] = disorders.map((d) => `${d.label}: ${causesByDisorder[d.key]}`);
 
   if (lacMmol !== null && lacMmol > 2) {
     clinicalNotes.push(
-      `Laktat ${formatTr(lacMmol, 1)} mmol/L: Doku perfüzyonunu, volüm durumunu ve sepsisi değerlendirin; resüsitasyon sonrası seri laktat klirensi (%10–20↓ / 2 saat) takip edilmelidir.${
-        lacMmol > 4 ? ' Uzamış yüksek doz propofol infüzyonu varsa PRIS (Propofol İnfüzyon Sendromu) dışlanmalıdır.' : ''
-      }`
+      `Laktat ${formatTr(lacMmol, 1)} mmol/L: doku perfüzyonunu, volüm durumunu ve sepsisi değerlendirin; resüsitasyon sonrası seri laktat klirensi (%10–20↓ / 2 saat) takip edilmelidir.`
     );
   }
   if (k !== null) {
@@ -1401,88 +1495,38 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
       );
     } else if (k < 3.5) {
       clinicalNotes.push(
-        `Hipokalemi uyarısı (K⁺ ${formatTr(k, 1)} mmol/L): Alkaloz K⁺’yı hücre içine iter. DKA veya asidoz tedavisinde insülin/bikarbonat öncesi K⁺ < 3,3 mmol/L ise önce potasyum replasmanı gerekir.`
+        `Hipokalemi uyarısı (K⁺ ${formatTr(k, 1)} mmol/L): Alkaloz K⁺'yı hücre içine iter. DKA veya asidoz tedavisinde insülin/bikarbonat öncesi K⁺ < 3,3 mmol/L ise önce potasyum replasmanı gerekir.`
       );
     }
   }
   if (correctedNa !== null && na !== null) {
     clinicalNotes.push(
-      `Hiperglisemi düzeltmeli Na⁺ (Glukoz ${formatTr(glucoseMgDl!, 0)} mg/dL): Ölçülen Na⁺ ${formatTr(na, 0)} → düzeltilmiş Na⁺ ${formatTr(correctedNa, 1)} mmol/L (Katz/Hillier). Gerçek tonisite ve sıvı seçimi düzeltilmiş Na⁺’ya göre planlanmalıdır.`
+      `Hiperglisemi düzeltmeli Na⁺ (Glukoz ${formatTr(glucoseMgDl!, 0)} mg/dL): Ölçülen Na⁺ ${formatTr(na, 0)} → düzeltilmiş Na⁺ ${formatTr(correctedNa, 1)} mmol/L (Katz/Hillier). Gerçek tonisite ve sıvı seçimi düzeltilmiş Na⁺'ya göre planlanmalıdır.`
     );
   }
-  if (hasMA && ph < 7.15) {
+  if (disorders.some((d) => d.key === 'mA') && ph < 7.15) {
     clinicalNotes.push(
       'Ciddi metabolik asidemi (pH < 7,15): NaHCO₃ tedavisi etiyolojiye bağlıdır; DKA’da pH < 6,90 olmadıkça ve laktik asidozda hemodinamik refrakter şok/hiperkalemi dışında rutin önerilmez. Verilecekse etkin ventilasyon mutlaka sağlanmalıdır (CO₂ retansiyonu paradoksal intraselüler asidoz yapar).'
     );
   }
-  if (anionGapAnalysis?.hiddenByHypoalbuminemia) {
-    clinicalNotes.push(
-      'Hipoalbüminemi maskeli HAGMA: Düzeltilmemiş AG normal görünse de albümin düşüklüğü nedeniyle düzeltmeli AG yüksek (> 14 mEq/L); laktat, keton, üremi ve toksin taraması atlanmamalıdır.'
-    );
-  }
-  if (osmolalGap !== null && osmolalGap > 10) {
-    clinicalNotes.push(
-      `Yüksek Ozmolal Açık (${formatSignedTr(osmolalGap, 0)} mOsm/kg): Toksik alkol (metanol, etilen glikol, propilen glikol) açısından antidot (fomepizol/etanol), idrarda oksalat kristali ve erken hemodiyaliz endikasyonu değerlendirilmelidir.`
-    );
-  }
-  if (hasMA && highAg && (lacMmol === null || lacMmol <= 2) && (glucoseMgDl === null || glucoseMgDl < 250)) {
-    clinicalNotes.push(
-      'Normoglisemik / normal laktatlı HAGMA: Perioperatif SGLT2 inhibitörüne bağlı öglisemik DKA, alkolik/açlık ketoasidozu, kronik parasetamole bağlı 5-oksoprolin veya D-laktik asidoz için kan/idrar ketonu ve ilaç öyküsü gözden geçirilmelidir.'
-    );
-  }
-  if (knownElectrolytes && !highAg && hasMA) {
+  if (knownElectrolytes && !highAg && mA) {
     clinicalNotes.push(
       'Hiperkloremik NAGMA’da güçlü iyon farkı (SID) sıfır olan %0,9 NaCl yerine dengeli kristaloid (İsolyte-S, Plasma-Lyte veya Ringer Laktat) tercih edilmesi önerilir.'
     );
+    if (urineAnionGap) {
+      clinicalNotes.push(`NAGMA · ${urineAnionGap.summary} (UAG ${formatSignedTr(urineAnionGap.uag, 0)} mEq/L).`);
+    }
   }
-  if (hasMA && hasRK) {
-    clinicalNotes.push(
-      'Mikst metabolik asidoz + primer respiratuar alkaloz: Salisilat toksisitesi, erken dönem sepsis (+ laktik asidoz) veya ileri karaciğer yetmezliği mutlaka dışlanmalıdır.'
-    );
-  }
-  if (hasMK && urcl !== null) {
-    clinicalNotes.push(
-      urcl < 20
-        ? `Klora duyarlı metabolik alkaloz (İdrar Cl⁻ ${formatTr(urcl, 0)} mEq/L < 20): Ekstraselüler volüm/klor açığı mevcut; %0,9 NaCl ve gerekirse KCl replasmanı ile düzelir.`
-        : `Klora dirençli metabolik alkaloz (İdrar Cl⁻ ${formatTr(urcl, 0)} mEq/L ≥ 20): İzotonik salin tabloyu düzeltmez (hipertansif hastada kötüleştirebilir); aktif diüretik, mineralokortikoid fazlalığı, şiddetli hipokalemi ve hipomagnezemi araştırılmalıdır.`
-    );
-  }
-  if (ph > 7.55) {
-    clinicalNotes.push(
-      `Şiddetli alkalemi (pH ${formatTr(ph, 2)} > 7,55): İyonize hipokalsemi (tetani, QT uzaması, aritmi), oksihemoglobin eğrisinde sola kayma (Bohr etkisi), serebral/koroner vazokonstriksiyon ve hipokalemi/hipofosfatemi açısından iyonize Ca²⁺, K⁺ ve Mg²⁺ kontrol edin.`
-    );
-  }
-  if (hasRA && ph < 7.3) {
+  if (disorders.some((d) => d.key === 'rA') && ph < 7.3) {
     clinicalNotes.push(
       'Akut respiratuar asidoz (pH < 7,30): Havayolu açıklığı, rezidüel nöromüsküler blokaj (TOF < 0,9), opioid antagonizması (nalokson) veya mekanik ventilasyon / NIV desteği acilen değerlendirilmelidir.'
     );
   }
-  if (hasRA && chronic && pco2 > 50) {
-    clinicalNotes.push(
-      'Kronik hiperkapni uyarısı: PaCO₂’nin hızla 40 mmHg’ye düşürülmesi post-hiperkapnik metabolik alkaloza ve oto-PEEP’e yol açar; kademeli düzeltme ve KOAH’ta SpO₂ %88–92 hedefi korunmalıdır.'
-    );
-  }
-  if (alveolarOxygen && !alveolarOxygen.isNegativeAa) {
-    if (hasRA && !alveolarOxygen.isAaElevated) {
-      clinicalNotes.push(
-        `Normal A–a gradyenti (${formatTr(alveolarOxygen.aaGradient, 0)} mmHg) ile hiperkapni: Akciğer parankimi sağlam; santral depresyon (opioid/sedatif), rezidüel NMB, nöromüsküler güçsüzlük veya OHS ön planda düşünülmelidir.`
-      );
-    } else if (hasRA && alveolarOxygen.isAaElevated) {
-      clinicalNotes.push(
-        `Artmış A–a gradyenti (${formatTr(alveolarOxygen.aaGradient, 0)} mmHg) ile hiperkapni: Parankim/havayolu yükü ve ölü boşluk artışı mevcut (KOAH alevlenme, ağır astım, ARDS, pnömoni); KOAH’ta kontrolsüz yüksek FiO₂ hiperkapniyi derinleştirebilir.`
-      );
-    } else if (hasRK && alveolarOxygen.isAaElevated) {
-      clinicalNotes.push(
-        `Artmış A–a gradyenti (${formatTr(alveolarOxygen.aaGradient, 0)} mmHg) ile hipokapni: Pulmoner nedenler ön planda — pulmoner emboli, erken dönem astım, pnömoni veya erken pulmoner ödem mutlaka dışlanmalıdır.`
-      );
-    } else if (hasRK && !alveolarOxygen.isAaElevated) {
-      clinicalNotes.push(
-        `Normal A–a gradyenti (${formatTr(alveolarOxygen.aaGradient, 0)} mmHg) ile hipokapni: Akciğer parankimi sağlam; erken sepsis, ağrı/anksiyete, siroz, gebelik, salisilat veya aşırı mekanik ventilasyon değerlendirilmelidir.`
-      );
-    }
+  if (!clinicalNotes.length) {
+    clinicalNotes.push('Klinik açıdan belirgin asit-baz veya oksijenasyon sapması saptanmadı.');
   }
 
-  const subLine = `${isVbg ? 'VBG → Tahmini AKG: ' : ''}pH ${formatTr(ph, 2)}, pCO₂ ${formatTr(pco2, 0)} mmHg, HCO₃⁻ ${formatTr(hco3)} mmol/L, SBE ${formatSignedTr(sbe)} mEq/L${
+  const subLine = `${isVbg ? 'VBG → Tahmini AKG: ' : ''}pH ${formatTr(ph, 2)}, pCO₂ ${formatTr(pco2, 0)} mmHg, HCO₃⁻(act) ${formatTr(hco3)} mmol/L, SBE ${formatSignedTr(sbe)} mEq/L${
     pfRatio !== null ? `, P/F ${formatTr(pfRatio, 0)}` : ''
   }`;
 
@@ -1492,6 +1536,9 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
     cag !== null ? `AG: ${formatTr(ag!)} mEq/L | Albümin Düzeltmeli AG: ${formatTr(cag)} mEq/L` : '',
     deltaRatio !== null
       ? `Delta Oranı: ${formatTr(deltaRatio, 2)} | Delta Gap: ${formatSignedTr(deltaGap!, 1)} mEq/L (Düz. HCO₃⁻: ${formatTr(predictedHco3!, 1)} mmol/L)`
+      : '',
+    urineAnionGap !== null
+      ? `İdrar Anyon Açığı (UAG): ${formatSignedTr(urineAnionGap.uag, 0)} mEq/L (${urineAnionGap.summary})`
       : '',
     osmolalGap !== null
       ? `Osmolal Gap: ${formatSignedTr(osmolalGap, 0)} mOsm/kg (Ölçülen ${formatTr(measuredOsm!, 0)} − Hesaplanan ${formatTr(calcOsmolality!, 0)} mOsm/kg)`
@@ -1503,7 +1550,9 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
     '',
     'Değerlendirme Basamakları:',
     ...steps.map((s, idx) => `${idx + 1}. ${s.title}: ${s.body}`),
-    ...(clinicalNotes.length > 0 ? ['', 'Yatak Başı Klinik Uyarılar:', ...clinicalNotes.map((n) => `• ${n}`)] : [])
+    '',
+    'Klinik Notlar:',
+    ...clinicalNotes.map((n) => `• ${n}`)
   ]
     .filter(Boolean)
     .join('\n');
@@ -1571,6 +1620,7 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
     albuminGL: albGL,
     stewartRows,
     stewartUnmeasured,
+    urineAnionGap,
     tempCorrection,
     ventilationGuidance: {
       currentPco2: pco2,

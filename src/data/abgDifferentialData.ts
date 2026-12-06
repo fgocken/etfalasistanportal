@@ -11,6 +11,8 @@ export type DifferentialTag =
   | 'k_high'
   | 'cl_responsive'
   | 'cl_resistant'
+  | 'uag_negative'
+  | 'uag_positive'
   | 'aa_normal'
   | 'aa_elevated'
   | 'hypercapnia_acute'
@@ -196,7 +198,7 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
               'Negatif (Böbrek sağlam, NH₄⁺ atılımı yüksek)',
               'İnce bağırsak ve kolon sıvıları plazmadan daha yüksek oranda HCO₃⁻ ve K⁺ içerir. En sık NAGMA nedenidir.'
             ],
-            tags: ['nagma', 'k_low']
+            tags: ['nagma', 'k_low', 'uag_negative']
           },
           {
             id: 'nagma-gi-fistula',
@@ -207,7 +209,7 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
               'Negatif',
               'Pankreas ve safra salgıları HCO₃⁻ açısından çok zengindir (pankreas sıvısında 100 mEq/L üzerine çıkabilir).'
             ],
-            tags: ['nagma', 'k_low']
+            tags: ['nagma', 'k_low', 'uag_negative']
           },
           {
             id: 'nagma-gi-ureterosig',
@@ -218,7 +220,7 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
               'Negatif (İdrar örneği güvenilir değildir)',
               'İdrardaki Cl⁻ bağırsak mukozasından emilirken lümene HCO₃⁻ salgılanır (Cl⁻/HCO₃⁻ değişimi).'
             ],
-            tags: ['nagma', 'k_low']
+            tags: ['nagma', 'k_low', 'uag_negative']
           },
           {
             id: 'nagma-gi-resins',
@@ -229,7 +231,7 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
               'Negatif',
               'Bağırsak lümeninde HCO₃⁻ bağlayarak veya Cl⁻ ile değiştirerek fekal bikarbonat kaybına yol açar.'
             ],
-            tags: ['nagma', 'k_low']
+            tags: ['nagma', 'k_low', 'uag_negative']
           },
           {
             id: 'nagma-rta-1',
@@ -241,7 +243,7 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
               'Pozitif (Böbrek H⁺ / NH₄⁺ atamaz)',
               'Distal tübül α-interkale hücrelerinde H⁺ sekresyon defekti. İdrar pH her zaman 5,5 üzerindedir. Nefrokalsinozis, kalsiyum fosfat taşları, hipositratüri tipiktir.'
             ],
-            tags: ['nagma', 'k_low']
+            tags: ['nagma', 'k_low', 'uag_positive']
           },
           {
             id: 'nagma-rta-2',
@@ -253,7 +255,7 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
               'Değişken (Genellikle pozitif, kararlı fazda negatif olabilir)',
               'Proksimal tübülde HCO₃⁻ geri emilim eşiğinin düşmesi. Serum HCO₃⁻ 12–18 mEq/L’ye düşünce distal asidifikasyon çalışır ve idrar pH 5,5 altına inebilir. Fanconi’de glikozüri, fosfatüri, aminoasidüri eşlik eder.'
             ],
-            tags: ['nagma', 'k_low']
+            tags: ['nagma', 'k_low', 'uag_positive']
           },
           {
             id: 'nagma-rta-4',
@@ -265,7 +267,7 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
               'Pozitif',
               'Aldosteron eksikliği veya direnci. Hiperkalemi proksimal tübülde amonyagenezi (NH₃ üretimini) baskılar. İdrar pH 5,5 altındadır.'
             ],
-            tags: ['nagma', 'k_high']
+            tags: ['nagma', 'k_high', 'uag_positive']
           },
           {
             id: 'nagma-early-ckd',
@@ -276,7 +278,7 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
               'Pozitif',
               'GFR 20–50 mL/dk aralığında nefron kitlesi azaldığı için toplam amonyum (NH₄⁺) üretimi düşer; ancak organik anyonlar henüz birikmediği için AG normaldir.'
             ],
-            tags: ['nagma', 'k_high']
+            tags: ['nagma', 'k_high', 'uag_positive']
           },
           {
             id: 'nagma-cai',
@@ -288,7 +290,7 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
               'Pozitif',
               'Proksimal tübülde bikarbonat geri emilimini bloke ederek izole Tip 2 RTA benzeri tablo oluşturur.'
             ],
-            tags: ['nagma', 'k_low']
+            tags: ['nagma', 'k_low', 'uag_positive']
           },
           {
             id: 'nagma-saline',
@@ -370,7 +372,7 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
             title: 'Anyon Açığı (AG)',
             cells: [
               'AG = [Na⁺] − ([Cl⁻] + [HCO₃⁻])',
-              'Normali 8–12 mEq/L. Hipoalbüminemi AG’yi yalancı düşük gösterir: albümin 4,0 g/dL’nin altındaki her 1 g/dL düşüş için AG’ye 2,5 mEq/L eklenir.'
+              'Normali 8–12 mEq/L. Hipoalbüminemi AG’yi yalancı düşük gösterir: albümin 42 g/L’nin (4,2 g/dL) altındaki her 10 g/L (1 g/dL) düşüş için AG’ye 2,5 mEq/L eklenir (Figge).'
             ]
           },
           {
@@ -401,7 +403,7 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
             id: 'ma-f-uag',
             title: 'İdrar Anyon Açığı (UAG)',
             cells: [
-              'UAG = İdrar (Na⁺ + K⁺) − İdrar Cl⁻',
+              'UAG = (İdrar Na⁺ + İdrar K⁺) − İdrar Cl⁻',
               'NAGMA’da kullanılır. Negatif değer (ör. −20 ila −50): Böbrek sağlam, kayıp GI kaynaklıdır (neGUTive). Pozitif değer: Renal asidifikasyon defekti (RTA).'
             ]
           }
@@ -418,7 +420,7 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
     shortTitle: 'Metabolik Alkaloz',
     accent: 'teal',
     summary:
-      'Oluşum (H⁺ kaybı veya HCO₃⁻ kazanımı) ve İdame (böbreğin fazla HCO₃⁻’ı atamaması) aşamalarından oluşur. Sınıflama İdrar Cl⁻ ve kan basıncı/volüm durumu üzerinden yapılır.',
+      'Oluşum (H⁺ kaybı veya HCO₃⁻ kazanımı) ve İdame (böbreğin fazla HCO₃⁻’ı atamaması) aşamalarından oluşur. Sınıflama İdrar Klor (İdrar Cl⁻) ve kan basıncı/volüm durumu üzerinden yapılır.',
     subtables: [
       {
         id: 'mk-cl-resp',
@@ -495,7 +497,7 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
       {
         id: 'mk-cl-res-ht',
         code: '2.2A',
-        title: 'Klor-Dirençli (İdrar Cl⁻ ≥ 20 mEq/L) — Hipertansiyon / Mineralokortikoid Fazlalığı',
+        title: 'Klor-Dirençli (İdrar Cl⁻ > 20 mEq/L) — Hipertansiyon / Mineralokortikoid Fazlalığı',
         note: 'Volüm eksikliğinden bağımsız olarak böbrekten sürekli H⁺ ve K⁺ kaybı vardır. İzotonik salin infüzyonu tabloyu düzeltmez, hipertansif grupta kötüleştirebilir.',
         columns: ['Etiyoloji', 'Plazma Renin', 'Plazma Aldosteron', 'Patofizyoloji ve Ayırıcı Özellikler'],
         sectionTags: ['cl_resistant'],
@@ -569,7 +571,7 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
       {
         id: 'mk-cl-res-normo',
         code: '2.2B',
-        title: 'Klor-Dirençli (İdrar Cl⁻ ≥ 20 mEq/L) — Normotansiyon / Hipotansiyon',
+        title: 'Klor-Dirençli (İdrar Cl⁻ > 20 mEq/L) — Normotansiyon / Hipotansiyon',
         columns: ['Etiyoloji', 'İdrar Kalsiyum (Ca²⁺)', 'Patofizyoloji ve Ayırıcı Özellikler'],
         sectionTags: ['cl_resistant'],
         rows: [
@@ -578,7 +580,7 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
             title: 'Aktif Loop veya Tiazid Diüretik Kullanımı',
             cells: [
               'Loop: Yüksek | Tiazid: Düşük',
-              'Distal tübüle artmış Na⁺ sunumu + volüm kaybına bağlı sekonder hiperaldosteronizm. İlaç devam ettiği sürece İdrar Cl⁻ ≥ 20 mEq/L kalır.'
+              'Distal tübüle artmış Na⁺ sunumu + volüm kaybına bağlı sekonder hiperaldosteronizm. İlaç devam ettiği sürece İdrar Cl⁻ > 20 mEq/L kalır.'
             ],
             tags: ['cl_resistant', 'k_low', 'anesthesia_icu']
           },
@@ -695,7 +697,7 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
             id: 'mk-f-ucl',
             title: 'İdrar Klor (İdrar Cl⁻)',
             cells: [
-              '< 20 mEq/L vs. ≥ 20 mEq/L',
+              '< 20 mEq/L vs. > 20 mEq/L',
               'Volüm durumunu değerlendirmede İdrar Na⁺ yerine İdrar Cl⁻ kullanılır. Aktif bikarbonatüri sırasında Na⁺, HCO₃⁻ ile birlikte atıldığı için hipovolemik hastada İdrar Na⁺ yalancı yüksek çıkabilir.'
             ]
           },
@@ -734,7 +736,7 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
         id: 'ra-cns',
         code: '3.1',
         title: 'Santral Solunum Dürtüsü Baskılanması (SSS — “Won’t Breathe”)',
-        note: 'Medüller solunum merkezinin PaCO₂ artışına yanıt verememesi sonucu dakika ventilasyonu (V̇E) düşer. Akciğer parankimi sağlam olduğu için A-a oksijen gradyenti normaldir.',
+        note: 'Medüller solunum merkezinin PaCO₂ artışına yanıt verememesi sonucu dakika ventilasyonu (V̇E) düşer. Akciğer parankimi sağlam olduğu için A–a oksijen gradyenti normaldir.',
         columns: ['Etiyoloji', 'Tipik Seyir', 'Patofizyoloji', 'Kritik Klinik ve Laboratuvar İpuçları'],
         sectionTags: ['aa_normal'],
         rows: [
@@ -797,7 +799,7 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
         id: 'ra-nmd',
         code: '3.2',
         title: 'Nöromüsküler ve Göğüs Duvarı Bozuklukları (“Can’t Breathe” — Pompa Yetmezliği)',
-        note: 'Santral dürtü normal veya artmıştır ancak mekanik solunum pompası yeterli VT üretemez. Eşlik eden atelektazi yoksa A-a gradyenti genellikle normaldir.',
+        note: 'Santral dürtü normal veya artmıştır ancak mekanik solunum pompası yeterli VT üretemez. Eşlik eden atelektazi yoksa A–a gradyenti genellikle normaldir.',
         columns: ['Anatomik Düzey ve Etiyoloji', 'Tipik Seyir', 'Patofizyoloji', 'Kritik Klinik ve Laboratuvar İpuçları'],
         sectionTags: ['aa_normal'],
         rows: [
@@ -851,7 +853,7 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
         id: 'ra-airway',
         code: '3.3',
         title: 'Havayolu ve Akciğer Parankim Hastalıkları (Artmış İş Yükü ve Ölü Boşluk)',
-        note: 'Havayolu direnci/elastik yükün artması ve ölü boşluk ventilasyonunun (VD/VT) yükselmesi nedeniyle alveoler ventilasyon yetersiz kalır. A-a oksijen gradyenti tipik olarak yüksektir.',
+        note: 'Havayolu direnci/elastik yükün artması ve ölü boşluk ventilasyonunun (VD/VT) yükselmesi nedeniyle alveoler ventilasyon yetersiz kalır. A–a oksijen gradyenti tipik olarak yüksektir.',
         columns: ['Etiyoloji', 'Tipik Seyir', 'Patofizyoloji', 'Kritik Klinik ve Laboratuvar İpuçları'],
         sectionTags: ['aa_elevated'],
         rows: [
@@ -992,10 +994,10 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
           },
           {
             id: 'ra-f-aa',
-            title: 'A-a Oksijen Gradyenti',
+            title: 'A–a Oksijen Gradyenti',
             cells: [
-              'PAO₂ − PaO₂ | PAO₂ = FiO₂(Patm − 47) − PaCO₂/0,8',
-              'Normal A-a gradyenti (oda havasında yaş/4 + 4 mmHg altında): Saf hipoventilasyon (SSS, nöromüsküler). Yüksek A-a gradyenti: Akciğer parankim veya havayolu hastalığı.'
+              'PAO₂ − PaO₂ | PAO₂ = FiO₂ × (PB − 47) − PaCO₂/0,8',
+              'Normal A–a gradyenti (oda havasında yaş/4 + 4 mmHg altında): Saf hipoventilasyon (SSS, nöromüsküler). Yüksek A–a gradyenti: Akciğer parankim veya havayolu hastalığı.'
             ]
           },
           {
@@ -1026,7 +1028,7 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
         code: '4.1',
         title: 'Hipoksemi ve Doku Hipoksisi (Periferik Kemoreseptör Uyarımı)',
         note: 'Karotis ve aort cisimciklerindeki periferik kemoreseptörler, PaO₂ genellikle 60 mmHg altına düştüğünde (veya doku oksijen sunumu kritik düzeyde azaldığında) solunum merkezini uyarır.',
-        columns: ['Etiyoloji', 'A-a Gradyenti', 'Patofizyoloji', 'Kritik Klinik ve Laboratuvar İpuçları'],
+        columns: ['Etiyoloji', 'A–a Gradyenti', 'Patofizyoloji', 'Kritik Klinik ve Laboratuvar İpuçları'],
         sectionTags: ['aa_elevated'],
         rows: [
           {
@@ -1077,7 +1079,7 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
         code: '4.2',
         title: 'Pulmoner Reseptör Uyarımı (Hipoksemiden Bağımsız)',
         note: 'J-reseptörleri (jukstakapiller), irritan reseptörler ve gerim reseptörleri vagus siniri aracılığıyla solunum merkezini direkt uyarır. Oksijenle hipoksemi düzeltilse bile hiperventilasyon devam eder.',
-        columns: ['Etiyoloji', 'A-a Gradyenti', 'Patofizyoloji', 'Kritik Klinik ve Laboratuvar İpuçları'],
+        columns: ['Etiyoloji', 'A–a Gradyenti', 'Patofizyoloji', 'Kritik Klinik ve Laboratuvar İpuçları'],
         sectionTags: ['aa_elevated'],
         rows: [
           {
@@ -1086,7 +1088,7 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
             cells: [
               'Yüksek (Genellikle)',
               'Trombüsün oluşturduğu vasküler distansiyon, lokal enflamasyon ve J-reseptör uyarımı + eşlik eden V/Q uyumsuzluğu.',
-              'Açıklanamayan ani başlangıçlı respiratuar alkaloz + hipoksemi (veya artmış A-a gradyenti) klasik PE bulgusudur.'
+              'Açıklanamayan ani başlangıçlı respiratuar alkaloz + hipoksemi (veya artmış A–a gradyenti) klasik PE bulgusudur.'
             ],
             tags: ['aa_elevated', 'anesthesia_icu']
           },
@@ -1126,7 +1128,7 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
         id: 'rk-central',
         code: '4.3',
         title: 'Santral Solunum Merkezinin Direkt Uyarımı (Medüller ve Kortikal)',
-        note: 'Akciğer parankimi ve oksijenlenme tamamen normaldir (A-a gradyenti normal). Uyaran doğrudan beyin sapı solunum merkezini veya kortikal-hipotalamik yolakları aktive eder.',
+        note: 'Akciğer parankimi ve oksijenlenme tamamen normaldir (A–a gradyenti normal). Uyaran doğrudan beyin sapı solunum merkezini veya kortikal-hipotalamik yolakları aktive eder.',
         columns: ['Etiyoloji', 'Tipik Seyir', 'Patofizyoloji', 'Kritik Klinik ve Laboratuvar İpuçları'],
         sectionTags: ['aa_normal'],
         rows: [

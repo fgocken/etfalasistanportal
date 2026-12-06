@@ -48,13 +48,13 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
   const [inputs, setInputs] = useState<AbgInputValues>(DEFAULT_ABG_INPUTS);
   const [activePresetId, setActivePresetId] = useState<string>('normal');
   const [showAdvanced, setShowAdvanced] = useState<boolean>(false);
+  const [showFootnotes, setShowFootnotes] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
   const [copiedSteps, setCopiedSteps] = useState<boolean>(false);
   const [pinnedBaseline, setPinnedBaseline] = useState<AbgComparisonSnapshot | null>(null);
 
   const [activeStage, setActiveStage] = useState<'calculator' | 'differential'>('calculator');
   const [stage2Filter, setStage2Filter] = useState<Stage2FilterTarget>('detected');
-  const [showFootnotes, setShowFootnotes] = useState<boolean>(false);
 
   const openDifferentialStage = (target: Stage2FilterTarget = 'detected') => {
     setStage2Filter(target);
@@ -162,6 +162,8 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
       preset.values.bun ||
       preset.values.hb ||
       preset.values.peep ||
+      preset.values.urna ||
+      preset.values.urk ||
       preset.values.urcl ||
       (preset.values.tempC && preset.values.tempC !== '37.0')
     ) {
@@ -473,7 +475,7 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
             </h2>
           </div>
           <p className={`text-xs mt-1 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-            Henderson–Hasselbalch · Boston/Winter kompanzasyonu · Figge düzeltmeli anyon açığı · Story (BJA) Stewart SBE · Oksijenasyon ve ventilatör kararı
+            Asit-baz bozukluğu ve kompanzasyon analizi, albümin düzeltmeli anyon açığı, Stewart SBE bileşenleri, oksijenasyon/A–a gradiyenti, ventilatör hedefi ve ayırıcı tanı tabloları.
           </p>
         </div>
 
@@ -813,22 +815,26 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
               <span className={helperTextClass}>35–45 mmHg</span>
             </div>
 
-            {/* HCO3 */}
+            {/* HCO3(act) */}
             <div>
-              <label className={labelTextClass} htmlFor="abg-hco3">
-                HCO₃⁻ (mmol/L)
+              <label
+                className={labelTextClass}
+                htmlFor="abg-hco3"
+                title="Gerçek bikarbonat — HCO₃⁻(act). Kan gazı çıktısında standart bikarbonat (HCO₃⁻ std) yerine gerçek bikarbonat (act) girilmelidir."
+              >
+                HCO₃⁻(act) (mmol/L)
               </label>
               <input
                 id="abg-hco3"
                 type="number"
                 step="0.1"
                 inputMode="decimal"
-                placeholder="Oto hesap"
+                placeholder="Oto (HH)"
                 value={inputs.hco3}
                 onChange={(e) => updateField('hco3', e.target.value)}
                 className={inputBaseClass}
               />
-              <span className={helperTextClass}>boşsa HH hesaplar</span>
+              <span className={helperTextClass}>Gerçek (act) · std değil · boşsa HH</span>
             </div>
 
             {/* SBE */}
@@ -926,7 +932,7 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
                 <input
                   id="abg-alb"
                   type="number"
-                  step="0.1"
+                  step={inputs.albUnit === 'g/L' ? '1' : '0.1'}
                   inputMode="decimal"
                   value={inputs.alb}
                   onChange={(e) => updateField('alb', e.target.value)}
@@ -942,11 +948,11 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
                       : 'bg-slate-50 border-slate-300 text-slate-900'
                   }`}
                 >
-                  <option value="g/dL">g/dL</option>
                   <option value="g/L">g/L</option>
+                  <option value="g/dL">g/dL</option>
                 </select>
               </div>
-              <span className={helperTextClass}>Normal: 3,5–5,0 g/dL (35–50 g/L)</span>
+              <span className={helperTextClass}>Normal: 35–50 g/L (3,5–5,0 g/dL)</span>
             </div>
 
             {/* Lactate */}
@@ -1197,7 +1203,7 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
             >
               <span className="flex items-center gap-1.5">
                 <SlidersHorizontal className="w-3.5 h-3.5" />
-                <span>İleri Parametreler (Hb, Glukoz, Isı, Osm., PEEP, PB/RQ)</span>
+                <span>İleri Parametreler (Hb, Glukoz, Isı, Osm., İdrar/UAG, PEEP, PB/RQ)</span>
               </span>
               {showAdvanced ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
             </button>
@@ -1345,7 +1351,7 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
                   <span className={helperTextClass}>Berlin ARDS</span>
                 </div>
 
-                <div>
+                <div className="col-span-2">
                   <label className={labelTextClass} htmlFor="abg-temp">
                     Vücut Isısı (°C)
                   </label>
@@ -1358,24 +1364,93 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
                     onChange={(e) => updateField('tempC', e.target.value)}
                     className={inputBaseClass}
                   />
-                  <span className={helperTextClass}>37,0 °C ref.</span>
+                  <span className={helperTextClass}>37,0 °C ref. · Alpha-stat / pH-stat</span>
                 </div>
 
-                <div>
-                  <label className={labelTextClass} htmlFor="abg-urcl">
-                    İdrar Cl⁻ (mEq/L)
-                  </label>
-                  <input
-                    id="abg-urcl"
-                    type="number"
-                    step="1"
-                    placeholder="Alkalozda isteğe bağlı"
-                    inputMode="decimal"
-                    value={inputs.urcl}
-                    onChange={(e) => updateField('urcl', e.target.value)}
-                    className={inputBaseClass}
-                  />
-                  <span className={helperTextClass}>&lt;20 yanıtlı · &gt;20 dirençli</span>
+                {/* Urine Electrolytes: UAG (Na+, K+, Cl-) & Alkalosis Cl- */}
+                <div
+                  className={`col-span-2 rounded-lg border p-2.5 space-y-2 ${
+                    isDark ? 'bg-slate-950/50 border-slate-800' : 'bg-slate-50/90 border-slate-200'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={`text-[11px] font-semibold ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+                      İdrar Elektrolitleri (UAG &amp; Alkaloz)
+                    </span>
+                    {analysis.urineAnionGap ? (
+                      <span
+                        className={`text-[11px] font-mono font-bold tabular-nums ${
+                          analysis.urineAnionGap.category === 'negative'
+                            ? isDark
+                              ? 'text-emerald-400'
+                              : 'text-emerald-700'
+                            : analysis.urineAnionGap.category === 'positive'
+                              ? isDark
+                                ? 'text-amber-400'
+                                : 'text-amber-700'
+                              : isDark
+                                ? 'text-slate-300'
+                                : 'text-slate-700'
+                        }`}
+                      >
+                        UAG: {formatSignedTr(analysis.urineAnionGap.uag, 0)} mEq/L
+                      </span>
+                    ) : (
+                      <span className={`text-[10.5px] font-mono ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                        mEq/L
+                      </span>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    <div>
+                      <label className={labelTextClass} htmlFor="abg-urna">
+                        İdrar Na⁺
+                      </label>
+                      <input
+                        id="abg-urna"
+                        type="number"
+                        step="1"
+                        placeholder="UAG"
+                        inputMode="decimal"
+                        value={inputs.urna}
+                        onChange={(e) => updateField('urna', e.target.value)}
+                        className={inputBaseClass}
+                      />
+                    </div>
+                    <div>
+                      <label className={labelTextClass} htmlFor="abg-urk">
+                        İdrar K⁺
+                      </label>
+                      <input
+                        id="abg-urk"
+                        type="number"
+                        step="1"
+                        placeholder="UAG"
+                        inputMode="decimal"
+                        value={inputs.urk}
+                        onChange={(e) => updateField('urk', e.target.value)}
+                        className={inputBaseClass}
+                      />
+                    </div>
+                    <div>
+                      <label className={labelTextClass} htmlFor="abg-urcl">
+                        İdrar Cl⁻
+                      </label>
+                      <input
+                        id="abg-urcl"
+                        type="number"
+                        step="1"
+                        placeholder="UAG / Alk."
+                        inputMode="decimal"
+                        value={inputs.urcl}
+                        onChange={(e) => updateField('urcl', e.target.value)}
+                        className={inputBaseClass}
+                      />
+                    </div>
+                  </div>
+                  <span className={helperTextClass}>
+                    UAG = (İdrar Na⁺ + İdrar K⁺) − İdrar Cl⁻ · Alkalozda İdrar Cl⁻ &lt;20 yanıtlı / ≥20 dirençli
+                  </span>
                 </div>
 
                 <div>
@@ -1454,7 +1529,7 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
                     <span aria-hidden="true">·</span>
                     <span>pCO₂ {formatTr(analysis.pco2, 0)} mmHg</span>
                     <span aria-hidden="true">·</span>
-                    <span>HCO₃⁻ {formatTr(analysis.hco3, 1)} mmol/L</span>
+                    <span>HCO₃⁻(act) {formatTr(analysis.hco3, 1)} mmol/L</span>
                     <span aria-hidden="true">·</span>
                     <span>SBE {formatSignedTr(analysis.sbe, 1)}</span>
                   </div>
@@ -1589,10 +1664,25 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
                 )}
                 {analysis.deltaRatio !== null && (
                   <MetricTile
-                    label="Delta Oranı (ΔAG/ΔHCO₃)"
+                    label="Delta Oranı (ΔAG/ΔHCO₃⁻)"
                     value={formatTr(analysis.deltaRatio, 2)}
                     sub={`Delta Gap: ${formatSignedTr(analysis.deltaGap!, 1)} · Düz. HCO₃⁻: ${formatTr(analysis.predictedHco3!, 1)}`}
                     tone={analysis.deltaRatio > 2 || analysis.deltaRatio < 1 ? 'warn' : 'neutral'}
+                    isDark={isDark}
+                  />
+                )}
+                {analysis.urineAnionGap !== null && (
+                  <MetricTile
+                    label="İdrar Anyon Açığı (UAG)"
+                    value={`${formatSignedTr(analysis.urineAnionGap.uag, 0)} mEq/L`}
+                    sub={
+                      analysis.urineAnionGap.category === 'negative'
+                        ? 'Negatif (<0) · GI / Ekstrarenal'
+                        : analysis.urineAnionGap.category === 'positive'
+                          ? 'Pozitif (>+10) · Renal / RTA'
+                          : 'Sınırda (0 ile +10)'
+                    }
+                    tone={analysis.urineAnionGap.tone}
                     isDark={isDark}
                   />
                 )}
@@ -1737,7 +1827,7 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
                             {formatSignedTr(analysis.anionGapAnalysis.rawDeltaGap, 1)}
                           </div>
                           <div className={`text-[10px] ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
-                            Düz.HCO₃: {formatTr(analysis.anionGapAnalysis.rawPredictedHco3, 1)}
+                            Düz. HCO₃⁻: {formatTr(analysis.anionGapAnalysis.rawPredictedHco3, 1)}
                           </div>
                         </div>
 
@@ -1773,7 +1863,9 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
                           Albümin Düzeltmeli (Figge)
                         </span>
                         <span className={`text-[10.5px] font-mono ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                          {analysis.albuminGL !== null ? `Alb: ${formatTr(analysis.albuminGL / 10, 1)} g/dL` : 'Albümin girilmedi'}
+                          {analysis.albuminGL !== null
+                            ? `Alb: ${formatTr(analysis.albuminGL, 0)} g/L (${formatTr(analysis.albuminGL / 10, 1)} g/dL)`
+                            : 'Albümin girilmedi'}
                         </span>
                       </div>
 
@@ -1809,7 +1901,7 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
                                 : '—'}
                             </div>
                             <div className={`text-[10px] ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
-                              Düz.HCO₃: {analysis.anionGapAnalysis.corrPredictedHco3 !== null ? formatTr(analysis.anionGapAnalysis.corrPredictedHco3, 1) : '—'}
+                              Düz. HCO₃⁻: {analysis.anionGapAnalysis.corrPredictedHco3 !== null ? formatTr(analysis.anionGapAnalysis.corrPredictedHco3, 1) : '—'}
                             </div>
                           </div>
 
@@ -1841,45 +1933,20 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
                   </div>
 
                   <div
-                    className={`rounded-lg border p-3 space-y-2 ${stepToneStyle(
+                    className={`text-xs px-3 py-2 rounded-lg border leading-relaxed ${
                       analysis.anionGapAnalysis.hiddenByHypoalbuminemia
-                        ? 'bad'
-                        : analysis.anionGapAnalysis.verdictTone
-                    )}`}
+                        ? isDark
+                          ? 'bg-rose-950/25 border-rose-900/50 text-rose-200'
+                          : 'bg-rose-50/70 border-rose-200 text-rose-900'
+                        : isDark
+                          ? 'bg-slate-950/40 border-slate-800 text-slate-300'
+                          : 'bg-slate-50 border-slate-200 text-slate-700'
+                    }`}
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        {renderToneIcon(
-                          analysis.anionGapAnalysis.hiddenByHypoalbuminemia
-                            ? 'bad'
-                            : analysis.anionGapAnalysis.verdictTone,
-                          'w-4 h-4 shrink-0'
-                        )}
-                        <span className={`text-xs font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                          {analysis.anionGapAnalysis.verdictTitle}
-                        </span>
-                      </div>
-                      {analysis.anionGapAnalysis.hiddenByHypoalbuminemia && (
-                        <span
-                          className={`text-[10.5px] font-semibold px-2 py-0.5 rounded-full border whitespace-nowrap ${
-                            isDark
-                              ? 'bg-rose-950/60 border-rose-700/70 text-rose-200'
-                              : 'bg-rose-100 border-rose-300 text-rose-800'
-                          }`}
-                        >
-                          Hipoalbüminemi Maskelemesi
-                        </span>
-                      )}
-                    </div>
-                    <ul
-                      className={`space-y-1 text-xs leading-relaxed list-disc pl-5 ${
-                        isDark ? 'text-slate-200' : 'text-slate-700'
-                      }`}
-                    >
-                      {analysis.anionGapAnalysis.verdictBullets.map((line, idx) => (
-                        <li key={idx}>{line}</li>
-                      ))}
-                    </ul>
+                    <strong>Klinik Yorum:</strong> {analysis.anionGapAnalysis.interpretation}
+                    <span className={`block text-[11px] mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                      Delta Gap = ΔAG − ΔHCO₃⁻ (Ref: −6 ile +6 mEq/L; alternatif Düzeltilmiş HCO₃⁻ = HCO₃⁻ + ΔAG, Ref: 22–26 mmol/L) · Delta Ratio = ΔAG / ΔHCO₃⁻ (&lt;0,4 saf NAGMA, 0,4–0,99 HAGMA+NAGMA, 1,0–2,0 saf HAGMA, &gt;2,0 ek metabolik alkaloz).
+                    </span>
                   </div>
                 </div>
               )}
@@ -1953,8 +2020,8 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
                         {analysis.alveolarOxygen.isNegativeAa
                           ? 'Negatif A–a (FiO₂/hava hatası!)'
                           : analysis.alveolarOxygen.fio2Pct <= 21
-                            ? `Üst sınır ≤ ${formatTr(analysis.alveolarOxygen.adjustedAaUpper, 0)} mmHg`
-                            : `FiO₂ %${formatTr(analysis.alveolarOxygen.fio2Pct, 0)} sınırı ≤ ${formatTr(analysis.alveolarOxygen.adjustedAaUpper, 0)} mmHg`}
+                            ? `Sınır ≤ ${formatTr(analysis.alveolarOxygen.adjustedAaUpper, 0)} mmHg`
+                            : `FiO₂ düz. sınır ≤ ${formatTr(analysis.alveolarOxygen.adjustedAaUpper, 0)}`}
                       </div>
                     </div>
 
@@ -2027,36 +2094,18 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
                   </div>
 
                   {/* Differential Diagnosis Interpretation */}
-                  <div className={`p-3 rounded-lg border space-y-2 ${stepToneStyle(analysis.alveolarOxygen.diffTone)}`}>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        {renderToneIcon(analysis.alveolarOxygen.diffTone, 'w-4 h-4 shrink-0')}
-                        <span className={`text-xs font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                          {analysis.alveolarOxygen.diffCategory}
-                        </span>
-                      </div>
-                      <span
-                        className={`text-[10.5px] font-mono font-semibold px-2 py-0.5 rounded-full border whitespace-nowrap ${
-                          isDark
-                            ? 'bg-slate-950/70 border-slate-700 text-slate-300'
-                            : 'bg-white/80 border-slate-200 text-slate-700'
-                        }`}
-                      >
-                        {analysis.alveolarOxygen.diffTag}
-                      </span>
+                  <div className={`p-3 rounded-lg border text-xs leading-relaxed space-y-1 ${stepToneStyle(analysis.alveolarOxygen.diffTone)}`}>
+                    <div className={`font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                      {analysis.alveolarOxygen.diffCategory}
                     </div>
-                    <ul
-                      className={`space-y-1 text-xs leading-relaxed list-disc pl-5 ${
-                        isDark ? 'text-slate-200' : 'text-slate-700'
-                      }`}
-                    >
-                      {analysis.alveolarOxygen.diffBullets.map((item, idx) => (
-                        <li key={idx}>
-                          <strong className={isDark ? 'text-white' : 'text-slate-900'}>{item.label}:</strong>{' '}
-                          {item.text}
-                        </li>
-                      ))}
-                    </ul>
+                    <p className={isDark ? 'text-slate-300' : 'text-slate-700'}>
+                      {analysis.alveolarOxygen.diffDetail}
+                    </p>
+                    {analysis.alveolarOxygen.fio2Pct > 21 && (
+                      <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                        Not: Klasik yaş formülü <code>(Yaş/4) + 4</code> oda havası (FiO₂ %21) içindir; yüksek FiO₂ altında normal A–a sınırı fizyolojik olarak genişler.
+                      </p>
+                    )}
                   </div>
                 </div>
               )}
@@ -2087,6 +2136,74 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
                         : null
                     }
                   />
+                  {(() => {
+                    const inNormalBox =
+                      analysis.ph >= 7.35 &&
+                      analysis.ph <= 7.45 &&
+                      analysis.hco3 >= 22 &&
+                      analysis.hco3 <= 26;
+                    let zoneLabel = 'Normal Fizyolojik Kutu (pH 7,35–7,45 · HCO₃⁻ 22–26)';
+                    let zoneDesc =
+                      'Hasta noktası yeşil fizyolojik kutu içinde yer alıyor; belirgin tekil asit-baz sapması görünmüyor.';
+                    let zoneTone: SeverityTone = 'ok';
+
+                    if (inNormalBox && (analysis.highAg || analysis.verdictTone !== 'ok')) {
+                      zoneLabel = 'Normal Kutu İçinde — Gizli Mikst Bozukluk Uyarısı';
+                      zoneDesc =
+                        'Nokta normal yeşil kutuda görünse de anyon açığı veya eşlik eden bulgular zıt yönlü iki bozukluğun (örn. HAGMA + metabolik alkaloz) birbirini maskelediğini gösteriyor.';
+                      zoneTone = 'warn';
+                    } else if (!inNormalBox) {
+                      if (analysis.ph < 7.35 && analysis.hco3 < 22) {
+                        zoneLabel = 'Sol-Alt Kadran · Metabolik Asidoz Bölgesi';
+                        zoneDesc =
+                          analysis.pco2 > 45
+                            ? 'pH ve HCO₃⁻ düşük; ayrıca yüksek pCO₂ izobarı eşlik eden respiratuar asidoza (karma asidoz) işaret ediyor.'
+                            : 'pH ve HCO₃⁻ düşüklüğü belirgin; noktanın soluna/aşağısına doğru pCO₂ izobarları solunumsal kompanzasyon derecesini gösterir.';
+                        zoneTone = analysis.ph < 7.2 ? 'bad' : 'warn';
+                      } else if (analysis.ph < 7.35 && analysis.hco3 >= 22) {
+                        zoneLabel = 'Sol-Üst Kadran · Respiratuar Asidoz Bölgesi';
+                        zoneDesc =
+                          'Asidemi yüksek pCO₂ izobarında (sağ-yukarı uzanan eğriler) konumlanıyor; HCO₃⁻ yüksekliği renal kompanzasyonun (akut vs kronik) derinliğini yansıtır.';
+                        zoneTone = analysis.ph < 7.2 ? 'bad' : 'warn';
+                      } else if (analysis.ph > 7.45 && analysis.hco3 > 26) {
+                        zoneLabel = 'Sağ-Üst Kadran · Metabolik Alkaloz Bölgesi';
+                        zoneDesc =
+                          analysis.pco2 < 35
+                            ? 'pH ve HCO₃⁻ yüksek; düşük pCO₂ izobarı eşlik eden respiratuar alkaloza (karma alkaloz) işaret ediyor.'
+                            : 'Alkalemi ve HCO₃⁻ yüksekliği hakim; yüksek pCO₂ izobarlarına kayma solunumsal kompanzasyonu gösterir.';
+                        zoneTone = analysis.ph > 7.6 ? 'bad' : 'warn';
+                      } else if (analysis.ph > 7.45 && analysis.hco3 <= 26) {
+                        zoneLabel = 'Sağ-Alt Kadran · Respiratuar Alkaloz Bölgesi';
+                        zoneDesc =
+                          'Alkalemi düşük pCO₂ izobarında konumlanıyor; HCO₃⁻ düşüşü akut veya kronik renal kompanzasyonu (veya eşlik eden metabolik asidozu) yansıtır.';
+                        zoneTone = analysis.ph > 7.6 ? 'bad' : 'warn';
+                      } else {
+                        zoneLabel = 'Normal pH Bandında Sınır / Kompanse Konum';
+                        zoneDesc =
+                          'pH normal aralıkta ancak HCO₃⁻ referans kutusunun dışında — kronik kompanzasyon veya zıt yönlü karma bozukluk açısından kompanzasyon adımını inceleyin.';
+                        zoneTone = 'warn';
+                      }
+                    }
+
+                    return (
+                      <div className={`rounded-lg border p-2.5 text-[11.5px] leading-relaxed space-y-1 ${stepToneStyle(zoneTone)}`}>
+                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                          <span className={`font-bold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
+                            Harita Yorumu: {zoneLabel}
+                          </span>
+                          <span className={`font-mono text-[10.5px] tabular-nums ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                            pCO₂ {formatTr(analysis.pco2, 0)} izobarı
+                          </span>
+                        </div>
+                        <p className={isDark ? 'text-slate-300' : 'text-slate-700'}>{zoneDesc}</p>
+                        {pinnedBaseline && (
+                          <p className={`text-[11px] font-mono tabular-nums pt-0.5 ${isDark ? 'text-sky-300' : 'text-sky-800'}`}>
+                            Trend Vektörü: pH {formatSignedTr(analysis.ph - pinnedBaseline.ph, 2)} · HCO₃⁻ {formatSignedTr(analysis.hco3 - pinnedBaseline.hco3, 1)} · pCO₂ {formatSignedTr(analysis.pco2 - pinnedBaseline.pco2, 0)} mmHg
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })()}
                   <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                     Yeşil/teal kutu fizyolojik normal bölgeyi, eğriler sabit pCO₂ (10–80 mmHg) izobarlarını gösterir.
                   </p>
@@ -2440,20 +2557,143 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
                       className={`p-3 rounded-lg border text-xs leading-relaxed flex items-start gap-2.5 ${stepToneStyle(step.tone)}`}
                     >
                       <span className="mt-0.5">{renderToneIcon(step.tone, 'w-4 h-4')}</span>
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <div className={`font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
                           {idx + 1}. {step.title}
                         </div>
-                        <div className={`mt-0.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{step.body}</div>
+
+                        {step.subItems && step.subItems.length > 0 ? (
+                          <div className="mt-2 space-y-2">
+                            {step.subItems.map((sub, si) => (
+                              <div
+                                key={si}
+                                className={`rounded-md border px-2.5 py-2 space-y-0.5 ${
+                                  isDark
+                                    ? 'bg-slate-950/60 border-slate-800/90'
+                                    : 'bg-white/80 border-slate-200/90'
+                                }`}
+                              >
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <span className={`font-bold text-[11.5px] ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
+                                    {sub.label}
+                                  </span>
+                                  {sub.metric && (
+                                    <span
+                                      className={`font-mono font-bold text-[11px] tabular-nums ${
+                                        sub.tone === 'bad'
+                                          ? isDark
+                                            ? 'text-rose-300'
+                                            : 'text-rose-700'
+                                          : sub.tone === 'warn'
+                                            ? isDark
+                                              ? 'text-amber-300'
+                                              : 'text-amber-800'
+                                            : sub.tone === 'ok'
+                                              ? isDark
+                                                ? 'text-emerald-300'
+                                                : 'text-emerald-700'
+                                              : isDark
+                                                ? 'text-slate-300'
+                                                : 'text-slate-700'
+                                      }`}
+                                    >
+                                      {sub.metric}
+                                    </span>
+                                  )}
+                                </div>
+                                <p className={isDark ? 'text-slate-300' : 'text-slate-700'}>{sub.text}</p>
+                              </div>
+                            ))}
+                          </div>
+                        ) : step.stewartBreakdown ? (
+                          <div className="mt-2 space-y-2">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                              {step.stewartBreakdown.rows.map((row) => (
+                                <div
+                                  key={row.label}
+                                  className={`rounded-md border px-2.5 py-2 flex items-center justify-between gap-2 ${
+                                    row.direction === 'acid'
+                                      ? isDark
+                                        ? 'bg-rose-950/30 border-rose-900/60'
+                                        : 'bg-rose-50/70 border-rose-200/80'
+                                      : row.direction === 'alkali'
+                                        ? isDark
+                                          ? 'bg-teal-950/30 border-teal-900/60'
+                                          : 'bg-teal-50/70 border-teal-200/80'
+                                        : isDark
+                                          ? 'bg-slate-950/60 border-slate-800'
+                                          : 'bg-white/80 border-slate-200'
+                                  }`}
+                                >
+                                  <div className="min-w-0">
+                                    <div className={`font-semibold text-[11.5px] ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
+                                      {row.label}
+                                    </div>
+                                    {row.note && (
+                                      <div className={`text-[10.5px] mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                        {row.note}
+                                      </div>
+                                    )}
+                                  </div>
+                                  <div className="text-right shrink-0">
+                                    <div
+                                      className={`font-mono font-bold text-xs tabular-nums ${
+                                        row.direction === 'acid'
+                                          ? isDark
+                                            ? 'text-rose-300'
+                                            : 'text-rose-700'
+                                          : row.direction === 'alkali'
+                                            ? isDark
+                                              ? 'text-teal-300'
+                                              : 'text-teal-700'
+                                            : isDark
+                                              ? 'text-slate-200'
+                                              : 'text-slate-800'
+                                      }`}
+                                    >
+                                      {formatSignedTr(row.value)} mEq/L
+                                    </div>
+                                    <div className={`text-[10px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                      {row.direction === 'acid'
+                                        ? 'Asidoz yönü'
+                                        : row.direction === 'alkali'
+                                          ? 'Alkaloz yönü'
+                                          : 'Nötr etki'}
+                                    </div>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                            {step.stewartBreakdown.warnings.length > 0 && (
+                              <div className="space-y-1">
+                                {step.stewartBreakdown.warnings.map((warnText, wi) => (
+                                  <div
+                                    key={wi}
+                                    className={`rounded-md border px-2.5 py-1.5 text-[11.5px] flex items-start gap-1.5 ${
+                                      isDark
+                                        ? 'bg-amber-950/35 border-amber-800/60 text-amber-200'
+                                        : 'bg-amber-50 border-amber-200 text-amber-900'
+                                    }`}
+                                  >
+                                    <AlertTriangle className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
+                                    <span>{warnText}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <div className={`mt-0.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{step.body}</div>
+                        )}
                       </div>
                     </li>
                   ))}
                 </ol>
               </div>
 
-              {/* 6. Differential Diagnosis (Stage 2 Links) & Conditional Bedside Alerts */}
+              {/* 6. Differential Diagnosis & Bedside Notes */}
               <div
-                className={`rounded-xl border p-4 space-y-3.5 ${
+                className={`rounded-xl border p-4 space-y-3 ${
                   isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
                 }`}
               >
@@ -2476,153 +2716,103 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
                   </button>
                 </div>
 
-                {/* Olası Nedenler -> Doğrudan 2. Aşama Tablo Bağlantıları */}
+                <ul className={`space-y-1.5 text-xs leading-relaxed list-disc pl-4 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+                  {analysis.clinicalNotes.map((note, idx) => (
+                    <li key={idx}>{note}</li>
+                  ))}
+                </ul>
+
+                {/* Direct Disorder Deep-Jump Pills into Stage 2 */}
                 {analysis.disorders.length > 0 && (
-                  <div className="space-y-1.5">
-                    <div className={`text-[11px] font-bold uppercase tracking-wider ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                      Olası Nedenler (2. Aşama Etiyoloji Tabloları)
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      {analysis.disorders.map((d) => (
-                        <button
-                          key={d.key}
-                          type="button"
-                          onClick={() => openDifferentialStage(d.key)}
-                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
-                            isDark
-                              ? 'bg-slate-950 border-slate-700 text-slate-100 hover:border-teal-500/60 hover:text-teal-300'
-                              : 'bg-slate-50 border-slate-200 text-slate-800 hover:border-teal-400 hover:text-teal-800'
-                          }`}
-                        >
-                          <span>
-                            {d.key === 'mA'
-                              ? analysis.cag !== null
-                                ? analysis.highAg
-                                  ? '1.1 HAGMA (GOLDMARK)'
-                                  : '1.2 NAGMA / RTA'
-                                : '1. Metabolik Asidoz'
-                              : d.key === 'mK'
-                                ? '2. Metabolik Alkaloz'
-                                : d.key === 'rA'
-                                  ? '3. Respiratuar Asidoz'
-                                  : '4. Respiratuar Alkaloz'}
-                          </span>
-                          <ArrowRight className="w-3.5 h-3.5 text-teal-500" />
-                        </button>
-                      ))}
-                    </div>
+                  <div
+                    className={`pt-2.5 border-t flex flex-wrap items-center gap-1.5 ${
+                      isDark ? 'border-slate-800' : 'border-slate-100'
+                    }`}
+                  >
+                    <span className={`text-[11px] font-medium mr-1 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                      Detaylı etiyoloji tablosuna geç:
+                    </span>
+                    {analysis.disorders.map((d) => (
+                      <button
+                        key={d.key}
+                        type="button"
+                        onClick={() => openDifferentialStage(d.key)}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold rounded-md border transition-colors cursor-pointer ${
+                          isDark
+                            ? 'bg-slate-950 border-slate-700 text-slate-200 hover:border-teal-500/60 hover:text-teal-300'
+                            : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-teal-400 hover:text-teal-800'
+                        }`}
+                      >
+                        <span>
+                          {d.key === 'mA'
+                            ? analysis.cag !== null
+                              ? analysis.highAg
+                                ? '1.1 HAGMA (GOLDMARK)'
+                                : '1.2 NAGMA / RTA'
+                              : '1. Metabolik Asidoz'
+                            : d.key === 'mK'
+                              ? '2. Metabolik Alkaloz'
+                              : d.key === 'rA'
+                                ? '3. Respiratuar Asidoz'
+                                : '4. Respiratuar Alkaloz'}
+                        </span>
+                        <ArrowRight className="w-3 h-3 text-teal-500" />
+                      </button>
+                    ))}
                   </div>
                 )}
-
-                {/* Koşula Bağlı Yatak Başı Klinik Uyarılar */}
-                <div
-                  className={
-                    analysis.disorders.length > 0
-                      ? `pt-3 border-t space-y-1.5 ${isDark ? 'border-slate-800' : 'border-slate-100'}`
-                      : 'space-y-1.5'
-                  }
-                >
-                  <div className={`text-[11px] font-bold uppercase tracking-wider ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                    Yatak Başı Klinik Uyarılar
-                  </div>
-                  {analysis.clinicalNotes.length > 0 ? (
-                    <ul className={`space-y-1.5 text-xs leading-relaxed list-disc pl-4 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                      {analysis.clinicalNotes.map((note, idx) => (
-                        <li key={idx}>{note}</li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                      {analysis.disorders.length === 0
-                        ? 'Klinik açıdan belirgin asit-baz veya oksijenasyon sapması saptanmadı.'
-                        : 'Bu değerler için ek acil yatak başı uyarısı tetiklenmedi.'}
-                    </p>
-                  )}
-                </div>
               </div>
 
-              {/* 7. Authoritative Sources & References */}
-              <div
-                className={`rounded-xl border p-4 space-y-2 ${
-                  isDark ? 'bg-slate-900/70 border-slate-800' : 'bg-slate-50 border-slate-200'
-                }`}
-              >
-                <div className={`text-xs font-bold flex items-center gap-1.5 ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
-                  <BookOpen className="w-3.5 h-3.5 text-teal-500" />
-                  <span>Dayanak Kaynaklar & Güncel Literatür</span>
-                </div>
-                <ul className={`text-[11px] space-y-1 leading-relaxed ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-                  <li>
-                    • <strong>Gropper MA et al.</strong> <em>Miller&apos;s Anesthesia</em> (9th &amp; 10th Eds.), Acid–Base Equilibrium &amp; Blood Gas Analysis. Elsevier.
-                  </li>
-                  <li>
-                    • <strong>Butterworth JF, Mackey DC, Wasnick JD.</strong> <em>Morgan &amp; Mikhail&apos;s Clinical Anesthesiology</em> (7th Ed.), Acid–Base Balance &amp; Management. McGraw-Hill.
-                  </li>
-                  <li>
-                    • <strong>Story DA, Morimatsu H, Bellomo R.</strong> Strong ions, weak acids and base excess: a simplified Fencl-Stewart approach to clinical acid-base disorders. <em>British Journal of Anaesthesia</em>. 2004;92(1):54–60.
-                  </li>
-                  <li>
-                    • <strong>Figge J, Jabor A, Kazda A, Fencl V.</strong> Anion gap and hypoalbuminemia. <em>Critical Care Medicine</em>. 1998;26(11):1807–1810.
-                  </li>
-                  <li>
-                    • <strong>Berend K, de Vries AP, Gans RO.</strong> Physiological approach to assessment of acid-base disturbances. <em>New England Journal of Medicine</em>. 2014;371(15):1434–1445.
-                  </li>
-                </ul>
-                <div className={`text-[11px] pt-1 ${isDark ? 'text-slate-500' : 'text-slate-500'}`}>
-                  Klinik karar destek aracıdır; hastanın hemodinamik muayenesi ve sorumlu hekim değerlendirmesinin yerini tutmaz.
-                </div>
-              </div>
             </>
           )}
         </section>
       </div>
 
-      {/* En Alt Bölüm: Dipnotlar (Varsayılan kapalı akordiyon) */}
+      {/* Dipnotlar Accordion (Kapalı Açılır) */}
       <section
         aria-labelledby="abg-footnotes-heading"
-        className={`rounded-xl border overflow-hidden transition-colors ${
+        className={`rounded-xl border overflow-hidden ${
           isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
         }`}
       >
         <button
           type="button"
+          onClick={() => setShowFootnotes((v) => !v)}
           aria-expanded={showFootnotes}
-          onClick={() => setShowFootnotes((prev) => !prev)}
-          className={`w-full text-left px-5 py-4 flex items-center justify-between gap-3 transition-colors cursor-pointer ${
-            isDark ? 'hover:bg-slate-800/60' : 'hover:bg-slate-50/90'
+          className={`w-full px-5 py-4 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
+            isDark ? 'hover:bg-slate-800/60' : 'hover:bg-slate-50'
           }`}
         >
           <div className="min-w-0">
             <h3
               id="abg-footnotes-heading"
-              className={`text-sm sm:text-base font-bold tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}
+              className={`text-base font-bold tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}
             >
               Dipnotlar: Parametre Tanımları, Klinik Önemi, Normal Aralıklar ve Formüller
             </h3>
             <p className={`text-xs mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-              Yatak başı asit-baz ve oksijenasyon değerlendirmesinde kullanılan temel indekslerin fizyolojik özeti
+              HCO₃⁻(act) vs (std), Anyon Açığı, Delta indeksleri, SBE, Stewart, UAG, P/F, A–a, CaO₂, Osmolal Gap ve kompanzasyon kuralları · {showFootnotes ? 'Kapatmak için tıklayın' : 'Açmak için tıklayın'}
             </p>
           </div>
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <span className={`hidden sm:inline text-[11px] font-mono ${isDark ? 'text-teal-400' : 'text-teal-700'}`}>
-              Miller · Morgan &amp; Mikhail · Story (BJA)
+              12 Başlık · Miller · Story (BJA)
             </span>
             <span
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-semibold ${
+              className={`p-1.5 rounded-lg border ${
                 isDark
-                  ? 'bg-slate-950 border-slate-700 text-slate-200'
-                  : 'bg-slate-50 border-slate-200 text-slate-700'
+                  ? 'bg-slate-950 border-slate-800 text-slate-300'
+                  : 'bg-slate-50 border-slate-200 text-slate-600'
               }`}
             >
-              <span>{showFootnotes ? 'Gizle' : 'Aç'}</span>
-              {showFootnotes ? <ChevronUp className="w-3.5 h-3.5 text-teal-500" /> : <ChevronDown className="w-3.5 h-3.5 text-teal-500" />}
+              {showFootnotes ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
             </span>
           </div>
         </button>
 
         {showFootnotes && (
           <div
-            className={`px-5 pb-5 pt-4 space-y-5 border-t ${
+            className={`p-5 pt-4 border-t space-y-5 ${
               isDark ? 'border-slate-800' : 'border-slate-200'
             }`}
           >
@@ -2930,8 +3120,68 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
             <strong>Altın Kural:</strong> Kronik respiratuar alkaloz dışında fizyolojik kompanzasyon pH’yı asla tam normale (7,38–7,42) döndürmez. Normal pH ile birlikte pCO₂ ve HCO₃⁻ zıt yönlerde belirgin anormalse eş zamanlı mikst bozukluk düşünülmelidir.
           </p>
         </div>
+
+        {/* 12. HCO3(act) vs HCO3(std) ve İdrar Anyon Açığı (UAG) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <FootnoteCard
+            number="12a"
+            title="Gerçek HCO₃⁻(act) vs Standart HCO₃⁻(std)"
+            normalRange="22–26 mmol/L"
+            definition="HCO₃⁻(act) hastanın ölçülen pH ve PaCO₂’sinden Henderson–Hasselbalch denklemiyle hesaplanan gerçek plazma bikarbonatıdır. HCO₃⁻(std) ise örneğin PaCO₂ 40 mmHg, 37 °C ve tam O₂ satürasyonuna teorik olarak dengelenmiş varsayımsal değeridir."
+            significance="Winter, Boston, Anyon Açığı (AG) ve Delta Oranı gibi tüm yatak başı asit-baz formülleri mutlaka HCO₃⁻(act) ile çalışır. Akut hiperkapni/hipokapnide HCO₃⁻(std) girilmesi Henderson–Hasselbalch tutarsızlığına ve hatalı AG hesabına yol açar."
+            formula="HCO₃⁻(act) = 0,03 × PaCO₂ × 10^(pH − 6,10)"
+            isDark={isDark}
+          />
+
+          <FootnoteCard
+            number="12b"
+            title="İdrar Anyon Açığı (UAG)"
+            normalRange="NAGMA’da Negatif (< 0 mEq/L) vs Pozitif (> +10 mEq/L)"
+            definition="Spot idrarda ölçülen ana katyonlar (İdrar Na⁺ + İdrar K⁺) ile ana anyon (İdrar Cl⁻) arasındaki fark olup idrar amonyum (NH₄⁺) atılımının dolaylı göstergesidir."
+            significance="Normal Anyon Açıklı Metabolik Asidozda (NAGMA) gastrointestinal bikarbonat kaybını (böbrek sağlam → NH₄⁺ artar → Cl⁻ artar → UAG negatif) renal tübüler asidozdan (RTA → NH₄⁺ atılamaz → UAG pozitif) ayırır."
+            formula="UAG = (İdrar Na⁺ + İdrar K⁺) − İdrar Cl⁻"
+            interpretation={[
+              { range: '< 0 mEq/L (Negatif)', meaning: 'Renal amonyum yanıtı sağlam → GI kayıp (ishal, fistül) veya eksojen klor yükü (neGUTive).' },
+              { range: '> +10 mEq/L (Pozitif)', meaning: 'Bozulmuş renal asidifikasyon → Tip 1, Tip 2 veya Tip 4 RTA ya da erken KBH.' }
+            ]}
+            isDark={isDark}
+          />
+        </div>
           </div>
         )}
+      </section>
+
+      {/* En Alt Bölüm: Dayanak Kaynaklar & Güncel Literatür (Dipnotlar'dan sonra) */}
+      <section
+        aria-label="Dayanak Kaynaklar ve Güncel Literatür"
+        className={`rounded-xl border p-4 space-y-2 ${
+          isDark ? 'bg-slate-900/70 border-slate-800' : 'bg-slate-50 border-slate-200'
+        }`}
+      >
+        <div className={`text-xs font-bold flex items-center gap-1.5 ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
+          <BookOpen className="w-3.5 h-3.5 text-teal-500" />
+          <span>Dayanak Kaynaklar &amp; Güncel Literatür</span>
+        </div>
+        <ul className={`text-[11px] space-y-1 leading-relaxed ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+          <li>
+            • <strong>Gropper MA et al.</strong> <em>Miller&apos;s Anesthesia</em> (9th &amp; 10th Eds.), Acid–Base Equilibrium &amp; Blood Gas Analysis. Elsevier.
+          </li>
+          <li>
+            • <strong>Butterworth JF, Mackey DC, Wasnick JD.</strong> <em>Morgan &amp; Mikhail&apos;s Clinical Anesthesiology</em> (7th Ed.), Acid–Base Balance &amp; Management. McGraw-Hill.
+          </li>
+          <li>
+            • <strong>Story DA, Morimatsu H, Bellomo R.</strong> Strong ions, weak acids and base excess: a simplified Fencl-Stewart approach to clinical acid-base disorders. <em>British Journal of Anaesthesia</em>. 2004;92(1):54–60.
+          </li>
+          <li>
+            • <strong>Figge J, Jabor A, Kazda A, Fencl V.</strong> Anion gap and hypoalbuminemia. <em>Critical Care Medicine</em>. 1998;26(11):1807–1810.
+          </li>
+          <li>
+            • <strong>Berend K, de Vries AP, Gans RO.</strong> Physiological approach to assessment of acid-base disturbances. <em>New England Journal of Medicine</em>. 2014;371(15):1434–1445.
+          </li>
+        </ul>
+        <div className={`text-[11px] pt-1 ${isDark ? 'text-slate-500' : 'text-slate-500'}`}>
+          Klinik karar destek aracıdır; hastanın hemodinamik muayenesi ve sorumlu hekim değerlendirmesinin yerini tutmaz.
+        </div>
       </section>
         </>
       )}

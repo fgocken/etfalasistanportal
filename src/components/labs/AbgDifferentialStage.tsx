@@ -127,12 +127,26 @@ function buildLiveSignals(analysis: AbgAnalysisResult, inputs: AbgInputValues): 
   if (hasMK && urcl !== null) {
     if (urcl < 20) {
       activeTags.add('cl_responsive');
-      tagBadgeText.cl_responsive = `İdrar Cl⁻ ${formatTr(urcl, 0)} (< 20)`;
+      tagBadgeText.cl_responsive = `İdrar Cl⁻ ${formatTr(urcl, 0)} (<20)`;
       signalLabels.push(`İdrar Cl⁻ ${formatTr(urcl, 0)} mEq/L → Klor-Duyarlı`);
     } else {
       activeTags.add('cl_resistant');
-      tagBadgeText.cl_resistant = `İdrar Cl⁻ ${formatTr(urcl, 0)} (≥ 20)`;
+      tagBadgeText.cl_resistant = `İdrar Cl⁻ ${formatTr(urcl, 0)} (≥20)`;
       signalLabels.push(`İdrar Cl⁻ ${formatTr(urcl, 0)} mEq/L → Klor-Dirençli`);
+    }
+  }
+
+  // Urine Anion Gap (UAG) for NAGMA
+  if (hasMA && !analysis.highAg && analysis.urineAnionGap) {
+    const { uag, category } = analysis.urineAnionGap;
+    if (category === 'negative') {
+      activeTags.add('uag_negative');
+      tagBadgeText.uag_negative = `UAG ${formatSignedTr(uag, 0)} (<0)`;
+      signalLabels.push(`Negatif UAG (${formatSignedTr(uag, 0)} mEq/L) → GI / Ekstrarenal NAGMA`);
+    } else if (category === 'positive') {
+      activeTags.add('uag_positive');
+      tagBadgeText.uag_positive = `UAG ${formatSignedTr(uag, 0)} (>+10)`;
+      signalLabels.push(`Pozitif UAG (${formatSignedTr(uag, 0)} mEq/L) → Renal / RTA`);
     }
   }
 
@@ -204,11 +218,28 @@ function getRowMatchBadges(
     return [];
   }
 
+  if (
+    disorderKey === 'mA' &&
+    row.tags.includes('uag_negative') &&
+    signals.activeTags.has('uag_positive')
+  ) {
+    return [];
+  }
+  if (
+    disorderKey === 'mA' &&
+    row.tags.includes('uag_positive') &&
+    signals.activeTags.has('uag_negative')
+  ) {
+    return [];
+  }
+
   const specificPriorityTags: DifferentialTag[] = [
     'lactate_high',
     'osm_gap_high',
     'mixed_ma_rk',
     'dka_glucose_high',
+    'uag_negative',
+    'uag_positive',
     'cl_responsive',
     'cl_resistant',
     'k_low',
@@ -386,13 +417,19 @@ export const AbgDifferentialStage: React.FC<AbgDifferentialStageProps> = ({
                   <span>·</span>
                   <span>PaCO₂ {formatTr(analysis.pco2, 0)}</span>
                   <span>·</span>
-                  <span>HCO₃⁻ {formatTr(analysis.hco3, 1)}</span>
+                  <span>HCO₃⁻(act) {formatTr(analysis.hco3, 1)}</span>
                   <span>·</span>
                   <span>SBE {formatSignedTr(analysis.sbe, 1)}</span>
                   {analysis.cag !== null && (
                     <>
                       <span>·</span>
                       <span>cAG {formatTr(analysis.cag, 1)}</span>
+                    </>
+                  )}
+                  {analysis.urineAnionGap !== null && (
+                    <>
+                      <span>·</span>
+                      <span>UAG {formatSignedTr(analysis.urineAnionGap.uag, 0)}</span>
                     </>
                   )}
                   {analysis.alveolarOxygen && (
@@ -451,14 +488,14 @@ export const AbgDifferentialStage: React.FC<AbgDifferentialStageProps> = ({
         )}
 
         {/* Bedside urgent clinical alerts carried over from Stage 1 */}
-        {analysis.valid && analysis.clinicalNotes.length > 0 && (
+        {analysis.valid && analysis.clinicalNotes.length > 0 && hasDetectedDisorders && (
           <div
             className={`pt-2.5 border-t space-y-1 ${
               isDark ? 'border-slate-800' : 'border-slate-100'
             }`}
           >
             <div className={`text-[11px] font-bold uppercase tracking-wider ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-              Aktif AKG İçin Yatak Başı Klinik Uyarılar
+              Aktif AKG İçin Yatak Başı Klinik Notlar
             </div>
             <ul className={`space-y-1 text-xs leading-relaxed list-disc pl-4 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
               {analysis.clinicalNotes.map((note, idx) => (
