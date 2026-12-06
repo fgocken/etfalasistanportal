@@ -68,7 +68,7 @@ import { BasicsWorkspace } from './basics/BasicsWorkspace';
 import { CampusWeatherBar } from './campus/CampusWeatherBar'; /* [MODULAR_CAMPUS_WIDGET: Unified Weather & Nav Bar] */
 import { ShareLinkButton } from './common/ShareLinkButton';
 import { InstallAppButton } from './common/InstallAppButton';
-import { BugReportModal } from './common/BugReportModal';
+import { BugReportModal, ReportCategory } from './common/BugReportModal';
 import { HashRouteType, ParsedHashRoute, updateHashRoute, parseHashRoute, getParentRoute } from '../utils/deepLink';
 
 export type ToolTabId = 'calculator' | 'abg' | 'mechanical-ventilation' | 'monitoring' | 'basics' | 'intraop' | 'infusion' | 'preop' | 'airway' | 'treatments' | 'nerve-blocks' | 'vascular-access' | 'emergencies' | 'infographics' | 'podcast' | 'question-bank' | 'contacts' | 'roster' | 'schedule' | 'icu' | 'procedures' | 'ekt' | 'references';
@@ -1948,6 +1948,44 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
         {activeTab === 'references' && (
           <ReferencesLibraryView isDark={isDark} />
         )}
+
+        {/* Contextual Clinical Content / Bug Correction Strip (Option 3) */}
+        {activeTab !== 'tools' && (() => {
+          const isCalcTab = activeTab === 'calculator' || activeTab === 'abg' || activeTab === 'infusion';
+          const isUtilityTab = activeTab === 'podcast' || activeTab === 'contacts' || activeTab === 'roster' || activeTab === 'schedule';
+          const promptText = isCalcTab
+            ? 'Bu hesaplayıcıda formül, birim veya sonuç hatası mı fark ettiniz?'
+            : isUtilityTab
+              ? 'Bu bölümde eksik, güncel olmayan bilgi veya teknik bir sorun mu var?'
+              : 'Bu bölümde klinik içerik, doz, kaynak veya mobil görünüm hatası mı fark ettiniz?';
+          const ctaLabel = isCalcTab
+            ? 'Hesaplama Hatası Bildir'
+            : isUtilityTab
+              ? 'Bu Bölümle İlgili Bildir'
+              : 'İçerik / Doz Hatası Bildir';
+
+          return (
+            <div
+              className={`mt-8 pt-4 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs ${
+                isDark ? 'border-slate-800/80 text-slate-400' : 'border-slate-200/90 text-slate-500'
+              }`}
+            >
+              <span>{promptText}</span>
+              <button
+                type="button"
+                onClick={() => setIsBugReportOpen(true)}
+                className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  isDark
+                    ? 'bg-slate-900 border-slate-800 text-slate-300 hover:text-amber-300 hover:border-amber-500/50 hover:bg-slate-800'
+                    : 'bg-white border-slate-200 text-slate-700 hover:text-amber-800 hover:border-amber-300 hover:bg-amber-50/50'
+                }`}
+              >
+                <Bug className="w-3.5 h-3.5 text-amber-500" />
+                <span>{ctaLabel}</span>
+              </button>
+            </div>
+          );
+        })()}
       </main>
 
       {/* Footer */}
@@ -2022,12 +2060,72 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
       />
 
       {/* Bug Report / Feedback Modal */}
-      <BugReportModal
-        isOpen={isBugReportOpen}
-        onClose={() => setIsBugReportOpen(false)}
-        isDark={isDark}
-        activeToolTitle={activeTab === 'tools' ? 'Dashboard' : ALL_CLINICAL_TOOLS[activeTab]?.title || activeTab}
-      />
+      {(() => {
+        const subLabelMap: Record<string, string> = {
+          'oxygen-therapy': '01 Oksijen Tedavisi',
+          niv: '02 NIV',
+          hfnc: '03 HFNO / HFNC',
+          imv: '04 IMV',
+          'spinal-anestezi': 'Spinal Anestezi',
+          'respiratory-physiology': 'Solunum Fizyolojisi',
+          'cardiovascular-physiology': 'Kardiyovasküler Fizyoloji'
+        };
+
+        let rawSub: string | null = null;
+        if (activeTab === 'treatments' && currentHashRoute.type === 'tedavi' && currentHashRoute.id) {
+          rawSub = currentHashRoute.id;
+        } else if (activeTab === 'nerve-blocks') {
+          rawSub = activeNerveBlockSubId || (currentHashRoute.type === 'blok' ? currentHashRoute.id || null : null);
+        } else if (activeTab === 'infographics') {
+          rawSub = selectedInfographicId || (currentHashRoute.type === 'infografik' ? currentHashRoute.id || null : null);
+        } else if (activeTab !== 'tools') {
+          const stateSub =
+            activeTab === 'basics'
+              ? selectedBasicsCardId
+              : activeTab === 'mechanical-ventilation'
+              ? selectedVentilationCardId
+              : activeTab === 'monitoring'
+              ? selectedMonitoringModuleId
+              : activeTab === 'preop'
+              ? selectedPreopToolId
+              : activeTab === 'airway'
+              ? selectedAirwayCardId
+              : activeTab === 'emergencies'
+              ? selectedEmergencyProtocolId
+              : activeTab === 'procedures'
+              ? selectedProcedureId
+              : activeTab === 'vascular-access'
+              ? selectedVascularSubId
+              : activeTab === 'icu'
+              ? selectedIcuSubId
+              : null;
+          rawSub =
+            currentHashRoute.type === 'arac' && currentHashRoute.id === activeTab
+              ? currentHashRoute.subId || stateSub
+              : stateSub;
+        }
+
+        const resolvedSubLabel = rawSub ? subLabelMap[rawSub] || rawSub : null;
+        const defaultCategory: ReportCategory =
+          activeTab === 'calculator' || activeTab === 'abg' || activeTab === 'infusion'
+            ? 'Hesaplama / Formül Hatası'
+            : activeTab === 'podcast'
+            ? 'Podcast / Medya Sorunu'
+            : activeTab === 'contacts' || activeTab === 'roster' || activeTab === 'schedule' || activeTab === 'tools'
+            ? 'Öneri / İstek'
+            : 'Klinik İçerik / Doz Hatası';
+
+        return (
+          <BugReportModal
+            isOpen={isBugReportOpen}
+            onClose={() => setIsBugReportOpen(false)}
+            isDark={isDark}
+            activeToolTitle={activeTab === 'tools' ? 'Dashboard' : ALL_CLINICAL_TOOLS[activeTab]?.title || activeTab}
+            subSection={resolvedSubLabel}
+            defaultCategory={defaultCategory}
+          />
+        );
+      })()}
     </div>
   );
 };
