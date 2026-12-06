@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
+  ArrowRight,
   ArrowRightLeft,
   BookOpen,
   Check,
@@ -15,6 +16,7 @@ import {
   PinOff,
   RotateCcw,
   SlidersHorizontal,
+  Table2,
   Thermometer,
   Wind,
   XCircle
@@ -35,6 +37,7 @@ import {
   UreaMode
 } from '../../utils/abgAnalysis';
 import { AbgAcidBaseMap } from './AbgAcidBaseMap';
+import { AbgDifferentialStage, Stage2FilterTarget } from './AbgDifferentialStage';
 import { ShareLinkButton } from '../common/ShareLinkButton';
 
 interface BedsideAbgAnalyzerProps {
@@ -48,6 +51,15 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
   const [copied, setCopied] = useState<boolean>(false);
   const [copiedSteps, setCopiedSteps] = useState<boolean>(false);
   const [pinnedBaseline, setPinnedBaseline] = useState<AbgComparisonSnapshot | null>(null);
+
+  const [activeStage, setActiveStage] = useState<'calculator' | 'differential'>('calculator');
+  const [stage2Filter, setStage2Filter] = useState<Stage2FilterTarget>('detected');
+
+  const openDifferentialStage = (target: Stage2FilterTarget = 'detected') => {
+    setStage2Filter(target);
+    setActiveStage('differential');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   // Bedside Ventilator & Deficit Interactive Controls
   const [targetPco2, setTargetPco2] = useState<string>('40');
@@ -67,6 +79,7 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
   };
 
   useEffect(() => {
+    if (activeStage !== 'calculator') return;
     checkPresetsScroll();
     const el = presetsScrollRef.current;
     if (!el) return;
@@ -76,7 +89,7 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
       el.removeEventListener('scroll', checkPresetsScroll);
       window.removeEventListener('resize', checkPresetsScroll);
     };
-  }, []);
+  }, [activeStage]);
 
   const scrollPresets = (direction: 'left' | 'right') => {
     const el = presetsScrollRef.current;
@@ -556,6 +569,116 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
         </div>
       </div>
 
+      {/* 2-Stage Navigation Bar (Stage 1: Calculator | Stage 2: Textbook Differential Tables) */}
+      <div
+        role="tablist"
+        aria-label="AKG analiz aşamaları"
+        className={`grid grid-cols-1 sm:grid-cols-2 gap-2 p-1.5 rounded-xl border ${
+          isDark ? 'bg-slate-900/90 border-slate-800' : 'bg-slate-100/90 border-slate-200'
+        }`}
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeStage === 'calculator'}
+          onClick={() => setActiveStage('calculator')}
+          className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg text-left transition-all cursor-pointer ${
+            activeStage === 'calculator'
+              ? isDark
+                ? 'bg-slate-800 text-white shadow-sm ring-1 ring-teal-500/40'
+                : 'bg-white text-slate-900 shadow-xs ring-1 ring-teal-500/30'
+              : isDark
+                ? 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+          }`}
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <span
+              className={`w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${
+                activeStage === 'calculator'
+                  ? 'bg-teal-600 text-white'
+                  : isDark
+                    ? 'bg-slate-800 text-slate-400'
+                    : 'bg-slate-200 text-slate-600'
+              }`}
+            >
+              1
+            </span>
+            <div className="min-w-0">
+              <div className="text-xs font-bold truncate">AKG Hesaplayıcı &amp; Yorum</div>
+              <div className={`text-[11px] truncate ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                Asit-baz, AG/Stewart, oksijenasyon &amp; trend
+              </div>
+            </div>
+          </div>
+          <Activity className={`w-4 h-4 shrink-0 ${activeStage === 'calculator' ? 'text-teal-500' : 'opacity-50'}`} />
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeStage === 'differential'}
+          onClick={() => openDifferentialStage(analysis.valid && analysis.disorders.length > 0 ? 'detected' : 'all')}
+          className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg text-left transition-all cursor-pointer ${
+            activeStage === 'differential'
+              ? isDark
+                ? 'bg-slate-800 text-white shadow-sm ring-1 ring-teal-500/40'
+                : 'bg-white text-slate-900 shadow-xs ring-1 ring-teal-500/30'
+              : isDark
+                ? 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+          }`}
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <span
+              className={`w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${
+                activeStage === 'differential'
+                  ? 'bg-teal-600 text-white'
+                  : isDark
+                    ? 'bg-slate-800 text-slate-400'
+                    : 'bg-slate-200 text-slate-600'
+              }`}
+            >
+              2
+            </span>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs font-bold truncate">Olası Nedenler &amp; Ayırıcı Tanı Tabloları</span>
+                {analysis.valid && analysis.disorders.length > 0 && (
+                  <span
+                    className={`px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-full shrink-0 ${
+                      isDark
+                        ? 'bg-teal-500/20 text-teal-300 border border-teal-500/40'
+                        : 'bg-teal-100 text-teal-800 border border-teal-200'
+                    }`}
+                  >
+                    {analysis.disorders.length} Saptandı
+                  </span>
+                )}
+              </div>
+              <div className={`text-[11px] truncate ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                GOLDMARK · NAGMA/RTA · Alkaloz · Solunumsal tablolar
+              </div>
+            </div>
+          </div>
+          <Table2 className={`w-4 h-4 shrink-0 ${activeStage === 'differential' ? 'text-teal-500' : 'opacity-50'}`} />
+        </button>
+      </div>
+
+      {activeStage === 'differential' ? (
+        <AbgDifferentialStage
+          isDark={isDark}
+          analysis={analysis}
+          inputs={inputs}
+          targetFilter={stage2Filter}
+          onTargetFilterChange={setStage2Filter}
+          onBackToCalculator={() => {
+            setActiveStage('calculator');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+        />
+      ) : (
+        <>
       {/* Clinical Scenario Presets */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-2">
@@ -2286,18 +2409,74 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
 
               {/* 6. Differential Diagnosis & Bedside Notes */}
               <div
-                className={`rounded-xl border p-4 space-y-2.5 ${
+                className={`rounded-xl border p-4 space-y-3 ${
                   isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
                 }`}
               >
-                <h4 className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                  Olası Nedenler ve Yatak Başı Klinik Notlar
-                </h4>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <h4 className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                    Olası Nedenler ve Yatak Başı Klinik Notlar
+                  </h4>
+                  <button
+                    type="button"
+                    onClick={() => openDifferentialStage(analysis.disorders.length > 0 ? 'detected' : 'all')}
+                    className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                      isDark
+                        ? 'bg-teal-950/50 border-teal-700/70 text-teal-300 hover:bg-teal-900/60'
+                        : 'bg-teal-50 border-teal-200 text-teal-800 hover:bg-teal-100'
+                    }`}
+                  >
+                    <Table2 className="w-3.5 h-3.5" />
+                    <span>2. Aşama: Detaylı Tabloyu Aç</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
                 <ul className={`space-y-1.5 text-xs leading-relaxed list-disc pl-4 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
                   {analysis.clinicalNotes.map((note, idx) => (
                     <li key={idx}>{note}</li>
                   ))}
                 </ul>
+
+                {/* Direct Disorder Deep-Jump Pills into Stage 2 */}
+                {analysis.disorders.length > 0 && (
+                  <div
+                    className={`pt-2.5 border-t flex flex-wrap items-center gap-1.5 ${
+                      isDark ? 'border-slate-800' : 'border-slate-100'
+                    }`}
+                  >
+                    <span className={`text-[11px] font-medium mr-1 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                      Detaylı etiyoloji tablosuna geç:
+                    </span>
+                    {analysis.disorders.map((d) => (
+                      <button
+                        key={d.key}
+                        type="button"
+                        onClick={() => openDifferentialStage(d.key)}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold rounded-md border transition-colors cursor-pointer ${
+                          isDark
+                            ? 'bg-slate-950 border-slate-700 text-slate-200 hover:border-teal-500/60 hover:text-teal-300'
+                            : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-teal-400 hover:text-teal-800'
+                        }`}
+                      >
+                        <span>
+                          {d.key === 'mA'
+                            ? analysis.cag !== null
+                              ? analysis.highAg
+                                ? '1.1 HAGMA (GOLDMARK)'
+                                : '1.2 NAGMA / RTA'
+                              : '1. Metabolik Asidoz'
+                            : d.key === 'mK'
+                              ? '2. Metabolik Alkaloz'
+                              : d.key === 'rA'
+                                ? '3. Respiratuar Asidoz'
+                                : '4. Respiratuar Alkaloz'}
+                        </span>
+                        <ArrowRight className="w-3 h-3 text-teal-500" />
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* 7. Authoritative Sources & References */}
@@ -2669,6 +2848,8 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
           </p>
         </div>
       </section>
+        </>
+      )}
     </div>
   );
 };
