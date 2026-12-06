@@ -1840,20 +1840,45 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
                   </div>
 
                   <div
-                    className={`text-xs px-3 py-2 rounded-lg border leading-relaxed ${
+                    className={`rounded-lg border p-3 space-y-2 ${stepToneStyle(
                       analysis.anionGapAnalysis.hiddenByHypoalbuminemia
-                        ? isDark
-                          ? 'bg-rose-950/25 border-rose-900/50 text-rose-200'
-                          : 'bg-rose-50/70 border-rose-200 text-rose-900'
-                        : isDark
-                          ? 'bg-slate-950/40 border-slate-800 text-slate-300'
-                          : 'bg-slate-50 border-slate-200 text-slate-700'
-                    }`}
+                        ? 'bad'
+                        : analysis.anionGapAnalysis.verdictTone
+                    )}`}
                   >
-                    <strong>Klinik Yorum:</strong> {analysis.anionGapAnalysis.interpretation}
-                    <span className={`block text-[11px] mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                      Delta Gap = ΔAG − ΔHCO₃⁻ (Ref: −6 ile +6 mEq/L; alternatif Düzeltilmiş HCO₃⁻ = HCO₃⁻ + ΔAG, Ref: 22–26 mmol/L) · Delta Ratio = ΔAG / ΔHCO₃⁻ (&lt;0,4 saf NAGMA, 0,4–0,99 HAGMA+NAGMA, 1,0–2,0 saf HAGMA, &gt;2,0 ek metabolik alkaloz).
-                    </span>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        {renderToneIcon(
+                          analysis.anionGapAnalysis.hiddenByHypoalbuminemia
+                            ? 'bad'
+                            : analysis.anionGapAnalysis.verdictTone,
+                          'w-4 h-4 shrink-0'
+                        )}
+                        <span className={`text-xs font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                          {analysis.anionGapAnalysis.verdictTitle}
+                        </span>
+                      </div>
+                      {analysis.anionGapAnalysis.hiddenByHypoalbuminemia && (
+                        <span
+                          className={`text-[10.5px] font-semibold px-2 py-0.5 rounded-full border whitespace-nowrap ${
+                            isDark
+                              ? 'bg-rose-950/60 border-rose-700/70 text-rose-200'
+                              : 'bg-rose-100 border-rose-300 text-rose-800'
+                          }`}
+                        >
+                          Hipoalbüminemi Maskelemesi
+                        </span>
+                      )}
+                    </div>
+                    <ul
+                      className={`space-y-1 text-xs leading-relaxed list-disc pl-5 ${
+                        isDark ? 'text-slate-200' : 'text-slate-700'
+                      }`}
+                    >
+                      {analysis.anionGapAnalysis.verdictBullets.map((line, idx) => (
+                        <li key={idx}>{line}</li>
+                      ))}
+                    </ul>
                   </div>
                 </div>
               )}
@@ -1927,8 +1952,8 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
                         {analysis.alveolarOxygen.isNegativeAa
                           ? 'Negatif A–a (FiO₂/hava hatası!)'
                           : analysis.alveolarOxygen.fio2Pct <= 21
-                            ? `Sınır ≤ ${formatTr(analysis.alveolarOxygen.adjustedAaUpper, 0)} mmHg`
-                            : `FiO₂ düz. sınır ≤ ${formatTr(analysis.alveolarOxygen.adjustedAaUpper, 0)}`}
+                            ? `Üst sınır ≤ ${formatTr(analysis.alveolarOxygen.adjustedAaUpper, 0)} mmHg`
+                            : `FiO₂ %${formatTr(analysis.alveolarOxygen.fio2Pct, 0)} sınırı ≤ ${formatTr(analysis.alveolarOxygen.adjustedAaUpper, 0)} mmHg`}
                       </div>
                     </div>
 
@@ -2001,18 +2026,36 @@ export const BedsideAbgAnalyzer: React.FC<BedsideAbgAnalyzerProps> = ({ isDark }
                   </div>
 
                   {/* Differential Diagnosis Interpretation */}
-                  <div className={`p-3 rounded-lg border text-xs leading-relaxed space-y-1 ${stepToneStyle(analysis.alveolarOxygen.diffTone)}`}>
-                    <div className={`font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                      {analysis.alveolarOxygen.diffCategory}
+                  <div className={`p-3 rounded-lg border space-y-2 ${stepToneStyle(analysis.alveolarOxygen.diffTone)}`}>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        {renderToneIcon(analysis.alveolarOxygen.diffTone, 'w-4 h-4 shrink-0')}
+                        <span className={`text-xs font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                          {analysis.alveolarOxygen.diffCategory}
+                        </span>
+                      </div>
+                      <span
+                        className={`text-[10.5px] font-mono font-semibold px-2 py-0.5 rounded-full border whitespace-nowrap ${
+                          isDark
+                            ? 'bg-slate-950/70 border-slate-700 text-slate-300'
+                            : 'bg-white/80 border-slate-200 text-slate-700'
+                        }`}
+                      >
+                        {analysis.alveolarOxygen.diffTag}
+                      </span>
                     </div>
-                    <p className={isDark ? 'text-slate-300' : 'text-slate-700'}>
-                      {analysis.alveolarOxygen.diffDetail}
-                    </p>
-                    {analysis.alveolarOxygen.fio2Pct > 21 && (
-                      <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                        Not: Klasik yaş formülü <code>(Yaş/4) + 4</code> oda havası (FiO₂ %21) içindir; yüksek FiO₂ altında normal A–a sınırı fizyolojik olarak genişler.
-                      </p>
-                    )}
+                    <ul
+                      className={`space-y-1 text-xs leading-relaxed list-disc pl-5 ${
+                        isDark ? 'text-slate-200' : 'text-slate-700'
+                      }`}
+                    >
+                      {analysis.alveolarOxygen.diffBullets.map((item, idx) => (
+                        <li key={idx}>
+                          <strong className={isDark ? 'text-white' : 'text-slate-900'}>{item.label}:</strong>{' '}
+                          {item.text}
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 </div>
               )}

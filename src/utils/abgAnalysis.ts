@@ -338,6 +338,9 @@ export interface AnionGapAnalysis {
   highCorrAg: boolean;
   hiddenByHypoalbuminemia: boolean;
   interpretation: string;
+  verdictTone: SeverityTone;
+  verdictTitle: string;
+  verdictBullets: string[];
 }
 
 export interface AlveolarOxygenAnalysis {
@@ -361,6 +364,8 @@ export interface AlveolarOxygenAnalysis {
   diffTone: SeverityTone;
   diffCategory: string;
   diffDetail: string;
+  diffTag: string;
+  diffBullets: { label: string; text: string }[];
 }
 
 export interface AbgAnalysisResult {
@@ -848,24 +853,53 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
     const hiddenByHypoalbuminemia = isHypoalbuminemic && !highRawAg && highCorrAg;
 
     let agInterpretation = '';
+    let agVerdictTone: SeverityTone = 'ok';
+    let agVerdictTitle = 'Anyon Açığı Normal Sınırlarda';
+    const agVerdictBullets: string[] = [];
+
     if (!highCorrAg) {
-      agInterpretation = mA
-        ? 'Hem düzeltilmemiş hem albümin düzeltmeli anyon açığı ≤ 14 mEq/L — metabolik asidoz normal anyon açıklı (hiperkloremik, NAGMA) tiptedir; delta oranının klinik tanı gücü HAGMA varlığında anlamlıdır.'
-        : 'Anyon açığı ve albümin düzeltmeli anyon açığı normal sınırlarda (≤ 14 mEq/L); delta indeksleri referans amaçlı sunulmuştur.';
+      if (mA) {
+        agVerdictTone = 'warn';
+        agVerdictTitle = 'Normal Anyon Açıklı Metabolik Asidoz (NAGMA)';
+        agVerdictBullets.push('Ölçülemeyen anyon birikimi saptanmadı; asidoz hiperkloremik (NAGMA) karakterde.');
+        agVerdictBullets.push('Delta oranı yalnızca yüksek anyon açığı varlığında tanısaldır.');
+        agInterpretation = agVerdictBullets.join(' ');
+      } else {
+        agVerdictTone = 'ok';
+        agVerdictTitle = 'Anyon Açığı Normal Sınırlarda';
+        agVerdictBullets.push('Ölçülemeyen anyon birikimi lehine bulgu yok.');
+        agInterpretation = agVerdictBullets[0];
+      }
     } else if (deltaHco3 <= 0) {
-      agInterpretation =
-        'Anyon açığı yükselmiş olmasına karşın HCO₃⁻ düşmemiş (ΔHCO₃⁻ ≤ 0); altta yatan gizli bir metabolik alkaloz veya kronik CO₂ retansiyonu HAGMA’yı maskeliyor.';
+      agVerdictTone = 'bad';
+      agVerdictTitle = 'HAGMA + Gizli Metabolik Alkaloz / Kronik Retansiyon';
+      if (hiddenByHypoalbuminemia) {
+        agVerdictBullets.push('Hipoalbüminemi nedeniyle düzeltilmemiş AG normal görünse de albümin düzeltmeli AG yüksek.');
+      }
+      agVerdictBullets.push(
+        'Anyon açığı yükselmesine karşın bikarbonat düşmemiş; eşlik eden metabolik alkaloz veya kronik CO₂ retansiyonu asidozu maskeliyor.'
+      );
+      agInterpretation = agVerdictBullets.join(' ');
     } else {
       const refRatio = corrDeltaRatio ?? rawDeltaRatio!;
-      const ratioDesc =
-        refRatio < 0.4
-          ? 'Normal anyon açıklı (hiperkloremik) metabolik asidoz baskın (<0,4).'
-          : refRatio < 1
-            ? 'Yüksek AG’li asidoz (HAGMA) ile normal AG’li asidoz (NAGMA) birlikte (0,4–0,99).'
-            : refRatio <= 2
-              ? 'Saf yüksek anyon açıklı metabolik asidoz (HAGMA) ile uyumlu (1,0–2,0).'
-              : 'Eşlik eden metabolik alkaloz veya kronik respiratuar asidoz kompanzasyonu mevcut (>2,0).';
-      agInterpretation = `${hiddenByHypoalbuminemia ? 'Dikkat: Albümin <3,5 g/dL (35 g/L) olduğu için düzeltilmemiş AG normal görünse de hipoalbüminemi nedeniyle albümin düzeltmeli AG yüksek (>14) saptandı! ' : ''}${ratioDesc}`;
+      agVerdictTone = 'bad';
+      if (hiddenByHypoalbuminemia) {
+        agVerdictBullets.push('Hipoalbüminemi nedeniyle düzeltilmemiş AG normal görünse de albümin düzeltmeli AG yüksek.');
+      }
+      if (refRatio < 0.4) {
+        agVerdictTitle = 'Hiperkloremik (NAGMA) Baskın Mikst Asidoz';
+        agVerdictBullets.push('Bikarbonat düşüşü anyon açığı artışından belirgin fazla; normal anyon açıklı asidoz ön planda.');
+      } else if (refRatio < 1) {
+        agVerdictTitle = 'Mikst Metabolik Asidoz: HAGMA + NAGMA';
+        agVerdictBullets.push('Yüksek anyon açıklı asidoza ek olarak normal anyon açıklı (hiperkloremik) kayıp eşlik ediyor.');
+      } else if (refRatio <= 2) {
+        agVerdictTitle = 'Saf Yüksek Anyon Açıklı Metabolik Asidoz (HAGMA)';
+        agVerdictBullets.push('Bikarbonat düşüşü anyon açığı artışıyla uyumlu; eşlik eden başka bir metabolik bozukluk bulgusu yok.');
+      } else {
+        agVerdictTitle = 'HAGMA + Eşlik Eden Metabolik Alkaloz / Kronik Retansiyon';
+        agVerdictBullets.push('Bikarbonat beklenenden az düşmüş; eş zamanlı metabolik alkaloz veya kronik respiratuar asidoz kompanzasyonu mevcut.');
+      }
+      agInterpretation = agVerdictBullets.join(' ');
     }
 
     anionGapAnalysis = {
@@ -884,7 +918,10 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
       highRawAg,
       highCorrAg,
       hiddenByHypoalbuminemia,
-      interpretation: agInterpretation
+      interpretation: agInterpretation,
+      verdictTone: agVerdictTone,
+      verdictTitle: agVerdictTitle,
+      verdictBullets: agVerdictBullets
     };
 
     steps.push({
@@ -1034,42 +1071,119 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
 
     let diffTone: SeverityTone = 'ok';
     let diffCategory = 'Normal Alveolo-Arteriyel Gaz Değişimi';
+    let diffTag = 'Normal A–a';
     let diffDetail =
       'A–a oksijen farkı ve PaCO₂, girilen yaş ve FiO₂ düzeyine göre fizyolojik sınırlar içindedir.';
+    let diffBullets: { label: string; text: string }[] = [
+      {
+        label: 'Durum',
+        text: 'A–a oksijen farkı ve PaCO₂, girilen yaş ve FiO₂ düzeyi için beklenen sınırlar içinde.'
+      }
+    ];
 
     if (isNegativeAa) {
       diffTone = 'warn';
-      diffCategory = 'Negatif A–a Gradiyenti (Fizyolojik Olarak İmkânsız — FiO₂ / Numune Hatası!)';
+      diffCategory = 'Negatif A–a Gradiyenti — Ölçüm / FiO₂ Hatası';
+      diffTag = 'A–a < 0';
       diffDetail =
-        'Arteriyel PaO₂, hesaplanan alveoler PAO₂’den yüksek çıktı (A–a < 0 mmHg). Hasta ek oksijen alıyorsa FiO₂ eksik girilmiş (örn. 0,21 bırakılmış) olabilir; değilse enjektörde hava kabarcığı veya analizör kalibrasyon hatasını kontrol edin.';
+        'Ölçülen PaO₂ hesaplanan alveoler PAO₂’den yüksek çıktı. FiO₂ girişini, enjektör hava kabarcığını veya cihaz kalibrasyonunu kontrol edin.';
+      diffBullets = [
+        {
+          label: 'Sorun',
+          text: 'Ölçülen PaO₂, hesaplanan alveoler PAO₂’den yüksek çıktı (fizyolojik olarak mümkün değil).'
+        },
+        {
+          label: 'Kontrol',
+          text: 'Hasta ek oksijen alıyorsa FiO₂ değerini güncelleyin; değilse enjektörde hava kabarcığı veya cihaz kalibrasyonunu kontrol edin.'
+        }
+      ];
     } else if (!isAaElevated && isHypercapnic) {
       diffTone = 'warn';
-      diffCategory = 'Normal A–a Gradiyenti + Hiperkapni → Saf Alveoler Hipoventilasyon (Tip 2)';
+      diffCategory = 'Saf Alveoler Hipoventilasyon (Tip 2)';
+      diffTag = 'Normal A–a · PaCO₂ ↑';
       diffDetail =
-        'Akciğer parankimi sağlamdır; hipoksemi yüksek PaCO₂’nin alveolde oksijenin yerini almasından (PAO₂ ↓) kaynaklanır. Nedenler: Opioid/sedatif depresyonu, rezidüel NMB, nöromusküler zayıflık veya santral dürtü baskılanması.';
+        'Akciğer parankimi sağlamdır; hipoksemi yüksek PaCO₂’nin alveolde oksijenin yerini almasından kaynaklanır.';
+      diffBullets = [
+        {
+          label: 'Mekanizma',
+          text: 'Akciğer parankimi sağlam; hipoksemi alveolde CO₂ artışına bağlı PAO₂ düşüşünden kaynaklanıyor.'
+        },
+        {
+          label: 'Olası Nedenler',
+          text: 'Opioid/sedatif depresyonu, rezidüel nöromüsküler blokaj, nöromüsküler güçsüzlük veya santral dürtü baskılanması.'
+        }
+      ];
     } else if (!isAaElevated && isLowPio2) {
       diffTone = 'warn';
-      diffCategory = 'Normal A–a Gradiyenti + Normal/↓ PaCO₂ → Düşük İnspire O₂ Basıncı (PiO₂ ↓)';
+      diffCategory = 'Düşük İnspire Oksijen Basıncı (PiO₂ ↓)';
+      diffTag = 'Normal A–a';
       diffDetail =
-        'Alveolokapiller gaz değişimi normaldir; hipoksemi düşük barometrik basınç (yüksek irtifa) veya düşük inspire oksijen basıncından kaynaklanır.';
+        'Alveolokapiller gaz değişimi normaldir; hipoksemi düşük barometrik basınç veya düşük inspire oksijen basıncından kaynaklanır.';
+      diffBullets = [
+        {
+          label: 'Mekanizma',
+          text: 'Alveolokapiller gaz değişimi normal; hipoksemi düşük barometrik basınç (yüksek irtifa) veya düşük inspire O₂ basıncından kaynaklanıyor.'
+        }
+      ];
     } else if (isAaElevated && isHypercapnic) {
       diffTone = 'bad';
-      diffCategory = 'Artmış A–a Gradiyenti + Hiperkapni → Mikst Patoloji (Parankim + Pompa Yetmezliği)';
+      diffCategory = 'Mikst Patoloji: Parankim + Pompa Yetmezliği';
+      diffTag = 'A–a ↑ · PaCO₂ ↑';
       diffDetail =
-        'Hem alveoler hipoventilasyon (PaCO₂ ↑) hem de intrapulmoner V/Q uyumsuzluğu/şant (A–a ↑) bir aradadır (örn. KOAH alevlenme + pnömoni, ağır astım yorgunluğu veya postop atelektazi + opioid).';
+        'Hem alveoler hipoventilasyon (PaCO₂ ↑) hem de intrapulmoner V/Q uyumsuzluğu veya şant (A–a ↑) bir aradadır.';
+      diffBullets = [
+        {
+          label: 'Mekanizma',
+          text: 'Alveoler hipoventilasyon ile intrapulmoner V/Q uyumsuzluğu veya şant bir arada.'
+        },
+        {
+          label: 'Olası Nedenler',
+          text: 'KOAH alevlenme + pnömoni, ağır astım kas yorgunluğu veya postop atelektazi + opioid.'
+        }
+      ];
     } else if (isAaElevated) {
       diffTone = pfRatio < 200 ? 'bad' : 'warn';
-      diffCategory = 'Artmış A–a Gradiyenti → İntrapulmoner Gaz Değişimi Bozukluğu (Tip 1 / Tip 3)';
+      diffCategory = 'İntrapulmoner Gaz Değişimi Bozukluğu (Tip 1 / Tip 3)';
+      diffTag = 'Artmış A–a';
       diffDetail =
-        'Sorun akciğer parankimi veya pulmoner dolaşımdadır: V/Q eşitsizliği (ek O₂’ye yanıtlı), sağdan-sola şant (ARDS/atelektazi — PEEP gerektirir) veya difüzyon bozukluğu.';
+        'Sorun akciğer parankimi veya pulmoner dolaşımdadır: V/Q eşitsizliği, sağ–sol şant veya difüzyon bozukluğu.';
+      diffBullets = [
+        {
+          label: 'Mekanizma',
+          text: 'Sorun akciğer parankimi veya pulmoner dolaşımda; alveolden kana oksijen geçişi bozulmuş.'
+        },
+        {
+          label: 'Ayırıcı',
+          text: 'V/Q uyumsuzluğu (ek O₂’ye yanıtlı), sağ–sol şant (ARDS/atelektazi — PEEP gerektirir) veya difüzyon bozukluğu.'
+        }
+      ];
     } else if (isHypoxemic) {
       diffTone = 'warn';
-      diffCategory = isRoomAirMildHypoxemia
-        ? 'Oda Havasında Hafif Hipoksemi (PaO₂ 60–79 mmHg · Normal/Sınırda A–a)'
-        : 'Sınırda A–a Değerleri / Hipoksemi — Klinik Bağlamla Değerlendirin';
-      diffDetail = isRoomAirMildHypoxemia
-        ? 'Oda havasında PaO₂ 60–79 mmHg arasındadır (P/F > 300 olsa dahi hafif hipoksemi); yaşa bağlı fizyolojik düşüş, hafif V/Q eşitsizliği veya erken hipoventilasyonu değerlendirin.'
-        : 'PaO₂ veya P/F düşük ancak A–a farkı eşikte; FiO₂ doğruluğunu ve ölçüm zamanlamasını kontrol edin.';
+      if (isRoomAirMildHypoxemia) {
+        diffCategory = 'Oda Havasında Hafif Hipoksemi';
+        diffTag = 'PaO₂ 60–79 · Normal A–a';
+        diffDetail = 'Oda havasında PaO₂ 60–79 mmHg aralığındadır.';
+        diffBullets = [
+          {
+            label: 'Durum',
+            text: 'P/F > 300 olsa da oda havasında PaO₂ 60–79 mmHg aralığında.'
+          },
+          {
+            label: 'Değerlendirme',
+            text: 'Yaşa bağlı fizyolojik düşüş, hafif V/Q eşitsizliği veya erken hipoventilasyonu gözden geçirin.'
+          }
+        ];
+      } else {
+        diffCategory = 'Sınırda A–a Değerleri / Hipoksemi';
+        diffTag = 'Sınırda';
+        diffDetail = 'PaO₂ veya P/F düşük ancak A–a farkı üst sınırda; FiO₂ doğruluğunu kontrol edin.';
+        diffBullets = [
+          {
+            label: 'Kontrol',
+            text: 'PaO₂ veya P/F düşük ancak A–a farkı eşikte; FiO₂ doğruluğunu ve ölçüm zamanlamasını kontrol edin.'
+          }
+        ];
+      }
     }
 
     const safePio2 = Math.max(1, pio2);
@@ -1097,7 +1211,9 @@ export function analyzeAbg(input: AbgInputValues): AbgAnalysisResult {
       aaBarPct,
       diffTone,
       diffCategory,
-      diffDetail
+      diffDetail,
+      diffTag,
+      diffBullets
     };
 
     if (pfRatio <= 100) {
