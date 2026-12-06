@@ -401,7 +401,7 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
             id: 'ma-f-uag',
             title: 'İdrar Anyon Açığı (UAG)',
             cells: [
-              'UAG = ([Na⁺]u + [K⁺]u) − [Cl⁻]u',
+              'UAG = İdrar (Na⁺ + K⁺) − İdrar Cl⁻',
               'NAGMA’da kullanılır. Negatif değer (ör. −20 ila −50): Böbrek sağlam, kayıp GI kaynaklıdır (neGUTive). Pozitif değer: Renal asidifikasyon defekti (RTA).'
             ]
           }
@@ -418,12 +418,12 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
     shortTitle: 'Metabolik Alkaloz',
     accent: 'teal',
     summary:
-      'Oluşum (H⁺ kaybı veya HCO₃⁻ kazanımı) ve İdame (böbreğin fazla HCO₃⁻’ı atamaması) aşamalarından oluşur. Sınıflama İdrar Klor (U_Cl⁻) ve kan basıncı/volüm durumu üzerinden yapılır.',
+      'Oluşum (H⁺ kaybı veya HCO₃⁻ kazanımı) ve İdame (böbreğin fazla HCO₃⁻’ı atamaması) aşamalarından oluşur. Sınıflama İdrar Cl⁻ ve kan basıncı/volüm durumu üzerinden yapılır.',
     subtables: [
       {
         id: 'mk-cl-resp',
         code: '2.1',
-        title: 'Klor-Duyarlı (Salin-Yanıtlı) Metabolik Alkaloz (U_Cl⁻ < 20 mEq/L)',
+        title: 'Klor-Duyarlı (Salin-Yanıtlı) Metabolik Alkaloz (İdrar Cl⁻ < 20 mEq/L)',
         note: 'Temel mekanizma ekstraselüler volüm ve klor kaybıdır. Böbrek sodyum ve kloru korumaya çalışırken bikarbonatı atamaz; %0,9 NaCl (ve gerekirse KCl) replasmanı ile düzelir.',
         columns: ['Etiyoloji', 'Volüm & KB', 'Patofizyoloji', 'Kritik Klinik ve Laboratuvar İpuçları'],
         sectionTags: ['cl_responsive'],
@@ -435,7 +435,7 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
             cells: [
               'Düşük / Normal',
               'Mide parietal hücrelerinden HCl kaybı, plazmaya eşdeğer miktarda HCO₃⁻ ekler. Hipovolemiye bağlı sekonder hiperaldosteronizm ve hipokalemi alkalozu kalıcı kılar.',
-              'Paradoksal asidüri: Alkalemik olmasına rağmen idrar pH’ı asidiktir (< 5,5). Aktif kusma anında bikarbonatüri nedeniyle U_Na⁺ yalancı yüksek (> 20) çıkabilir; bu yüzden U_Cl⁻ esastır.'
+              'Paradoksal asidüri: Alkalemik olmasına rağmen idrar pH’ı asidiktir (< 5,5). Aktif kusma anında bikarbonatüri nedeniyle İdrar Na⁺ yalancı yüksek (> 20) çıkabilir; bu yüzden İdrar Cl⁻ esastır.'
             ],
             tags: ['cl_responsive', 'k_low', 'anesthesia_icu']
           },
@@ -446,7 +446,7 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
             cells: [
               'Düşük / Normal',
               'İlaç etkisi sürerken NaCl ve K⁺ kaybı olur; ilaç kesildikten sonra böbrek kloru şiddetle tutmaya başlar.',
-              'İlaç kesildikten sonra U_Cl⁻ < 20 mEq/L olur (aktif kullanımda > 20’dir). Gizli diüretik suistimalinde idrar diüretik taraması gerekebilir.'
+              'İlaç kesildikten sonra İdrar Cl⁻ < 20 mEq/L olur (aktif kullanımda > 20’dir). Gizli diüretik suistimalinde idrar diüretik taraması gerekebilir.'
             ],
             tags: ['cl_responsive', 'k_low']
           },
@@ -495,7 +495,7 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
       {
         id: 'mk-cl-res-ht',
         code: '2.2A',
-        title: 'Klor-Dirençli (U_Cl⁻ > 20 mEq/L) — Hipertansiyon / Mineralokortikoid Fazlalığı',
+        title: 'Klor-Dirençli (İdrar Cl⁻ ≥ 20 mEq/L) — Hipertansiyon / Mineralokortikoid Fazlalığı',
         note: 'Volüm eksikliğinden bağımsız olarak böbrekten sürekli H⁺ ve K⁺ kaybı vardır. İzotonik salin infüzyonu tabloyu düzeltmez, hipertansif grupta kötüleştirebilir.',
         columns: ['Etiyoloji', 'Plazma Renin', 'Plazma Aldosteron', 'Patofizyoloji ve Ayırıcı Özellikler'],
         sectionTags: ['cl_resistant'],
@@ -569,8 +569,8 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
       {
         id: 'mk-cl-res-normo',
         code: '2.2B',
-        title: 'Klor-Dirençli (U_Cl⁻ > 20 mEq/L) — Normotansiyon / Hipotansiyon',
-        columns: ['Etiyoloji', 'İdrar Kalsiyum (U_Ca²⁺)', 'Patofizyoloji ve Ayırıcı Özellikler'],
+        title: 'Klor-Dirençli (İdrar Cl⁻ ≥ 20 mEq/L) — Normotansiyon / Hipotansiyon',
+        columns: ['Etiyoloji', 'İdrar Kalsiyum (Ca²⁺)', 'Patofizyoloji ve Ayırıcı Özellikler'],
         sectionTags: ['cl_resistant'],
         rows: [
           {
@@ -578,7 +578,7 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
             title: 'Aktif Loop veya Tiazid Diüretik Kullanımı',
             cells: [
               'Loop: Yüksek | Tiazid: Düşük',
-              'Distal tübüle artmış Na⁺ sunumu + volüm kaybına bağlı sekonder hiperaldosteronizm. İlaç devam ettiği sürece U_Cl⁻ > 20 mEq/L kalır.'
+              'Distal tübüle artmış Na⁺ sunumu + volüm kaybına bağlı sekonder hiperaldosteronizm. İlaç devam ettiği sürece İdrar Cl⁻ ≥ 20 mEq/L kalır.'
             ],
             tags: ['cl_resistant', 'k_low', 'anesthesia_icu']
           },
@@ -661,7 +661,7 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
             subtitle: 'Yüksek doz penisilin, karbenisilin, sülfat',
             cells: [
               'Distal tübül lümeninde emilemeyen negatif yüklü anyonların varlığı lümen içi negatifliği artırır; elektroneutralite için K⁺ ve H⁺ sekresyonu zorlanır.',
-              'U_Cl⁻ düşük olsa bile hipokalemi ve alkaloz derinleşebilir.'
+              'İdrar Cl⁻ düşük olsa bile hipokalemi ve alkaloz derinleşebilir.'
             ],
             tags: ['k_low']
           },
@@ -693,18 +693,18 @@ export const ABG_DIFFERENTIAL_DATA: AbgDisorderDifferential[] = [
           },
           {
             id: 'mk-f-ucl',
-            title: 'İdrar Klor (U_Cl⁻)',
+            title: 'İdrar Klor (İdrar Cl⁻)',
             cells: [
-              '< 20 mEq/L vs. > 20 mEq/L',
-              'Volüm durumunu değerlendirmede U_Na⁺ yerine U_Cl⁻ kullanılır. Aktif bikarbonatüri sırasında Na⁺, HCO₃⁻ ile birlikte atıldığı için hipovolemik hastada U_Na⁺ yalancı yüksek çıkabilir.'
+              '< 20 mEq/L vs. ≥ 20 mEq/L',
+              'Volüm durumunu değerlendirmede İdrar Na⁺ yerine İdrar Cl⁻ kullanılır. Aktif bikarbonatüri sırasında Na⁺, HCO₃⁻ ile birlikte atıldığı için hipovolemik hastada İdrar Na⁺ yalancı yüksek çıkabilir.'
             ]
           },
           {
             id: 'mk-f-uk',
-            title: 'İdrar Potasyum (U_K⁺)',
+            title: 'İdrar Potasyum (İdrar K⁺)',
             cells: [
               '< 20 mEq/L vs. > 30 mEq/L',
-              'Hipokalemik alkaloza eşlik eden U_K⁺ > 30 mEq/L böbrekten K⁺ kaybını (diüretik, mineralokortikoid fazlalığı, Bartter/Gitelman) gösterir.'
+              'Hipokalemik alkaloza eşlik eden İdrar K⁺ > 30 mEq/L böbrekten K⁺ kaybını (diüretik, mineralokortikoid fazlalığı, Bartter/Gitelman) gösterir.'
             ]
           },
           {
