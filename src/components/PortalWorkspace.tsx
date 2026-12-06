@@ -161,9 +161,9 @@ export const ALL_CLINICAL_TOOLS: Record<ToolTabId, ToolItemDef> = {
   'mechanical-ventilation': {
     id: 'mechanical-ventilation',
     title: 'Solunumsal Destek',
-    badge: 'O₂ · NIV · HFNO · IMV',
+    badge: '4 Modül',
     badgeHighlight: true,
-    desc: 'Solunumsal destek 4 modüllü klinik seri: 01 Oksijen Tedavisi, 02 Non-İnvaziv Ventilasyon (NIV), 03 Yüksek Akımlı Nazal Oksijen (HFNO/HFNC & ROX) ve 04 İnvaziv Mekanik Ventilasyon (IMV: Chatburn 12 mod, ARDS 2023/2024, ameliyathane/OLV, canlı 10 dalga monitörü, ΔP & Mekanik Güç, WIPO ve Liberation).',
+    desc: '4 basamaklı klinik seri: 01 Oksijen Tedavisi, 02 Non-İnvaziv Ventilasyon (NIV), 03 Yüksek Akımlı Nazal Oksijen (HFNO/HFNC) ve 04 İnvaziv Mekanik Ventilasyon (IMV).',
     clinicalKey: '01 Oksijen Tedavisi, 02 NIV, 03 HFNO/HFNC ve 04 İnvaziv Mekanik Ventilasyon (IMV) modülleri yayında.',
     icon: Gauge,
     iconBgDark: 'bg-sky-500/15',
@@ -533,6 +533,7 @@ export const ALL_CLINICAL_TOOLS: Record<ToolTabId, ToolItemDef> = {
 export const DEFAULT_TOOL_ORDER: ToolTabId[] = [
   'monitoring',
   'procedures',
+  'mechanical-ventilation',
   'icu',
   'abg',
   'calculator',
@@ -551,10 +552,9 @@ export const DEFAULT_TOOL_ORDER: ToolTabId[] = [
   'roster',
   'contacts',
   'references',
-  'mechanical-ventilation',
   'basics'
 ];
-export const TOOL_ORDER_STORAGE_KEY = 'etfal_clinical_tools_order_v31';
+export const TOOL_ORDER_STORAGE_KEY = 'etfal_clinical_tools_order_v32';
 
 interface PortalWorkspaceProps {
   onBackToWelcome: () => void;
@@ -733,8 +733,8 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
         }
       }
 
-      // Check previous storage versions and migrate existing order (keeping monitoring at top and moving mechanical-ventilation & basics to the end)
-      for (const oldKey of ['etfal_clinical_tools_order_v30', 'etfal_clinical_tools_order_v29', 'etfal_clinical_tools_order_v28', 'etfal_clinical_tools_order_v27', 'etfal_clinical_tools_order_v26', 'etfal_clinical_tools_order_v25', 'etfal_clinical_tools_order_v24', 'etfal_clinical_tools_order_v23', 'etfal_clinical_tools_order_v22', 'etfal_clinical_tools_order_v21', 'etfal_clinical_tools_order_v20', 'etfal_clinical_tools_order_v19', 'etfal_clinical_tools_order_v18', 'etfal_clinical_tools_order_v17', 'etfal_clinical_tools_order_v16', 'etfal_clinical_tools_order_v11', 'etfal_clinical_tools_order_v10', 'etfal_clinical_tools_order_v7', 'etfal_clinical_tools_order_v6', 'etfal_clinical_tools_order_v5', 'etfal_clinical_tools_order_v4']) {
+      // Check previous storage versions and migrate existing order (keeping monitoring 1st, mechanical-ventilation 3rd, basics at the end)
+      for (const oldKey of ['etfal_clinical_tools_order_v31', 'etfal_clinical_tools_order_v30', 'etfal_clinical_tools_order_v29', 'etfal_clinical_tools_order_v28', 'etfal_clinical_tools_order_v27', 'etfal_clinical_tools_order_v26', 'etfal_clinical_tools_order_v25', 'etfal_clinical_tools_order_v24', 'etfal_clinical_tools_order_v23', 'etfal_clinical_tools_order_v22', 'etfal_clinical_tools_order_v21', 'etfal_clinical_tools_order_v20', 'etfal_clinical_tools_order_v19', 'etfal_clinical_tools_order_v18', 'etfal_clinical_tools_order_v17', 'etfal_clinical_tools_order_v16', 'etfal_clinical_tools_order_v11', 'etfal_clinical_tools_order_v10', 'etfal_clinical_tools_order_v7', 'etfal_clinical_tools_order_v6', 'etfal_clinical_tools_order_v5', 'etfal_clinical_tools_order_v4']) {
         const prevSaved = localStorage.getItem(oldKey);
         if (prevSaved) {
           const parsedOld = JSON.parse(prevSaved);
@@ -804,7 +804,9 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
             }
             const reordered = updated.filter(id => id !== 'mechanical-ventilation' && id !== 'monitoring' && id !== 'basics');
             reordered.unshift('monitoring');
-            reordered.push('mechanical-ventilation', 'basics');
+            const insertIdx = Math.min(2, reordered.length);
+            reordered.splice(insertIdx, 0, 'mechanical-ventilation');
+            reordered.push('basics');
             if (reordered.length === DEFAULT_TOOL_ORDER.length && DEFAULT_TOOL_ORDER.every(id => reordered.includes(id))) {
               return reordered as ToolTabId[];
             }
@@ -1983,6 +1985,64 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
                             </p>
                           </div>
                         </div>
+                      ) : tool.id === 'mechanical-ventilation' ? (
+                        <div className="mt-2.5 space-y-1.5">
+                          <div className="space-y-0.5">
+                            <div className="flex items-center justify-between text-[11px] font-semibold">
+                              <span className={isDark ? 'text-sky-400' : 'text-sky-700'}>
+                                01 · Oksijen Tedavisi
+                              </span>
+                              <span className={`font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                SpO₂ · Cihazlar
+                              </span>
+                            </div>
+                            <p className={`text-[11px] leading-snug ${isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'}`}>
+                              Hedef titrasyon, Ventüri/NRBM, preoksijenasyon &amp; NODESAT
+                            </p>
+                          </div>
+
+                          <div className={`pt-1.5 border-t space-y-0.5 ${isDark ? 'border-slate-800/80' : 'border-slate-100'}`}>
+                            <div className="flex items-center justify-between text-[11px] font-semibold">
+                              <span className={isDark ? 'text-indigo-400' : 'text-indigo-700'}>
+                                02 · Non-İnvaziv (NIV)
+                              </span>
+                              <span className={`font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                HACOR · 6 Dalga
+                              </span>
+                            </div>
+                            <p className={`text-[11px] leading-snug ${isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'}`}>
+                              Karar ağacı, HFNC+NIV, P-SILI ve canlı asenkroni monitörü
+                            </p>
+                          </div>
+
+                          <div className={`pt-1.5 border-t space-y-0.5 ${isDark ? 'border-slate-800/80' : 'border-slate-100'}`}>
+                            <div className="flex items-center justify-between text-[11px] font-semibold">
+                              <span className={isDark ? 'text-teal-400' : 'text-teal-700'}>
+                                03 · Yüksek Akım (HFNO)
+                              </span>
+                              <span className={`font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                ROX · HFT
+                              </span>
+                            </div>
+                            <p className={`text-[11px] leading-snug ${isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'}`}>
+                              PIFR/PEEP simülatörü, uyanık pron, weaning &amp; THRIVE
+                            </p>
+                          </div>
+
+                          <div className={`pt-1.5 border-t space-y-0.5 ${isDark ? 'border-slate-800/80' : 'border-slate-100'}`}>
+                            <div className="flex items-center justify-between text-[11px] font-semibold">
+                              <span className={isDark ? 'text-rose-400' : 'text-rose-700'}>
+                                04 · İnvaziv MV (IMV)
+                              </span>
+                              <span className={`font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                12 Mod · 10 Dalga
+                              </span>
+                            </div>
+                            <p className={`text-[11px] leading-snug ${isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'}`}>
+                              Chatburn, ARDS 2024, OLV/ameliyathane, ΔP &amp; Mekanik Güç
+                            </p>
+                          </div>
+                        </div>
                       ) : tool.desc.trim() ? (
                         <p className={`text-xs mt-2 leading-relaxed ${
                           isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'
@@ -2021,6 +2081,10 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
                       ) : tool.id === 'procedures' ? (
                         <span className={`text-[11px] font-mono tabular-nums font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                           {ACTIVE_PROCEDURE_SPECIALTIES.length} Branş · Jaffe / ERAS
+                        </span>
+                      ) : tool.id === 'mechanical-ventilation' ? (
+                        <span className={`text-[11px] font-mono tabular-nums font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                          O₂ → NIV → HFNO → IMV
                         </span>
                       ) : tool.id === 'abg' ? (
                         <span className={`text-[11px] font-mono tabular-nums font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
