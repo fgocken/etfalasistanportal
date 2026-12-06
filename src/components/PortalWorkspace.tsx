@@ -118,18 +118,22 @@ export interface ToolItemDef {
 export const ALL_CLINICAL_TOOLS: Record<ToolTabId, ToolItemDef> = {
   calculator: {
     id: 'calculator',
-    title: 'Kilo, MV Volüm, İdame Sıvı',
-    desc: 'İdeal Kilo (IBW Devine), VKİ ve Düzeltilmiş Kilo (AdjBW). ARDSnet 6–8 mL/kg akciğer koruyucu tidal volüm ve Holliday-Segar (4-2-1) saatlik idame sıvı hesabı.',
+    title: 'Doz Ağırlığı, TV & 4-2-1 Sıvı',
+    badge: 'PBW · TV · 4-2-1',
+    badgeHighlight: true,
+    desc: 'İdeal Kilo (IBW Devine), Öngörülen Kilo (PBW), VKİ ve Düzeltilmiş Kilo (AdjBW). ARDSnet 6–8 / 4–6 mL/kg koruyucu tidal volüm ve Holliday-Segar 4-2-1 saatlik/günlük idame sıvı hesabı.',
     clinicalKey: 'Akciğer koruyucu ventilasyonda gerçek kilo değil, mutlaka PBW (öngörülen kilo) baz alınmalıdır.',
     icon: Calculator,
-    iconBgDark: 'bg-teal-500/10',
+    iconBgDark: 'bg-teal-500/15',
     iconBgLight: 'bg-teal-50',
     iconColorDark: 'text-teal-400',
     iconColorLight: 'text-teal-700',
     borderHoverDark: 'hover:border-teal-500/40',
     borderHoverLight: 'hover:border-teal-400',
     titleHoverDark: 'group-hover:text-teal-300',
-    titleHoverLight: 'group-hover:text-teal-800'
+    titleHoverLight: 'group-hover:text-teal-800',
+    ringClassDark: 'ring-1 ring-teal-500/20',
+    ringClassLight: 'ring-1 ring-teal-500/10'
   },
   abg: {
     id: 'abg',
@@ -209,19 +213,22 @@ export const ALL_CLINICAL_TOOLS: Record<ToolTabId, ToolItemDef> = {
   },
   intraop: {
     id: 'intraop',
-    title: 'İntraoperatif Sıvı Yönetimi: Liberal vs Restriktif vs GDFT',
+    title: 'İntraoperatif Sıvı Yönetimi',
     badge: 'ERAS · POQI',
+    badgeHighlight: true,
     desc: 'Liberal (4-2-1 + 3. boşluk hesaplayıcı), Restriktif (Sıfır-Denge) ve Hedefe Yönelik (GDFT) sıvı stratejilerinin 12 parametreli kıyaslama tablosu ve intraop uygulama rehberi.',
     clinicalKey: 'Liberal Sıvı Yönetimi seçildiğinde NPO açığı ve cerrahi doku travmasına göre saat saat infüzyon hesaplayıcısı açılır.',
     icon: Droplet,
-    iconBgDark: 'bg-cyan-500/10',
+    iconBgDark: 'bg-cyan-500/15',
     iconBgLight: 'bg-cyan-50',
     iconColorDark: 'text-cyan-400',
     iconColorLight: 'text-cyan-700',
     borderHoverDark: 'hover:border-cyan-500/40',
     borderHoverLight: 'hover:border-cyan-400',
     titleHoverDark: 'group-hover:text-cyan-300',
-    titleHoverLight: 'group-hover:text-cyan-800'
+    titleHoverLight: 'group-hover:text-cyan-800',
+    ringClassDark: 'ring-1 ring-cyan-500/20',
+    ringClassLight: 'ring-1 ring-cyan-500/10'
   },
   infusion: {
     id: 'infusion',
@@ -1755,6 +1762,80 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
                             </p>
                           </div>
                         </div>
+                      ) : tool.id === 'calculator' ? (
+                        <div className="mt-2.5 space-y-2">
+                          <div className="space-y-0.5">
+                            <div className="flex items-center justify-between text-[11px] font-semibold">
+                              <span className={isDark ? 'text-teal-400' : 'text-teal-700'}>
+                                Antropometri &amp; Doz Ağırlığı
+                              </span>
+                              <span className={`font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                IBW · AdjBW
+                              </span>
+                            </div>
+                            <p className={`text-[11px] leading-snug ${isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'}`}>
+                              İdeal kilo (Devine), öngörülen kilo (PBW), VKİ sınıflaması ve obezitede düzeltilmiş kilo
+                            </p>
+                          </div>
+
+                          <div className={`pt-2 border-t space-y-0.5 ${isDark ? 'border-slate-800/80' : 'border-slate-100'}`}>
+                            <div className="flex items-center justify-between text-[11px] font-semibold">
+                              <span className={isDark ? 'text-sky-400' : 'text-sky-700'}>
+                                Ventilasyon &amp; İdame Sıvı
+                              </span>
+                              <span className={`font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                ARDSnet · 4-2-1
+                              </span>
+                            </div>
+                            <p className={`text-[11px] leading-snug ${isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'}`}>
+                              PBW bazlı koruyucu tidal volüm (6–8 / 4–6 mL/kg) ve Holliday-Segar saatlik/günlük sıvı
+                            </p>
+                          </div>
+                        </div>
+                      ) : tool.id === 'intraop' ? (
+                        <div className="mt-2.5 space-y-2">
+                          <div className="space-y-0.5">
+                            <div className="flex items-center justify-between text-[11px] font-semibold">
+                              <span className={isDark ? 'text-sky-400' : 'text-sky-700'}>
+                                Liberal
+                              </span>
+                              <span className={`font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                8–15 mL/kg/sa
+                              </span>
+                            </div>
+                            <p className={`text-[11px] leading-snug ${isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'}`}>
+                              4-2-1 + NPO açığı + 3. boşluk hesaplayıcı
+                            </p>
+                          </div>
+
+                          <div className={`pt-1.5 border-t space-y-0.5 ${isDark ? 'border-slate-800/80' : 'border-slate-100'}`}>
+                            <div className="flex items-center justify-between text-[11px] font-semibold">
+                              <span className={isDark ? 'text-amber-400' : 'text-amber-700'}>
+                                Restriktif
+                              </span>
+                              <span className={`font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                1,5–4 mL/kg/sa
+                              </span>
+                            </div>
+                            <p className={`text-[11px] leading-snug ${isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'}`}>
+                              Sıfır-denge, 3. boşluk yok, vazopresör önceliği
+                            </p>
+                          </div>
+
+                          <div className={`pt-1.5 border-t space-y-0.5 ${isDark ? 'border-slate-800/80' : 'border-slate-100'}`}>
+                            <div className="flex items-center justify-between text-[11px] font-semibold">
+                              <span className={isDark ? 'text-emerald-400' : 'text-emerald-700'}>
+                                GDFT
+                              </span>
+                              <span className={`font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                PPV/SVV &lt; %12
+                              </span>
+                            </div>
+                            <p className={`text-[11px] leading-snug ${isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'}`}>
+                              Frank–Starling yanıtlılık + 250 mL bolus
+                            </p>
+                          </div>
+                        </div>
                       ) : (
                         <p className={`text-xs mt-2 leading-relaxed ${
                           isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'
@@ -1797,6 +1878,14 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
                       ) : tool.id === 'abg' ? (
                         <span className={`text-[11px] font-mono tabular-nums font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                           {ABG_PRESETS.length} Hazır Vaka · Trend
+                        </span>
+                      ) : tool.id === 'calculator' ? (
+                        <span className={`text-[11px] font-mono tabular-nums font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                          Devine · ARDSnet · 4-2-1
+                        </span>
+                      ) : tool.id === 'intraop' ? (
+                        <span className={`text-[11px] font-mono tabular-nums font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                          12 Parametre · Hesaplayıcı
                         </span>
                       ) : (
                         <span className={`text-[11px] font-medium ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>

@@ -1024,7 +1024,7 @@ export const MASTER_PORTAL_REFERENCES: PortalReference[] = [
     publication: 'Pediatrics. 1957;19(5):823–832.',
     year: '1957',
     pmid: '13431307',
-    usedInModules: ['Kilo, MV Volüm & İdame Sıvı Hesaplayıcı', 'İntraop Sıvı Hesaplayıcı (Liberal)', 'Klinik Hesaplayıcılar'],
+    usedInModules: ['Doz Ağırlığı, TV & 4-2-1 Sıvı', 'İntraop Sıvı Hesaplayıcı (Liberal)', 'Klinik Hesaplayıcılar'],
     clinicalNote: 'Klasik 4-2-1 saatlik ve 100-50-20 günlük idame sıvı gereksinimi formülünün orijinal kalorik fizyoloji çalışması.'
   },
   {
@@ -1037,7 +1037,7 @@ export const MASTER_PORTAL_REFERENCES: PortalReference[] = [
     year: '1980',
     pmid: '7425366',
     doi: '10.1097/00000542-198010000-00020',
-    usedInModules: ['Kilo, MV Volüm & İdame Sıvı Hesaplayıcı'],
+    usedInModules: ['Doz Ağırlığı, TV & 4-2-1 Sıvı'],
     clinicalNote: 'Holliday-Segar ağırlık bazlı idame sıvı formülünün anestezi pratiğindeki saatlik (4-2-1) cebirsel doğrulaması.'
   },
   {
@@ -1050,7 +1050,7 @@ export const MASTER_PORTAL_REFERENCES: PortalReference[] = [
     year: '2012',
     pmid: '23293384',
     doi: '10.4103/0019-5049.103960',
-    usedInModules: ['Kilo, MV Volüm & İdame Sıvı Hesaplayıcı'],
+    usedInModules: ['Doz Ağırlığı, TV & 4-2-1 Sıvı'],
     clinicalNote: 'Pediatrik cerrahide 4-2-1 idame, açlık defisiti ve üçüncü boşluk sıvı replasmanı prensipleri.'
   },
 
@@ -1865,7 +1865,7 @@ export const MASTER_PORTAL_REFERENCES: PortalReference[] = [
     year: '2000',
     pmid: '10793162',
     doi: '10.1056/NEJM200005043421801',
-    usedInModules: ['Kilo, MV Volüm & İdame Sıvı Hesaplayıcı'],
+    usedInModules: ['Doz Ağırlığı, TV & 4-2-1 Sıvı'],
     clinicalNote: 'Gerçek kilo yerine Öngörülen Vücut Ağırlığı (PBW) baz alınarak 6 mL/kg (ARDSde 4–6 mL/kg) düşük tidal volüm ventilasyonu standardı.'
   },
   {
@@ -1876,7 +1876,7 @@ export const MASTER_PORTAL_REFERENCES: PortalReference[] = [
     title: 'Gentamicin therapy (Devine Ideal Body Weight Formula).',
     publication: 'Drug Intelligence & Clinical Pharmacy. 1974;8:650–655.',
     year: '1974',
-    usedInModules: ['Kilo, MV Volüm & İdame Sıvı Hesaplayıcı', 'İntraop Sıvı Hesaplayıcı (Liberal)', 'Klinik Hesaplayıcılar'],
+    usedInModules: ['Doz Ağırlığı, TV & 4-2-1 Sıvı', 'İntraop Sıvı Hesaplayıcı (Liberal)', 'Klinik Hesaplayıcılar'],
     clinicalNote: 'Boy ve cinsiyet üzerinden İdeal Vücut Ağırlığı (IBW) ve ARDSnet PBW hesaplamasının evrensel formülü.'
   },
   {

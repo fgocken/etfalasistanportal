@@ -6,7 +6,7 @@ interface WeightFluidCalculatorProps {
 }
 
 /**
- * Kilo, MV Volüm, İdame Sıvı Hesaplayıcısı
+ * Doz Ağırlığı, TV & 4-2-1 Sıvı Hesaplayıcısı
  * @param {Object} params - Hesaplama parametreleri
  * @param {string|number} params.height - Boy (cm veya inç)
  * @param {string|number} params.weight - Kilo (kg veya lb)
@@ -137,7 +137,7 @@ export const WeightFluidCalculator: React.FC<WeightFluidCalculatorProps> = ({ is
       }`}>
         <div>
           <h3 className={`text-base font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-            Kilo, MV Volüm, İdame Sıvı Hesaplayıcısı
+            Doz Ağırlığı, TV &amp; 4-2-1 Sıvı
           </h3>
           <p className={`text-xs mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
             İdeal Kilo (IBW Devine), Öngörülen Kilo (PBW), VKİ, Düzeltilmiş Kilo (AdjBW), Koruyucu Ventilasyon Tidal Volümü ve İdame Sıvı Hızı.

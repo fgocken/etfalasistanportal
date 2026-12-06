@@ -25,12 +25,22 @@ export interface PortalSearchItem {
 export const PORTAL_SEARCH_ITEMS: PortalSearchItem[] = [
   // 1. Hesaplayıcılar
   {
+    id: 'calc-dose-weight-tv-fluid',
+    title: 'Doz Ağırlığı, TV & 4-2-1 Sıvı',
+    category: 'Hesaplayıcılar',
+    badge: 'PBW · TV · 4-2-1',
+    description: 'İdeal kilo (Devine IBW), öngörülen kilo (PBW), VKİ, düzeltilmiş kilo (AdjBW), koruyucu tidal volüm ve Holliday-Segar 4-2-1 idame sıvı hesabı.',
+    keywords: ['doz ağırlığı', 'kilo mv volüm', 'idame sıvı', '4-2-1', 'ibw', 'pbw', 'adjbw', 'vki', 'bmi', 'tidal volüm', 'tv', 'ardsnet', 'devine', 'holliday segar', 'antropometri'],
+    tabId: 'calculator',
+    popular: true
+  },
+  {
     id: 'calc-ibw-devine',
     title: 'Devine İdeal Kilo (IBW) ve Öngörülen Kilo (PBW)',
     category: 'Hesaplayıcılar',
     badge: 'IBW · PBW',
     description: 'Devine formülü ile boy ve cinsiyete göre ideal vücut ağırlığı ve ARDSnet öngörülen kilo.',
-    keywords: ['ideal kilo', 'ibw', 'devine', 'pbw', 'predicted body weight', 'boy kilo', 'kilo hesabı', 'cinsiyet'],
+    keywords: ['ideal kilo', 'ibw', 'devine', 'pbw', 'predicted body weight', 'boy kilo', 'kilo hesabı', 'cinsiyet', 'doz ağırlığı'],
     tabId: 'calculator',
     popular: true
   },

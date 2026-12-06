@@ -228,7 +228,7 @@ const PREOP_CARDS: PreopCardItem[] = [
   },
   {
     id: 'weight-fluid',
-    title: 'Kilo, MV Volüm & İdame Sıvı Hesaplayıcısı',
+    title: 'Doz Ağırlığı, TV & 4-2-1 Sıvı',
     badge: 'IBW · PBW · AdjBW · 4-2-1',
     category: 'Antropometri · Ventilasyon & Sıvı',
     shortDesc: 'İdeal Kilo (IBW Devine), Öngörülen Kilo (PBW ARDSnet), VKİ/BMI, Düzeltilmiş Kilo (AdjBW), Koruyucu Tidal Volüm (6–8 & 4–6 mL/kg) ve Holliday-Segar 4-2-1 İdame Sıvı hızı.',

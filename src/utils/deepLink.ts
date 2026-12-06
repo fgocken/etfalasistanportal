@@ -250,7 +250,7 @@ export function buildShareUrl(type: HashRouteType, id: string): string {
 const TOOL_TITLE_LABELS: Record<string, string> = {
   dashboard: 'Ana Panel (Dashboard)',
   tools: 'Ana Panel (Dashboard)',
-  calculator: 'Klinik Hesaplayıcılar',
+  calculator: 'Doz Ağırlığı, TV & 4-2-1 Sıvı',
   abg: 'Kan Gazı (AKG) & Asit-Baz',
   'mechanical-ventilation': 'Solunumsal Destek & Ventilasyon',
   monitoring: 'Monitörizasyon (ASA)',
