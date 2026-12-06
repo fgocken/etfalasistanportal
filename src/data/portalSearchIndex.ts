@@ -4691,17 +4691,6 @@ export const PORTAL_SEARCH_ITEMS: PortalSearchItem[] = [
     subId: 'transcatheter-aortic-valve-implantation',
     popular: true
   },
-  // EKT Vaka Takip & Zamanlayıcı Tool
-  {
-    id: 'tool-ekt-tracker',
-    title: 'EKT Vaka Takip, Log ve Zamanlayıcı (CRF)',
-    category: 'Kılavuzlar & Protokoller',
-    badge: 'EKT · CRF',
-    description: 'Elektrokonvülsif Tedavi (EKT) vaka takibi, Ketofol indüksiyon kronometresi, PSi derinlik ölçümleri, 15sn-1dk-3dk-10dk hemodinami uyarıları ve otomatik CRF olay günlüğü.',
-    keywords: ['ekt', 'elektrokonvülsif', 'şok', 'crf', 'vaka takip', 'zamanlayıcı', 'kronometre', 'ketofol', 'propofol', 'ketamin', 'psi', 'derinlik', 'nöbet', 'süksinilkolin', 'hemodinami'],
-    tabId: 'ekt',
-    popular: true
-  },
   // Güvenli Vasküler Erişim
   {
     id: 'tool-vascular-access',

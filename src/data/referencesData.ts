@@ -1603,7 +1603,7 @@ export const MASTER_PORTAL_REFERENCES: PortalReference[] = [
     year: '2017',
     pmid: '28277323',
     doi: '10.1213/ANE.0000000000001873',
-    usedInModules: ['Sistematik Prosedürler (EKT)', 'EKT Vaka Takip & Zamanlayıcı (Ketofol)'],
+    usedInModules: ['Sistematik Prosedürler (EKT)'],
     clinicalNote: 'EKTde anesteziklerin nöbet eşiği ve süresi üzerine etkileri, Ketofol sinerjisi, süksinilkolin ve otonomik hemodinamik zirve yönetimi.'
   },
   {

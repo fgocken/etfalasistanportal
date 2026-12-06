@@ -68,7 +68,6 @@ export const VALID_TOOL_IDS = [
   'schedule',
   'icu',
   'procedures',
-  'ekt',
   'references'
 ] as const;
 
@@ -271,7 +270,6 @@ const TOOL_TITLE_LABELS: Record<string, string> = {
   schedule: 'Haftalık Mesai Programı',
   icu: 'Yoğun Bakım (YBÜ)',
   procedures: 'Cerrahi Prosedürler',
-  ekt: 'EKT Anestezisi',
   references: 'Kılavuzlar & Kaynaklar',
 };
 

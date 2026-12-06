@@ -25,7 +25,6 @@ import {
   Wind,
   Pill,
   Compass,
-  Zap,
   Library,
   ShieldCheck,
   FlaskConical,
@@ -56,7 +55,6 @@ import { DutyRosterToolView } from './roster/DutyRosterToolView'; /* [MODULAR_DU
 import { WeeklyScheduleToolView } from './schedule/WeeklyScheduleToolView';
 import { IcuWorkspace } from './icu/IcuWorkspace';
 import { ProceduresWorkspace } from './procedures/ProceduresWorkspace';
-import { EktTrackerView } from './ekt/EktTrackerView';
 import { ReferencesLibraryView } from './references/ReferencesLibraryView';
 import { VascularAccessWorkspace } from './vascular/VascularAccessWorkspace';
 import { BedsideAbgAnalyzer } from './labs/BedsideAbgAnalyzer';
@@ -99,7 +97,7 @@ const ACTIVE_PROCEDURE_SUMMARY = ACTIVE_PROCEDURE_SPECIALTIES
   .map((spec) => `${spec.label} (${spec.count})`)
   .join(', ');
 
-export type ToolTabId = 'calculator' | 'abg' | 'mechanical-ventilation' | 'monitoring' | 'basics' | 'intraop' | 'infusion' | 'preop' | 'airway' | 'treatments' | 'nerve-blocks' | 'vascular-access' | 'emergencies' | 'infographics' | 'podcast' | 'question-bank' | 'contacts' | 'roster' | 'schedule' | 'icu' | 'procedures' | 'ekt' | 'references';
+export type ToolTabId = 'calculator' | 'abg' | 'mechanical-ventilation' | 'monitoring' | 'basics' | 'intraop' | 'infusion' | 'preop' | 'airway' | 'treatments' | 'nerve-blocks' | 'vascular-access' | 'emergencies' | 'infographics' | 'podcast' | 'question-bank' | 'contacts' | 'roster' | 'schedule' | 'icu' | 'procedures' | 'references';
 
 export interface ToolItemDef {
   id: ToolTabId;
@@ -511,25 +509,6 @@ export const ALL_CLINICAL_TOOLS: Record<ToolTabId, ToolItemDef> = {
     ringClassDark: 'ring-1 ring-blue-500/20',
     ringClassLight: 'ring-1 ring-blue-500/10'
   },
-  ekt: {
-    id: 'ekt',
-    title: 'EKT Vaka Takip & Zamanlayıcı',
-    badge: 'CRF & Zamanlayıcı',
-    badgeHighlight: true,
-    desc: 'Elektrokonvülsif Tedavi (EKT) vaka takibi, Ketofol indüksiyon kronometresi, PSi derinlik takibi, 15sn-1dk-3dk-10dk hemodinami uyarıları ve otomatik CRF loglayıcı.',
-    clinicalKey: 'Ketofol indüksiyonu ve EKT şoku sonrası otonomik hemodinami zirvelerini saniyesi saniyesine kayıt altına alan araştırma/klinik takip aracı.',
-    icon: Zap,
-    iconBgDark: 'bg-amber-500/15',
-    iconBgLight: 'bg-amber-50',
-    iconColorDark: 'text-amber-400',
-    iconColorLight: 'text-amber-700',
-    borderHoverDark: 'hover:border-amber-500/40',
-    borderHoverLight: 'hover:border-amber-400',
-    titleHoverDark: 'group-hover:text-amber-300',
-    titleHoverLight: 'group-hover:text-amber-800',
-    ringClassDark: 'ring-1 ring-amber-500/20',
-    ringClassLight: 'ring-1 ring-amber-500/10'
-  },
   references: {
     id: 'references',
     title: 'KAYNAKLAR VE İLERİ OKUMA',
@@ -571,12 +550,11 @@ export const DEFAULT_TOOL_ORDER: ToolTabId[] = [
   'schedule',
   'roster',
   'contacts',
-  'ekt',
   'references',
   'mechanical-ventilation',
   'basics'
 ];
-export const TOOL_ORDER_STORAGE_KEY = 'etfal_clinical_tools_order_v30';
+export const TOOL_ORDER_STORAGE_KEY = 'etfal_clinical_tools_order_v31';
 
 interface PortalWorkspaceProps {
   onBackToWelcome: () => void;
@@ -756,7 +734,7 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
       }
 
       // Check previous storage versions and migrate existing order (keeping monitoring at top and moving mechanical-ventilation & basics to the end)
-      for (const oldKey of ['etfal_clinical_tools_order_v29', 'etfal_clinical_tools_order_v28', 'etfal_clinical_tools_order_v27', 'etfal_clinical_tools_order_v26', 'etfal_clinical_tools_order_v25', 'etfal_clinical_tools_order_v24', 'etfal_clinical_tools_order_v23', 'etfal_clinical_tools_order_v22', 'etfal_clinical_tools_order_v21', 'etfal_clinical_tools_order_v20', 'etfal_clinical_tools_order_v19', 'etfal_clinical_tools_order_v18', 'etfal_clinical_tools_order_v17', 'etfal_clinical_tools_order_v16', 'etfal_clinical_tools_order_v11', 'etfal_clinical_tools_order_v10', 'etfal_clinical_tools_order_v7', 'etfal_clinical_tools_order_v6', 'etfal_clinical_tools_order_v5', 'etfal_clinical_tools_order_v4']) {
+      for (const oldKey of ['etfal_clinical_tools_order_v30', 'etfal_clinical_tools_order_v29', 'etfal_clinical_tools_order_v28', 'etfal_clinical_tools_order_v27', 'etfal_clinical_tools_order_v26', 'etfal_clinical_tools_order_v25', 'etfal_clinical_tools_order_v24', 'etfal_clinical_tools_order_v23', 'etfal_clinical_tools_order_v22', 'etfal_clinical_tools_order_v21', 'etfal_clinical_tools_order_v20', 'etfal_clinical_tools_order_v19', 'etfal_clinical_tools_order_v18', 'etfal_clinical_tools_order_v17', 'etfal_clinical_tools_order_v16', 'etfal_clinical_tools_order_v11', 'etfal_clinical_tools_order_v10', 'etfal_clinical_tools_order_v7', 'etfal_clinical_tools_order_v6', 'etfal_clinical_tools_order_v5', 'etfal_clinical_tools_order_v4']) {
         const prevSaved = localStorage.getItem(oldKey);
         if (prevSaved) {
           const parsedOld = JSON.parse(prevSaved);
@@ -820,9 +798,6 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
             }
             if (!updated.includes('roster')) {
               updated.push('roster');
-            }
-            if (!updated.includes('ekt')) {
-              updated.push('ekt');
             }
             if (!updated.includes('references')) {
               updated.push('references');
@@ -2378,11 +2353,6 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
                 : null)
             }
           />
-        )}
-
-        {/* 13. EKT Vaka Takip & Zamanlayıcı */}
-        {activeTab === 'ekt' && (
-          <EktTrackerView isDark={isDark} />
         )}
 
         {/* 15. KAYNAKLAR VE İLERİ OKUMA */}
