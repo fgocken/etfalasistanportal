@@ -387,14 +387,14 @@ export const InfusionRateCalculator: React.FC<InfusionRateCalculatorProps> = ({ 
             <div>
               <div className="flex items-center gap-2">
                 <h3 className={`text-base font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                  İnfüzyon Hızı Çevirici/Hesaplayıcı
+                  İnfüzyon Hızı Hesaplayıcı
                 </h3>
                 <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20">
                   Klinik Araç
                 </span>
               </div>
               <p className={`text-xs mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                İlaç konsantrasyonu, 11 birimde eş zamanlı hız çevrimi ve canlı geri sayımlı infüzyon bitiş süresi.
+                İlaç konsantrasyonu, 10 birimde eş zamanlı hız çevrimi ve canlı geri sayımlı infüzyon bitiş süresi.
               </p>
             </div>
           </div>

@@ -72,6 +72,12 @@ import { BugReportModal, ReportCategory } from './common/BugReportModal';
 import { HashRouteType, ParsedHashRoute, updateHashRoute, parseHashRoute, getParentRoute } from '../utils/deepLink';
 import { REGISTERED_PROCEDURES, SURGICAL_SPECIALTIES } from '../data/procedures';
 import { ABG_PRESETS } from '../utils/abgAnalysis';
+import { ANESTHESIA_EMERGENCIES_DATA } from '../data/emergenciesData';
+import { EMERGENCY_TROUBLESHOOTING_ITEMS } from '../data/emergenciesTroubleshootingData';
+
+const EMERGENCY_PROTOCOL_COUNT = Object.keys(ANESTHESIA_EMERGENCIES_DATA).length;
+const EMERGENCY_TROUBLESHOOTING_COUNT = EMERGENCY_TROUBLESHOOTING_ITEMS.length;
+const EMERGENCY_TOTAL_COUNT = EMERGENCY_PROTOCOL_COUNT + EMERGENCY_TROUBLESHOOTING_COUNT;
 
 const COMPACT_SPECIALTY_LABELS: Partial<Record<string, string>> = {
   goz: 'Göz',
@@ -232,9 +238,11 @@ export const ALL_CLINICAL_TOOLS: Record<ToolTabId, ToolItemDef> = {
   },
   infusion: {
     id: 'infusion',
-    title: 'İnfüzyon Hızı Çevirici/Hesaplayıcı',
-    desc: 'İlaç konsantrasyonu, mL/saat debi ve mcg/kg/dk arasında anlık iki yönlü çevrim. Canlı damla sayacı ve vazoaktif/inotrop pompa ayarları.',
-    clinicalKey: '11 farklı doz birimi arasında hatasız dönüşüm ile pompa ayarlarında aritmetik hata riskini sıfırlar.',
+    title: 'İnfüzyon Hızı Hesaplayıcı',
+    badge: 'Pompa · 10 Birim',
+    badgeHighlight: true,
+    desc: 'İlaç konsantrasyonu, 10 hız biriminde anlık çift yönlü dönüşüm, enjektör/kalan hacim bitiş saati sayacı ve kişisel şablon kaydı.',
+    clinicalKey: '10 farklı hız birimi arasında hatasız dönüşüm, canlı geri sayım ve tek tıkla yüklenebilir kişisel şablonlarla pompa ayarlarında aritmetik hata riskini sıfırlar.',
     icon: Syringe,
     iconBgDark: 'bg-teal-500/15',
     iconBgLight: 'bg-teal-50',
@@ -318,7 +326,7 @@ export const ALL_CLINICAL_TOOLS: Record<ToolTabId, ToolItemDef> = {
   'vascular-access': {
     id: 'vascular-access',
     title: 'Güvenli Vasküler Erişim',
-    badge: 'IV · SVK · Arteriyel',
+    badge: '4 Aktif Modül',
     badgeHighlight: true,
     desc: 'Periferik IV kanülasyon (14G–26G, Poiseuille r⁴/L, 7 Fr SVK kıyası, DIVA), USG ve Landmark metodu ile SVK (ventilasyon tedbirleri) ile İnvaziv Arteriyel Kanülasyon (Radiyal, Brakiyal, Femoral, Aksiller; transdüser sıfırlama ve kare dalga testi).',
     clinicalKey: 'Periferik IV akım fiziği, USG/Landmark SVK yaklaşımları, Brakiyal/Radiyal/Femoral arteriyel monitörizasyon, kare dalga sönümleme ve Never Event güvenliği.',
@@ -336,9 +344,11 @@ export const ALL_CLINICAL_TOOLS: Record<ToolTabId, ToolItemDef> = {
   },
   emergencies: {
     id: 'emergencies',
-    title: 'Anestezi Acilleri ve İntraoperatif Troubleshooting Meseleleri',
-    desc: 'Malign hipertermi, ACLS, anafilaksi, total spinal, intraoperatif MI, malign aritmiler, bradikardi, endokrin/metabolik krizler ve intraoperatif monitör/ventilatör troubleshooting algoritmaları.',
-    clinicalKey: 'Ameliyathane krizlerinde ve monitör alarmlarında saniyeler içinde uygulanacak kanıta dayalı eylem protokolleri.',
+    title: 'Anestezi Acilleri & Troubleshooting',
+    badge: `${EMERGENCY_TOTAL_COUNT} Protokol`,
+    badgeHighlight: true,
+    desc: 'Malign hipertermi, ACLS, anafilaksi, total spinal, intraoperatif MI, malign aritmiler, bradikardi, endokrin/metabolik aciller ve intraoperatif monitör/ventilatör troubleshooting algoritmaları.',
+    clinicalKey: 'Ameliyathane acillerinde ve monitör alarmlarında saniyeler içinde uygulanacak kanıta dayalı eylem protokolleri.',
     icon: ShieldAlert,
     iconBgDark: 'bg-red-500/15',
     iconBgLight: 'bg-red-50',
@@ -1836,6 +1846,154 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
                             </p>
                           </div>
                         </div>
+                      ) : tool.id === 'infusion' ? (
+                        <div className="mt-2.5 space-y-2">
+                          <div className="space-y-0.5">
+                            <div className="flex items-center justify-between text-[11px] font-semibold">
+                              <span className={isDark ? 'text-teal-400' : 'text-teal-700'}>
+                                Konsantrasyon
+                              </span>
+                              <span className={`font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                mcg/mL · mg/mL
+                              </span>
+                            </div>
+                            <p className={`text-[11px] leading-snug ${isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'}`}>
+                              İlaç dozu, çözücü hacmi ve opsiyonel hasta kilosu
+                            </p>
+                          </div>
+
+                          <div className={`pt-1.5 border-t space-y-0.5 ${isDark ? 'border-slate-800/80' : 'border-slate-100'}`}>
+                            <div className="flex items-center justify-between text-[11px] font-semibold">
+                              <span className={isDark ? 'text-cyan-400' : 'text-cyan-700'}>
+                                Hız Matrisi
+                              </span>
+                              <span className={`font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                10 Birim
+                              </span>
+                            </div>
+                            <p className={`text-[11px] leading-snug ${isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'}`}>
+                              mL/saat ↔ mcg/kg/dk anlık çift yönlü dönüşüm
+                            </p>
+                          </div>
+
+                          <div className={`pt-1.5 border-t space-y-0.5 ${isDark ? 'border-slate-800/80' : 'border-slate-100'}`}>
+                            <div className="flex items-center justify-between text-[11px] font-semibold">
+                              <span className={isDark ? 'text-emerald-400' : 'text-emerald-700'}>
+                                Kalan Süre
+                              </span>
+                              <span className={`font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                Canlı Sayaç
+                              </span>
+                            </div>
+                            <p className={`text-[11px] leading-snug ${isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'}`}>
+                              Enjektör/kalan hacim bitiş saati + kişisel şablon
+                            </p>
+                          </div>
+                        </div>
+                      ) : tool.id === 'vascular-access' ? (
+                        <div className="mt-2.5 space-y-2">
+                          <div className="space-y-0.5">
+                            <div className="flex items-center justify-between text-[11px] font-semibold">
+                              <span className={isDark ? 'text-sky-400' : 'text-sky-700'}>
+                                Periferik IV
+                              </span>
+                              <span className={`font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                14G–26G
+                              </span>
+                            </div>
+                            <p className={`text-[11px] leading-snug ${isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'}`}>
+                              Poiseuille r⁴/L akım, DIVA ve 7Fr SVK kıyası
+                            </p>
+                          </div>
+
+                          <div className={`pt-1.5 border-t space-y-0.5 ${isDark ? 'border-slate-800/80' : 'border-slate-100'}`}>
+                            <div className="flex items-center justify-between text-[11px] font-semibold">
+                              <span className={isDark ? 'text-indigo-400' : 'text-indigo-700'}>
+                                Santral Venöz (SVK)
+                              </span>
+                              <span className={`font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                USG · Landmark
+                              </span>
+                            </div>
+                            <p className={`text-[11px] leading-snug ${isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'}`}>
+                              İJV · Subklavyen · Femoral + koagülasyon
+                            </p>
+                          </div>
+
+                          <div className={`pt-1.5 border-t space-y-0.5 ${isDark ? 'border-slate-800/80' : 'border-slate-100'}`}>
+                            <div className="flex items-center justify-between text-[11px] font-semibold">
+                              <span className={isDark ? 'text-rose-400' : 'text-rose-700'}>
+                                Arteriyel Hat
+                              </span>
+                              <span className={`font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                4 Bölge
+                              </span>
+                            </div>
+                            <p className={`text-[11px] leading-snug ${isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'}`}>
+                              Radiyal · Brakiyal · Femoral, kare dalga testi
+                            </p>
+                          </div>
+                        </div>
+                      ) : tool.id === 'emergencies' ? (
+                        <div className="mt-2.5 space-y-2.5">
+                          <div className="space-y-0.5">
+                            <div className="flex items-center justify-between text-[11px] font-semibold">
+                              <span className={isDark ? 'text-red-400' : 'text-red-700'}>
+                                Acil Protokolleri
+                              </span>
+                              <span className={`font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                {EMERGENCY_PROTOCOL_COUNT}
+                              </span>
+                            </div>
+                            <p className={`text-[11px] leading-snug ${isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'}`}>
+                              MH, ACLS, Anafilaksi, LAST, CICO, PE, MTP, KİBAS ve endokrin aciller
+                            </p>
+                          </div>
+
+                          <div className={`pt-2 border-t space-y-0.5 ${isDark ? 'border-slate-800/80' : 'border-slate-100'}`}>
+                            <div className="flex items-center justify-between text-[11px] font-semibold">
+                              <span className={isDark ? 'text-amber-400' : 'text-amber-700'}>
+                                Troubleshooting
+                              </span>
+                              <span className={`font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                {EMERGENCY_TROUBLESHOOTING_COUNT}
+                              </span>
+                            </div>
+                            <p className={`text-[11px] leading-snug ${isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'}`}>
+                              EtCO₂ ↑/↓, FiCO₂, Ppeak, SpO₂, MAP ↓/KB ↑ ve gecikmiş uyanma
+                            </p>
+                          </div>
+                        </div>
+                      ) : tool.id === 'podcast' ? (
+                        <div className="mt-2.5 space-y-2.5">
+                          <div className="space-y-0.5">
+                            <div className="flex items-center justify-between text-[11px] font-semibold">
+                              <span className={isDark ? 'text-violet-400' : 'text-violet-700'}>
+                                Çömez Kanalı
+                              </span>
+                              <span className={`font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                1–2. Yıl
+                              </span>
+                            </div>
+                            <p className={`text-[11px] leading-snug ${isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'}`}>
+                              Temel anestezi, ameliyathane hazırlığı ve ilk nöbetler
+                            </p>
+                          </div>
+
+                          <div className={`pt-2 border-t space-y-0.5 ${isDark ? 'border-slate-800/80' : 'border-slate-100'}`}>
+                            <div className="flex items-center justify-between text-[11px] font-semibold">
+                              <span className={isDark ? 'text-indigo-400' : 'text-indigo-700'}>
+                                İleri Düzey Kanalı
+                              </span>
+                              <span className={`font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                Miller’s
+                              </span>
+                            </div>
+                            <p className={`text-[11px] leading-snug ${isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'}`}>
+                              Derin fizyopatoloji, karmaşık vakalar ve YBÜ
+                            </p>
+                          </div>
+                        </div>
                       ) : (
                         <p className={`text-xs mt-2 leading-relaxed ${
                           isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'
@@ -1886,6 +2044,22 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
                       ) : tool.id === 'intraop' ? (
                         <span className={`text-[11px] font-mono tabular-nums font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                           12 Parametre · Hesaplayıcı
+                        </span>
+                      ) : tool.id === 'infusion' ? (
+                        <span className={`text-[11px] font-mono tabular-nums font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                          10 Birim · Şablon Kaydı
+                        </span>
+                      ) : tool.id === 'vascular-access' ? (
+                        <span className={`text-[11px] font-mono tabular-nums font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                          4 Aktif Modül · INS / ASA
+                        </span>
+                      ) : tool.id === 'emergencies' ? (
+                        <span className={`text-[11px] font-mono tabular-nums font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                          {EMERGENCY_PROTOCOL_COUNT} Acil · {EMERGENCY_TROUBLESHOOTING_COUNT} Troubleshooting
+                        </span>
+                      ) : tool.id === 'podcast' ? (
+                        <span className={`text-[11px] font-mono tabular-nums font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                          Mini Oynatıcı · Notlar
                         </span>
                       ) : (
                         <span className={`text-[11px] font-medium ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
