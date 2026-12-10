@@ -424,6 +424,16 @@ export const OXYGEN_REFERENCES: OxygenReference[] = [
     detail: 'N Engl J Med. 2024;390(23):2165–2177. (PMID 38869091).',
   },
   {
+    authors: 'Benumof JL, Dagg R, Benumof R.',
+    title: 'Critical hemoglobin desaturation will occur before return to an unparalyzed state following 1 mg/kg intravenous succinylcholine.',
+    detail: 'Anesthesiology. 1997;87(4):979–982.',
+  },
+  {
+    authors: 'Edmark L, Kostova-Aherdan K, Enlund M, Hedenstierna G & Benoît Z, et al.',
+    title: 'Optimal oxygen concentration during induction and emergence to minimize absorption atelectasis.',
+    detail: 'Anesthesiology. 2003;98(1):28–33 · Anesth Analg. 2002;95(6):1777–1781.',
+  },
+  {
     authors: 'Hofmann R (DETO2X-AMI), Stub D (AVOID) & Roffe C (SO2S).',
     title: 'Routine oxygen therapy in suspected acute myocardial infarction and acute stroke.',
     detail: 'N Engl J Med. 2017;377:1240–1249 · Circulation. 2015;131:2143–2150 · JAMA. 2017;318:1125–1135.',
@@ -434,14 +444,19 @@ export const OXYGEN_REFERENCES: OxygenReference[] = [
     detail: 'JAMA. 2009;302:1543–1550 · Lancet. 2018 · Lancet Respir Med. 2020 · BMJ. 2022;379:e070941.',
   },
   {
+    authors: 'SUPPORT Study Group (NEJM 2010) & BOOST II Collaborative Groups (NEJM 2013).',
+    title: 'Target ranges of oxygen saturation in extremely preterm infants (ROP vs. mortality/NEC).',
+    detail: 'N Engl J Med. 2010;362:1959–1969 · N Engl J Med. 2013;368:2094–2104.',
+  },
+  {
     authors: 'Apfelbaum JL, Caplan RA, Barker SJ, et al. (ASA Task Force on Operating Room Fires).',
     title: 'Practice Advisory for the Prevention and Management of Operating Room Fires.',
     detail: 'Anesthesiology. 2013;118(2):271–290.',
   },
   {
-    authors: 'Gropper MA, Eriksson LI, Fleisher LA, et al. / Lumb AB / Dorsch JA, Dorsch SE.',
-    title: "Miller's Anesthesia (9th/10th ed.), Nunn's Applied Respiratory Physiology (9th ed.) & Understanding Anesthesia Equipment.",
-    detail: 'Elsevier / Wolters Kluwer. (Oxygen Delivery, ODC/P50, Boyle’s Law & Medical Gas Cylinders, Preoxygenation).',
+    authors: 'Gropper MA, Eriksson LI, Fleisher LA, et al. / Lumb AB / West JB / Marino PL / Dorsch JA & SE.',
+    title: "Miller's Anesthesia (9/10th ed.), Nunn's Applied Respiratory Physiology (9th ed.), West's Respiratory Physiology, Marino's ICU Book & Understanding Anesthesia Equipment.",
+    detail: 'Elsevier / Wolters Kluwer. (Oxygen Cascade, ODC/P50, Shunt, Medical Gas Systems & Preoxygenation).',
   },
   {
     authors: 'Jacobs SS, Krishnan JA, Lederer DJ, et al. (ATS) · Hardinge M (BTS) · GOLD Report.',
@@ -454,3 +469,249 @@ export const OXYGEN_REFERENCES: OxygenReference[] = [
     detail: 'Ann Intern Med. 1980;93:391–398 · Lancet. 1981;1:681–686 · N Engl J Med. 2016;375:1617–1627.',
   },
 ];
+
+export interface HypoxemiaMechanismRow {
+  rank: string;
+  mechanism: string;
+  aaGradient: string;
+  o2Response: 'Tam' | 'İyi' | 'Dirençli';
+  examples: string;
+  pearl: string;
+}
+
+export const HYPOXEMIA_MECHANISMS: HypoxemiaMechanismRow[] = [
+  {
+    rank: '01',
+    mechanism: 'Düşük İnspire O₂ Basıncı (P_{I}O_{2} ↓)',
+    aaGradient: 'Normal',
+    o2Response: 'Tam',
+    examples: 'Yüksek irtifa, hipoksik anestezi gaz karışımı, kapalı alan',
+    pearl: 'Alveoler P_{A}O_{2} doğrudan düşer; A–a gradyenti bozulmadığından ek O_{2} tam yanıt verir.',
+  },
+  {
+    rank: '02',
+    mechanism: 'Alveoler Hipoventilasyon (P_{a}CO_{2} ↑)',
+    aaGradient: 'Normal',
+    o2Response: 'Tam',
+    examples: 'Opioid/sedatif depresyon, rezidüel NMB, OHS, nöromüsküler hastalık',
+    pearl: 'DİKKAT: Ek O_{2} ile SpO_{2} hızla %99 olur ama P_{a}CO_{2} gizlice yükselmeye devam eder — esas tedavi ventilasyondur!',
+  },
+  {
+    rank: '03',
+    mechanism: 'Difüzyon Bozukluğu',
+    aaGradient: 'Artmış',
+    o2Response: 'İyi',
+    examples: 'İnterstisyel akciğer hastalığı (İAH), pulmoner fibrozis, efor hipoksemisi',
+    pearl: 'Alveolo-kapiller membran kalınlaşır; FiO_{2} artışı difüzyon basınç farkını (P_{A}O_{2} − P_{c}O_{2}) büyüterek hızla düzeltir.',
+  },
+  {
+    rank: '04',
+    mechanism: '\\dot{V}/\\dot{Q} Uyumsuzluğu (Düşük \\dot{V}/\\dot{Q})',
+    aaGradient: 'Artmış',
+    o2Response: 'İyi',
+    examples: 'KOAH, astım, pulmoner emboli, erken atelektazi, akciğer ödemi',
+    pearl: 'Klinik pratikte hipokseminin EN SIK nedenidir. Düşük \\dot{V}/\\dot{Q} üniteleri O_{2} ile zenginleşir (ancak KOAH’ta aşırı FiO_{2} HPV’yi bozar).',
+  },
+  {
+    rank: '05',
+    mechanism: 'Sağ–Sol Şant (\\dot{V}/\\dot{Q} = 0)',
+    aaGradient: 'Çok Artmış',
+    o2Response: 'Dirençli',
+    examples: 'ARDS, lober pnömoni/konsolidasyon, tam atelektazi, ASD/VSD, PFO',
+    pearl: 'İZO-ŞANT KURALI (Benatar–Nunn): Şant > %30 ise %100 O_{2} verilse bile P_{a}O_{2} dramatik artmaz! Çözüm PEEP / rekruitment / pron pozisyondur.',
+  },
+];
+
+export const BARCROFT_HYPOXIA_TYPES = [
+  {
+    type: '1. Hipoksik Hipoksi',
+    keyParam: 'P_{a}O_{2} ↓ · S_{a}O_{2} ↓ · C_{a}O_{2} ↓',
+    cause: 'Yüksek irtifa, hipoventilasyon, \\dot{V}/\\dot{Q}, şant, difüzyon bozukluğu.',
+    svo2: 'S_{\\bar{v}}O_{2} ↓',
+  },
+  {
+    type: '2. Anemik Hipoksi',
+    keyParam: 'P_{a}O_{2} N · Hb ↓ (veya COHb/MetHb) · C_{a}O_{2} ↓',
+    cause: 'Ağır anemi, CO zehirlenmesi, methemoglobinemi (Hb taşıma kapasitesi kaybı).',
+    svo2: 'S_{\\bar{v}}O_{2} ↓',
+  },
+  {
+    type: '3. Stagnan (İskemik) Hipoksi',
+    keyParam: 'P_{a}O_{2} N · C_{a}O_{2} N · CO ↓ → DO_{2} ↓',
+    cause: 'Kardiyojenik/hipovolemik şok, ağır kalp yetmezliği, bölgesel arteriyel obstrüksiyon.',
+    svo2: 'S_{\\bar{v}}O_{2} ↓↓ (O_{2}ER ↑↑)',
+  },
+  {
+    type: '4. Histotoksik (Sitopatik) Hipoksi',
+    keyParam: 'P_{a}O_{2} N · DO_{2} N · VO_{2} ↓',
+    cause: 'Siyanür (sitokrom c oksidaz bloğu), ağır sepsis mitokondriyal disfonksiyonu.',
+    svo2: 'S_{\\bar{v}}O_{2} ↑↑ (> %80 — doku kullanamaz!)',
+  },
+];
+
+export const ANESTHESIA_GAS_SAFETY_ITEMS = [
+  {
+    title: 'Sıvı Oksijen (VIE) & Hastane Boru Hattı',
+    badge: '−183 °C · 4 bar',
+    detail:
+      'Vakum izoleli buharlaştırıcıda (VIE) sıvı O_{2} −183 °C’de depolanır; 1 L sıvı O_{2} ≈ 842–860 L gaz O_{2} üretir. Hastane merkezi hat çalışma basıncı 4 bar (400 kPa / ~55 psi)’dır; kesintide otomatik yedek manifold devreye girer.',
+  },
+  {
+    title: 'PISS (Pin Index) & DISS Bağlantı Koruması',
+    badge: 'O₂: 2–5 · N₂O: 3–5 · Hava: 1–5',
+    detail:
+      'Tüp boyunduruğundaki PISS pinleri yanlış gaz takılmasını mekanik olarak engeller (O_{2}: 2–5, N_{2}O: 3–5, Medikal Hava: 1–5) ve metal-kauçuk Bodok contası sızdırmazlık sağlar. Merkezi duvar prizlerinde çap-indeksli DISS/NIST standartları kullanılır.',
+  },
+  {
+    title: 'Flowmetre Dizilimi & Hipoksik Guard (Link-25)',
+    badge: 'O₂ En Sağda (Downstream)',
+    detail:
+      'Anestezi makinesinde O_{2} flowmetresi akış yönünde en sağda (downstream) yer alır; üstteki N_{2}O/hava tüplerinde çatlak olsa bile hastaya hipoksik karışım gitmez. Link-25 / oran kontrolörü N_{2}O açıldığında minimum %25–30 O_{2} garantiler; O_{2} basıncı düşerse Ritchie düdüğü çalar ve N_{2}O otomatik kesilir.',
+  },
+  {
+    title: 'O₂ Flush Valfi (Acil Yıkama) Riskleri',
+    badge: '35–75 L/dk · Vaporizatör Bypass',
+    detail:
+      'O_{2} flush butonu 4 bar hattan 35–75 L/dk saf O_{2}’yi flowmetre ve vaporizatörü BYPASS ederek doğrudan ortak gaz çıkışına verir. İnspirasyon sırasında basılırsa barotravma, uzun basılırsa volatil ajan seyrelmesine bağlı intraoperatif farkındalık (awareness) gelişir!',
+  },
+];
+
+export const OXYGEN_BEDSIDE_CHECKLIST: string[] = [
+  'Hastanın hiperkapnik solunum yetmezliği riski (KOAH, OHS, nöromüsküler, kistik fibrozis) sorgulandı ve hedef SpO₂ aralığı (%94–98 vs %88–92; Bleomisin/Parakuatta %85–88) order edildi.',
+  'Seçilen cihazın minimum güvenli akımı doğrulandı (Basit yüz maskesi ≥ 5 L/dk; NRBM torbası tam şiş 10–15 L/dk; Ventüri SS > 30/dk ise +%50 akım).',
+  'CO/MetHb şüphesi veya koyu cilt pigmentasyonu / şok düşük perfüzyonu varsa standart SpO₂’ye güvenilmeyip AKG + KO-oksimetri istendi.',
+  'Taşıma öncesi portatif tüp manometresi ve Boyle kalan süresi hesaplandı (20 bar rezerv + pnömatik sürüş gazı + yedek BVM hazır).',
+  'Ameliyathanede T4 üstü koter/lazer varsa FiO₂ < %30’a indirildi, ≥ 1–3 dk beklendi, N₂O kapatıldı ve alkollü antiseptiğin ≥ 3 dk kuruması doğrulandı.',
+  'Yüksek FiO₂ altında sedasyon/opioid alan PACU veya YBÜ hastasında ventilasyon yalnızca SpO₂ ile değil EtCO₂ / klinik takip / AKG ile doğrulandı.',
+];
+
+export interface OxygenClinicalCase {
+  id: string;
+  title: string;
+  tag: string;
+  vignette: string;
+  vitals: string;
+  question: string;
+  options: { id: string; text: string }[];
+  correctOptionId: string;
+  explanation: string;
+  pearl: string;
+}
+
+export const OXYGEN_CLINICAL_CASES: OxygenClinicalCase[] = [
+  {
+    id: 'copd-hypercapnia',
+    title: 'Vaka 1 — KOAH Alevlenmede Aşırı O₂ Sonrası Somnolans',
+    tag: 'HPV + Haldane · BTS 2017',
+    vignette:
+      '68 yaşında ağır KOAH hastası acil serviste nefes darlığıyla değerlendiriliyor. Ambulansta 15 L/dk rezervuarlı maske (NRBM) takılmış. 25 dakika sonra hasta uykuya meyilli hale geliyor.',
+    vitals: 'SpO₂ %99 · SS 13/dk · AKG: pH 7,26 · PaCO₂ 74 mmHg · PaO₂ 148 mmHg · HCO₃⁻ 31 mEq/L',
+    question: 'Bu aşamada en doğru acil oksijen ve solunum yönetimi hangisidir?',
+    options: [
+      { id: 'a', text: 'Hiperkapniyi düzeltmek için oksijeni derhal tamamen kesip oda havasında izlemek' },
+      { id: 'b', text: 'Oksijeni aniden kesmeden %28 Ventüri (hedef SpO₂ %88–92) düzeyine titre edip derhal NIV (BiPAP) başlatmak' },
+      { id: 'c', text: 'PaO₂ yüksek olduğu için basit yüz maskesine 3 L/dk ile geçmek' },
+      { id: 'd', text: 'Hedef SpO₂ %96 olacak şekilde 6 L/dk nazal kanüle geçmek' },
+    ],
+    correctOptionId: 'b',
+    explanation:
+      'Kontrolsüz yüksek FiO₂, KOAH’ta HPV’yi bozarak V̇/Q̇ uyumsuzluğunu (%50–70) ve Haldane etkisini (%25–30) tetikleyip hiperkapnik asidoz yaratmıştır. Ancak oksijeni ANİDEN kesmek (A) ölümcül rebound hipoksemiye yol açar; basit maskeyi 3 L/dk kullanmak (C) CO₂ rebreathing Never Event’idir. Doğru yaklaşım hedefi %88–92’ye kademeli çekmek ve pH < 7,35 olduğu için gecikmeden NIV başlatmaktır.',
+    pearl: 'KOAH’ta oksijen kaynaklı hiperkapnide oksijen ASLA sıfıra indirilmez; %88–92 bandında tutulup NIV ile alveoler ventilasyon desteklenir.',
+  },
+  {
+    id: 'methb-vs-cohb',
+    title: 'Vaka 2 — Prilokain Sonrası Oksijene Dirençli SpO₂ %85',
+    tag: 'MetHb vs COHb · KO-oksimetri',
+    vignette:
+      '34 yaşında erkek hastaya topikal/infiltratif prilokain uygulanarak yapılan girişimden 45 dk sonra dudaklarda siyanoz ve dispne gelişiyor. 15 L/dk NRBM verilmesine rağmen SpO₂ değişmiyor; alınan arteriyel kan çikolata kahverengisi görünümde.',
+    vitals: 'SpO₂ %85 (15 L/dk NRBM ile sabit) · AKG: PaO₂ 310 mmHg · SaO₂ (hesaplanan) %99 · MetHb %34',
+    question: 'Tanı ve ilk basamak tedavi yaklaşımı nedir?',
+    options: [
+      { id: 'a', text: 'Sağ–sol intrapulmoner şant; derhal entübasyon ve yüksek PEEP gerekir' },
+      { id: 'b', text: 'Karbonmonoksit zehirlenmesi; %100 O₂ ve hiperbarik oksijen (HBOT) gerekir' },
+      { id: 'c', text: 'Methemoglobinemi; G6PD eksikliği dışlanarak 1–2 mg/kg IV metilen mavisi (G6PD eksikliğinde yüksek doz IV C vitamini) uygulanır' },
+      { id: 'd', text: 'Pulse oksimetre prob hatası; PaO₂ 310 mmHg normal olduğundan ek tedavi gerekmez' },
+    ],
+    correctOptionId: 'c',
+    explanation:
+      'Methemoglobin (Fe³⁺) 660 nm ve 940 nm dalga boylarını neredeyse eşit absorbe ettiği için standart pulse oksimetreyi oksijene yanıtsız ~%85 platosuna sabitler; PaO₂ çok yüksek (310 mmHg) kalır (klasik "saturasyon açığı"). COHb ise tam tersi SpO₂’yi yalancı %98–100 okur. Kesin tanı KO-oksimetri ile konur; semptomatik veya MetHb > %20–30 olguda 1–2 mg/kg IV metilen mavisi verilir (G6PD eksikliğinde kontrendikedir!).',
+    pearl: 'Oksijene dirençli SpO₂ ~%85 + yüksek PaO₂ + çikolata kahverengisi kan = Methemoglobinemi (COHb değil!).',
+  },
+  {
+    id: 'simple-mask-rebreathing',
+    title: 'Vaka 3 — Serviste Basit Yüz Maskesiyle Hiperkapni Tuzağı',
+    tag: 'Never Event · Rebreathing',
+    vignette:
+      'Postoperatif 1. günde PCA morfin kullanan 54 yaşında hasta serviste huzursuz ve uykulu bulunuyor. Hemşire hasta rahatsız olmasın diye basit yüz maskesinin oksijen akımını 2 L/dk’ya kısmış.',
+    vitals: 'SpO₂ %96 · SS 10/dk · AKG: pH 7,28 · PaCO₂ 64 mmHg · PaO₂ 92 mmHg',
+    question: 'Bu tabloda aynı anda bulunan iki kritik güvenlik ihlali hangisidir?',
+    options: [
+      { id: 'a', text: 'Basit yüz maskesi < 5 L/dk’da CO₂ geri soluması (rebreathing) yapar + yüksek/ek O₂ altında SpO₂ %96 kalarak opioid hipoventilasyonunu gizlemiştir' },
+      { id: 'b', text: 'Basit maskeye soğuk kabarcıklı nemlendirici takılmamıştır + FiO₂ yetersiz kalmıştır' },
+      { id: 'c', text: 'Haldane etkisi nedeniyle PaCO₂ yükselmiştir + nazal kanüle 8 L/dk geçilmelidir' },
+      { id: 'd', text: 'Absorpsiyon atelektazisi gelişmiştir + akım 15 L/dk’ya çıkarılmalıdır' },
+    ],
+    correctOptionId: 'a',
+    explanation:
+      'Basit yüz maskesi 100–200 mL ölü boşluk içerir; akım < 5 L/dk bırakıldığında ekspirasyon CO₂’si maskeden yıkanamaz ve hasta kendi CO₂’sini geri solur. Ayrıca SpO₂ bir ventilasyon monitörü değildir: opioid depresyonu (SS 10/dk) ve PaCO₂ 64 mmHg varken SpO₂ %96 görünerek ekibi yanıltmıştır. Düşük akım gerekiyorsa nazal kanül (1–4 L/dk) seçilmeli ve PCA/opioid hastasında ventilasyon (EtCO₂/SS) izlenmelidir.',
+    pearl: 'Basit yüz maskesi ASLA < 5 L/dk akımda kullanılmaz; düşük akım gerekiyorsa daima nazal kanüle geçilir.',
+  },
+  {
+    id: 'obese-preoxi',
+    title: 'Vaka 4 — Morbid Obez + Pnömoni Hastasında Acil Entübasyon',
+    tag: 'Benumof · PREOXI 2024',
+    vignette:
+      'BMI 44 kg/m² (132 kg), toplum kökenli pnömoni ve akut hipoksemik solunum yetmezliği gelişen 52 yaşında hastada YBÜ’de acil entübasyon planlanıyor. 15 L/dk NRBM ile SpO₂ %89.',
+    vitals: 'SpO₂ %89 (NRBM 15 L/dk) · SS 34/dk · KH 118/dk · KB 124/76 mmHg',
+    question: 'Entübasyon sırasında ağır desatürasyonu önlemek için kanıta dayalı en üstün preoksijenasyon stratejisi hangisidir?',
+    options: [
+      { id: 'a', text: 'Supin (düz) pozisyonda 15 L/dk NRBM ile 3 dk devam etmek' },
+      { id: 'b', text: '20–25° baş yukarı (ramped/HELP) pozisyonda NIV (BiPAP · EPAP 5–10 cmH₂O, FiO₂ 1,00) ile preoksijenasyon + laringoskopide apneik O₂ (NODESAT)' },
+      { id: 'c', text: 'Absorpsiyon atelektazisi olmasın diye FiO₂ %60 ile 60 sn preoksijenasyon yapmak' },
+      { id: 'd', text: 'BVM maskesini sıkmadan hastanın yüzüne tutup 4 derin nefes aldırmak' },
+    ],
+    correctOptionId: 'b',
+    explanation:
+      'Morbid obez + pnömonide FRC ileri derecede azaldığından (Benumof eğrisi) güvenli apne süresi < 1–2 dk’ya iner. PREOXI RKÇ (NEJM 2024, n=1.301) acil entübasyonda NIV ile preoksijenasyonun hipoksemiyi maskeye göre yarıya indirdiğini (%9,1 vs %18,5) ve aspirasyonu artırmadığını kanıtlamıştır. Ramped pozisyon + PEEP atelektaziyi açar; laringoskopi süresince NODESAT (10–15 L/dk nazal O₂) güvenli apne penceresini uzatır.',
+    pearl: 'PREOXI 2024: Kritik hipoksemik hastada acil entübasyon öncesi altın standart preoksijenasyon NIV (BiPAP) + baş yukarı (ramped) pozisyondur.',
+  },
+  {
+    id: 'or-airway-fire',
+    title: 'Vaka 5 — Baş-Boyun Cerrahisinde Havayolu Yangını Riski',
+    tag: 'ASA Fire Advisory',
+    vignette:
+      '61 yaşında hastada lokal anestezi + sedasyon altında boyun/yüz bölgesinde koter kullanılacak bir eksizyon yapılıyor. Hastaya cerrahi örtü altında açık nazal kanül ile 6 L/dk O₂ veriliyor.',
+    vitals: 'SpO₂ %99 · SS 16/dk · Cerrah monopolar koter çalıştırmak üzere',
+    question: 'ASA Ameliyathane Yangın Rehberine göre en doğru önlem hangisidir?',
+    options: [
+      { id: 'a', text: 'SpO₂ %99 olduğu için akımı 4 L/dk’ya indirmek yeterlidir' },
+      { id: 'b', text: 'Koter öncesi O₂ kesilmeli veya kapalı devre ile FiO₂ < %30’a indirilip ≥ 1–3 dk beklenmeli, örtü altında biriken O₂ süpürülmeli ve alkollü antiseptik ≥ 3 dk kurumuş olmalıdır' },
+      { id: 'c', text: 'Nazal kanülü çıkarıp 50 L/dk HFNC (THRIVE) ile devam etmek daha güvenlidir' },
+      { id: 'd', text: 'O₂ yerine %50 N₂O + %50 hava vermek yangın riskini ortadan kaldırır' },
+    ],
+    correctOptionId: 'b',
+    explanation:
+      'Örtü altında biriken O₂ (> %30) koter kıvılcımıyla saniyeler içinde ölümcül havayolu/yüz yanığına yol açar. N₂O da tıpkı O₂ gibi güçlü bir oksidandır (ekzotermik ayrışır, D yanlıştır!). HFNC/THRIVE yüksek hacimli saf O₂ birikimi yarattığı için koter/lazerde KONTRENDİKEDİR (C yanlıştır). ASA kuralı: FiO₂ < %30 + ≥ 1–3 dk bekleme + örtü altı havalandırma + alkollü solüsyonun tam kuruması.',
+    pearl: 'Yangın üçgeninde N₂O de oksidandır; koter/lazer öncesi FiO₂ < %30 yapılıp en az 1–3 dk süpürme süresi beklenmelidir.',
+  },
+  {
+    id: 'boyle-transport',
+    title: 'Vaka 6 — Kritik Hastanın BT Transferinde Portatif Tüp Hesabı',
+    tag: 'Boyle Yasası · Transport',
+    vignette:
+      'Entübe ARDS hastası YBÜ’den BT çekimine götürülecek. Sedye altında tam dolu 2 L su hacimli (150 bar) portatif O₂ tüpü var. Pnömatik transport ventilatörü 12 L/dk hasta akımı + 2 L/dk sürüş gazı (toplam 14 L/dk) tüketiyor. BT gidiş-dönüş tahmini 30 dakika.',
+    vitals: 'Tüp: 2 L @ 150 bar · Emniyet rezervi: 20 bar · Toplam tüketim: 14 L/dk',
+    question: 'Boyle yasasına göre güvenli kalan süre ne kadardır ve ne yapılmalıdır?',
+    options: [
+      { id: 'a', text: 'Kullanılabilir süre ~18 dakikadır; 30 dk transfer için KESİNLİKLE yetersizdir — en az 5 L dolu tüp (veya yedek tüp) + BVM alınmalıdır' },
+      { id: 'b', text: 'Kullanılabilir süre ~45 dakikadır; mevcut 2 L tüp tek başına güvenle yeterlidir' },
+      { id: 'c', text: 'Tüp içi sıvı O₂ olduğundan basınç düşene kadar süre hesaplanamaz, tartım gerekir' },
+      { id: 'd', text: 'Emniyet rezervi 0 bar alınırsa 30 dakika rahatlıkla karşılanır' },
+    ],
+    correctOptionId: 'a',
+    explanation:
+      'Boyle yasasına göre kullanılabilir gaz = (150 − 20 bar) × 2 L = 260 L. Toplam akım (12 + 2 = 14 L/dk) olduğundan güvenli kalan süre = 260 / 14 = 18,5 dakika (~18 dk) olur! 30 dakikalık BT transferinde tüp yarı yolda biter. 5 L @ 150 bar tüpte ise (130 × 5) / 14 ≈ 46 dakika güvenli süre sağlanır (+ %25–30 emniyet payı ve yedek BVM).',
+    pearl: 'Pnömatik transport ventilatörlerinin sürüş gazı (1–3 L/dk) ve 20 bar rezerv unutulursa 2 L tüp yüksek akımda 15–20 dakikada tükenir!',
+  },
+];
+
