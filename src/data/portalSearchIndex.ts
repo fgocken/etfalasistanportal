@@ -1,5 +1,6 @@
 import { ToolTabId } from '../components/PortalWorkspace';
 import { ALL_ANTIMICROBIALS } from './antimicrobials';
+import { REGISTERED_COMORBIDITIES } from './comorbidities';
 
 export type SearchCategory = 
   | 'Hesaplayıcılar' 
@@ -5037,6 +5038,40 @@ export const PORTAL_SEARCH_ITEMS: PortalSearchItem[] = [
     subId: 'cardiovascular-physiology',
     popular: true
   },
+  {
+    id: 'tool-comorbidities',
+    title: 'Perioperatif Komorbiditelerin Yönetimi (+Öksüz Anestezi)',
+    category: 'Kılavuzlar & Protokoller',
+    badge: 'Stoelting · ORPHA',
+    description: 'Organ sistemleri ve nadir (öksüz) hastalıklarda sıfır dolgulu, kanıta dayalı perioperatif anestezi yönetimi: nöbet kokpiti, trafik ışığı ilaç güvenliği, erteleme eşikleri ve kriz protokolleri.',
+    keywords: [
+      'komorbidite', 'yandaş hastalık', 'öksüz anestezi', 'orphan anesthesia', 'nadir hastalık',
+      'stoelting', 'co-existing disease', 'perioperatif hastalık', 'orpha', 'ilaç güvenliği'
+    ],
+    tabId: 'comorbidities',
+    popular: true
+  },
+  ...REGISTERED_COMORBIDITIES.map((disease): PortalSearchItem => ({
+    id: `comorbidity-${disease.id}`,
+    title: disease.name,
+    category: 'Kılavuzlar & Protokoller',
+    badge: disease.isOrphan ? `Öksüz${disease.orphaCode ? ` · ${disease.orphaCode}` : ''}` : `Komorbidite · ${disease.shortCode || disease.categoryName}`,
+    description: disease.summary,
+    keywords: [
+      disease.name,
+      disease.englishName || '',
+      disease.shortCode || '',
+      disease.categoryName,
+      disease.orphaCode || '',
+      'komorbidite',
+      ...(disease.isOrphan ? ['öksüz anestezi', 'orphan anesthesia', 'nadir hastalık'] : []),
+      ...(disease.aliases || []),
+      ...(disease.tags?.map((t) => t.label) || []),
+    ].filter(Boolean),
+    tabId: 'comorbidities',
+    subId: disease.id,
+    popular: true,
+  })),
   {
     id: 'disclaimer-info',
     title: 'Aydınlatma Metni ve Tıbbi Sorumluluk Reddi',

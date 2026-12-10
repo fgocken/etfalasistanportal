@@ -33,7 +33,8 @@ import {
   HelpCircle,
   HeartPulse,
   BookOpenCheck,
-  Bug
+  Bug,
+  Stethoscope
 } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
 import { LiveClock } from './LiveClock';
@@ -55,6 +56,7 @@ import { DutyRosterToolView } from './roster/DutyRosterToolView'; /* [MODULAR_DU
 import { WeeklyScheduleToolView } from './schedule/WeeklyScheduleToolView';
 import { IcuWorkspace } from './icu/IcuWorkspace';
 import { ProceduresWorkspace } from './procedures/ProceduresWorkspace';
+import { ComorbiditiesWorkspace } from './comorbidities/ComorbiditiesWorkspace';
 import { ReferencesLibraryView } from './references/ReferencesLibraryView';
 import { VascularAccessWorkspace } from './vascular/VascularAccessWorkspace';
 import { BedsideAbgAnalyzer } from './labs/BedsideAbgAnalyzer';
@@ -69,6 +71,12 @@ import { InstallAppButton } from './common/InstallAppButton';
 import { BugReportModal, ReportCategory } from './common/BugReportModal';
 import { HashRouteType, ParsedHashRoute, updateHashRoute, parseHashRoute, getParentRoute } from '../utils/deepLink';
 import { REGISTERED_PROCEDURES, SURGICAL_SPECIALTIES } from '../data/procedures';
+import {
+  COMORBIDITY_TOTAL_COUNT,
+  ORPHAN_TOTAL_COUNT,
+  REGISTERED_COMORBIDITIES,
+  getActiveComorbidityCategories,
+} from '../data/comorbidities';
 import { ABG_PRESETS } from '../utils/abgAnalysis';
 import { ANESTHESIA_EMERGENCIES_DATA } from '../data/emergenciesData';
 import { EMERGENCY_TROUBLESHOOTING_ITEMS } from '../data/emergenciesTroubleshootingData';
@@ -97,7 +105,13 @@ const ACTIVE_PROCEDURE_SUMMARY = ACTIVE_PROCEDURE_SPECIALTIES
   .map((spec) => `${spec.label} (${spec.count})`)
   .join(', ');
 
-export type ToolTabId = 'calculator' | 'abg' | 'mechanical-ventilation' | 'monitoring' | 'basics' | 'intraop' | 'infusion' | 'preop' | 'airway' | 'treatments' | 'nerve-blocks' | 'vascular-access' | 'emergencies' | 'infographics' | 'podcast' | 'question-bank' | 'contacts' | 'roster' | 'schedule' | 'icu' | 'procedures' | 'references';
+const ACTIVE_COMORBIDITY_CATEGORIES = getActiveComorbidityCategories();
+const ACTIVE_COMORBIDITY_SUMMARY = REGISTERED_COMORBIDITIES
+  .slice(0, 4)
+  .map((c) => c.shortCode ? `${c.name.split(' (')[0]} (${c.shortCode})` : c.name.split(' (')[0])
+  .join(', ');
+
+export type ToolTabId = 'calculator' | 'abg' | 'mechanical-ventilation' | 'monitoring' | 'basics' | 'intraop' | 'infusion' | 'preop' | 'airway' | 'treatments' | 'nerve-blocks' | 'vascular-access' | 'emergencies' | 'infographics' | 'podcast' | 'question-bank' | 'contacts' | 'roster' | 'schedule' | 'icu' | 'procedures' | 'comorbidities' | 'references';
 
 export interface ToolItemDef {
   id: ToolTabId;
@@ -509,6 +523,25 @@ export const ALL_CLINICAL_TOOLS: Record<ToolTabId, ToolItemDef> = {
     ringClassDark: 'ring-1 ring-blue-500/20',
     ringClassLight: 'ring-1 ring-blue-500/10'
   },
+  comorbidities: {
+    id: 'comorbidities',
+    title: 'Perioperatif Komorbiditelerin Yönetimi (+Öksüz Anestezi)',
+    badge: `${COMORBIDITY_TOTAL_COUNT} Hastalık`,
+    badgeHighlight: true,
+    desc: 'Organ sistemleri ve nadir (öksüz) hastalıklarda sıfır dolgulu, kanıta dayalı perioperatif anestezi yönetimi: nöbet kokpiti, trafik ışığı ilaç güvenliği, erteleme eşikleri ve kriz protokolleri.',
+    clinicalKey: 'Stoelting 8. Baskı, Miller, OrphanAnesthesia ve güncel AHA/ACC · ESC/ESAIC kılavuzlarıyla uyumlu hastalık bazlı yönetim.',
+    icon: Stethoscope,
+    iconBgDark: 'bg-indigo-500/15',
+    iconBgLight: 'bg-indigo-50',
+    iconColorDark: 'text-indigo-400',
+    iconColorLight: 'text-indigo-700',
+    borderHoverDark: 'hover:border-indigo-500/40',
+    borderHoverLight: 'hover:border-indigo-400',
+    titleHoverDark: 'group-hover:text-indigo-300',
+    titleHoverLight: 'group-hover:text-indigo-800',
+    ringClassDark: 'ring-1 ring-indigo-500/20',
+    ringClassLight: 'ring-1 ring-indigo-500/10'
+  },
   references: {
     id: 'references',
     title: 'KAYNAKLAR VE İLERİ OKUMA',
@@ -534,6 +567,7 @@ export const DEFAULT_TOOL_ORDER: ToolTabId[] = [
   'monitoring',
   'procedures',
   'mechanical-ventilation',
+  'comorbidities',
   'icu',
   'abg',
   'calculator',
@@ -554,7 +588,7 @@ export const DEFAULT_TOOL_ORDER: ToolTabId[] = [
   'references',
   'basics'
 ];
-export const TOOL_ORDER_STORAGE_KEY = 'etfal_clinical_tools_order_v32';
+export const TOOL_ORDER_STORAGE_KEY = 'etfal_clinical_tools_order_v33';
 
 interface PortalWorkspaceProps {
   onBackToWelcome: () => void;
@@ -648,6 +682,8 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
         setSelectedMonitoringModuleId(route.subId || null);
       } else if (route.id === 'procedures') {
         setSelectedProcedureId(route.subId || null);
+      } else if (route.id === 'comorbidities') {
+        setSelectedComorbidityId(route.subId || null);
       } else if (route.id === 'vascular-access') {
         setSelectedVascularSubId(route.subId || null);
       } else if (route.id === 'icu') {
@@ -670,6 +706,7 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
       preserveVentilationCard?: boolean;
       preserveMonitoringModule?: boolean;
       preserveProcedure?: boolean;
+      preserveComorbidity?: boolean;
       preserveVascularSub?: boolean;
       preserveIcuSub?: boolean;
       preserveInfographic?: boolean;
@@ -702,6 +739,9 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
     }
     if (!options?.preserveProcedure) {
       setSelectedProcedureId(null);
+    }
+    if (!options?.preserveComorbidity) {
+      setSelectedComorbidityId(null);
     }
     if (!options?.preserveVascularSub) {
       setSelectedVascularSubId(null);
@@ -875,6 +915,13 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
     }
     return null;
   });
+  const [selectedComorbidityId, setSelectedComorbidityId] = useState<string | null>(() => {
+    const route = (initialRoute?.type && initialRoute.id) ? initialRoute : parseHashRoute();
+    if (route?.type === 'arac' && route.id === 'comorbidities' && route.subId) {
+      return route.subId;
+    }
+    return null;
+  });
   const [selectedVascularSubId, setSelectedVascularSubId] = useState<string | null>(() => {
     const route = (initialRoute?.type && initialRoute.id) ? initialRoute : parseHashRoute();
     if (route?.type === 'arac' && route.id === 'vascular-access' && route.subId) {
@@ -995,6 +1042,12 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
         setSelectedProcedureId(subId);
         handleSelectTab('procedures', { preserveProcedure: true });
         updateHashRoute('arac', subId ? `procedures&sub=${subId}` : 'procedures');
+        break;
+      }
+      case 'comorbidities': {
+        setSelectedComorbidityId(subId);
+        handleSelectTab('comorbidities', { preserveComorbidity: true });
+        updateHashRoute('arac', subId ? `comorbidities&sub=${subId}` : 'comorbidities');
         break;
       }
       case 'vascular-access': {
@@ -1719,6 +1772,36 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
                             </p>
                           </div>
                         </div>
+                      ) : tool.id === 'comorbidities' ? (
+                        <div className="mt-2.5 space-y-2">
+                          <div className="space-y-0.5">
+                            <div className="flex items-center justify-between text-[11px] font-semibold">
+                              <span className={isDark ? 'text-indigo-400' : 'text-indigo-700'}>
+                                Aktif Hastalıklar &amp; Sistemler
+                              </span>
+                              <span className={`font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                {ACTIVE_COMORBIDITY_CATEGORIES.length} Sistem · {COMORBIDITY_TOTAL_COUNT} Kayıt
+                              </span>
+                            </div>
+                            <p className={`text-[11px] leading-snug ${isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'}`}>
+                              {ACTIVE_COMORBIDITY_SUMMARY}{ORPHAN_TOTAL_COUNT > 0 ? ` · ${ORPHAN_TOTAL_COUNT} Öksüz (ORPHA)` : ' · +Öksüz Anestezi (ORPHA)'}
+                            </p>
+                          </div>
+
+                          <div className={`pt-2 border-t space-y-0.5 ${isDark ? 'border-slate-800/80' : 'border-slate-100'}`}>
+                            <div className="flex items-center justify-between text-[11px] font-semibold">
+                              <span className={isDark ? 'text-violet-400' : 'text-violet-700'}>
+                                Modüler Klinik Yapı
+                              </span>
+                              <span className={`font-mono tabular-nums ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                                Sıfır Dolgu
+                              </span>
+                            </div>
+                            <p className={`text-[11px] leading-snug ${isDark ? 'text-slate-400 group-hover:text-slate-300' : 'text-slate-600 group-hover:text-slate-800'}`}>
+                              Kokpit · İlaç Trafik Işığı · Erteleme · Pre/İntra/Post-op · Kriz
+                            </p>
+                          </div>
+                        </div>
                       ) : tool.id === 'abg' ? (
                         <div className="mt-2.5 space-y-2">
                           <div className="space-y-0.5">
@@ -2082,6 +2165,10 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
                         <span className={`text-[11px] font-mono tabular-nums font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                           {ACTIVE_PROCEDURE_SPECIALTIES.length} Branş · Jaffe / ERAS
                         </span>
+                      ) : tool.id === 'comorbidities' ? (
+                        <span className={`text-[11px] font-mono tabular-nums font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                          Stoelting · OrphanAnesthesia
+                        </span>
                       ) : tool.id === 'mechanical-ventilation' ? (
                         <span className={`text-[11px] font-mono tabular-nums font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                           O₂ → NIV → HFNO → IMV
@@ -2191,6 +2278,8 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
                     ? selectedEmergencyProtocolId
                     : activeTab === 'procedures'
                     ? selectedProcedureId
+                    : activeTab === 'comorbidities'
+                    ? selectedComorbidityId
                     : activeTab === 'vascular-access'
                     ? selectedVascularSubId
                     : activeTab === 'icu'
@@ -2419,6 +2508,19 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
           />
         )}
 
+        {/* 13. Perioperatif Komorbiditelerin Yönetimi (+Öksüz Anestezi) */}
+        {activeTab === 'comorbidities' && (
+          <ComorbiditiesWorkspace
+            isDark={isDark}
+            initialComorbidityId={
+              selectedComorbidityId ||
+              (initialRoute?.type === 'arac' && initialRoute.id === 'comorbidities'
+                ? initialRoute.subId || null
+                : null)
+            }
+          />
+        )}
+
         {/* 15. KAYNAKLAR VE İLERİ OKUMA */}
         {activeTab === 'references' && (
           <ReferencesLibraryView isDark={isDark} />
@@ -2569,6 +2671,8 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
               ? selectedEmergencyProtocolId
               : activeTab === 'procedures'
               ? selectedProcedureId
+              : activeTab === 'comorbidities'
+              ? selectedComorbidityId
               : activeTab === 'vascular-access'
               ? selectedVascularSubId
               : activeTab === 'icu'

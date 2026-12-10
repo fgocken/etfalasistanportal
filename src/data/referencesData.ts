@@ -153,6 +153,17 @@ export const MASTER_PORTAL_REFERENCES: PortalReference[] = [
     clinicalNote: 'Cerrahi prosedürlerin pozisyon, süre, kan kaybı, kritik cerrahi anlar ve postoperatif analjezi standartlarını belirleyen temel kaynak.'
   },
   {
+    id: 'tb-stoelting-coexisting',
+    category: 'textbooks',
+    kind: 'Textbook',
+    authors: 'Hines RL, Jones SB.',
+    title: "Stoelting's Anesthesia and Co-Existing Disease (8th Edition).",
+    publication: 'Philadelphia: Elsevier.',
+    year: '2022',
+    usedInModules: ['Perioperatif Komorbiditelerin Yönetimi (+Öksüz Anestezi)'],
+    clinicalNote: 'Sistemik komorbiditeler, hedef organ hasarı, perioperatif hemodinamik fizyoloji ve nadir/sendromik hastalıkların anestezi yönetiminde ana başvuru kaynağı.'
+  },
+  {
     id: 'tb-barash-clinical',
     category: 'textbooks',
     kind: 'Textbook',
