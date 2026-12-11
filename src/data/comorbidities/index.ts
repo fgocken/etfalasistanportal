@@ -16,6 +16,7 @@ import {
 import { hypertension } from './hypertension';
 import { coronaryArteryDisease } from './coronaryArteryDisease';
 import { aorticStenosis } from './aorticStenosis';
+import { aorticRegurgitation } from './aorticRegurgitation';
 import { diabetesMellitus } from './diabetesMellitus';
 import { pheochromocytoma } from './pheochromocytoma';
 
@@ -87,6 +88,7 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   hypertension,
   coronaryArteryDisease,
   aorticStenosis,
+  aorticRegurgitation,
   diabetesMellitus,
   pheochromocytoma,
 ];
