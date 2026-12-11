@@ -14,6 +14,7 @@ import {
   ComorbidityDefinition,
 } from '../../types/comorbidities';
 import { hypertension } from './hypertension';
+import { coronaryArteryDisease } from './coronaryArteryDisease';
 import { diabetesMellitus } from './diabetesMellitus';
 import { pheochromocytoma } from './pheochromocytoma';
 
@@ -83,6 +84,7 @@ export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
 
 export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   hypertension,
+  coronaryArteryDisease,
   diabetesMellitus,
   pheochromocytoma,
 ];
