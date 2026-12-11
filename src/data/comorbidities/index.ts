@@ -14,6 +14,7 @@ import {
   ComorbidityDefinition,
 } from '../../types/comorbidities';
 import { hypertension } from './hypertension';
+import { diabetesMellitus } from './diabetesMellitus';
 
 export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
   {
@@ -81,6 +82,7 @@ export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
 
 export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   hypertension,
+  diabetesMellitus,
 ];
 
 export const COMORBIDITY_TOTAL_COUNT = REGISTERED_COMORBIDITIES.length;
