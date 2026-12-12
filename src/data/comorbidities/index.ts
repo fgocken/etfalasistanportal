@@ -24,6 +24,13 @@ import { tricuspidRegurgitation } from './tricuspidRegurgitation';
 import { pulmonicStenosis } from './pulmonicStenosis';
 import { pulmonicRegurgitation } from './pulmonicRegurgitation';
 import { prostheticHeartValves } from './prostheticHeartValves';
+import { atrialSeptalDefect } from './atrialSeptalDefect';
+import { ventricularSeptalDefect } from './ventricularSeptalDefect';
+import { patentDuctusArteriosus } from './patentDuctusArteriosus';
+import { coarctationOfTheAorta } from './coarctationOfTheAorta';
+import { ebsteinAnomaly } from './ebsteinAnomaly';
+import { tetralogyOfFallot } from './tetralogyOfFallot';
+import { eisenmengerSyndrome } from './eisenmengerSyndrome';
 import { diabetesMellitus } from './diabetesMellitus';
 import { pheochromocytoma } from './pheochromocytoma';
 
@@ -103,6 +110,13 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   pulmonicStenosis,
   pulmonicRegurgitation,
   prostheticHeartValves,
+  atrialSeptalDefect,
+  ventricularSeptalDefect,
+  patentDuctusArteriosus,
+  coarctationOfTheAorta,
+  ebsteinAnomaly,
+  tetralogyOfFallot,
+  eisenmengerSyndrome,
   diabetesMellitus,
   pheochromocytoma,
 ];
