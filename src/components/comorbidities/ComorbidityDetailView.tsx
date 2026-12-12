@@ -42,6 +42,7 @@ import {
 } from '../../types/comorbidities';
 import { copyToClipboard } from '../../utils/deepLink';
 import { PortalLink } from '../common/PortalLink';
+import { ComorbidityEcgStrip } from './ComorbidityEcgStrip';
 
 export interface ComorbidityDetailViewProps {
   disease: ComorbidityDefinition;
@@ -583,6 +584,9 @@ export const ComorbidityDetailView: React.FC<ComorbidityDetailViewProps> = ({
             </div>
           </div>
         )}
+
+        {/* Opsiyonel Kalibreli EKG Ritim Şeridi (Aritmi & İletim Bozuklukları) */}
+        {disease.ecgStrip && <ComorbidityEcgStrip config={disease.ecgStrip} isDark={isDark} />}
 
         {/* Dinamik Nöbet Kokpiti */}
         <div className={`grid gap-2.5 ${cockpitColsClass}`}>

@@ -33,6 +33,7 @@ import { tetralogyOfFallot } from './tetralogyOfFallot';
 import { eisenmengerSyndrome } from './eisenmengerSyndrome';
 import { tricuspidAtresia } from './tricuspidAtresia';
 import { transpositionOfGreatArteries } from './transpositionOfGreatArteries';
+import { firstDegreeAvBlock } from './firstDegreeAvBlock';
 import { diabetesMellitus } from './diabetesMellitus';
 import { pheochromocytoma } from './pheochromocytoma';
 
@@ -121,6 +122,7 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   eisenmengerSyndrome,
   tricuspidAtresia,
   transpositionOfGreatArteries,
+  firstDegreeAvBlock,
   diabetesMellitus,
   pheochromocytoma,
 ];

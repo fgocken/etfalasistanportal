@@ -131,6 +131,36 @@ export interface ComorbidityReference {
   note?: string;
 }
 
+export type EcgStripPatternId =
+  | 'first-degree-av-block'
+  | 'mobitz-1-av-block'
+  | 'mobitz-2-av-block'
+  | 'third-degree-av-block'
+  | 'atrial-fibrillation'
+  | 'atrial-flutter'
+  | 'svt-avnrt'
+  | 'wpw-preexcitation'
+  | 'vt-monomorphic'
+  | 'torsades-long-qt'
+  | 'brugada-type-1'
+  | 'sick-sinus-syndrome';
+
+export interface ComorbidityEcgMetric {
+  label: string;
+  value: string;
+  highlight?: boolean;
+}
+
+export interface ComorbidityEcgStripConfig {
+  patternId: EcgStripPatternId;
+  title: string;
+  leadLabel: string;
+  heartRateLabel: string;
+  keyFinding: string;
+  metrics: ComorbidityEcgMetric[];
+  caption?: string;
+}
+
 export interface ComorbidityDefinition {
   id: string;
   name: string;
@@ -161,6 +191,9 @@ export interface ComorbidityDefinition {
     title: string;
     message: string;
   };
+
+  /** Aritmi / iletim bozukluklarında kalibreli EKG ritim şeridi görseli (opsiyonel) */
+  ecgStrip?: ComorbidityEcgStripConfig;
 
   /** Hastalığa özgü 2–5 dinamik üst kokpit kartı */
   cockpitHighlights: CockpitHighlight[];
