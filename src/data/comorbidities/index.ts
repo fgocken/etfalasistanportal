@@ -31,6 +31,8 @@ import { coarctationOfTheAorta } from './coarctationOfTheAorta';
 import { ebsteinAnomaly } from './ebsteinAnomaly';
 import { tetralogyOfFallot } from './tetralogyOfFallot';
 import { eisenmengerSyndrome } from './eisenmengerSyndrome';
+import { tricuspidAtresia } from './tricuspidAtresia';
+import { transpositionOfGreatArteries } from './transpositionOfGreatArteries';
 import { diabetesMellitus } from './diabetesMellitus';
 import { pheochromocytoma } from './pheochromocytoma';
 
@@ -117,6 +119,8 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   ebsteinAnomaly,
   tetralogyOfFallot,
   eisenmengerSyndrome,
+  tricuspidAtresia,
+  transpositionOfGreatArteries,
   diabetesMellitus,
   pheochromocytoma,
 ];
