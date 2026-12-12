@@ -647,6 +647,201 @@ function buildAtrialFlutter2to1Path(): string {
   return segments.join(' ');
 }
 
+function buildPrematureVentricularComplexesPath(): string {
+  // Prematüre Ventriküler Kompleks (PVC / VES) — Derivasyon II:
+  // Bazal sinüs ritmi: KH = 75/dk (R-R = 160 px = 800 ms = 4,0 büyük kare; 2×R-R = 320 px = 1600 ms)
+  // Beat 1 (R1 = 104) & Beat 2 (R2 = 264): Normal dar QRS'li sinüs vuruları
+  // Beat 3 (PVC, x = 342..374): Önde P YOK · Geniş çentikli garip QRS (160 ms = 32 px) + derin diskordan negatif T!
+  // Beat 4 (R4 = 584): TAM KOMPANSATUAR DURAKLAMA (R2–R4 = 584 − 264 = 320 px = 1600 ms = TAM 2×R-R!)
+  const segments: string[] = [CAL_PULSE_PATH];
+
+  const pushSinusBeat = (x0: number) => {
+    const pEnd = x0 + 20;
+    const qStart = x0 + 32; // PR = 160 ms
+    const qDip = qStart + 2;
+    const rPeak = qStart + 8;
+    const sDip = qStart + 13;
+    const jPt = qStart + 16; // Dar QRS = 80 ms
+    const tStart = jPt + 14;
+    const tEnd = tStart + 32;
+    segments.push(
+      `L ${x0} ${BASE_Y}`,
+      `C ${x0 + 5} ${BASE_Y - 14}, ${x0 + 15} ${BASE_Y - 14}, ${pEnd} ${BASE_Y}`,
+      `L ${qStart} ${BASE_Y}`,
+      `L ${qDip} ${BASE_Y + 5}`,
+      `L ${rPeak} 36`,
+      `L ${sDip} ${BASE_Y + 15}`,
+      `L ${jPt} ${BASE_Y}`,
+      `L ${tStart} ${BASE_Y}`,
+      `C ${tStart + 8} ${BASE_Y - 24}, ${tEnd - 8} ${BASE_Y - 24}, ${tEnd} ${BASE_Y}`
+    );
+  };
+
+  // Beat 1 (R1 = 104) & Beat 2 (R2 = 264)
+  pushSinusBeat(64);
+  pushSinusBeat(224);
+
+  // Beat 3: Erken PVC (x = 342 → 374 = 32 px = 160 ms geniş garip QRS · önde P yok · derin diskordan T!)
+  segments.push(
+    `L 342 ${BASE_Y}`,
+    `Q 349 ${BASE_Y - 28}, 354 32`,
+    `L 360 46`,
+    `L 365 28`,
+    `L 374 ${BASE_Y + 14}`,
+    `Q 388 ${BASE_Y + 38}, 404 ${BASE_Y + 30}`,
+    `Q 416 ${BASE_Y + 18}, 426 ${BASE_Y}`
+  );
+
+  // Beat 4: Tam Kompansatuar Duraklama sonrası Sinüs (x0 = 544 → R4 = 584; R2–R4 = 320 px = 1600 ms = 2×800 ms!)
+  pushSinusBeat(544);
+
+  segments.push(`L ${VIEW_W - 8} ${BASE_Y}`);
+  return segments.join(' ');
+}
+
+function buildVtMonomorphicPath(): string {
+  // Monomorfik Ventriküler Taşikardi (VT) — Derivasyon II:
+  // KH = 188/dk (R-R = 64 px = 320 ms = 1,6 büyük kare → tamamen düzenli!)
+  // Tek tip geniş, garip QRS (160 ms = 32 px > 120 ms) + derin diskordan ST-T çukuru
+  // 5. vuru sonrası çukurda bağımsız P dalgası çentiği (AV Disosiasyonu — VT için patognomonik!)
+  const beats = [64, 128, 192, 256, 320, 384, 448, 512, 576, 640, 704];
+  const segments: string[] = [CAL_PULSE_PATH];
+
+  beats.forEach((x0, idx) => {
+    segments.push(
+      `L ${x0} ${BASE_Y}`,
+      `Q ${x0 + 7} ${BASE_Y - 34}, ${x0 + 14} 34`,
+      `L ${x0 + 22} 44`,
+      `L ${x0 + 32} ${BASE_Y + 22}`
+    );
+    if (idx === 4) {
+      // AV Disosiasyonu: bağımsız sinüs P çentiği (x = 368..378)
+      segments.push(
+        `Q ${x0 + 40} ${BASE_Y + 34}, ${x0 + 46} ${BASE_Y + 14}`,
+        `Q ${x0 + 51} ${BASE_Y - 3}, ${x0 + 56} ${BASE_Y + 12}`,
+        `L ${x0 + 64} ${BASE_Y}`
+      );
+    } else if (idx < beats.length - 1) {
+      segments.push(`Q ${x0 + 44} ${BASE_Y + 36}, ${x0 + 56} ${BASE_Y + 8}`);
+    } else {
+      segments.push(`Q ${x0 + 40} ${BASE_Y + 32}, ${x0 + 44} ${BASE_Y}`);
+    }
+  });
+
+  segments.push(`L ${VIEW_W - 8} ${BASE_Y}`);
+  return segments.join(' ');
+}
+
+function buildVtPolymorphicPath(): string {
+  // Polimorfik Ventriküler Taşikardi (PMVT / Torsades benzeri değişken aks) — Derivasyon II:
+  // Hızlı (~220–260/dk), düzensiz, atımdan atıma genişliği, amplitüdü ve ekseni dönen geniş QRS kompleksleri!
+  const cycles: Array<[number, number, number, number, number]> = [
+    [60, 84, 108, 44, 148],
+    [108, 130, 152, 32, 154],
+    [152, 176, 200, 46, 146],
+    [200, 222, 244, 78, 138],
+    [244, 266, 288, 98, 148],
+    [288, 312, 336, 90, 162],
+    [336, 360, 384, 84, 166],
+    [384, 406, 428, 92, 152],
+    [428, 452, 476, 58, 142],
+    [476, 500, 524, 32, 152],
+    [524, 548, 572, 38, 150],
+    [572, 594, 616, 74, 140],
+    [616, 640, 664, 92, 162],
+    [664, 688, 712, 86, 164],
+    [712, 728, 744, 62, 142],
+  ];
+  const segments: string[] = [CAL_PULSE_PATH, `L 60 ${BASE_Y}`];
+  cycles.forEach(([x0, xm, x1, yPeak, yTrough]) => {
+    const q1 = Math.round((x0 + xm) / 2);
+    const q2 = Math.round((xm + x1) / 2);
+    segments.push(
+      `Q ${q1} ${yPeak}, ${xm} ${Math.round((yPeak + yTrough) / 2)}`,
+      `Q ${q2} ${yTrough}, ${x1} ${BASE_Y}`
+    );
+  });
+  segments.push(`L ${VIEW_W - 8} ${BASE_Y}`);
+  return segments.join(' ');
+}
+
+function buildVfCoarsePath(): string {
+  // Kaba Ventriküler Fibrilasyon (Coarse VF) — Derivasyon II:
+  // Organize P, QRS veya T dalgası YOK · Yüksek amplitüdlü (> 3 mm / 0,3 mV) tamamen kaotik düzensiz dalgalanma!
+  const pts: Array<[number, number, number, number]> = [
+    [68, 62, 82, 148],
+    [94, 166, 108, 76],
+    [122, 42, 138, 136],
+    [150, 168, 164, 88],
+    [176, 52, 192, 152],
+    [206, 164, 218, 64],
+    [232, 38, 248, 142],
+    [262, 170, 276, 82],
+    [292, 48, 306, 146],
+    [320, 162, 334, 72],
+    [348, 40, 364, 154],
+    [378, 168, 392, 86],
+    [406, 56, 422, 144],
+    [436, 166, 450, 62],
+    [464, 44, 480, 150],
+    [496, 164, 510, 78],
+    [526, 46, 542, 148],
+    [556, 170, 570, 84],
+    [584, 50, 600, 142],
+    [614, 162, 628, 68],
+    [642, 40, 658, 152],
+    [674, 166, 688, 80],
+    [704, 54, 720, 144],
+    [734, 158, 748, 114],
+  ];
+  const segments: string[] = [CAL_PULSE_PATH, `L 58 ${BASE_Y}`];
+  pts.forEach(([cx, cy, ex, ey]) => {
+    segments.push(`Q ${cx} ${cy}, ${ex} ${ey}`);
+  });
+  segments.push(`L ${VIEW_W - 8} ${BASE_Y}`);
+  return segments.join(' ');
+}
+
+function buildVfFinePath(): string {
+  // İnce Ventriküler Fibrilasyon (Fine VF — "Asistol Tuzağı!") — Derivasyon II:
+  // Çok düşük amplitüdlü (1–2 mm / 0,1–0,2 mV) kaotik düzensiz titreşim — tek derivasyonda asistol sanılabilir!
+  const pts: Array<[number, number, number, number]> = [
+    [66, 108, 78, 128],
+    [90, 134, 102, 112],
+    [114, 104, 126, 126],
+    [138, 133, 150, 114],
+    [164, 107, 176, 130],
+    [188, 135, 200, 110],
+    [214, 105, 226, 128],
+    [238, 134, 250, 113],
+    [262, 108, 276, 129],
+    [288, 134, 300, 111],
+    [314, 106, 326, 127],
+    [340, 133, 352, 112],
+    [364, 107, 378, 130],
+    [390, 135, 402, 114],
+    [416, 106, 428, 128],
+    [442, 134, 454, 111],
+    [468, 105, 480, 129],
+    [492, 133, 506, 113],
+    [518, 108, 530, 128],
+    [544, 135, 556, 112],
+    [570, 106, 582, 129],
+    [594, 134, 608, 113],
+    [620, 107, 632, 128],
+    [646, 134, 658, 112],
+    [672, 106, 684, 129],
+    [698, 133, 710, 114],
+    [724, 108, 738, 126],
+  ];
+  const segments: string[] = [CAL_PULSE_PATH, `L 58 ${BASE_Y}`];
+  pts.forEach(([cx, cy, ex, ey]) => {
+    segments.push(`Q ${cx} ${cy}, ${ex} ${ey}`);
+  });
+  segments.push(`L ${VIEW_W - 8} ${BASE_Y}`);
+  return segments.join(' ');
+}
+
 function getWaveformPath(patternId: EcgStripPatternId): string {
   switch (patternId) {
     case 'first-degree-av-block':
@@ -683,6 +878,16 @@ function getWaveformPath(patternId: EcgStripPatternId): string {
       return buildAtrialFlutterPath();
     case 'atrial-flutter-2to1':
       return buildAtrialFlutter2to1Path();
+    case 'premature-ventricular-complexes':
+      return buildPrematureVentricularComplexesPath();
+    case 'vt-monomorphic':
+      return buildVtMonomorphicPath();
+    case 'vt-polymorphic':
+      return buildVtPolymorphicPath();
+    case 'vf-coarse':
+      return buildVfCoarsePath();
+    case 'vf-fine':
+      return buildVfFinePath();
     default:
       return buildFirstDegreeAvBlockPath();
   }
@@ -1500,6 +1705,203 @@ function renderPatternAnnotations(patternId: EcgStripPatternId, theme: StripThem
         <rect x={78} y={8} width={612} height={19} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.2} />
         <text x={384} y={20.8} textAnchor="middle" fontSize="9.5" fontWeight="800" fill={roseText}>
           2:1 Atriyal Flutter (“150/dk Tuzağı”): Sabit ~150/dk Dar QRS’te MUTLAKA Flutter Dışla! (50–100 J Şok!)
+        </text>
+        <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
+          1 mV
+        </text>
+      </g>
+    );
+  }
+
+  if (patternId === 'premature-ventricular-complexes') {
+    return (
+      <g>
+        {/* 1. → 2. Vuru: Bazal Sinüs R-R (104 → 264 = 160 px = 800 ms → 75/dk) */}
+        <line x1={104} y1={136} x2={104} y2={165} stroke={rrColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={264} y1={136} x2={264} y2={165} stroke={rrColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={106} y1={159} x2={262} y2={159} stroke={rrColor} strokeWidth={1.6} />
+        <polygon points="104,159 110,156 110,162" fill={rrColor} />
+        <polygon points="264,159 258,156 258,162" fill={rrColor} />
+        <rect x={92} y={168} width={164} height={20} rx={5} fill={pillFill} stroke={rrColor} strokeWidth={1} />
+        <text x={174} y={181.5} textAnchor="middle" fontSize="9.3" fontWeight="700" fill={rrColor}>
+          Sinüs R–R = 800 ms
+        </text>
+
+        {/* 3. Vuru: PVC vurgusu (P Yok · Geniş çentikli QRS 160 ms · Derin diskordan negatif T) */}
+        <rect x={338} y={27} width={90} height={130} rx={6} fill={roseBg} stroke={roseColor} strokeWidth={1.1} strokeDasharray="3 2" />
+        <text x={332} y={108} textAnchor="end" fontSize="8.6" fontWeight="800" fill={roseText}>
+          P Yok
+        </text>
+        <rect x={270} y={168} width={202} height={20} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.2} />
+        <text x={371} y={181.5} textAnchor="middle" fontSize="9.3" fontWeight="800" fill={roseText}>
+          PVC: QRS 160 ms + Diskordan T
+        </text>
+
+        {/* Tam Kompansatuar Duraklama: R2 (264) → R4 (584) = 320 px = 1600 ms = TAM 2×R-R! */}
+        <line x1={584} y1={136} x2={584} y2={165} stroke={amberColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={362} y1={159} x2={582} y2={159} stroke={amberColor} strokeWidth={1.6} />
+        <polygon points="360,159 366,156 366,162" fill={amberColor} />
+        <polygon points="584,159 578,156 578,162" fill={amberColor} />
+        <rect x={484} y={168} width={262} height={20} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1.1} />
+        <text x={615} y={181.5} textAnchor="middle" fontSize="9.2" fontWeight="800" fill={amberText}>
+          Tam Kompansatuar (R₂–R₄ = 2×R–R)
+        </text>
+
+        {/* Üst bilgi şeridi */}
+        <rect x={82} y={8} width={604} height={19} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.1} />
+        <text x={384} y={20.8} textAnchor="middle" fontSize="9.5" fontWeight="800" fill={roseText}>
+          PVC / VES: Önde P Yok · Geniş Garip QRS (&gt; 120 ms) · Diskordan ST–T · Tam Kompansatuar Duraklama
+        </text>
+        <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
+          1 mV
+        </text>
+      </g>
+    );
+  }
+
+  if (patternId === 'vt-monomorphic') {
+    return (
+      <g>
+        {/* 2. Vuru: Geniş QRS = 32 px = 160 ms (> 120 ms) */}
+        <rect x={128} y={32} width={32} height={114} rx={4} fill={roseBg} stroke={roseColor} strokeWidth={1} strokeDasharray="2.5 2" />
+        <line x1={128} y1={146} x2={128} y2={166} stroke={roseColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={160} y1={146} x2={160} y2={166} stroke={roseColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={130} y1={160} x2={158} y2={160} stroke={roseColor} strokeWidth={1.6} />
+        <rect x={60} y={168} width={182} height={20} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.2} />
+        <text x={151} y={181.5} textAnchor="middle" fontSize="9.3" fontWeight="800" fill={roseText}>
+          Geniş QRS = 160 ms (&gt; 120)
+        </text>
+
+        {/* 3. → 4. Vuru: Düzenli Monomorfik R-R = 64 px = 320 ms (188/dk) + 5. vuru sonrası AV Disosiasyonu P çentiği */}
+        <line x1={206} y1={144} x2={206} y2={165} stroke={amberColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={270} y1={144} x2={270} y2={165} stroke={amberColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={208} y1={159} x2={268} y2={159} stroke={amberColor} strokeWidth={1.6} />
+        <polygon points="206,159 212,156 212,162" fill={amberColor} />
+        <polygon points="270,159 264,156 264,162" fill={amberColor} />
+        <circle cx={371} cy={124} r={8.5} fill={amberBg} stroke={amberColor} strokeWidth={1.2} />
+        <text x={371} y={108} textAnchor="middle" fontSize="8.6" fontWeight="800" fill={amberText}>
+          AV Disos. P
+        </text>
+        <rect x={256} y={168} width={212} height={20} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1.1} />
+        <text x={362} y={181.5} textAnchor="middle" fontSize="9.3" fontWeight="800" fill={amberText}>
+          Düzenli Monomorfik · KH: 188/dk
+        </text>
+
+        {/* Acil şok özeti */}
+        <rect x={482} y={168} width={264} height={20} rx={5} fill={roseBg} stroke={roseColor} strokeWidth={1.2} />
+        <text x={614} y={181.5} textAnchor="middle" fontSize="9.2" fontWeight="800" fill={roseText}>
+          Nabızsız = 200 J Defib · İnstabil = 100 J Şok
+        </text>
+
+        {/* Üst alarm şeridi */}
+        <rect x={76} y={8} width={616} height={19} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.2} />
+        <text x={384} y={20.8} textAnchor="middle" fontSize="9.5" fontWeight="800" fill={roseText}>
+          Monomorfik VT: Geniş Tek Tip QRS (&gt; 120 ms) · Hızlı (188/dk) · AV Disosiasyonu — VERAPAMİL YASAK!
+        </text>
+        <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
+          1 mV
+        </text>
+      </g>
+    );
+  }
+
+  if (patternId === 'vt-polymorphic') {
+    return (
+      <g>
+        {/* İğcik / dönen aks vurguları */}
+        <rect x={242} y={76} width={144} height={92} rx={6} fill={amberBg} stroke={amberColor} strokeWidth={1} strokeDasharray="3 2" />
+        <text x={314} y={70} textAnchor="middle" fontSize="8.8" fontWeight="800" fill={amberText}>
+          Sürekli Dönen Aks &amp; Amplitüd
+        </text>
+
+        <rect x={58} y={168} width={218} height={20} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.1} />
+        <text x={167} y={181.5} textAnchor="middle" fontSize="9.2" fontWeight="800" fill={roseText}>
+          Değişken Geniş QRS (220–260/dk)
+        </text>
+
+        <rect x={288} y={168} width={228} height={20} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1.1} />
+        <text x={402} y={181.5} textAnchor="middle" fontSize="9.1" fontWeight="800" fill={amberText}>
+          Normal QT → İskemi · Uzun QT → TdP
+        </text>
+
+        <rect x={528} y={168} width={218} height={20} rx={5} fill={roseBg} stroke={roseColor} strokeWidth={1.2} />
+        <text x={637} y={181.5} textAnchor="middle" fontSize="9.3" fontWeight="800" fill={roseText}>
+          ANINDA DEFİBRİLASYON (200 J)!
+        </text>
+
+        {/* Üst alarm şeridi */}
+        <rect x={76} y={8} width={616} height={19} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.2} />
+        <text x={384} y={20.8} textAnchor="middle" fontSize="9.5" fontWeight="800" fill={roseText}>
+          Polimorfik VT: Düzensiz Değişken Geniş QRS — Saniyeler İçinde VF’ye Döner! ASENKRON 200 J DEFİBRİLASYON!
+        </text>
+        <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
+          1 mV
+        </text>
+      </g>
+    );
+  }
+
+  if (patternId === 'vf-coarse') {
+    return (
+      <g>
+        {/* Yüksek amplitüdlü kaotik dalgalanma kutusu (> 3 mm / > 0,3 mV) */}
+        <rect x={214} y={34} width={166} height={134} rx={6} fill={roseBg} stroke={roseColor} strokeWidth={1} strokeDasharray="3 2" />
+
+        <rect x={56} y={168} width={226} height={20} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.1} />
+        <text x={169} y={181.5} textAnchor="middle" fontSize="9.2" fontWeight="800" fill={roseText}>
+          P / QRS / T Yok · Kaotik (&gt; 3 mm)
+        </text>
+
+        <rect x={294} y={168} width={218} height={20} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1.1} />
+        <text x={403} y={181.5} textAnchor="middle" fontSize="9.2" fontWeight="800" fill={amberText}>
+          Nabız YOK · Arter Trasesi Düz
+        </text>
+
+        <rect x={524} y={168} width={222} height={20} rx={5} fill={roseBg} stroke={roseColor} strokeWidth={1.2} />
+        <text x={635} y={181.5} textAnchor="middle" fontSize="9.3" fontWeight="800" fill={roseText}>
+          SYNC KAPALI → 200 J DEFİB!
+        </text>
+
+        {/* Üst alarm şeridi */}
+        <rect x={76} y={8} width={616} height={19} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.2} />
+        <text x={384} y={20.8} textAnchor="middle" fontSize="9.5" fontWeight="800" fill={roseText}>
+          Kaba VF (Coarse VF): ANINDA 200 J ASENKRON DEFİBRİLASYON + KESİNTİSİZ KPR + VOLATİLİ KAPAT!
+        </text>
+        <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
+          1 mV
+        </text>
+      </g>
+    );
+  }
+
+  if (patternId === 'vf-fine') {
+    return (
+      <g>
+        {/* Düşük amplitüdlü (1–2 mm) kaotik titreşim bandı */}
+        <rect x={160} y={100} width={244} height={40} rx={6} fill={amberBg} stroke={amberColor} strokeWidth={1.1} strokeDasharray="3 2" />
+        <text x={282} y={92} textAnchor="middle" fontSize="9" fontWeight="800" fill={amberText}>
+          Düşük Amplitüd (1–2 mm) — Düz Çizgi (Asistol) Değil!
+        </text>
+
+        <rect x={56} y={168} width={220} height={20} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1.1} />
+        <text x={166} y={181.5} textAnchor="middle" fontSize="9.2" fontWeight="800" fill={amberText}>
+          Kablo · Kazanç · ≥ 2 Derivasyon Bak!
+        </text>
+
+        <rect x={288} y={168} width={226} height={20} rx={5} fill={pillFill} stroke={skyColor} strokeWidth={1.1} />
+        <text x={401} y={181.5} textAnchor="middle" fontSize="9.2" fontWeight="800" fill={skyColor}>
+          Kaliteli KPR (Miyokardı Perfüze Et!)
+        </text>
+
+        <rect x={526} y={168} width={220} height={20} rx={5} fill={roseBg} stroke={roseColor} strokeWidth={1.2} />
+        <text x={636} y={181.5} textAnchor="middle" fontSize="9.2" fontWeight="800" fill={roseText}>
+          Şoklanabilir İnce VF → 200 J!
+        </text>
+
+        {/* Üst uyarı şeridi */}
+        <rect x={76} y={8} width={616} height={19} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1.2} />
+        <text x={384} y={20.8} textAnchor="middle" fontSize="9.5" fontWeight="800" fill={amberText}>
+          İnce VF (“Asistol Tuzağı!”): Tek Derivasyonda Asistol Sanma — Kazanç &amp; 2. Derivasyonla Doğrula!
         </text>
         <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
           1 mV

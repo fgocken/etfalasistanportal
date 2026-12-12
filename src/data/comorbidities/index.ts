@@ -45,6 +45,9 @@ import { wolffParkinsonWhite } from './wolffParkinsonWhite';
 import { multifocalAtrialTachycardia } from './multifocalAtrialTachycardia';
 import { atrialFibrillation } from './atrialFibrillation';
 import { atrialFlutter } from './atrialFlutter';
+import { prematureVentricularComplexes } from './prematureVentricularComplexes';
+import { ventricularTachycardia } from './ventricularTachycardia';
+import { ventricularFibrillation } from './ventricularFibrillation';
 import { diabetesMellitus } from './diabetesMellitus';
 import { pheochromocytoma } from './pheochromocytoma';
 
@@ -145,6 +148,9 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   multifocalAtrialTachycardia,
   atrialFibrillation,
   atrialFlutter,
+  prematureVentricularComplexes,
+  ventricularTachycardia,
+  ventricularFibrillation,
   diabetesMellitus,
   pheochromocytoma,
 ];

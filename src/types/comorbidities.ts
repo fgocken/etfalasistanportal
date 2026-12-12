@@ -149,7 +149,11 @@ export type EcgStripPatternId =
   | 'wpw-preexcitation'
   | 'wpw-preexcited-af'
   | 'multifocal-atrial-tachycardia'
+  | 'premature-ventricular-complexes'
   | 'vt-monomorphic'
+  | 'vt-polymorphic'
+  | 'vf-coarse'
+  | 'vf-fine'
   | 'torsades-long-qt'
   | 'brugada-type-1'
   | 'sick-sinus-syndrome';
