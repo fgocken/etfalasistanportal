@@ -161,6 +161,159 @@ function buildThirdDegreeAvBlockPath(): string {
   return segments.join(' ');
 }
 
+function buildLbbbV6Path(): string {
+  // LBBB — Derivasyon V6 (Lateral): HR = 72/dk (R-R = 168 px = 840 ms)
+  // PR = 160 ms (32 px), Septal Q YOK, Geniş çentikli monofazik R-R' ("M"): QRS = 148 ms (30 px ≥ 120 ms!)
+  // Uygun diskordan ST depresyonu + derin negatif T dalgası
+  const beats = [64, 232, 400, 568];
+  const segments: string[] = [CAL_PULSE_PATH];
+  beats.forEach((x0) => {
+    const pEnd = x0 + 20;
+    const qStart = x0 + 32; // PR = 160 ms
+    const r1 = qStart + 8;
+    const notch = qStart + 14;
+    const r2 = qStart + 21;
+    const jPt = qStart + 30; // QRS = 148 ms (30 px)
+    const tMid1 = jPt + 18;
+    const tMid2 = jPt + 34;
+    const tEnd = jPt + 46;
+    segments.push(
+      `L ${x0} ${BASE_Y}`,
+      `C ${x0 + 5} ${BASE_Y - 14}, ${x0 + 15} ${BASE_Y - 14}, ${pEnd} ${BASE_Y}`,
+      `L ${qStart} ${BASE_Y}`,
+      `L ${r1} 42`,
+      `L ${notch} 56`,
+      `L ${r2} 38`,
+      `L ${jPt} ${BASE_Y + 8}`,
+      `L ${jPt + 10} ${BASE_Y + 12}`,
+      `C ${tMid1} ${BASE_Y + 34}, ${tMid2} ${BASE_Y + 34}, ${tEnd} ${BASE_Y}`
+    );
+  });
+  segments.push(`L ${VIEW_W - 8} ${BASE_Y}`);
+  return segments.join(' ');
+}
+
+function buildLbbbV1Path(): string {
+  // LBBB — Derivasyon V1 (Sağ Prekordiyal): HR = 72/dk (R-R = 168 px = 840 ms)
+  // PR = 160 ms (32 px), Küçük r + derin geniş çentikli S ("W"): QRS = 148 ms (30 px)
+  // Uygun diskordan hafif ST elevasyonu (+1,5 mm) + dik pozitif T dalgası
+  const beats = [64, 232, 400, 568];
+  const segments: string[] = [CAL_PULSE_PATH];
+  beats.forEach((x0) => {
+    const pEnd = x0 + 20;
+    const qStart = x0 + 32;
+    const rTiny = qStart + 3;
+    const s1 = qStart + 11;
+    const sNotch = qStart + 17;
+    const s2 = qStart + 22;
+    const jPt = qStart + 30; // QRS = 148 ms (30 px)
+    const tEnd = jPt + 48;
+    segments.push(
+      `L ${x0} ${BASE_Y}`,
+      `C ${x0 + 5} ${BASE_Y - 10}, ${x0 + 15} ${BASE_Y - 10}, ${pEnd} ${BASE_Y}`,
+      `L ${qStart} ${BASE_Y}`,
+      `L ${rTiny} ${BASE_Y - 6}`,
+      `L ${s1} 186`,
+      `L ${sNotch} 174`,
+      `L ${s2} 184`,
+      `L ${jPt} ${BASE_Y - 11}`,
+      `C ${jPt + 14} ${BASE_Y - 30}, ${jPt + 32} ${BASE_Y - 34}, ${tEnd} ${BASE_Y}`
+    );
+  });
+  segments.push(`L ${VIEW_W - 8} ${BASE_Y}`);
+  return segments.join(' ');
+}
+
+function buildRbbbV1Path(): string {
+  // RBBB — Derivasyon V1 (“M” / Tavşan Kulağı rsR'): HR = 72/dk (R-R = 168 px = 840 ms)
+  // PR = 160 ms (32 px), QRS = 144 ms (29 px ≥ 120 ms): dar r → keskin s → yüksek geniş R' + diskordan T↓
+  const beats = [64, 232, 400, 568];
+  const segments: string[] = [CAL_PULSE_PATH];
+  beats.forEach((x0) => {
+    const pEnd = x0 + 20;
+    const qStart = x0 + 32;
+    const r1 = qStart + 5;
+    const sDip = qStart + 10;
+    const rPrime = qStart + 19; // Sağ tavşan kulağı (R' > r!)
+    const jPt = qStart + 29; // QRS = 144 ms (29 px)
+    const tEnd = jPt + 42;
+    segments.push(
+      `L ${x0} ${BASE_Y}`,
+      `C ${x0 + 5} ${BASE_Y - 11}, ${x0 + 15} ${BASE_Y - 11}, ${pEnd} ${BASE_Y}`,
+      `L ${qStart} ${BASE_Y}`,
+      `L ${r1} 84`,
+      `L ${sDip} 132`,
+      `L ${rPrime} 36`,
+      `L ${jPt} ${BASE_Y + 4}`,
+      `C ${jPt + 13} ${BASE_Y + 30}, ${jPt + 29} ${BASE_Y + 30}, ${tEnd} ${BASE_Y}`
+    );
+  });
+  segments.push(`L ${VIEW_W - 8} ${BASE_Y}`);
+  return segments.join(' ');
+}
+
+function buildRbbbV6Path(): string {
+  // RBBB — Derivasyon V6 / I (“W” · Geniş Künt Terminal S Dalgası qRs): HR = 72/dk
+  // Normal septal q + keskin R + geniş künt terminal S (> 40 ms) + izoelektrik ST ve dik T (İskemi maskelenmez!)
+  const beats = [64, 232, 400, 568];
+  const segments: string[] = [CAL_PULSE_PATH];
+  beats.forEach((x0) => {
+    const pEnd = x0 + 20;
+    const qStart = x0 + 32;
+    const qDip = qStart + 3;
+    const rPeak = qStart + 9;
+    const sDeep = qStart + 15;
+    const sSlur = qStart + 24;
+    const jPt = qStart + 29; // QRS = 144 ms (29 px)
+    const tStart = jPt + 14;
+    const tEnd = tStart + 30;
+    segments.push(
+      `L ${x0} ${BASE_Y}`,
+      `C ${x0 + 5} ${BASE_Y - 14}, ${x0 + 15} ${BASE_Y - 14}, ${pEnd} ${BASE_Y}`,
+      `L ${qStart} ${BASE_Y}`,
+      `L ${qDip} ${BASE_Y + 6}`,
+      `L ${rPeak} 38`,
+      `L ${sDeep} 154`,
+      `L ${sSlur} 146`,
+      `L ${jPt} ${BASE_Y}`,
+      `L ${tStart} ${BASE_Y}`,
+      `C ${tStart + 9} ${BASE_Y - 24}, ${tEnd - 9} ${BASE_Y - 24}, ${tEnd} ${BASE_Y}`
+    );
+  });
+  segments.push(`L ${VIEW_W - 8} ${BASE_Y}`);
+  return segments.join(' ');
+}
+
+function buildSinusTachycardiaPath(): string {
+  // Sinüs Taşikardisi — Derivasyon II: HR = 136/dk (R-R = 88 px = 11 küçük kare = 440 ms = 2,2 büyük kare!)
+  // Her dar QRS (80 ms = 16 px) önünde pozitif sinüs P dalgası (PR = 140 ms = 28 px), tamamen düzenli 1:1 iletim
+  const beats = [60, 148, 236, 324, 412, 500, 588, 676];
+  const segments: string[] = [CAL_PULSE_PATH];
+  beats.forEach((x0) => {
+    const pEnd = x0 + 16;
+    const qStart = x0 + 28; // PR = 140 ms (28 px)
+    const qDip = qStart + 2;
+    const rPeak = qStart + 8;
+    const sDip = qStart + 13;
+    const jPt = qStart + 16; // Dar QRS = 80 ms (16 px)
+    const tStart = jPt + 10;
+    const tEnd = tStart + 24;
+    segments.push(
+      `L ${x0} ${BASE_Y}`,
+      `C ${x0 + 4} ${BASE_Y - 14}, ${x0 + 12} ${BASE_Y - 14}, ${pEnd} ${BASE_Y}`,
+      `L ${qStart} ${BASE_Y}`,
+      `L ${qDip} ${BASE_Y + 5}`,
+      `L ${rPeak} 36`,
+      `L ${sDip} ${BASE_Y + 15}`,
+      `L ${jPt} ${BASE_Y}`,
+      `L ${tStart} ${BASE_Y}`,
+      `C ${tStart + 7} ${BASE_Y - 22}, ${tEnd - 7} ${BASE_Y - 22}, ${tEnd} ${BASE_Y}`
+    );
+  });
+  segments.push(`L ${VIEW_W - 8} ${BASE_Y}`);
+  return segments.join(' ');
+}
+
 function getWaveformPath(patternId: EcgStripPatternId): string {
   switch (patternId) {
     case 'first-degree-av-block':
@@ -171,6 +324,16 @@ function getWaveformPath(patternId: EcgStripPatternId): string {
       return buildMobitz2Path();
     case 'third-degree-av-block':
       return buildThirdDegreeAvBlockPath();
+    case 'lbbb-v6':
+      return buildLbbbV6Path();
+    case 'lbbb-v1':
+      return buildLbbbV1Path();
+    case 'rbbb-v1':
+      return buildRbbbV1Path();
+    case 'rbbb-v6':
+      return buildRbbbV6Path();
+    case 'sinus-tachycardia':
+      return buildSinusTachycardiaPath();
     default:
       return buildFirstDegreeAvBlockPath();
   }
@@ -428,6 +591,182 @@ function renderPatternAnnotations(patternId: EcgStripPatternId, theme: StripThem
         </text>
         <text x={446} y={34} textAnchor="middle" fontSize="9.5" fontWeight="800" fill={roseColor}>
           Kaçış QRS₂
+        </text>
+        <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
+          1 mV
+        </text>
+      </g>
+    );
+  }
+
+  if (patternId === 'lbbb-v6') {
+    return (
+      <g>
+        {/* 1. Vuruda QRS genişlik kaliperi (x = 96 → 126 = 30 px = 148 ms ≥ 120 ms!) */}
+        <rect x={96} y={34} width={30} height={122} rx={3} fill={roseBg} />
+        <line x1={96} y1={140} x2={96} y2={166} stroke={roseColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={126} y1={140} x2={126} y2={166} stroke={roseColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={98} y1={160} x2={124} y2={160} stroke={roseColor} strokeWidth={1.7} />
+        <polygon points="96,160 101,157 101,163" fill={roseColor} />
+        <polygon points="126,160 121,157 121,163" fill={roseColor} />
+        <rect x={54} y={168} width={118} height={20} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.1} />
+        <text x={113} y={181.5} textAnchor="middle" fontSize="10" fontWeight="800" fill={roseText}>
+          QRS = 148 ms (≥120)
+        </text>
+
+        {/* 2. Vuruda Çentikli R ("M") ve Septal Q yokluğu + Diskordan ST↓ / T↓ */}
+        <text x={279} y={29} textAnchor="middle" fontSize="10" fontWeight="800" fill={roseColor}>
+          Çentikli R–R’ (“M” · Q Yok!)
+        </text>
+        <rect x={294} y={120} width={48} height={42} rx={4} fill={amberBg} stroke={amberColor} strokeWidth={1} strokeDasharray="3 2" />
+        <rect x={252} y={168} width={144} height={20} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1} />
+        <text x={324} y={181.5} textAnchor="middle" fontSize="9.8" fontWeight="700" fill={amberText}>
+          Uygun Diskordan ST↓ / T↓
+        </text>
+
+        {/* Üst özet şeridi */}
+        <rect x={410} y={9} width={334} height={19} rx={5} fill={pillFill} stroke={skyColor} strokeWidth={1} />
+        <text x={577} y={21.8} textAnchor="middle" fontSize="9.8" fontWeight="700" fill={skyColor}>
+          V6 (WiLLiaM): Geniş Çentikli R · Septal Q Yok · ST İskemisi Maskelenir!
+        </text>
+        <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
+          1 mV
+        </text>
+      </g>
+    );
+  }
+
+  if (patternId === 'lbbb-v1') {
+    return (
+      <g>
+        {/* 1. Vuruda derin geniş S (QRS = 148 ms: x = 96 → 126) */}
+        <rect x={96} y={104} width={30} height={86} rx={3} fill={roseBg} />
+        <line x1={96} y1={24} x2={96} y2={114} stroke={roseColor} strokeWidth={1.1} strokeDasharray="3 2" />
+        <line x1={126} y1={24} x2={126} y2={114} stroke={roseColor} strokeWidth={1.1} strokeDasharray="3 2" />
+        <rect x={54} y={8} width={118} height={19} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.1} />
+        <text x={113} y={20.8} textAnchor="middle" fontSize="10" fontWeight="800" fill={roseText}>
+          Derin Geniş rS (148 ms)
+        </text>
+
+        {/* 2. Vuruda Diskordan ST↑ / T↑ (STEMI ile karıştırma — Sgarbossa < %25!) */}
+        <rect x={294} y={78} width={48} height={42} rx={4} fill={amberBg} stroke={amberColor} strokeWidth={1} strokeDasharray="3 2" />
+        <rect x={228} y={44} width={186} height={20} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1} />
+        <text x={321} y={57.5} textAnchor="middle" fontSize="9.5" fontWeight="700" fill={amberText}>
+          Diskordan ST↑ (+1,5 mm · Normal!)
+        </text>
+
+        {/* Üst özet şeridi */}
+        <rect x={414} y={8} width={330} height={19} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1} />
+        <text x={579} y={20.8} textAnchor="middle" fontSize="9.6" fontWeight="700" fill={amberText}>
+          V1 (“W”): Diskordan ST↑ Normaldir · Sgarbossa ST/S ≥ %25 = Akut MI!
+        </text>
+        <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
+          1 mV
+        </text>
+      </g>
+    );
+  }
+
+  if (patternId === 'rbbb-v1') {
+    return (
+      <g>
+        {/* 1. Vuruda QRS genişlik kaliperi (x = 96 → 125 = 29 px = 144 ms ≥ 120 ms!) */}
+        <rect x={96} y={32} width={29} height={116} rx={3} fill={skyBg} />
+        <line x1={96} y1={136} x2={96} y2={166} stroke={skyColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={125} y1={136} x2={125} y2={166} stroke={skyColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={98} y1={160} x2={123} y2={160} stroke={skyColor} strokeWidth={1.7} />
+        <polygon points="96,160 101,157 101,163" fill={skyColor} />
+        <polygon points="125,160 120,157 120,163" fill={skyColor} />
+        <rect x={54} y={168} width={118} height={20} rx={5} fill={pillFill} stroke={skyColor} strokeWidth={1.1} />
+        <text x={113} y={181.5} textAnchor="middle" fontSize="10" fontWeight="800" fill={skyColor}>
+          QRS = 144 ms (≥120)
+        </text>
+
+        {/* 2. Vuruda rsR' (“M” / Tavşan Kulağı) + Normal Diskordan T↓ */}
+        <text x={278} y={29} textAnchor="middle" fontSize="10" fontWeight="800" fill={skyColor}>
+          rsR’ (“M” · Tavşan Kulağı)
+        </text>
+        <rect x={294} y={120} width={44} height={38} rx={4} fill={amberBg} stroke={amberColor} strokeWidth={1} strokeDasharray="3 2" />
+        <rect x={246} y={168} width={144} height={20} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1} />
+        <text x={318} y={181.5} textAnchor="middle" fontSize="9.6" fontWeight="700" fill={amberText}>
+          V1–V3 Diskordan T↓ Normal
+        </text>
+
+        {/* Üst özet şeridi */}
+        <rect x={410} y={9} width={334} height={19} rx={5} fill={pillFill} stroke={skyColor} strokeWidth={1} />
+        <text x={577} y={21.8} textAnchor="middle" fontSize="9.6" fontWeight="700" fill={skyColor}>
+          V1 (MaRRoW): rsR’ · Kubbe ST↑ Yok (Varsa Brugada Tip 1 Dışla!)
+        </text>
+        <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
+          1 mV
+        </text>
+      </g>
+    );
+  }
+
+  if (patternId === 'rbbb-v6') {
+    return (
+      <g>
+        {/* 1. Vuruda Geniş Künt Terminal S Dalgası (x = 111 → 125 = 14 px ≈ 70 ms!) */}
+        <rect x={108} y={120} width={18} height={42} rx={3} fill={amberBg} stroke={amberColor} strokeWidth={1} />
+        <rect x={48} y={168} width={142} height={20} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1.1} />
+        <text x={119} y={181.5} textAnchor="middle" fontSize="9.8" fontWeight="800" fill={amberText}>
+          Geniş Künt Terminal S (&gt;40 ms)
+        </text>
+
+        {/* 2. Vuruda Normal Septal q + İzoelektrik ST ve Dik T */}
+        <text x={273} y={29} textAnchor="middle" fontSize="9.8" fontWeight="800" fill={rrColor}>
+          Normal qR + İzoelektrik ST!
+        </text>
+        <rect x={254} y={168} width={156} height={20} rx={5} fill={pillFill} stroke={rrColor} strokeWidth={1} />
+        <text x={332} y={181.5} textAnchor="middle" fontSize="9.6" fontWeight="700" fill={rrColor}>
+          LBBB’den Farkı: STEMI Maskelenmez!
+        </text>
+
+        {/* Üst özet şeridi */}
+        <rect x={414} y={9} width={330} height={19} rx={5} fill={pillFill} stroke={rrColor} strokeWidth={1} />
+        <text x={579} y={21.8} textAnchor="middle" fontSize="9.6" fontWeight="700" fill={rrColor}>
+          V6 / DI (“W”): Geniş Künt S · Normal ST–T (Brugada’da Bu S Yoktur!)
+        </text>
+        <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
+          1 mV
+        </text>
+      </g>
+    );
+  }
+
+  if (patternId === 'sinus-tachycardia') {
+    return (
+      <g>
+        {/* 2. ve 3. Vurularda Pozitif Sinüs P + Sabit PR (140 ms) vurgusu */}
+        {[148, 236].map((x0, i) => (
+          <g key={i}>
+            <circle cx={x0 + 8} cy={100} r={7.5} fill={amberBg} stroke={amberColor} strokeWidth={1} />
+            <text x={x0 + 8} y={103.5} textAnchor="middle" fontSize="9.5" fontWeight="800" fill={amberText}>
+              P
+            </text>
+          </g>
+        ))}
+        <rect x={116} y={168} width={164} height={20} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1} />
+        <text x={198} y={181.5} textAnchor="middle" fontSize="9.6" fontWeight="700" fill={amberText}>
+          1:1 Sinüs P · PR 140 ms · Dar QRS
+        </text>
+
+        {/* 4. ve 5. R tepeleri arası (x = 360 → 448 = 88 px = 440 ms = 2,2 büyük kare → 136/dk!) */}
+        <line x1={360} y1={136} x2={360} y2={166} stroke={roseColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={448} y1={136} x2={448} y2={166} stroke={roseColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={362} y1={160} x2={446} y2={160} stroke={roseColor} strokeWidth={1.7} />
+        <polygon points="360,160 366,157 366,163" fill={roseColor} />
+        <polygon points="448,160 442,157 442,163" fill={roseColor} />
+        <rect x={324} y={168} width={182} height={20} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.1} />
+        <text x={415} y={181.5} textAnchor="middle" fontSize="9.8" fontWeight="800" fill={roseText}>
+          R–R = 440 ms (KH: 136/dk &gt;100)
+        </text>
+
+        {/* Üst uyarı şeridi */}
+        <rect x={122} y={8} width={526} height={19} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.1} />
+        <text x={385} y={20.8} textAnchor="middle" fontSize="9.8" fontWeight="800" fill={roseText}>
+          Sinüs Taşikardisi: ÖNCE ALTTA YATAN NEDENİ TEDAVİ ET! (KH ≈ 150’de 2:1 Flutter Dışla!)
         </text>
         <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
           1 mV

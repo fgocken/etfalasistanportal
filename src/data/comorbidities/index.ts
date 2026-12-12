@@ -36,6 +36,9 @@ import { transpositionOfGreatArteries } from './transpositionOfGreatArteries';
 import { firstDegreeAvBlock } from './firstDegreeAvBlock';
 import { secondDegreeAvBlock } from './secondDegreeAvBlock';
 import { thirdDegreeAvBlock } from './thirdDegreeAvBlock';
+import { leftBundleBranchBlock } from './leftBundleBranchBlock';
+import { rightBundleBranchBlock } from './rightBundleBranchBlock';
+import { sinusTachycardia } from './sinusTachycardia';
 import { diabetesMellitus } from './diabetesMellitus';
 import { pheochromocytoma } from './pheochromocytoma';
 
@@ -127,6 +130,9 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   firstDegreeAvBlock,
   secondDegreeAvBlock,
   thirdDegreeAvBlock,
+  leftBundleBranchBlock,
+  rightBundleBranchBlock,
+  sinusTachycardia,
   diabetesMellitus,
   pheochromocytoma,
 ];
