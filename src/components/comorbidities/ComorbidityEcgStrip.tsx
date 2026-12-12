@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Activity, Eye, EyeOff, Monitor, FileText } from 'lucide-react';
 import { ComorbidityEcgStripConfig, EcgStripPatternId } from '../../types/comorbidities';
 
 interface ComorbidityEcgStripProps {
-  config: ComorbidityEcgStripConfig;
+  strips: ComorbidityEcgStripConfig[];
   isDark: boolean;
 }
 
@@ -20,114 +20,416 @@ const VIEW_H = 200;
 const BASE_Y = 120;
 
 /** 1 mV (10 mm = 80 px) standart kalibrasyon pulsu */
-const CAL_PULSE_PATH = `M 8 ${BASE_Y} L 20 ${BASE_Y} L 20 40 L 40 40 L 40 ${BASE_Y} L 56 ${BASE_Y}`;
+const CAL_PULSE_PATH = `M 8 ${BASE_Y} L 20 ${BASE_Y} L 20 40 L 40 40 L 40 ${BASE_Y} L 54 ${BASE_Y}`;
+
+function buildNarrowBeat(x0: number, prPx: number): string {
+  const pEnd = x0 + 20; // P dalgası: 100 ms (2,5 küçük kare)
+  const qStart = x0 + prPx;
+  const qDip = qStart + 3;
+  const rPeak = qStart + 8; // +10,5 mm (y = 36)
+  const sDip = qStart + 13;
+  const jPt = qStart + 16; // Dar QRS: 80 ms (2 küçük kare)
+  const tStart = jPt + 16;
+  const tEnd = tStart + 30; // T dalgası: 150 ms
+  return [
+    `L ${x0} ${BASE_Y}`,
+    `C ${x0 + 5} ${BASE_Y - 15}, ${x0 + 15} ${BASE_Y - 15}, ${pEnd} ${BASE_Y}`,
+    `L ${qStart} ${BASE_Y}`,
+    `L ${qDip} ${BASE_Y + 6}`,
+    `L ${rPeak} 36`,
+    `L ${sDip} ${BASE_Y + 16}`,
+    `L ${jPt} ${BASE_Y}`,
+    `L ${tStart} ${BASE_Y}`,
+    `C ${tStart + 9} ${BASE_Y - 25}, ${tEnd - 9} ${BASE_Y - 25}, ${tEnd} ${BASE_Y}`,
+  ].join(' ');
+}
+
+function buildWideBeat(x0: number, prPx: number): string {
+  // Geniş (infra-Hisiyen) QRS: 140 ms = 3,5 küçük kare = 28 px + hafif çentikli R/S + diskordan T
+  const pEnd = x0 + 20;
+  const qStart = x0 + prPx;
+  const r1 = qStart + 8;
+  const notch = qStart + 13;
+  const r2 = qStart + 18;
+  const sDip = qStart + 24;
+  const jPt = qStart + 28; // QRS = 140 ms (28 px)
+  const tStart = jPt + 10;
+  const tEnd = tStart + 34;
+  return [
+    `L ${x0} ${BASE_Y}`,
+    `C ${x0 + 5} ${BASE_Y - 15}, ${x0 + 15} ${BASE_Y - 15}, ${pEnd} ${BASE_Y}`,
+    `L ${qStart} ${BASE_Y}`,
+    `L ${qStart + 3} ${BASE_Y + 4}`,
+    `L ${r1} 44`,
+    `L ${notch} 62`,
+    `L ${r2} 40`,
+    `L ${sDip} ${BASE_Y + 18}`,
+    `L ${jPt} ${BASE_Y + 2}`,
+    `L ${tStart} ${BASE_Y + 3}`,
+    `C ${tStart + 10} ${BASE_Y + 22}, ${tEnd - 10} ${BASE_Y + 22}, ${tEnd} ${BASE_Y}`,
+  ].join(' ');
+}
+
+function buildBlockedPWave(x0: number): string {
+  const pEnd = x0 + 20;
+  return [
+    `L ${x0} ${BASE_Y}`,
+    `C ${x0 + 5} ${BASE_Y - 15}, ${x0 + 15} ${BASE_Y - 15}, ${pEnd} ${BASE_Y}`,
+  ].join(' ');
+}
 
 function buildFirstDegreeAvBlockPath(): string {
-  // HR = 68/dk → R-R = 880 ms = 22 küçük kare = 176 px (tamamen düzenli)
-  // PR = 280 ms = 7 küçük kare = 56 px (> 200 ms [5 küçük kare = 40 px], tüm vurularda SABİT)
-  // QRS = 80 ms = 2 küçük kare = 16 px (dar QRS), 1:1 P-QRS iletimi, düşen vuru YOK
+  // HR = 68/dk (R-R = 176 px = 880 ms), PR = 280 ms (56 px = 7 küçük kare) SABİT
   const beats = [64, 240, 416, 592];
   const segments: string[] = [CAL_PULSE_PATH];
-
-  beats.forEach((x0, idx) => {
-    const pEnd = x0 + 20; // P dalgası: 100 ms (2,5 küçük kare)
-    const qStart = x0 + 56; // PR toplamı: 280 ms (7 küçük kare = 56 px!)
-    const qDip = x0 + 59;
-    const rPeak = x0 + 64; // R tepesi: +10,5 mm (84 px → y = 36)
-    const sDip = x0 + 69;
-    const jPt = x0 + 72; // QRS: 80 ms (2 küçük kare = 16 px)
-    const tStart = x0 + 92; // ST segmenti: 100 ms
-    const tEnd = x0 + 124; // T dalgası: 160 ms (4 küçük kare)
-    const nextX = idx < beats.length - 1 ? beats[idx + 1] : VIEW_W - 8;
-
-    segments.push(
-      `L ${x0} ${BASE_Y}`,
-      `C ${x0 + 5} ${BASE_Y - 15}, ${x0 + 15} ${BASE_Y - 15}, ${pEnd} ${BASE_Y}`,
-      `L ${qStart} ${BASE_Y}`,
-      `L ${qDip} ${BASE_Y + 6}`,
-      `L ${rPeak} 36`,
-      `L ${sDip} ${BASE_Y + 16}`,
-      `L ${jPt} ${BASE_Y}`,
-      `L ${tStart} ${BASE_Y}`,
-      `C ${tStart + 10} ${BASE_Y - 26}, ${tEnd - 10} ${BASE_Y - 26}, ${tEnd} ${BASE_Y}`,
-      `L ${nextX} ${BASE_Y}`
-    );
+  beats.forEach((x0) => {
+    segments.push(buildNarrowBeat(x0, 56));
   });
-
+  segments.push(`L ${VIEW_W - 8} ${BASE_Y}`);
   return segments.join(' ');
+}
+
+function buildMobitz1Path(): string {
+  // Mobitz Tip I (Wenckebach — 4:3): P-P = 148 px (740 ms · Atriyal hız 81/dk)
+  // P1(60): PR 200 ms (40 px) → P2(208): PR 280 ms (56 px) → P3(356): PR 340 ms (68 px)
+  // → P4(504): DÜŞEN VURU (QRS yok!) → P5(652): Reset PR 200 ms (40 px)
+  const segments: string[] = [
+    CAL_PULSE_PATH,
+    buildNarrowBeat(60, 40),
+    buildNarrowBeat(208, 56),
+    buildNarrowBeat(356, 68),
+    buildBlockedPWave(504),
+    buildNarrowBeat(652, 40),
+    `L ${VIEW_W - 8} ${BASE_Y}`,
+  ];
+  return segments.join(' ');
+}
+
+function buildMobitz2Path(): string {
+  // Mobitz Tip II (İnfra-Hisiyen): P-P = 156 px (780 ms · Atriyal hız 77/dk)
+  // PR = 160 ms (32 px = 4 küçük kare) TAMAMEN SABİT! Geniş QRS (140 ms = 28 px)
+  // P1(60): iletildi → P2(216): iletildi → P3(372): ANİ DÜŞEN P → P4(528): iletildi → P5(684): ANİ DÜŞEN P
+  const segments: string[] = [
+    CAL_PULSE_PATH,
+    buildWideBeat(60, 32),
+    buildWideBeat(216, 32),
+    buildBlockedPWave(372),
+    buildWideBeat(528, 32),
+    buildBlockedPWave(684),
+    `L ${VIEW_W - 8} ${BASE_Y}`,
+  ];
+  return segments.join(' ');
+}
+
+function buildThirdDegreeAvBlockPath(): string {
+  // 3. Derece (Tam) AV Blok — AV DİSOSİYASYON!
+  // P dalgaları tamamen düzenli: P-P = 148 px (740 ms → Atriyal hız 81/dk): x = 60, 208, 356, 504, 652
+  // Geniş ventriküler kaçış QRS'leri (140 ms = 28 px) tamamen bağımsız ve yavaş: R-R = 320 px (1600 ms → KH 38/dk):
+  // QRS1 başlangıç x = 112 (T1 bitiş 184), QRS2 başlangıç x = 432 (T2 bitiş 502 — P4 hemen peşinde x=504!)
+  const buildWideEscapeOnly = (qStart: number): string => {
+    const r1 = qStart + 8;
+    const notch = qStart + 13;
+    const r2 = qStart + 18;
+    const sDip = qStart + 24;
+    const jPt = qStart + 28;
+    const tStart = jPt + 10;
+    const tEnd = tStart + 32;
+    return [
+      `L ${qStart} ${BASE_Y}`,
+      `L ${qStart + 3} ${BASE_Y + 4}`,
+      `L ${r1} 44`,
+      `L ${notch} 62`,
+      `L ${r2} 40`,
+      `L ${sDip} ${BASE_Y + 18}`,
+      `L ${jPt} ${BASE_Y + 2}`,
+      `L ${tStart} ${BASE_Y + 3}`,
+      `C ${tStart + 9} ${BASE_Y + 22}, ${tEnd - 9} ${BASE_Y + 22}, ${tEnd} ${BASE_Y}`,
+    ].join(' ');
+  };
+
+  const segments: string[] = [
+    CAL_PULSE_PATH,
+    buildBlockedPWave(60),
+    buildWideEscapeOnly(112),
+    buildBlockedPWave(208),
+    buildBlockedPWave(356),
+    buildWideEscapeOnly(432),
+    buildBlockedPWave(504),
+    buildBlockedPWave(652),
+    `L ${VIEW_W - 8} ${BASE_Y}`,
+  ];
+  return segments.join(' ');
+}
+
+function getWaveformPath(patternId: EcgStripPatternId): string {
+  switch (patternId) {
+    case 'first-degree-av-block':
+      return buildFirstDegreeAvBlockPath();
+    case 'mobitz-1-av-block':
+      return buildMobitz1Path();
+    case 'mobitz-2-av-block':
+      return buildMobitz2Path();
+    case 'third-degree-av-block':
+      return buildThirdDegreeAvBlockPath();
+    default:
+      return buildFirstDegreeAvBlockPath();
+  }
 }
 
 function renderPatternAnnotations(patternId: EcgStripPatternId, theme: StripTheme): React.ReactNode {
   const isMonitor = theme === 'monitor';
-  const caliperColor = isMonitor ? '#fbbf24' : '#b45309';
-  const caliperBg = isMonitor ? 'rgba(251, 191, 36, 0.14)' : 'rgba(245, 158, 11, 0.14)';
-  const labelText = isMonitor ? '#fde68a' : '#78350f';
-  const waveText = isMonitor ? '#7dd3fc' : '#0369a1';
+  const amberColor = isMonitor ? '#fbbf24' : '#b45309';
+  const amberBg = isMonitor ? 'rgba(251, 191, 36, 0.14)' : 'rgba(245, 158, 11, 0.14)';
+  const amberText = isMonitor ? '#fde68a' : '#78350f';
+  const roseColor = isMonitor ? '#fb7185' : '#be123c';
+  const roseBg = isMonitor ? 'rgba(244, 63, 94, 0.18)' : 'rgba(225, 29, 72, 0.13)';
+  const roseText = isMonitor ? '#fecdd3' : '#9f1239';
+  const skyColor = isMonitor ? '#38bdf8' : '#0369a1';
+  const skyBg = isMonitor ? 'rgba(56, 189, 248, 0.14)' : 'rgba(2, 132, 199, 0.12)';
   const rrColor = isMonitor ? '#34d399' : '#047857';
   const pillFill = isMonitor ? '#0f172a' : '#ffffff';
-  const pillStroke = isMonitor ? '#f59e0b' : '#d97706';
 
   if (patternId === 'first-degree-av-block') {
     return (
       <g>
-        {/* 1. Vuru PR aralığı vurgulu bant (x = 64 → 120 = 56 px = 7 küçük kare = 280 ms) */}
-        <rect x={64} y={88} width={56} height={58} rx={3} fill={caliperBg} />
-        <line x1={64} y1={90} x2={64} y2={166} stroke={caliperColor} strokeWidth={1.2} strokeDasharray="3 2" />
-        <line x1={120} y1={90} x2={120} y2={166} stroke={caliperColor} strokeWidth={1.2} strokeDasharray="3 2" />
-        {/* 1. Vuru PR kaliper oku */}
-        <line x1={66} y1={160} x2={118} y2={160} stroke={caliperColor} strokeWidth={1.6} />
-        <polygon points="64,160 70,157 70,163" fill={caliperColor} />
-        <polygon points="120,160 114,157 114,163" fill={caliperColor} />
-        <rect x={36} y={168} width={116} height={20} rx={5} fill={pillFill} stroke={pillStroke} strokeWidth={1} />
-        <text x={94} y={181.5} textAnchor="middle" fontSize="10.5" fontWeight="700" fill={labelText}>
+        <rect x={64} y={88} width={56} height={58} rx={3} fill={amberBg} />
+        <line x1={64} y1={90} x2={64} y2={166} stroke={amberColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={120} y1={90} x2={120} y2={166} stroke={amberColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={66} y1={160} x2={118} y2={160} stroke={amberColor} strokeWidth={1.6} />
+        <polygon points="64,160 70,157 70,163" fill={amberColor} />
+        <polygon points="120,160 114,157 114,163" fill={amberColor} />
+        <rect x={36} y={168} width={116} height={20} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1} />
+        <text x={94} y={181.5} textAnchor="middle" fontSize="10.5" fontWeight="700" fill={amberText}>
           PR = 280 ms (&gt;200)
         </text>
 
-        {/* 2. Vuru dalga etiketleri + sabit PR vurgusu */}
-        <rect x={240} y={88} width={56} height={58} rx={3} fill={caliperBg} />
-        <line x1={240} y1={90} x2={240} y2={166} stroke={caliperColor} strokeWidth={1.2} strokeDasharray="3 2" />
-        <line x1={296} y1={90} x2={296} y2={166} stroke={caliperColor} strokeWidth={1.2} strokeDasharray="3 2" />
-        <line x1={242} y1={160} x2={294} y2={160} stroke={caliperColor} strokeWidth={1.6} />
-        <polygon points="240,160 246,157 246,163" fill={caliperColor} />
-        <polygon points="296,160 290,157 290,163" fill={caliperColor} />
-        <rect x={218} y={168} width={100} height={20} rx={5} fill={pillFill} stroke={pillStroke} strokeWidth={1} />
-        <text x={268} y={181.5} textAnchor="middle" fontSize="10.5" fontWeight="700" fill={labelText}>
+        <rect x={240} y={88} width={56} height={58} rx={3} fill={amberBg} />
+        <line x1={240} y1={90} x2={240} y2={166} stroke={amberColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={296} y1={90} x2={296} y2={166} stroke={amberColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={242} y1={160} x2={294} y2={160} stroke={amberColor} strokeWidth={1.6} />
+        <polygon points="240,160 246,157 246,163" fill={amberColor} />
+        <polygon points="296,160 290,157 290,163" fill={amberColor} />
+        <rect x={218} y={168} width={100} height={20} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1} />
+        <text x={268} y={181.5} textAnchor="middle" fontSize="10.5" fontWeight="700" fill={amberText}>
           PR = 280 ms (Sabit)
         </text>
 
-        {/* Dalga isimleri (2. Vuru) */}
-        <text x={250} y={96} textAnchor="middle" fontSize="11" fontWeight="800" fill={waveText}>
+        <text x={250} y={96} textAnchor="middle" fontSize="11" fontWeight="800" fill={skyColor}>
           P
         </text>
-        <text x={304} y={29} textAnchor="middle" fontSize="10.5" fontWeight="800" fill={waveText}>
+        <text x={304} y={29} textAnchor="middle" fontSize="10.5" fontWeight="800" fill={skyColor}>
           QRS
         </text>
-        <text x={348} y={88} textAnchor="middle" fontSize="11" fontWeight="800" fill={waveText}>
+        <text x={348} y={88} textAnchor="middle" fontSize="11" fontWeight="800" fill={skyColor}>
           T
         </text>
 
-        {/* 3. ve 4. Vuru arasında R-R düzenlilik + 1:1 iletim kaliperi */}
         <line x1={480} y1={16} x2={480} y2={34} stroke={rrColor} strokeWidth={1.2} strokeDasharray="2 2" />
         <line x1={656} y1={16} x2={656} y2={34} stroke={rrColor} strokeWidth={1.2} strokeDasharray="2 2" />
         <line x1={482} y1={22} x2={654} y2={22} stroke={rrColor} strokeWidth={1.6} />
         <polygon points="480,22 486,19 486,25" fill={rrColor} />
         <polygon points="656,22 650,19 650,25" fill={rrColor} />
-        <rect
-          x={498}
-          y={10}
-          width={140}
-          height={18}
-          rx={5}
-          fill={pillFill}
-          stroke={rrColor}
-          strokeWidth={1}
-        />
+        <rect x={498} y={10} width={140} height={18} rx={5} fill={pillFill} stroke={rrColor} strokeWidth={1} />
         <text x={568} y={22.5} textAnchor="middle" fontSize="9.8" fontWeight="700" fill={rrColor}>
           R–R Düzenli · 1:1 İletim
         </text>
+        <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
+          1 mV
+        </text>
+      </g>
+    );
+  }
 
-        {/* 1 mV kalibrasyon etiketi */}
-        <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={waveText}>
+  if (patternId === 'mobitz-1-av-block') {
+    const prBars = [
+      { x: 60, w: 40, label: 'PR₁: 200 ms' },
+      { x: 208, w: 56, label: 'PR₂: 280 ms ↑' },
+      { x: 356, w: 68, label: 'PR₃: 340 ms ↑↑' },
+      { x: 652, w: 40, label: 'Reset: 200' },
+    ];
+    return (
+      <g>
+        {prBars.map((b, i) => {
+          const cx = b.x + b.w / 2;
+          const pillW = i === 2 ? 92 : i === 3 ? 68 : 82;
+          const pillX = Math.min(Math.max(cx - pillW / 2, 12), VIEW_W - pillW - 10);
+          return (
+            <g key={i}>
+              <rect x={b.x} y={92} width={b.w} height={54} rx={3} fill={amberBg} />
+              <line x1={b.x} y1={94} x2={b.x} y2={164} stroke={amberColor} strokeWidth={1.1} strokeDasharray="3 2" />
+              <line x1={b.x + b.w} y1={94} x2={b.x + b.w} y2={164} stroke={amberColor} strokeWidth={1.1} strokeDasharray="3 2" />
+              <line x1={b.x + 2} y1={159} x2={b.x + b.w - 2} y2={159} stroke={amberColor} strokeWidth={1.5} />
+              <polygon points={`${b.x},159 ${b.x + 5},156 ${b.x + 5},162`} fill={amberColor} />
+              <polygon points={`${b.x + b.w},159 ${b.x + b.w - 5},156 ${b.x + b.w - 5},162`} fill={amberColor} />
+              <rect x={pillX} y={167} width={pillW} height={19} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1} />
+              <text x={pillX + pillW / 2} y={179.8} textAnchor="middle" fontSize="9.6" fontWeight="700" fill={amberText}>
+                {b.label}
+              </text>
+            </g>
+          );
+        })}
+
+        {/* Düşen P4 dalgası vurgusu (x = 504) */}
+        <rect x={498} y={88} width={118} height={58} rx={4} fill={roseBg} stroke={roseColor} strokeWidth={1} strokeDasharray="3 2" />
+        <text x={514} y={99} textAnchor="middle" fontSize="10.5" fontWeight="800" fill={roseColor}>
+          P₄
+        </text>
+        <rect x={500} y={167} width={118} height={19} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.2} />
+        <text x={559} y={179.8} textAnchor="middle" fontSize="9.8" fontWeight="800" fill={roseText}>
+          DÜŞEN VURU (QRS Yok!)
+        </text>
+
+        {/* Üst özet şeridi */}
+        <rect x={156} y={9} width={356} height={19} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1} />
+        <text x={334} y={21.8} textAnchor="middle" fontSize="10" fontWeight="700" fill={amberText}>
+          Wenckebach (4:3): PR Progresif Uzar (200 → 280 → 340) → Düşen QRS · Dar QRS
+        </text>
+        <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
+          1 mV
+        </text>
+      </g>
+    );
+  }
+
+  if (patternId === 'mobitz-2-av-block') {
+    const fixedBars = [
+      { x: 60, w: 32, label: 'PR: 160 (Sabit)' },
+      { x: 216, w: 32, label: 'PR: 160 (Sabit)' },
+      { x: 528, w: 32, label: 'PR: 160 (Sabit)' },
+    ];
+    const droppedPs = [
+      { x: 372, w: 120, pLabel: 'P₃', badge: 'ANİ DÜŞEN P (Uyarısız!)' },
+      { x: 684, w: 66, pLabel: 'P₅', badge: 'DÜŞEN P!' },
+    ];
+    return (
+      <g>
+        {fixedBars.map((b, i) => {
+          const cx = b.x + b.w / 2;
+          const pillW = 88;
+          const pillX = Math.max(cx - pillW / 2, 16);
+          return (
+            <g key={i}>
+              <rect x={b.x} y={92} width={b.w} height={54} rx={3} fill={skyBg} />
+              <line x1={b.x} y1={94} x2={b.x} y2={164} stroke={skyColor} strokeWidth={1.1} strokeDasharray="3 2" />
+              <line x1={b.x + b.w} y1={94} x2={b.x + b.w} y2={164} stroke={skyColor} strokeWidth={1.1} strokeDasharray="3 2" />
+              <line x1={b.x + 2} y1={159} x2={b.x + b.w - 2} y2={159} stroke={skyColor} strokeWidth={1.5} />
+              <polygon points={`${b.x},159 ${b.x + 5},156 ${b.x + 5},162`} fill={skyColor} />
+              <polygon points={`${b.x + b.w},159 ${b.x + b.w - 5},156 ${b.x + b.w - 5},162`} fill={skyColor} />
+              <rect x={pillX} y={167} width={pillW} height={19} rx={5} fill={pillFill} stroke={skyColor} strokeWidth={1} />
+              <text x={pillX + pillW / 2} y={179.8} textAnchor="middle" fontSize="9.4" fontWeight="700" fill={skyColor}>
+                {b.label}
+              </text>
+            </g>
+          );
+        })}
+
+        {droppedPs.map((d, i) => (
+          <g key={i}>
+            <rect
+              x={d.x - 4}
+              y={88}
+              width={d.w}
+              height={58}
+              rx={4}
+              fill={roseBg}
+              stroke={roseColor}
+              strokeWidth={1.1}
+              strokeDasharray="3 2"
+            />
+            <text x={d.x + 10} y={99} textAnchor="middle" fontSize="10.5" fontWeight="800" fill={roseColor}>
+              {d.pLabel}
+            </text>
+            <rect
+              x={i === 0 ? d.x - 8 : d.x - 6}
+              y={167}
+              width={i === 0 ? 128 : 68}
+              height={19}
+              rx={5}
+              fill={pillFill}
+              stroke={roseColor}
+              strokeWidth={1.2}
+            />
+            <text
+              x={i === 0 ? d.x + 56 : d.x + 28}
+              y={179.8}
+              textAnchor="middle"
+              fontSize="9.4"
+              fontWeight="800"
+              fill={roseText}
+            >
+              {d.badge}
+            </text>
+          </g>
+        ))}
+
+        {/* Geniş QRS vurgusu */}
+        <text x={106} y={34} textAnchor="middle" fontSize="9.6" fontWeight="800" fill={roseColor}>
+          Geniş QRS (140 ms)
+        </text>
+
+        {/* Üst uyarı şeridi */}
+        <rect x={182} y={9} width={384} height={19} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.1} />
+        <text x={374} y={21.8} textAnchor="middle" fontSize="10" fontWeight="800" fill={roseText}>
+          Mobitz Tip II: PR SABİT (Uzama Yok!) · Ani Düşen P · İnfra-Hisiyen (Class I Pace!)
+        </text>
+        <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
+          1 mV
+        </text>
+      </g>
+    );
+  }
+
+  if (patternId === 'third-degree-av-block') {
+    const pPositions = [70, 218, 366, 514, 662];
+    return (
+      <g>
+        {/* Tüm P dalgalarını vurgula (kendi düzeninde bağımsız yürüyen P-P = 740 ms) */}
+        {pPositions.map((px, i) => (
+          <g key={i}>
+            <circle cx={px} cy={98} r={8.5} fill={amberBg} stroke={amberColor} strokeWidth={1} />
+            <text x={px} y={101.5} textAnchor="middle" fontSize="9.5" fontWeight="800" fill={amberText}>
+              P{i + 1}
+            </text>
+          </g>
+        ))}
+
+        {/* Üstte P-P düzenli kaliper oku (P2 → P3: 218 → 366 = 148 px = 740 ms = 81/dk) */}
+        <line x1={218} y1={24} x2={218} y2={88} stroke={amberColor} strokeWidth={1.1} strokeDasharray="3 2" />
+        <line x1={366} y1={24} x2={366} y2={88} stroke={amberColor} strokeWidth={1.1} strokeDasharray="3 2" />
+        <line x1={220} y1={28} x2={364} y2={28} stroke={amberColor} strokeWidth={1.6} />
+        <polygon points="218,28 224,25 224,31" fill={amberColor} />
+        <polygon points="366,28 360,25 360,31" fill={amberColor} />
+        <rect x={224} y={8} width={136} height={18} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1} />
+        <text x={292} y={20.5} textAnchor="middle" fontSize="9.6" fontWeight="800" fill={amberText}>
+          P–P Düzenli (81/dk)
+        </text>
+
+        {/* İkinci P-P eşliği (P4 → P5) */}
+        <line x1={514} y1={28} x2={662} y2={28} stroke={amberColor} strokeWidth={1.3} strokeDasharray="4 2" />
+        <rect x={516} y={8} width={144} height={18} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.1} />
+        <text x={588} y={20.5} textAnchor="middle" fontSize="9.6" fontWeight="800" fill={roseText}>
+          AV DİSOSİYASYON (P ≠ QRS)
+        </text>
+
+        {/* Altta R-R bağımsız yavaş kaçış kaliperi (QRS1 x=126 → QRS2 x=446 = 320 px = 1600 ms = 38/dk) */}
+        <line x1={126} y1={138} x2={126} y2={166} stroke={roseColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={446} y1={138} x2={446} y2={166} stroke={roseColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={128} y1={160} x2={444} y2={160} stroke={roseColor} strokeWidth={1.8} />
+        <polygon points="126,160 132,157 132,163" fill={roseColor} />
+        <polygon points="446,160 440,157 440,163" fill={roseColor} />
+        <rect x={154} y={168} width={264} height={20} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.2} />
+        <text x={286} y={181.5} textAnchor="middle" fontSize="10" fontWeight="800" fill={roseText}>
+          R–R Düzenli ama YAVAŞ (38/dk · Geniş Kaçış QRS)
+        </text>
+
+        {/* Kaçış QRS etiketleri */}
+        <text x={126} y={34} textAnchor="middle" fontSize="9.5" fontWeight="800" fill={roseColor}>
+          Kaçış QRS₁
+        </text>
+        <text x={446} y={34} textAnchor="middle" fontSize="9.5" fontWeight="800" fill={roseColor}>
+          Kaçış QRS₂
+        </text>
+        <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
           1 mV
         </text>
       </g>
@@ -137,18 +439,18 @@ function renderPatternAnnotations(patternId: EcgStripPatternId, theme: StripThem
   return null;
 }
 
-function getWaveformPath(patternId: EcgStripPatternId): string {
-  switch (patternId) {
-    case 'first-degree-av-block':
-      return buildFirstDegreeAvBlockPath();
-    default:
-      return buildFirstDegreeAvBlockPath();
-  }
-}
-
-export const ComorbidityEcgStrip: React.FC<ComorbidityEcgStripProps> = ({ config, isDark }) => {
+export const ComorbidityEcgStrip: React.FC<ComorbidityEcgStripProps> = ({ strips, isDark }) => {
+  const [activeIdx, setActiveIdx] = useState(0);
   const [theme, setTheme] = useState<StripTheme>(isDark ? 'monitor' : 'paper');
   const [showCalipers, setShowCalipers] = useState(true);
+
+  const stripsKey = strips.map((s) => s.patternId).join('|');
+  useEffect(() => {
+    setActiveIdx(0);
+  }, [stripsKey]);
+
+  const config = strips[activeIdx] || strips[0];
+  if (!config) return null;
 
   const smallGridId = `ecg-small-${config.patternId}-${theme}`;
   const largeGridId = `ecg-large-${config.patternId}-${theme}`;
@@ -162,6 +464,40 @@ export const ComorbidityEcgStrip: React.FC<ComorbidityEcgStripProps> = ({ config
         isDark ? 'bg-slate-950/80 border-slate-800' : 'bg-slate-50/70 border-slate-200/90'
       }`}
     >
+      {/* Çoklu Şerit Sekme Barı (örn. Mobitz Tip I vs Mobitz Tip II) */}
+      {strips.length > 1 && (
+        <div
+          className={`px-3.5 sm:px-4 pt-2.5 pb-2 border-b flex flex-wrap items-center gap-1.5 ${
+            isDark ? 'border-slate-800 bg-slate-900/90' : 'border-slate-200/80 bg-slate-100/70'
+          }`}
+        >
+          <span className={`text-[11px] font-bold mr-1 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+            EKG Karşılaştırma:
+          </span>
+          {strips.map((strip, idx) => {
+            const active = idx === activeIdx;
+            return (
+              <button
+                key={strip.patternId}
+                type="button"
+                onClick={() => setActiveIdx(idx)}
+                className={`px-3 py-1 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                  active
+                    ? isDark
+                      ? 'bg-indigo-500/20 border-indigo-400/50 text-indigo-200 shadow-xs'
+                      : 'bg-indigo-600 border-indigo-600 text-white shadow-xs'
+                    : isDark
+                      ? 'bg-slate-900 border-slate-700 text-slate-400 hover:text-slate-200'
+                      : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300'
+                }`}
+              >
+                {strip.tabLabel || strip.title}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {/* Üst Başlık ve Görünüm Kontrolleri */}
       <div
         className={`px-3.5 sm:px-4 py-2.5 border-b flex flex-wrap items-center justify-between gap-2 ${
@@ -265,7 +601,6 @@ export const ComorbidityEcgStrip: React.FC<ComorbidityEcgStripProps> = ({ config
           aria-label={`${config.title} — ${config.leadLabel}`}
         >
           <defs>
-            {/* 1 mm küçük kare = 8 px (40 ms x 0,1 mV) */}
             <pattern id={smallGridId} width="8" height="8" patternUnits="userSpaceOnUse">
               <path
                 d="M 8 0 L 0 0 0 8"
@@ -274,7 +609,6 @@ export const ComorbidityEcgStrip: React.FC<ComorbidityEcgStripProps> = ({ config
                 strokeWidth="0.65"
               />
             </pattern>
-            {/* 5 mm büyük kare = 40 px (200 ms x 0,5 mV) */}
             <pattern id={largeGridId} width="40" height="40" patternUnits="userSpaceOnUse">
               <rect width="40" height="40" fill={`url(#${smallGridId})`} />
               <path
@@ -286,11 +620,9 @@ export const ComorbidityEcgStrip: React.FC<ComorbidityEcgStripProps> = ({ config
             </pattern>
           </defs>
 
-          {/* Arka plan + ızgara */}
           <rect width={VIEW_W} height={VIEW_H} fill={isMonitor ? '#06111c' : '#fff5f5'} />
           <rect width={VIEW_W} height={VIEW_H} fill={`url(#${largeGridId})`} />
 
-          {/* Monitör modunda yumuşak fosfor parıltısı */}
           {isMonitor && (
             <path
               d={waveformPath}
@@ -303,7 +635,6 @@ export const ComorbidityEcgStrip: React.FC<ComorbidityEcgStripProps> = ({ config
             />
           )}
 
-          {/* Ana kalibreli EKG trasesi */}
           <path
             d={waveformPath}
             fill="none"
@@ -313,20 +644,18 @@ export const ComorbidityEcgStrip: React.FC<ComorbidityEcgStripProps> = ({ config
             strokeLinejoin="round"
           />
 
-          {/* Opsiyonel kaliper ve dalga açıklamaları */}
           {showCalipers && renderPatternAnnotations(config.patternId, theme)}
 
-          {/* Sağ alt ölçek dipnotu */}
           <text
             x={VIEW_W - 10}
-            y={VIEW_H - 8}
+            y={VIEW_H - 6}
             textAnchor="end"
-            fontSize="9.5"
+            fontSize="9"
             fontWeight="600"
             fill={isMonitor ? '#64748b' : '#9f1239'}
             opacity="0.85"
           >
-            25 mm/sn · 10 mm/mV · 1 küçük kare = 40 ms · 1 büyük kare = 200 ms
+            25 mm/sn · 10 mm/mV · 1 küçük kare = 40 ms
           </text>
         </svg>
       </div>

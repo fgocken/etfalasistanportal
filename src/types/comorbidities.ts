@@ -153,6 +153,7 @@ export interface ComorbidityEcgMetric {
 
 export interface ComorbidityEcgStripConfig {
   patternId: EcgStripPatternId;
+  tabLabel?: string;
   title: string;
   leadLabel: string;
   heartRateLabel: string;
@@ -192,8 +193,9 @@ export interface ComorbidityDefinition {
     message: string;
   };
 
-  /** Aritmi / iletim bozukluklarında kalibreli EKG ritim şeridi görseli (opsiyonel) */
+  /** Aritmi / iletim bozukluklarında kalibreli EKG ritim şeridi görseli (tekli veya çoklu sekmeli, opsiyonel) */
   ecgStrip?: ComorbidityEcgStripConfig;
+  ecgStrips?: ComorbidityEcgStripConfig[];
 
   /** Hastalığa özgü 2–5 dinamik üst kokpit kartı */
   cockpitHighlights: CockpitHighlight[];

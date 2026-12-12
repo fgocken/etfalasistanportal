@@ -586,7 +586,12 @@ export const ComorbidityDetailView: React.FC<ComorbidityDetailViewProps> = ({
         )}
 
         {/* Opsiyonel Kalibreli EKG Ritim Şeridi (Aritmi & İletim Bozuklukları) */}
-        {disease.ecgStrip && <ComorbidityEcgStrip config={disease.ecgStrip} isDark={isDark} />}
+        {(disease.ecgStrips?.length || disease.ecgStrip) && (
+          <ComorbidityEcgStrip
+            strips={disease.ecgStrips && disease.ecgStrips.length > 0 ? disease.ecgStrips : [disease.ecgStrip!]}
+            isDark={isDark}
+          />
+        )}
 
         {/* Dinamik Nöbet Kokpiti */}
         <div className={`grid gap-2.5 ${cockpitColsClass}`}>
