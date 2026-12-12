@@ -21,6 +21,9 @@ import { mitralStenosis } from './mitralStenosis';
 import { mitralRegurgitation } from './mitralRegurgitation';
 import { tricuspidStenosis } from './tricuspidStenosis';
 import { tricuspidRegurgitation } from './tricuspidRegurgitation';
+import { pulmonicStenosis } from './pulmonicStenosis';
+import { pulmonicRegurgitation } from './pulmonicRegurgitation';
+import { prostheticHeartValves } from './prostheticHeartValves';
 import { diabetesMellitus } from './diabetesMellitus';
 import { pheochromocytoma } from './pheochromocytoma';
 
@@ -97,6 +100,9 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   mitralRegurgitation,
   tricuspidStenosis,
   tricuspidRegurgitation,
+  pulmonicStenosis,
+  pulmonicRegurgitation,
+  prostheticHeartValves,
   diabetesMellitus,
   pheochromocytoma,
 ];
