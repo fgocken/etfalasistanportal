@@ -144,6 +144,7 @@ export type EcgStripPatternId =
   | 'premature-atrial-contractions'
   | 'atrial-fibrillation'
   | 'atrial-flutter'
+  | 'atrial-flutter-2to1'
   | 'svt-avnrt'
   | 'wpw-preexcitation'
   | 'wpw-preexcited-af'

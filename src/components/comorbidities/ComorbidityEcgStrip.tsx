@@ -537,6 +537,116 @@ function buildMultifocalAtrialTachycardiaPath(): string {
   return segments.join(' ');
 }
 
+function buildAtrialFibrillationPath(): string {
+  // Atriyal Fibrilasyon (AF — Hızlı Ventrikül Yanıtlı / RVR) — Derivasyon II:
+  // Ortalama KH ≈ 115/dk · Tamamen düzensiz düzensiz R-R (380 · 590 · 430 · 720 · 400 · 600 ms)
+  // Sinüs P dalgası YOK — taban çizgisinde sürekli ince kaotik fibrilasyon (f) dalgaları + dar QRS (80 ms)
+  const qStarts = [72, 148, 266, 352, 496, 576, 696];
+  const segments: string[] = [CAL_PULSE_PATH];
+
+  // İki nokta arasına düzensiz fibrilasyon (f) dalgaları çizer (P dalgası yok!)
+  const pushFibrillatoryBaseline = (xFrom: number, xTo: number, seed: number) => {
+    let x = xFrom;
+    let i = seed;
+    const offsets = [-4, 3, -5, 4, -3, 5, -4, 2, -5, 3];
+    while (x + 10 < xTo) {
+      const step = i % 3 === 0 ? 11 : 9;
+      const nextX = Math.min(x + step, xTo);
+      const midX = (x + nextX) / 2;
+      const dy = offsets[i % offsets.length];
+      segments.push(`Q ${midX} ${BASE_Y + dy}, ${nextX} ${BASE_Y + (dy > 0 ? -1 : 1)}`);
+      x = nextX;
+      i++;
+    }
+    segments.push(`L ${xTo} ${BASE_Y}`);
+  };
+
+  let cursorX = 54;
+  qStarts.forEach((qStart, idx) => {
+    pushFibrillatoryBaseline(cursorX, qStart, idx * 3 + 1);
+    const qDip = qStart + 2;
+    const rPeak = qStart + 8;
+    const sDip = qStart + 13;
+    const jPt = qStart + 16; // Dar QRS = 80 ms (16 px)
+    const tStart = jPt + 8;
+    const tEnd = tStart + 20;
+    segments.push(
+      `L ${qDip} ${BASE_Y + 5}`,
+      `L ${rPeak} 36`,
+      `L ${sDip} ${BASE_Y + 15}`,
+      `L ${jPt} ${BASE_Y}`,
+      `L ${tStart} ${BASE_Y}`,
+      `C ${tStart + 6} ${BASE_Y - 21}, ${tEnd - 6} ${BASE_Y - 21}, ${tEnd} ${BASE_Y}`
+    );
+    cursorX = tEnd;
+  });
+
+  pushFibrillatoryBaseline(cursorX, VIEW_W - 8, 5);
+  return segments.join(' ');
+}
+
+function buildAtrialFlutterPath(): string {
+  // Tipik Atriyal Flutter (4:1 İletim) — Derivasyon II:
+  // Atriyal hız = 300/dk (her testere dişi F dalgası = 40 px = 200 ms = 1,0 büyük kare!)
+  // Ventrikül hızı = 75/dk (R-R = 160 px = 800 ms = 4,0 büyük kare; her QRS arasında 3 net negatif testere dişi F dalgası!)
+  const segments: string[] = [CAL_PULSE_PATH, `L 60 ${BASE_Y - 7}`];
+  const qrsCycles = new Set([1, 5, 9, 13]);
+
+  for (let c = 0; c < 17; c++) {
+    const x0 = 60 + c * 40;
+    if (qrsCycles.has(c)) {
+      // Dar QRS (80 ms = 16 px) testere dişi taban üzerine biner, ardından F çıkışı sürer
+      segments.push(
+        `L ${x0} ${BASE_Y}`,
+        `L ${x0 + 2} ${BASE_Y + 5}`,
+        `L ${x0 + 8} 36`,
+        `L ${x0 + 13} ${BASE_Y + 15}`,
+        `L ${x0 + 16} ${BASE_Y + 4}`,
+        `L ${x0 + 26} ${BASE_Y + 15}`,
+        `L ${x0 + 40} ${BASE_Y - 7}`
+      );
+    } else {
+      // Klasik DII negatif testere dişi F dalgası (yavaş iniş → keskin çıkış, izoelektrik çizgi yok!)
+      segments.push(
+        `Q ${x0 + 14} ${BASE_Y + 2}, ${x0 + 26} ${BASE_Y + 15}`,
+        `L ${x0 + 40} ${BASE_Y - 7}`
+      );
+    }
+  }
+  segments.push(`L ${VIEW_W - 8} ${BASE_Y}`);
+  return segments.join(' ');
+}
+
+function buildAtrialFlutter2to1Path(): string {
+  // 2:1 Atriyal Flutter ("150/dk Tuzağı!") — Derivasyon II:
+  // Atriyal hız = 300/dk (F-F = 40 px = 200 ms) · Ventrikül hızı = TAM 150/dk (R-R = 80 px = 400 ms = 2,0 büyük kare!)
+  // Her 2 testere dişi F dalgasının 1'i QRS içine gizlenir, diğeri ST-T arasında keskin çentik oluşturur
+  const segments: string[] = [CAL_PULSE_PATH, `L 60 ${BASE_Y - 7}`];
+  const qrsCycles = new Set([1, 3, 5, 7, 9, 11, 13, 15]);
+
+  for (let c = 0; c < 17; c++) {
+    const x0 = 60 + c * 40;
+    if (qrsCycles.has(c)) {
+      segments.push(
+        `L ${x0} ${BASE_Y}`,
+        `L ${x0 + 2} ${BASE_Y + 5}`,
+        `L ${x0 + 8} 36`,
+        `L ${x0 + 13} ${BASE_Y + 15}`,
+        `L ${x0 + 16} ${BASE_Y + 3}`,
+        `L ${x0 + 26} ${BASE_Y + 14}`,
+        `L ${x0 + 40} ${BASE_Y - 8}`
+      );
+    } else {
+      segments.push(
+        `Q ${x0 + 14} ${BASE_Y + 2}, ${x0 + 26} ${BASE_Y + 15}`,
+        `L ${x0 + 40} ${BASE_Y - 7}`
+      );
+    }
+  }
+  segments.push(`L ${VIEW_W - 8} ${BASE_Y}`);
+  return segments.join(' ');
+}
+
 function getWaveformPath(patternId: EcgStripPatternId): string {
   switch (patternId) {
     case 'first-degree-av-block':
@@ -567,6 +677,12 @@ function getWaveformPath(patternId: EcgStripPatternId): string {
       return buildWpwPreexcitedAfPath();
     case 'multifocal-atrial-tachycardia':
       return buildMultifocalAtrialTachycardiaPath();
+    case 'atrial-fibrillation':
+      return buildAtrialFibrillationPath();
+    case 'atrial-flutter':
+      return buildAtrialFlutterPath();
+    case 'atrial-flutter-2to1':
+      return buildAtrialFlutter2to1Path();
     default:
       return buildFirstDegreeAvBlockPath();
   }
@@ -1242,6 +1358,148 @@ function renderPatternAnnotations(patternId: EcgStripPatternId, theme: StripThem
         <rect x={78} y={8} width={612} height={19} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.1} />
         <text x={384} y={20.8} textAnchor="middle" fontSize="9.5" fontWeight="800" fill={roseText}>
           MAT (KH ≈ 125/dk): ≥ 3 Farklı P’ · Değişken PR · Düzensiz R–R — DC ŞOK ETKİSİZ, ÖNCE KOAH / O₂ / Mg²⁺!
+        </text>
+        <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
+          1 mV
+        </text>
+      </g>
+    );
+  }
+
+  if (patternId === 'atrial-fibrillation') {
+    return (
+      <g>
+        {/* Düzensiz Düzensiz R-R karşılaştırması: R1=80 → R2=156 (380 ms) vs R2=156 → R3=274 (590 ms) */}
+        <line x1={80} y1={136} x2={80} y2={165} stroke={roseColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={156} y1={136} x2={156} y2={165} stroke={roseColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={82} y1={159} x2={154} y2={159} stroke={roseColor} strokeWidth={1.6} />
+        <polygon points="80,159 86,156 86,162" fill={roseColor} />
+        <polygon points="156,159 150,156 150,162" fill={roseColor} />
+        <text x={118} y={154} textAnchor="middle" fontSize="8.8" fontWeight="800" fill={roseText}>
+          380 ms
+        </text>
+
+        <line x1={274} y1={136} x2={274} y2={165} stroke={skyColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={158} y1={159} x2={272} y2={159} stroke={skyColor} strokeWidth={1.6} />
+        <polygon points="156,159 162,156 162,162" fill={skyColor} />
+        <polygon points="274,159 268,156 268,162" fill={skyColor} />
+        <text x={215} y={154} textAnchor="middle" fontSize="8.8" fontWeight="800" fill={skyColor}>
+          590 ms
+        </text>
+
+        <rect x={60} y={168} width={236} height={20} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.1} />
+        <text x={178} y={181.5} textAnchor="middle" fontSize="9.3" fontWeight="800" fill={roseText}>
+          Düzensiz Düzensiz R–R (380 · 590 ms)
+        </text>
+
+        {/* Beat 4 → Beat 5 arası kaotik fibrilasyon (f) dalgaları vurgusu (x = 398 → 494) */}
+        <rect x={398} y={104} width={96} height={32} rx={5} fill={amberBg} stroke={amberColor} strokeWidth={1.1} strokeDasharray="3 2" />
+        <text x={446} y={97} textAnchor="middle" fontSize="8.8" fontWeight="800" fill={amberText}>
+          P Yok · Kaotik f-Dalgaları
+        </text>
+        <line x1={446} y1={136} x2={446} y2={168} stroke={amberColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <rect x={314} y={168} width={244} height={20} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1.1} />
+        <text x={436} y={181.5} textAnchor="middle" fontSize="9.3" fontWeight="800" fill={amberText}>
+          P Dalgası Yok · Fibrilasyon (f) Tabanı
+        </text>
+
+        {/* Dar QRS & Hız etiketi */}
+        <line x1={584} y1={136} x2={584} y2={168} stroke={skyColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <rect x={574} y={168} width={172} height={20} rx={5} fill={pillFill} stroke={skyColor} strokeWidth={1.1} />
+        <text x={660} y={181.5} textAnchor="middle" fontSize="9.3" fontWeight="800" fill={skyColor}>
+          Dar QRS (80 ms) · ≈115/dk
+        </text>
+
+        {/* Üst bilgi şeridi */}
+        <rect x={86} y={8} width={596} height={19} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.1} />
+        <text x={384} y={20.8} textAnchor="middle" fontSize="9.5" fontWeight="800" fill={roseText}>
+          Atriyal Fibrilasyon (AF): P Yok · Kaotik f-Dalgaları · Düzensiz Düzensiz R–R · Dar QRS (KH ≈ 115/dk)
+        </text>
+        <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
+          1 mV
+        </text>
+      </g>
+    );
+  }
+
+  if (patternId === 'atrial-flutter') {
+    return (
+      <g>
+        {/* 3 ardışık negatif testere dişi F-dalgası vurgusu (Beat 1 → Beat 2 arası: x = 140..256) */}
+        <rect x={140} y={104} width={116} height={38} rx={5} fill={amberBg} stroke={amberColor} strokeWidth={1.1} strokeDasharray="3 2" />
+        {[166, 206, 246].map((cx, i) => (
+          <g key={i}>
+            <circle cx={cx} cy={95} r={7.5} fill={pillFill} stroke={amberColor} strokeWidth={1} />
+            <text x={cx} y={98.2} textAnchor="middle" fontSize="8.8" fontWeight="800" fill={amberText}>
+              F
+            </text>
+          </g>
+        ))}
+        {/* F-F Aralığı (166 → 206 = 40 px = 200 ms = 1 büyük kare → 300/dk!) */}
+        <line x1={166} y1={136} x2={166} y2={165} stroke={amberColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={206} y1={136} x2={206} y2={165} stroke={amberColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={168} y1={159} x2={204} y2={159} stroke={amberColor} strokeWidth={1.6} />
+        <rect x={76} y={168} width={256} height={20} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1.1} />
+        <text x={204} y={181.5} textAnchor="middle" fontSize="9.3" fontWeight="800" fill={amberText}>
+          F–F = 200 ms (Atriyal 300/dk · Testere Dişi)
+        </text>
+
+        {/* 4:1 R-R Aralığı: Beat 3 (R3 = 428) → Beat 4 (R4 = 588) = 160 px = 800 ms (KH: 75/dk) */}
+        <line x1={428} y1={136} x2={428} y2={165} stroke={roseColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={588} y1={136} x2={588} y2={165} stroke={roseColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={430} y1={159} x2={586} y2={159} stroke={roseColor} strokeWidth={1.6} />
+        <polygon points="428,159 434,156 434,162" fill={roseColor} />
+        <polygon points="588,159 582,156 582,162" fill={roseColor} />
+        <rect x={392} y={168} width={236} height={20} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.1} />
+        <text x={510} y={181.5} textAnchor="middle" fontSize="9.3" fontWeight="800" fill={roseText}>
+          4:1 İletim · R–R = 800 ms (KH: 75/dk)
+        </text>
+
+        {/* Üst bilgi şeridi */}
+        <rect x={86} y={8} width={596} height={19} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.1} />
+        <text x={384} y={20.8} textAnchor="middle" fontSize="9.5" fontWeight="800" fill={roseText}>
+          Tipik Atriyal Flutter (4:1): DII Negatif Testere Dişi F-Dalgaları (300/dk) · İzoelektrik Çizgi Yok!
+        </text>
+        <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
+          1 mV
+        </text>
+      </g>
+    );
+  }
+
+  if (patternId === 'atrial-flutter-2to1') {
+    return (
+      <g>
+        {/* 2:1 R-R Aralığı: Beat 2 (R2 = 188) → Beat 3 (R3 = 268) = 80 px = 400 ms = TAM 150/dk! */}
+        <line x1={188} y1={136} x2={188} y2={165} stroke={roseColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={268} y1={136} x2={268} y2={165} stroke={roseColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={190} y1={159} x2={266} y2={159} stroke={roseColor} strokeWidth={1.7} />
+        <polygon points="188,159 194,156 194,162" fill={roseColor} />
+        <polygon points="268,159 262,156 262,162" fill={roseColor} />
+        <rect x={96} y={168} width={262} height={20} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.2} />
+        <text x={227} y={181.5} textAnchor="middle" fontSize="9.5" fontWeight="800" fill={roseText}>
+          Düzenli R–R = 400 ms = TAM 150/dk!
+        </text>
+
+        {/* 2:1 Gizli & Görünür F-dalgaları (Beat 5→6 arası: x = 466 görünür, x = 506 QRS içi gizli) */}
+        <circle cx={466} cy={135} r={8} fill={amberBg} stroke={amberColor} strokeWidth={1.2} />
+        <text x={466} y={102} textAnchor="middle" fontSize="8.8" fontWeight="800" fill={amberText}>
+          F₁
+        </text>
+        <circle cx={506} cy={135} r={8} fill={roseBg} stroke={roseColor} strokeWidth={1.2} strokeDasharray="2 2" />
+        <text x={506} y={102} textAnchor="middle" fontSize="8.8" fontWeight="800" fill={roseText}>
+          F₂ (Gizli)
+        </text>
+        <line x1={486} y1={144} x2={486} y2={168} stroke={amberColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <rect x={382} y={168} width={334} height={20} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1.1} />
+        <text x={549} y={181.5} textAnchor="middle" fontSize="9.3" fontWeight="800" fill={amberText}>
+          2:1 F-Dalgası (1’i Gizli!) → Vagal / Adenozinle Açar!
+        </text>
+
+        {/* Üst uyarı şeridi */}
+        <rect x={78} y={8} width={612} height={19} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.2} />
+        <text x={384} y={20.8} textAnchor="middle" fontSize="9.5" fontWeight="800" fill={roseText}>
+          2:1 Atriyal Flutter (“150/dk Tuzağı”): Sabit ~150/dk Dar QRS’te MUTLAKA Flutter Dışla! (50–100 J Şok!)
         </text>
         <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
           1 mV
