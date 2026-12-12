@@ -314,6 +314,229 @@ function buildSinusTachycardiaPath(): string {
   return segments.join(' ');
 }
 
+function buildPrematureAtrialContractionsPath(): string {
+  // Prematüre Atriyal Kontraksiyon (PAC / AES) — Derivasyon II:
+  // Bazal sinüs ritmi: KH = 75/dk (R-R = 160 px = 800 ms = 4,0 büyük kare)
+  // 1. & 2. vurular normal sinüs (R1 = 104, R2 = 264)
+  // 3. vuru ERKEN PAC: farklı morfolojide (sivri-bifazik) ektopik P' (x = 336) + dar supraventriküler QRS (R3 = 376; R2-R3 = 560 ms)
+  // 4. vuru NON-KOMPANSATUAR DURAKLAMA sonrası sinüs (R4 = 548; R2-R4 = 1420 ms < 2×800 = 1600 ms → SA düğüm reset!)
+  // 5. vuru normal sinüs ritmine dönüş (R5 = 708; R4-R5 = 800 ms)
+  const segments: string[] = [CAL_PULSE_PATH];
+
+  const pushSinusBeat = (x0: number, shortT = false) => {
+    const pEnd = x0 + 20;
+    const qStart = x0 + 32; // PR = 160 ms (32 px)
+    const qDip = qStart + 2;
+    const rPeak = qStart + 8;
+    const sDip = qStart + 13;
+    const jPt = qStart + 16; // Dar QRS = 80 ms (16 px)
+    const tStart = jPt + 14;
+    const tEnd = shortT ? tStart + 22 : tStart + 32;
+    segments.push(
+      `L ${x0} ${BASE_Y}`,
+      `C ${x0 + 5} ${BASE_Y - 14}, ${x0 + 15} ${BASE_Y - 14}, ${pEnd} ${BASE_Y}`,
+      `L ${qStart} ${BASE_Y}`,
+      `L ${qDip} ${BASE_Y + 5}`,
+      `L ${rPeak} 36`,
+      `L ${sDip} ${BASE_Y + 15}`,
+      `L ${jPt} ${BASE_Y}`,
+      `L ${tStart} ${BASE_Y}`,
+      `C ${tStart + 8} ${BASE_Y - 24}, ${tEnd - 8} ${BASE_Y - 24}, ${tEnd} ${BASE_Y}`
+    );
+  };
+
+  // Beat 1 & Beat 2: Normal Sinüs (R1 = 104, R2 = 264; R-R = 160 px = 800 ms)
+  pushSinusBeat(64);
+  pushSinusBeat(224);
+
+  // Beat 3: Erken PAC — Ektopik sivri-bifazik P' (x = 336..356) + Dar QRS (R3 = 376)
+  const pacX = 336;
+  const pacQ = pacX + 32; // PR = 160 ms (32 px)
+  segments.push(
+    `L ${pacX} ${BASE_Y}`,
+    `Q ${pacX + 6} ${BASE_Y - 22}, ${pacX + 11} ${BASE_Y}`,
+    `Q ${pacX + 15} ${BASE_Y + 8}, ${pacX + 19} ${BASE_Y}`,
+    `L ${pacQ} ${BASE_Y}`,
+    `L ${pacQ + 2} ${BASE_Y + 5}`,
+    `L ${pacQ + 8} 36`,
+    `L ${pacQ + 13} ${BASE_Y + 15}`,
+    `L ${pacQ + 16} ${BASE_Y}`,
+    `L ${pacQ + 30} ${BASE_Y}`,
+    `C ${pacQ + 38} ${BASE_Y - 24}, ${pacQ + 54} ${BASE_Y - 24}, ${pacQ + 62} ${BASE_Y}`
+  );
+
+  // Beat 4 (Non-kompansatuar duraklama sonrası: R4 = 548) & Beat 5 (Normal sinüs devamı: R5 = 708)
+  pushSinusBeat(508);
+  pushSinusBeat(668, true);
+
+  segments.push(`L ${VIEW_W - 8} ${BASE_Y}`);
+  return segments.join(' ');
+}
+
+function buildSvtAvnrtPath(): string {
+  // Supraventriküler Taşikardi (Tipik Yavaş-Hızlı AVNRT) — Derivasyon II:
+  // KH = 188/dk (R-R = 64 px = 8 küçük kare = 320 ms = 1,6 büyük kare → tamamen düzenli!)
+  // QRS önünde görülebilir sinüs P dalgası YOK; dar QRS (80 ms = 16 px) sonunda retrograd P' ("pseudo-S") çentiği
+  const beats = [64, 128, 192, 256, 320, 384, 448, 512, 576, 640, 704];
+  const segments: string[] = [CAL_PULSE_PATH];
+  beats.forEach((qStart) => {
+    const qDip = qStart + 2;
+    const rPeak = qStart + 7;
+    const sDip = qStart + 12; // Dar QRS + belirgin retrograd P' (pseudo-S) defleksiyonu
+    const jPt = qStart + 16; // Dar QRS = 80 ms (16 px)
+    const tStart = jPt + 6;
+    const tEnd = tStart + 22; // T bitişi qStart + 44 → sonraki QRS'e 20 px düz izoelektrik çizgi (sinüs P yok!)
+    segments.push(
+      `L ${qStart} ${BASE_Y}`,
+      `L ${qDip} ${BASE_Y + 4}`,
+      `L ${rPeak} 36`,
+      `L ${sDip} ${BASE_Y + 18}`,
+      `L ${jPt} ${BASE_Y}`,
+      `L ${tStart} ${BASE_Y}`,
+      `C ${tStart + 6} ${BASE_Y - 21}, ${tEnd - 6} ${BASE_Y - 21}, ${tEnd} ${BASE_Y}`
+    );
+  });
+  segments.push(`L ${VIEW_W - 8} ${BASE_Y}`);
+  return segments.join(' ');
+}
+
+function buildWpwPreexcitationPath(): string {
+  // Wolff-Parkinson-White (WPW) Bazal Sinüs Ritmi — Derivasyon II / V5:
+  // KH = 75/dk (R-R = 160 px = 800 ms)
+  // Klasik WPW Triadı:
+  // 1) Kısa PR = 100 ms (20 px = 2,5 küçük kare → düz PR segmenti YOK!)
+  // 2) Delta (Δ) dalgası: QRS başlangıcında belirgin eğik/yavaş çıkış (12 px = 60 ms)
+  // 3) Geniş QRS = 140 ms (28 px > 120 ms) + sekonder diskordan ST-T depresyonu / T negatifliği
+  const beats = [72, 232, 392, 552];
+  const segments: string[] = [CAL_PULSE_PATH];
+  beats.forEach((x0) => {
+    const pEnd = x0 + 18;
+    const deltaStart = x0 + 20; // PR = 100 ms (20 px)
+    const deltaEnd = x0 + 32; // Belirgin eğik Delta (Δ) dalgası (60 ms)
+    const rPeak = x0 + 38; // Normal hızlı His-Purkinje çıkışı
+    const sDip = x0 + 44;
+    const jPt = x0 + 48; // Geniş QRS = 28 px = 140 ms
+    const tStart = x0 + 54;
+    const tEnd = x0 + 96; // Sekonder diskordan negatif T dalgası
+    segments.push(
+      `L ${x0} ${BASE_Y}`,
+      `C ${x0 + 4} ${BASE_Y - 14}, ${x0 + 14} ${BASE_Y - 14}, ${pEnd} ${BASE_Y}`,
+      `L ${deltaStart} ${BASE_Y}`,
+      `Q ${deltaStart + 6} ${BASE_Y - 12}, ${deltaEnd} ${BASE_Y - 36}`,
+      `L ${rPeak} 34`,
+      `L ${sDip} ${BASE_Y + 9}`,
+      `L ${jPt} ${BASE_Y + 4}`,
+      `L ${tStart} ${BASE_Y + 6}`,
+      `C ${tStart + 12} ${BASE_Y + 26}, ${tEnd - 10} ${BASE_Y + 24}, ${tEnd} ${BASE_Y}`
+    );
+  });
+  segments.push(`L ${VIEW_W - 8} ${BASE_Y}`);
+  return segments.join(' ');
+}
+
+function buildWpwPreexcitedAfPath(): string {
+  // Pre-Eksite Atriyal Fibrilasyon ("FBI": Fast · Broad · Irregular) — Derivasyon II:
+  // Düzensiz düzensiz R-R, çok hızlı (en kısa pre-eksite R-R = 220 ms < 250 ms → VF RİSKİ!),
+  // P dalgası yok, atımdan atıma genişlik ve amplitüdü değişen geniş füzyon QRS kompleksleri!
+  const beats: Array<{ x: number; w: number; peakY: number; sY: number }> = [
+    { x: 64, w: 30, peakY: 42, sY: 144 },
+    { x: 122, w: 34, peakY: 34, sY: 148 },
+    { x: 172, w: 26, peakY: 52, sY: 138 },
+    { x: 248, w: 34, peakY: 36, sY: 150 },
+    { x: 302, w: 30, peakY: 44, sY: 144 },
+    { x: 344, w: 34, peakY: 32, sY: 152 }, // Beat 5 (r=316) → Beat 6 (r=360) = 44 px = 220 ms (<250 ms SPERRI!)
+    { x: 408, w: 28, peakY: 48, sY: 140 },
+    { x: 486, w: 36, peakY: 34, sY: 150 },
+    { x: 538, w: 30, peakY: 40, sY: 146 },
+    { x: 586, w: 34, peakY: 34, sY: 150 },
+    { x: 656, w: 28, peakY: 46, sY: 142 },
+    { x: 706, w: 32, peakY: 38, sY: 146 },
+  ];
+  const segments: string[] = [CAL_PULSE_PATH];
+  beats.forEach(({ x, w, peakY, sY }, idx) => {
+    const deltaX = x + Math.round(w * 0.36);
+    const rX = x + Math.round(w * 0.48);
+    const sX = x + Math.round(w * 0.78);
+    const jX = x + w;
+    // Fibrilatuar düzensiz taban çizgisi (P dalgası yok)
+    if (idx > 0) {
+      const prevEnd = beats[idx - 1].x + beats[idx - 1].w;
+      const mid = Math.round((prevEnd + x) / 2);
+      if (x - prevEnd > 14) {
+        segments.push(`Q ${mid - 4} ${BASE_Y + 4}, ${mid} ${BASE_Y - 3}`, `Q ${mid + 4} ${BASE_Y + 3}, ${x} ${BASE_Y}`);
+      } else {
+        segments.push(`L ${x} ${BASE_Y}`);
+      }
+    } else {
+      segments.push(`L ${x} ${BASE_Y}`);
+    }
+    segments.push(
+      `Q ${x + 5} ${BASE_Y - 14}, ${deltaX} ${BASE_Y - 34}`,
+      `L ${rX} ${peakY}`,
+      `L ${sX} ${sY}`,
+      `L ${jX} ${BASE_Y}`
+    );
+  });
+  segments.push(`L ${VIEW_W - 8} ${BASE_Y}`);
+  return segments.join(' ');
+}
+
+function buildMultifocalAtrialTachycardiaPath(): string {
+  // Multifokal Atriyal Taşikardi (MAT) — Derivasyon II:
+  // KH ≈ 125/dk (düzensiz düzensiz R-R: 420–530 ms), dar QRS (80 ms)
+  // Aynı derivasyonda ≥ 3 belirgin farklı P' morfolojisi + değişken PR + aralarında düz izoelektrik çizgi (f-dalgası yok!):
+  //   tip 1 (P1): Sivri/yüksek P' (PR = 130 ms = 26 px)
+  //   tip 2 (P2): Geniş alçak kubbe P' (PR = 180 ms = 36 px)
+  //   tip 3 (P3): Negatif / ters P' (PR = 110 ms = 22 px)
+  const beats: Array<{ pStart: number; pType: 1 | 2 | 3 }> = [
+    { pStart: 62, pType: 1 },
+    { pStart: 152, pType: 2 },
+    { pStart: 250, pType: 3 },
+    { pStart: 352, pType: 1 },
+    { pStart: 440, pType: 3 },
+    { pStart: 524, pType: 2 },
+    { pStart: 640, pType: 1 },
+  ];
+  const segments: string[] = [CAL_PULSE_PATH];
+
+  beats.forEach(({ pStart, pType }) => {
+    let qStart = pStart + 26;
+    segments.push(`L ${pStart} ${BASE_Y}`);
+    if (pType === 1) {
+      // P1: Sivri, yüksek P' (PR = 130 ms = 26 px)
+      qStart = pStart + 26;
+      segments.push(`L ${pStart + 8} ${BASE_Y - 21}`, `L ${pStart + 16} ${BASE_Y}`);
+    } else if (pType === 2) {
+      // P2: Alçak, geniş kubbe P' (PR = 180 ms = 36 px)
+      qStart = pStart + 36;
+      segments.push(`C ${pStart + 5} ${BASE_Y - 10}, ${pStart + 15} ${BASE_Y - 10}, ${pStart + 20} ${BASE_Y}`);
+    } else {
+      // P3: Negatif (ters) ektopik P' (PR = 110 ms = 22 px)
+      qStart = pStart + 22;
+      segments.push(`C ${pStart + 4} ${BASE_Y + 13}, ${pStart + 12} ${BASE_Y + 13}, ${pStart + 16} ${BASE_Y}`);
+    }
+
+    const qDip = qStart + 2;
+    const rPeak = qStart + 8;
+    const sDip = qStart + 13;
+    const jPt = qStart + 16; // Dar QRS = 80 ms (16 px)
+    const tStart = jPt + 8;
+    const tEnd = tStart + 24;
+    segments.push(
+      `L ${qStart} ${BASE_Y}`,
+      `L ${qDip} ${BASE_Y + 5}`,
+      `L ${rPeak} 38`,
+      `L ${sDip} ${BASE_Y + 14}`,
+      `L ${jPt} ${BASE_Y}`,
+      `L ${tStart} ${BASE_Y}`,
+      `C ${tStart + 7} ${BASE_Y - 20}, ${tEnd - 7} ${BASE_Y - 20}, ${tEnd} ${BASE_Y}`
+    );
+  });
+
+  segments.push(`L ${VIEW_W - 8} ${BASE_Y}`);
+  return segments.join(' ');
+}
+
 function getWaveformPath(patternId: EcgStripPatternId): string {
   switch (patternId) {
     case 'first-degree-av-block':
@@ -334,6 +557,16 @@ function getWaveformPath(patternId: EcgStripPatternId): string {
       return buildRbbbV6Path();
     case 'sinus-tachycardia':
       return buildSinusTachycardiaPath();
+    case 'premature-atrial-contractions':
+      return buildPrematureAtrialContractionsPath();
+    case 'svt-avnrt':
+      return buildSvtAvnrtPath();
+    case 'wpw-preexcitation':
+      return buildWpwPreexcitationPath();
+    case 'wpw-preexcited-af':
+      return buildWpwPreexcitedAfPath();
+    case 'multifocal-atrial-tachycardia':
+      return buildMultifocalAtrialTachycardiaPath();
     default:
       return buildFirstDegreeAvBlockPath();
   }
@@ -767,6 +1000,248 @@ function renderPatternAnnotations(patternId: EcgStripPatternId, theme: StripThem
         <rect x={122} y={8} width={526} height={19} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.1} />
         <text x={385} y={20.8} textAnchor="middle" fontSize="9.8" fontWeight="800" fill={roseText}>
           Sinüs Taşikardisi: ÖNCE ALTTA YATAN NEDENİ TEDAVİ ET! (KH ≈ 150’de 2:1 Flutter Dışla!)
+        </text>
+        <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
+          1 mV
+        </text>
+      </g>
+    );
+  }
+
+  if (patternId === 'premature-atrial-contractions') {
+    return (
+      <g>
+        {/* 1. ve 2. Sinüs R Tepeleri Arası Bazal R-R (x = 104 → 264 = 160 px = 800 ms → 75/dk) */}
+        <circle cx={234} cy={98} r={7.5} fill={amberBg} stroke={amberColor} strokeWidth={1} />
+        <text x={234} y={101.5} textAnchor="middle" fontSize="9.5" fontWeight="800" fill={amberText}>
+          P
+        </text>
+        <line x1={104} y1={136} x2={104} y2={166} stroke={rrColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={264} y1={136} x2={264} y2={166} stroke={rrColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={106} y1={160} x2={262} y2={160} stroke={rrColor} strokeWidth={1.6} />
+        <polygon points="104,160 110,157 110,163" fill={rrColor} />
+        <polygon points="264,160 258,157 258,163" fill={rrColor} />
+        <rect x={110} y={168} width={146} height={20} rx={5} fill={pillFill} stroke={rrColor} strokeWidth={1} />
+        <text x={183} y={181.5} textAnchor="middle" fontSize="9.5" fontWeight="700" fill={rrColor}>
+          Sinüs R–R = 800 ms
+        </text>
+
+        {/* 3. Vuru: Erken PAC vurgusu (Ektopik P' x = 336..356 + Dar QRS R3 = 376) */}
+        <rect x={332} y={32} width={68} height={112} rx={6} fill={roseBg} stroke={roseColor} strokeWidth={1} strokeDasharray="3 2" />
+        <circle cx={345} cy={86} r={8.5} fill={pillFill} stroke={roseColor} strokeWidth={1.2} />
+        <text x={345} y={89.5} textAnchor="middle" fontSize="9.8" fontWeight="800" fill={roseText}>
+          P’
+        </text>
+        <rect x={274} y={168} width={168} height={20} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.1} />
+        <text x={358} y={181.5} textAnchor="middle" fontSize="9.5" fontWeight="800" fill={roseText}>
+          Erken P’ (560 ms) · Dar QRS
+        </text>
+
+        {/* 3. → 4. Vuru: Non-Kompansatuar Duraklama (R3 = 376 → R4 = 548; R2–R4 = 1420 ms < 2×800 ms) */}
+        <line x1={376} y1={144} x2={376} y2={160} stroke={amberColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={548} y1={136} x2={548} y2={166} stroke={amberColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={378} y1={156} x2={546} y2={156} stroke={amberColor} strokeWidth={1.6} />
+        <polygon points="376,156 382,153 382,159" fill={amberColor} />
+        <polygon points="548,156 542,153 542,159" fill={amberColor} />
+        <rect x={456} y={168} width={236} height={20} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1.1} />
+        <text x={574} y={181.5} textAnchor="middle" fontSize="9.4" fontWeight="800" fill={amberText}>
+          Non-Kompansatuar Duraklama (&lt; 2×R–R)
+        </text>
+
+        {/* Üst bilgi şeridi */}
+        <rect x={110} y={8} width={554} height={19} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.1} />
+        <text x={387} y={20.8} textAnchor="middle" fontSize="9.8" fontWeight="800" fill={roseText}>
+          PAC / AES: Erken Farklı P’ · Genellikle Dar QRS · SA Düğüm Reset (Non-Kompansatuar)
+        </text>
+        <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
+          1 mV
+        </text>
+      </g>
+    );
+  }
+
+  if (patternId === 'svt-avnrt') {
+    return (
+      <g>
+        {/* 2. Vuru Önünde Sinüs P Dalgası Yok Vurgusu (x = 108 → 128) */}
+        <rect x={109} y={96} width={18} height={34} rx={3} fill={amberBg} stroke={amberColor} strokeWidth={1} strokeDasharray="2 2" />
+        <text x={118} y={90} textAnchor="middle" fontSize="8.8" fontWeight="800" fill={amberText}>
+          P Yok
+        </text>
+
+        {/* 3. ve 4. R Tepeleri Arası Sabit R-R (x = 199 → 263 = 64 px = 320 ms → 188/dk!) */}
+        <line x1={199} y1={138} x2={199} y2={166} stroke={roseColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={263} y1={138} x2={263} y2={166} stroke={roseColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={201} y1={160} x2={261} y2={160} stroke={roseColor} strokeWidth={1.7} />
+        <polygon points="199,160 205,157 205,163" fill={roseColor} />
+        <polygon points="263,160 257,157 257,163" fill={roseColor} />
+        <rect x={122} y={168} width={218} height={20} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.1} />
+        <text x={231} y={181.5} textAnchor="middle" fontSize="9.6" fontWeight="800" fill={roseText}>
+          Düzenli R–R = 320 ms (KH: 188/dk)
+        </text>
+
+        {/* 7. Vuru: Dar QRS (80 ms) + Retrograd Pseudo-S (sDip = 460, y = 138) */}
+        <circle cx={460} cy={137} r={8.5} fill={amberBg} stroke={amberColor} strokeWidth={1.2} strokeDasharray="2 2" />
+        <line x1={460} y1={146} x2={460} y2={168} stroke={amberColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <rect x={374} y={168} width={274} height={20} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1.1} />
+        <text x={511} y={181.5} textAnchor="middle" fontSize="9.5" fontWeight="800" fill={amberText}>
+          Dar QRS (80 ms) · Retrograd Pseudo-S (AVNRT)
+        </text>
+
+        {/* Üst uyarı şeridi */}
+        <rect x={92} y={8} width={584} height={19} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.1} />
+        <text x={384} y={20.8} textAnchor="middle" fontSize="9.8" fontWeight="800" fill={roseText}>
+          SVT (Tipik AVNRT): Düzenli Dar QRS · Önde Sinüs P Yok · Vagal → Adenozin 6→12 mg / İnstabil = Şok!
+        </text>
+        <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
+          1 mV
+        </text>
+      </g>
+    );
+  }
+
+  if (patternId === 'wpw-preexcitation') {
+    return (
+      <g>
+        {/* 1. Vuru: Kısa PR Aralığı (x = 72 → 92 = 20 px = 100 ms < 120 ms) */}
+        <rect x={72} y={96} width={20} height={42} rx={3} fill={amberBg} />
+        <line x1={72} y1={96} x2={72} y2={166} stroke={amberColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={92} y1={96} x2={92} y2={166} stroke={amberColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={74} y1={160} x2={90} y2={160} stroke={amberColor} strokeWidth={1.6} />
+        <rect x={54} y={168} width={144} height={20} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1.1} />
+        <text x={126} y={181.5} textAnchor="middle" fontSize="9.4" fontWeight="800" fill={amberText}>
+          Kısa PR = 100 ms (&lt; 120)
+        </text>
+
+        {/* 2. Vuru: Delta (Δ) Dalgası (x = 252 → 264, eğik QRS başlangıcı) */}
+        <circle cx={258} cy={102} r={13} fill={roseBg} stroke={roseColor} strokeWidth={1.2} strokeDasharray="2.5 2" />
+        <circle cx={239} cy={83} r={8.5} fill={pillFill} stroke={roseColor} strokeWidth={1.2} />
+        <text x={239} y={86.5} textAnchor="middle" fontSize="10" fontWeight="800" fill={roseText}>
+          Δ
+        </text>
+        <line x1={258} y1={115} x2={258} y2={168} stroke={roseColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <rect x={212} y={168} width={174} height={20} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.1} />
+        <text x={299} y={181.5} textAnchor="middle" fontSize="9.4" fontWeight="800" fill={roseText}>
+          Delta (Δ) Dalgası (Pre-Eksitasyon)
+        </text>
+
+        {/* 3. Vuru: Geniş QRS (412 → 440 = 28 px = 140 ms) + Diskordan ST-T */}
+        <line x1={412} y1={126} x2={412} y2={166} stroke={skyColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={440} y1={126} x2={440} y2={166} stroke={skyColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={414} y1={160} x2={438} y2={160} stroke={skyColor} strokeWidth={1.6} />
+        <rect x={402} y={168} width={246} height={20} rx={5} fill={pillFill} stroke={skyColor} strokeWidth={1.1} />
+        <text x={525} y={181.5} textAnchor="middle" fontSize="9.4" fontWeight="800" fill={skyColor}>
+          Geniş QRS (140 ms) + Diskordan ST–T
+        </text>
+
+        {/* Üst bilgi şeridi */}
+        <rect x={98} y={8} width={572} height={19} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.1} />
+        <text x={384} y={20.8} textAnchor="middle" fontSize="9.8" fontWeight="800" fill={roseText}>
+          WPW Paterni (Sinüs): Kısa PR (&lt; 120 ms) + Eğik Delta (Δ) Dalgası + Geniş QRS (&gt; 120 ms)
+        </text>
+        <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
+          1 mV
+        </text>
+      </g>
+    );
+  }
+
+  if (patternId === 'wpw-preexcited-af') {
+    return (
+      <g>
+        {/* 3. → 4. Vuru: Düzensiz R-R & Değişken Geniş QRS */}
+        <line x1={184} y1={142} x2={184} y2={166} stroke={amberColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={264} y1={142} x2={264} y2={166} stroke={amberColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={186} y1={160} x2={262} y2={160} stroke={amberColor} strokeWidth={1.6} />
+        <polygon points="184,160 190,157 190,163" fill={amberColor} />
+        <polygon points="264,160 258,157 258,163" fill={amberColor} />
+        <rect x={88} y={168} width={196} height={20} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1.1} />
+        <text x={186} y={181.5} textAnchor="middle" fontSize="9.3" fontWeight="800" fill={amberText}>
+          Düzensiz R–R · Değişken Geniş QRS
+        </text>
+
+        {/* 5. → 6. Vuru: En Kısa Pre-Eksite R-R (SPERRI = 44 px = 220 ms < 250 ms = VF Riski!) */}
+        <rect x={298} y={30} width={84} height={126} rx={6} fill={roseBg} stroke={roseColor} strokeWidth={1} strokeDasharray="3 2" />
+        <line x1={316} y1={148} x2={316} y2={166} stroke={roseColor} strokeWidth={1.3} strokeDasharray="3 2" />
+        <line x1={360} y1={152} x2={360} y2={166} stroke={roseColor} strokeWidth={1.3} strokeDasharray="3 2" />
+        <line x1={318} y1={160} x2={358} y2={160} stroke={roseColor} strokeWidth={1.7} />
+        <polygon points="316,160 322,157 322,163" fill={roseColor} />
+        <polygon points="360,160 354,157 354,163" fill={roseColor} />
+        <rect x={298} y={168} width={256} height={20} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.2} />
+        <text x={426} y={181.5} textAnchor="middle" fontSize="9.4" fontWeight="800" fill={roseText}>
+          En Kısa R–R = 220 ms (&lt; 250 ms = VF Riski!)
+        </text>
+
+        {/* Sağ acil uyarı kutusu */}
+        <rect x={568} y={168} width={178} height={20} rx={5} fill={roseBg} stroke={roseColor} strokeWidth={1.2} />
+        <text x={657} y={181.5} textAnchor="middle" fontSize="9.4" fontWeight="800" fill={roseText}>
+          AV Bloker = VF! → ŞOK
+        </text>
+
+        {/* Üst alarm şeridi */}
+        <rect x={76} y={8} width={616} height={19} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.2} />
+        <text x={384} y={20.8} textAnchor="middle" fontSize="9.5" fontWeight="800" fill={roseText}>
+          Pre-Eksite AF (“FBI”: Hızlı · Geniş · Düzensiz) — AV Bloker &amp; IV Amiodaron YASAK! → KARDİYOVERSİYON!
+        </text>
+        <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
+          1 mV
+        </text>
+      </g>
+    );
+  }
+
+  if (patternId === 'multifocal-atrial-tachycardia') {
+    return (
+      <g>
+        {/* 3 Farklı P' Morfolojisi (P1 Sivri · P2 Kubbe · P3 Negatif) */}
+        <circle cx={70} cy={83} r={8.5} fill={amberBg} stroke={amberColor} strokeWidth={1.1} />
+        <text x={70} y={86.5} textAnchor="middle" fontSize="9" fontWeight="800" fill={amberText}>
+          P₁
+        </text>
+        <circle cx={162} cy={94} r={8.5} fill={skyBg} stroke={skyColor} strokeWidth={1.1} />
+        <text x={162} y={97.5} textAnchor="middle" fontSize="9" fontWeight="800" fill={skyColor}>
+          P₂
+        </text>
+        <circle cx={258} cy={145} r={8.5} fill={roseBg} stroke={roseColor} strokeWidth={1.1} />
+        <text x={258} y={148.5} textAnchor="middle" fontSize="9" fontWeight="800" fill={roseText}>
+          P₃
+        </text>
+        <rect x={56} y={168} width={242} height={20} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1.1} />
+        <text x={177} y={181.5} textAnchor="middle" fontSize="9.3" fontWeight="800" fill={amberText}>
+          ≥ 3 Farklı P’ Morfolojisi + Değişken PR
+        </text>
+
+        {/* Düzensiz R-R karşılaştırması: Beat 4→5 (R4=386 → R5=470 = 420 ms) vs Beat 6→7 (R6=568 → R7=674 = 530 ms) */}
+        <line x1={386} y1={136} x2={386} y2={165} stroke={roseColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={470} y1={136} x2={470} y2={165} stroke={roseColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={388} y1={159} x2={468} y2={159} stroke={roseColor} strokeWidth={1.6} />
+        <polygon points="386,159 392,156 392,162" fill={roseColor} />
+        <polygon points="470,159 464,156 464,162" fill={roseColor} />
+        <text x={428} y={154} textAnchor="middle" fontSize="8.8" fontWeight="800" fill={roseText}>
+          420 ms
+        </text>
+        <rect x={316} y={168} width={218} height={20} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.1} />
+        <text x={425} y={181.5} textAnchor="middle" fontSize="9.3" fontWeight="800" fill={roseText}>
+          Düzensiz R–R (≠ AF: Net P’ Var!)
+        </text>
+
+        <line x1={568} y1={136} x2={568} y2={165} stroke={skyColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={674} y1={136} x2={674} y2={165} stroke={skyColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={570} y1={159} x2={672} y2={159} stroke={skyColor} strokeWidth={1.6} />
+        <polygon points="568,159 574,156 574,162" fill={skyColor} />
+        <polygon points="674,159 668,156 668,162" fill={skyColor} />
+        <text x={621} y={154} textAnchor="middle" fontSize="8.8" fontWeight="800" fill={skyColor}>
+          530 ms
+        </text>
+        <rect x={550} y={168} width={196} height={20} rx={5} fill={pillFill} stroke={skyColor} strokeWidth={1.1} />
+        <text x={648} y={181.5} textAnchor="middle" fontSize="9.3" fontWeight="800" fill={skyColor}>
+          DC Şok Etkisiz! → KOAH / Mg²⁺
+        </text>
+
+        {/* Üst bilgi şeridi */}
+        <rect x={78} y={8} width={612} height={19} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.1} />
+        <text x={384} y={20.8} textAnchor="middle" fontSize="9.5" fontWeight="800" fill={roseText}>
+          MAT (KH ≈ 125/dk): ≥ 3 Farklı P’ · Değişken PR · Düzensiz R–R — DC ŞOK ETKİSİZ, ÖNCE KOAH / O₂ / Mg²⁺!
         </text>
         <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
           1 mV

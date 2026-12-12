@@ -39,6 +39,10 @@ import { thirdDegreeAvBlock } from './thirdDegreeAvBlock';
 import { leftBundleBranchBlock } from './leftBundleBranchBlock';
 import { rightBundleBranchBlock } from './rightBundleBranchBlock';
 import { sinusTachycardia } from './sinusTachycardia';
+import { prematureAtrialContractions } from './prematureAtrialContractions';
+import { supraventricularTachycardia } from './supraventricularTachycardia';
+import { wolffParkinsonWhite } from './wolffParkinsonWhite';
+import { multifocalAtrialTachycardia } from './multifocalAtrialTachycardia';
 import { diabetesMellitus } from './diabetesMellitus';
 import { pheochromocytoma } from './pheochromocytoma';
 
@@ -133,6 +137,10 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   leftBundleBranchBlock,
   rightBundleBranchBlock,
   sinusTachycardia,
+  prematureAtrialContractions,
+  supraventricularTachycardia,
+  wolffParkinsonWhite,
+  multifocalAtrialTachycardia,
   diabetesMellitus,
   pheochromocytoma,
 ];
