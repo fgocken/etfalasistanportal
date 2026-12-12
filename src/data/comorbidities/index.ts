@@ -17,6 +17,10 @@ import { hypertension } from './hypertension';
 import { coronaryArteryDisease } from './coronaryArteryDisease';
 import { aorticStenosis } from './aorticStenosis';
 import { aorticRegurgitation } from './aorticRegurgitation';
+import { mitralStenosis } from './mitralStenosis';
+import { mitralRegurgitation } from './mitralRegurgitation';
+import { tricuspidStenosis } from './tricuspidStenosis';
+import { tricuspidRegurgitation } from './tricuspidRegurgitation';
 import { diabetesMellitus } from './diabetesMellitus';
 import { pheochromocytoma } from './pheochromocytoma';
 
@@ -89,6 +93,10 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   coronaryArteryDisease,
   aorticStenosis,
   aorticRegurgitation,
+  mitralStenosis,
+  mitralRegurgitation,
+  tricuspidStenosis,
+  tricuspidRegurgitation,
   diabetesMellitus,
   pheochromocytoma,
 ];
