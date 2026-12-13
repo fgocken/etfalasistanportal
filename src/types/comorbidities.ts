@@ -158,7 +158,9 @@ export type EcgStripPatternId =
   | 'torsades-long-qt'
   | 'brugada-type-1'
   | 'sinus-bradycardia'
-  | 'sick-sinus-syndrome';
+  | 'sick-sinus-syndrome'
+  | 'cied-dual-chamber-paced'
+  | 'cied-failure-to-capture';
 
 export interface ComorbidityEcgMetric {
   label: string;

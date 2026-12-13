@@ -1025,6 +1025,69 @@ function buildBrugadaType1Path(): string {
   return segments.join(' ');
 }
 
+function buildCiedDualChamberPacedBeat(x0: number): string {
+  // Çift odacıklı (DDD) normal capture: A-Spike (x0) → küçük P → AV gecikme 160 ms (32 px)
+  // → V-Spike (x0+32) → geniş RV-apikal paced QRS (160 ms = 32 px, DII'de baskın negatif geniş S) → diskordan pozitif T
+  const vSpike = x0 + 32;
+  const qrsStart = vSpike + 3;
+  const jPt = qrsStart + 32; // Geniş QRS: 160 ms (4 küçük kare)
+  const tEnd = jPt + 38;
+  return [
+    `L ${x0} ${BASE_Y}`,
+    `L ${x0 + 1} 86`,
+    `L ${x0 + 2} 128`,
+    `L ${x0 + 3} ${BASE_Y}`,
+    `C ${x0 + 7} ${BASE_Y - 12}, ${x0 + 16} ${BASE_Y - 12}, ${x0 + 21} ${BASE_Y}`,
+    `L ${vSpike} ${BASE_Y}`,
+    `L ${vSpike + 1} 72`,
+    `L ${vSpike + 2} 134`,
+    `L ${qrsStart} ${BASE_Y}`,
+    `L ${qrsStart + 4} 108`,
+    `L ${qrsStart + 12} 166`,
+    `L ${qrsStart + 18} 154`,
+    `L ${qrsStart + 24} 162`,
+    `L ${jPt} 114`,
+    `C ${jPt + 12} 90, ${tEnd - 12} 90, ${tEnd} ${BASE_Y}`,
+  ].join(' ');
+}
+
+function buildCiedDualChamberPacedPath(): string {
+  // Düzenli 75/dk (R-R = 160 px = 800 ms), 4 tam capture'lı DDD paced vuru
+  const beats = [76, 236, 396, 556];
+  const segments: string[] = [CAL_PULSE_PATH];
+  beats.forEach((x0) => {
+    segments.push(buildCiedDualChamberPacedBeat(x0));
+  });
+  segments.push(`L ${VIEW_W - 8} ${BASE_Y}`);
+  return segments.join(' ');
+}
+
+function buildCiedFailureToCapturePath(): string {
+  // İlk 2 vuru (76, 236) normal DDD capture;
+  // 3. ve 4. vuruda (396, 556) A-Spike + P sonrası V-Spike (428, 588) ateşleniyor ANCAK QRS YOK (Failure to Capture / Ventriküler Asistol!)
+  const segments: string[] = [
+    CAL_PULSE_PATH,
+    buildCiedDualChamberPacedBeat(76),
+    buildCiedDualChamberPacedBeat(236),
+  ];
+  [396, 556].forEach((x0) => {
+    const vSpike = x0 + 32;
+    segments.push(
+      `L ${x0} ${BASE_Y}`,
+      `L ${x0 + 1} 86`,
+      `L ${x0 + 2} 128`,
+      `L ${x0 + 3} ${BASE_Y}`,
+      `C ${x0 + 7} ${BASE_Y - 12}, ${x0 + 16} ${BASE_Y - 12}, ${x0 + 21} ${BASE_Y}`,
+      `L ${vSpike} ${BASE_Y}`,
+      `L ${vSpike + 1} 72`,
+      `L ${vSpike + 2} 134`,
+      `L ${vSpike + 3} ${BASE_Y}`
+    );
+  });
+  segments.push(`L ${VIEW_W - 8} ${BASE_Y}`);
+  return segments.join(' ');
+}
+
 function getWaveformPath(patternId: EcgStripPatternId): string {
   switch (patternId) {
     case 'first-degree-av-block':
@@ -1081,6 +1144,10 @@ function getWaveformPath(patternId: EcgStripPatternId): string {
       return buildTorsadesLongQtPath();
     case 'brugada-type-1':
       return buildBrugadaType1Path();
+    case 'cied-dual-chamber-paced':
+      return buildCiedDualChamberPacedPath();
+    case 'cied-failure-to-capture':
+      return buildCiedFailureToCapturePath();
     default:
       return buildFirstDegreeAvBlockPath();
   }
@@ -2301,6 +2368,94 @@ function renderPatternAnnotations(patternId: EcgStripPatternId, theme: StripThem
         <rect x={76} y={8} width={616} height={19} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.2} />
         <text x={384} y={20.8} textAnchor="middle" fontSize="9.5" fontWeight="800" fill={roseText}>
           Brugada Tip 1 (ORPHA:130 · V1–V2): Koved ST Elevasyonu ≥ 2 mm + Negatif T — Normotermi &amp; IV İzoproterenol!
+        </text>
+        <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
+          1 mV
+        </text>
+      </g>
+    );
+  }
+
+  if (patternId === 'cied-dual-chamber-paced') {
+    return (
+      <g>
+        {/* 2. Vuru: A-Spike (x = 237), V-Spike (x = 269), Geniş RV Paced QRS (271..303 = 160 ms) */}
+        <line x1={237} y1={52} x2={237} y2={82} stroke={skyColor} strokeWidth={1.5} strokeDasharray="2 2" />
+        <text x={237} y={48} textAnchor="middle" fontSize="8.8" fontWeight="800" fill={skyColor}>
+          A-Spike
+        </text>
+
+        <line x1={269} y1={42} x2={269} y2={68} stroke={amberColor} strokeWidth={1.6} strokeDasharray="2 2" />
+        <text x={282} y={38} textAnchor="middle" fontSize="8.8" fontWeight="800" fill={amberText}>
+          V-Spike (AV 160 ms)
+        </text>
+
+        {/* Geniş RV-paced QRS vurgusu */}
+        <rect x={267} y={66} width={40} height={102} rx={5} fill={amberBg} stroke={amberColor} strokeWidth={1.1} strokeDasharray="3 2" />
+        <text x={450} y={56} textAnchor="middle" fontSize="8.8" fontWeight="800" fill={skyColor}>
+          %100 Atriyal &amp; Ventriküler Capture (75/dk · QRS 160 ms)
+        </text>
+
+        <rect x={58} y={168} width={206} height={20} rx={5} fill={pillFill} stroke={skyColor} strokeWidth={1.1} />
+        <text x={161} y={181.5} textAnchor="middle" fontSize="9.1" fontWeight="800" fill={skyColor}>
+          A-Spike + V-Spike → Geniş QRS
+        </text>
+
+        <rect x={274} y={168} width={258} height={20} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1.1} />
+        <text x={403} y={181.5} textAnchor="middle" fontSize="9.1" fontWeight="800" fill={amberText}>
+          Mıknatıs: PM → Asenkron · ICD → SADECE Şok!
+        </text>
+
+        <rect x={542} y={168} width={206} height={20} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.1} />
+        <text x={645} y={181.5} textAnchor="middle" fontSize="9.1" fontWeight="800" fill={roseText}>
+          Nabız Doğrula: SpO₂ Plet / Arter!
+        </text>
+
+        {/* Üst bilgi şeridi */}
+        <rect x={76} y={8} width={616} height={19} rx={5} fill={pillFill} stroke={skyColor} strokeWidth={1.2} />
+        <text x={384} y={20.8} textAnchor="middle" fontSize="9.4" fontWeight="800" fill={skyColor}>
+          Normal Çift Odacıklı (DDD) Pacing: A-Spike → P → 160 ms → V-Spike → Geniş RV-Paced QRS + Diskordan T
+        </text>
+        <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
+          1 mV
+        </text>
+      </g>
+    );
+  }
+
+  if (patternId === 'cied-failure-to-capture') {
+    return (
+      <g>
+        {/* Capture kaybı bölgesi: 3. ve 4. V-Spike (429 ve 589) sonrası QRS YOK! */}
+        <rect x={418} y={64} width={240} height={82} rx={6} fill={roseBg} stroke={roseColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <circle cx={429} cy={72} r={3.5} fill={roseColor} />
+        <circle cx={589} cy={72} r={3.5} fill={roseColor} />
+        <text x={538} y={56} textAnchor="middle" fontSize="9.2" fontWeight="800" fill={roseText}>
+          CAPTURE KAYBI: V-Spike Var, QRS &amp; Nabız YOK!
+        </text>
+        <text x={510} y={138} textAnchor="middle" fontSize="8.8" fontWeight="800" fill={roseText}>
+          Ventriküler Asistol (Düz İzoelektrik Hat!)
+        </text>
+
+        <rect x={58} y={168} width={236} height={20} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.2} />
+        <text x={176} y={181.5} textAnchor="middle" fontSize="9.1" fontWeight="800" fill={roseText}>
+          Hiperkalemi · İskemi · LA · Lead Kayması!
+        </text>
+
+        <rect x={304} y={168} width={236} height={20} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1.1} />
+        <text x={422} y={181.5} textAnchor="middle" fontSize="9.1" fontWeight="800" fill={amberText}>
+          EKG Spikeları “75/dk” Sayabilir! (Tuzak)
+        </text>
+
+        <rect x={550} y={168} width={198} height={20} rx={5} fill={roseBg} stroke={roseColor} strokeWidth={1.2} />
+        <text x={649} y={181.5} textAnchor="middle" fontSize="9.1" fontWeight="800" fill={roseText}>
+          ACİL: TCP Pacing + K⁺ / İskemi Düzelt!
+        </text>
+
+        {/* Üst alarm şeridi */}
+        <rect x={76} y={8} width={616} height={19} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.2} />
+        <text x={384} y={20.8} textAnchor="middle" fontSize="9.4" fontWeight="800" fill={roseText}>
+          CIED Malfunction (Failure to Capture): Spikelar Görünse Bile Pletismografi / Arter Trasesi Düzse HASTA NABIZSIZDIR!
         </text>
         <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
           1 mV
