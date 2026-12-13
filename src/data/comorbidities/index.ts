@@ -54,6 +54,7 @@ import { longQtSyndrome } from './longQtSyndrome';
 import { brugadaSyndrome } from './brugadaSyndrome';
 import { cardiacImplantableElectronicDevices } from './cardiacImplantableElectronicDevices';
 import { pulmonaryArterialHypertension } from './pulmonaryArterialHypertension';
+import { obstructiveSleepApnea } from './obstructiveSleepApnea';
 import { diabetesMellitus } from './diabetesMellitus';
 import { pheochromocytoma } from './pheochromocytoma';
 
@@ -163,6 +164,7 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   brugadaSyndrome,
   cardiacImplantableElectronicDevices,
   pulmonaryArterialHypertension,
+  obstructiveSleepApnea,
   diabetesMellitus,
   pheochromocytoma,
 ];
