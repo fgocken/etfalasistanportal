@@ -53,6 +53,7 @@ import { sickSinusSyndrome } from './sickSinusSyndrome';
 import { longQtSyndrome } from './longQtSyndrome';
 import { brugadaSyndrome } from './brugadaSyndrome';
 import { cardiacImplantableElectronicDevices } from './cardiacImplantableElectronicDevices';
+import { pulmonaryArterialHypertension } from './pulmonaryArterialHypertension';
 import { diabetesMellitus } from './diabetesMellitus';
 import { pheochromocytoma } from './pheochromocytoma';
 
@@ -161,6 +162,7 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   longQtSyndrome,
   brugadaSyndrome,
   cardiacImplantableElectronicDevices,
+  pulmonaryArterialHypertension,
   diabetesMellitus,
   pheochromocytoma,
 ];
