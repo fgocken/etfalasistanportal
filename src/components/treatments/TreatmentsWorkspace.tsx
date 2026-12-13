@@ -53,6 +53,10 @@ import { ThiopentalProtocol } from './ThiopentalProtocol';
 import { TranexamicAcidProtocol } from './TranexamicAcidProtocol';
 import { EsmololProtocol } from './EsmololProtocol';
 import { AdenosineProtocol } from './AdenosineProtocol';
+import { AmiodaroneProtocol } from './AmiodaroneProtocol';
+import { MetoprololProtocol } from './MetoprololProtocol';
+import { DiltiazemProtocol } from './DiltiazemProtocol';
+import { DigoxinProtocol } from './DigoxinProtocol';
 import { NicardipineProtocol } from './NicardipineProtocol';
 import { GlycerylTrinitrateProtocol } from './GlycerylTrinitrateProtocol';
 import { SodiumNitroprussideProtocol } from './SodiumNitroprussideProtocol';
@@ -1603,6 +1607,210 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
     ]
   },
   {
+    id: 'amiodarone',
+    category: 'antiarrhythmics',
+    categories: ['antiarrhythmics', 'medications'],
+    categoryLabel: 'Antiaritmik · Sınıf III (Geniş Spektrumlu I–IV)',
+    badge: '300→150 mg · SADECE %5 Dekstroz · Cordarone®',
+    title: 'Amiodaron (Cordarone® · Miyocord® · Cordalin®)',
+    shortDesc: 'Şoklanabilir VF/nabızsız VT arrest (300→150 mg), LVEF < %40 stabil VT/elektriksel fırtına ve kritik bakım AF/POAF’ın temel antiaritmiği; %5 Dekstroz (D5W) pompa hesaplayıcısı, > 2 mg/mL SVK & DEHP/0,22 µm filtre kuralı, yüksek FiO₂ ARDS ve Varfarin/Digoksin etkileşimleri.',
+    status: 'active',
+    hasStandaloneHeader: true,
+    accentColor: 'rose',
+    highlightsHeader: 'Protokol Temel Parametreleri:',
+    highlights: [
+      {
+        label: 'Arrest & Nabızlı VT Dozu',
+        value: 'Arrest: 300→150 mg · VT: 150 mg',
+        subtext: 'İdame: 1→0,5 mg/dk (ERC: 900 mg/24 sa)',
+        tooltip: 'Arrestte 3. şok sonrası 300 mg, 5. şok sonrası 150 mg IV/IO; PALS 5 mg/kg (maks 300/150 mg). Nabızlı hastada hızlı puşe YASAKTIR!',
+        colorClass: 'text-rose-700 dark:text-rose-300',
+        bgClass: 'bg-rose-500/10',
+        borderClass: 'border-rose-500/30'
+      },
+      {
+        label: 'Seyreltici & Damar Yolu',
+        value: 'SADECE %5 Dekstroz · > 2 mg/mL SVK',
+        subtext: '%0,9 NaCl ❌ Çökelir · 0,22 µm filtre',
+        tooltip: 'SF ile geçimsizdir! >2 saatte cam/poliolefin + DEHP-free set; >2 mg/mL veya >1 saatte zorunlu santral ven (vezikan flebit riski)',
+        colorClass: 'text-amber-700 dark:text-amber-300',
+        bgClass: 'bg-amber-500/10',
+        borderClass: 'border-amber-500/30'
+      },
+      {
+        label: 'Perioperatif & Yasaklar',
+        value: 'Pre-Eksite WPW AF ❌ · FiO₂ En Düşük',
+        subtext: 't½ 40–55 gün · Atropine dirençli KH↓',
+        tooltip: 'Pre-eksite AF’de VF tetikler; kronik kullanıcıda yüksek FiO₂ ARDS yapabilir; intraop bradikardide pacing hazırlığı şarttır',
+        colorClass: 'text-indigo-700 dark:text-indigo-300',
+        bgClass: 'bg-indigo-500/10',
+        borderClass: 'border-indigo-500/30'
+      },
+      {
+        label: 'Organ & Kritik Etkileşim',
+        value: 'Renal/Diyaliz %100 · KC Child C ❌',
+        subtext: 'Varfarin −%30–50 · Digoksin −%50',
+        tooltip: 'Böbrekten <%1 atılır ve diyaliz/CRRT ile temizlenmez; akut IV hepatit (Polisorbat 80) için AST/ALT izleyin; Sofosbuvir kontrendike!',
+        colorClass: 'text-emerald-700 dark:text-emerald-300',
+        bgClass: 'bg-emerald-500/10',
+        borderClass: 'border-emerald-500/30'
+      }
+    ]
+  },
+  {
+    id: 'metoprolol',
+    category: 'antiarrhythmics',
+    categories: ['antiarrhythmics', 'antihypertensives', 'medications'],
+    categoryLabel: 'Antiaritmik (Sınıf II) · Kardiyoselektif β₁-Bloker',
+    badge: '2,5–5 mg IV (Maks 15 mg) · Beloc® / Beloc® ZOK',
+    title: 'Metoprolol (Beloc® 5 mg/5 mL IV · Beloc® ZOK · Saneloc®)',
+    shortDesc: 'Hızlı AF/flutter/SVT hız kontrolü ve stabil perioperatif taşikardinin temel kardiyoselektif β₁-blokeri; Beloc® 1 mg/mL IV doz titrasyonu, POISE devam/de novo yasağı, COMMIT Killip ≥ II şok uyarısı, Beloc® ZOK NG ezme yasağı ve Glukagon+HIET kurtarma.',
+    status: 'active',
+    hasStandaloneHeader: true,
+    accentColor: 'cyan',
+    highlightsHeader: 'Protokol Temel Parametreleri:',
+    highlights: [
+      {
+        label: 'IV Doz (Beloc® 1 mg/mL)',
+        value: '2,5 – 5 mg IV (1–2 dk)',
+        subtext: '5 dk arayla · Maks 15 mg (3 amp)',
+        tooltip: 'Sulandırmadan yavaş puşe (maks 1–2 mg/dk); t½ 3–5 sa; kırılgan/kanamalı hastada önce 9 dk yarı ömürlü Esmolol seç!',
+        colorClass: 'text-sky-700 dark:text-sky-300',
+        bgClass: 'bg-sky-500/10',
+        borderClass: 'border-sky-500/30'
+      },
+      {
+        label: 'POISE & COMMIT Kuralı',
+        value: 'Kronik: DEVAM · De Novo ❌',
+        subtext: 'Killip ≥ II · SKB < 110 · WPW AF ❌',
+        tooltip: 'Ameliyat günü yüksek doz başlama inme/mortaliteyi artırır (POISE); akut MI’da Killip ≥ II’de kardiyojenik şoku %30 artırır (COMMIT)',
+        colorClass: 'text-rose-700 dark:text-rose-300',
+        bgClass: 'bg-rose-500/10',
+        borderClass: 'border-rose-500/30'
+      },
+      {
+        label: 'Tuz & NG Tüp Tuzağı',
+        value: 'Beloc® ZOK ASLA Ezilmez!',
+        subtext: 'NG’de Tartarat (IR) veya IV Beloc®',
+        tooltip: 'Süksinat ZOK ezilirse 24 sa doz anında boşalır (dose-dumping); IV Verapamil/Diltiazem ile eşzamanlı IV asistol yapar!',
+        colorClass: 'text-amber-700 dark:text-amber-300',
+        bgClass: 'bg-amber-500/10',
+        borderClass: 'border-amber-500/30'
+      },
+      {
+        label: 'Organ & Toksisite Antidotu',
+        value: 'Renal/HD %100 · Child C −%50–75',
+        subtext: 'Antidot: Glukagon + HIET İnsülin',
+        tooltip: 'CYP2D6 (%95 hepatik) yıkımı; böbrek yetmezliğinde birikmez (HD ile atılmaz); ağır toksisitede Glukagon 3–5 mg + HIET 1 Ü/kg!',
+        colorClass: 'text-emerald-700 dark:text-emerald-300',
+        bgClass: 'bg-emerald-500/10',
+        borderClass: 'border-emerald-500/30'
+      }
+    ]
+  },
+  {
+    id: 'diltiazem',
+    category: 'antiarrhythmics',
+    categories: ['antiarrhythmics', 'antihypertensives', 'medications'],
+    categoryLabel: 'Antiaritmik (Sınıf IV) · Non-DHP Benzotiazepin KKB',
+    badge: '0,25→0,35 mg/kg · 5–15 mg/sa · Diltizem-L®',
+    title: 'Diltiazem (Diltizem-L® 25 mg IV · Diltizem-SR® · Altizem-SR®)',
+    shortDesc: 'LVEF ≥ %40 hızlı AF/flutter, KOAH/astım ve MAT hız kontrolü ile KVC radyal arter grefti spazmının seçkin Sınıf IV KKB’si; 5 mg/mL bolus & 1 mg/mL pompa hesaplayıcısı, IV→Oral geçiş formülü, HFrEF (< %40) / Dantrolen yasağı ve Ca²⁺+HIET kurtarma.',
+    status: 'active',
+    hasStandaloneHeader: true,
+    accentColor: 'teal',
+    highlightsHeader: 'Protokol Temel Parametreleri:',
+    highlights: [
+      {
+        label: 'IV Bolus & İnfüzyon (5 mg/mL)',
+        value: '0,25 → 0,35 mg/kg · 5–15 mg/sa',
+        subtext: 'Yaşlı/Kırılgan: 0,15 mg/kg (10 mg)',
+        tooltip: 'Diltizem-L® 25 mg toz + 5 mL çözücü = 5 mg/mL; 2 dk yavaş bolus; 1 mg/mL pompa 5–15 mL/sa (maks 24 sa)',
+        colorClass: 'text-teal-700 dark:text-teal-300',
+        bgClass: 'bg-teal-500/10',
+        borderClass: 'border-teal-500/30'
+      },
+      {
+        label: '3 Mutlak Yasak',
+        value: 'HFrEF (< %40) · WPW · Dantrolen',
+        subtext: 'IV β-Blokerle Eşzamanlı ❌ (Asistol)',
+        tooltip: 'HFrEF’te kardiyojenik şok (Sınıf III Zararlı); pre-eksite WPW AF’de VF; Malign Hipertermide Dantrolen ile fatal hiperkalemi!',
+        colorClass: 'text-rose-700 dark:text-rose-300',
+        bgClass: 'bg-rose-500/10',
+        borderClass: 'border-rose-500/30'
+      },
+      {
+        label: 'Klinik Süper Güç & CYP3A4',
+        value: 'KOAH/MAT · KVC Radyal Greft',
+        subtext: 'CYP3A4↓ (Simvastatin ≤10 · Midazolam↑)',
+        tooltip: 'β₂ blokajı yapmadığı için astım/KOAH ve MAT’ta 1. tercih; KVC radyal arter grefti 0,5–1 mcg/kg/dk; SR tabletler ASLA ezilmez!',
+        colorClass: 'text-amber-700 dark:text-amber-300',
+        bgClass: 'bg-amber-500/10',
+        borderClass: 'border-amber-500/30'
+      },
+      {
+        label: 'Organ & KKB Antidot',
+        value: 'Renal/HD %100 · Child C −%50',
+        subtext: 'Antidot: IV Ca²⁺ + HIET İnsülin',
+        tooltip: 'Böbrekten %2–4 atılır (diyalizle atılmaz); zehirlenmede hiperglisemi ipucu + IV Kalsiyum + HIET 1 Ü/kg + Noradrenalin!',
+        colorClass: 'text-emerald-700 dark:text-emerald-300',
+        bgClass: 'bg-emerald-500/10',
+        borderClass: 'border-emerald-500/30'
+      }
+    ]
+  },
+  {
+    id: 'digoxin',
+    category: 'antiarrhythmics',
+    categories: ['antiarrhythmics', 'medications'],
+    categoryLabel: 'Antiaritmik (Sınıf V) · Kardiyak Glikozid',
+    badge: 'Hedef 0,5–0,9 ng/mL · DigiFab® · Digoxin-Assos®',
+    title: 'Digoksin (Digoxin-Assos® 0,5 mg/2 mL IV · 0,25 mg Tablet)',
+    shortDesc: 'Hipotansiyon yapmadan AV düğümü yavaşlatan ve pozitif inotropik etkili kardiyak glikozid (HFrEF + hızlı AF ve gebelikte 1. basamak); 0,5 mg/2 mL ampul hacim hesabı, eGFR/P-gp idame, DigiFab® flakon hesaplayıcısı ve Salvador Dalí vs Bidireksiyonel VT EKG.',
+    status: 'active',
+    hasStandaloneHeader: true,
+    accentColor: 'purple',
+    highlightsHeader: 'Protokol Temel Parametreleri:',
+    highlights: [
+      {
+        label: 'IV Yükleme (0,5 mg/2 mL!)',
+        value: '0,25–0,5 → 0,25 q6h (0,75–1 mg)',
+        subtext: '0,25 mg = 1,0 mL (Yarım Ampul!)',
+        tooltip: 'En az 4× SF/D5W ile sulandırıp 10–15 dk’da yavaş ver; KBY/yaşlıda yüklemeyi 0,5–0,75 mg ile sınırla; IBW kullan!',
+        colorClass: 'text-purple-700 dark:text-purple-300',
+        bgClass: 'bg-purple-500/10',
+        borderClass: 'border-purple-500/30'
+      },
+      {
+        label: 'Hedef TDM & Elektrolit',
+        value: '0,5–0,9 ng/mL (AF < 1,2)',
+        subtext: 'K⁺ > 4,0 & Mg²⁺ > 2,0 Şart!',
+        tooltip: 'Kan son dozdan ≥6–8 sa sonra alınır; hipokalemi normal düzeyde bile ölümcül dijital aritmisi (Bidireksiyonel VT) tetikler!',
+        colorClass: 'text-rose-700 dark:text-rose-300',
+        bgClass: 'bg-rose-500/10',
+        borderClass: 'border-rose-500/30'
+      },
+      {
+        label: 'Böbrek & P-gp Etkileşimi',
+        value: '%75 Renal · HD İle ATILMAZ!',
+        subtext: 'Amiodaron / Verapamil: Doz −%50',
+        tooltip: 'Anüride t½ 4–5 güne uzar ve Vd küçülür; ≥65 yaşta maks 0,125 mg/gün (Beers); pre-eksite WPW AF & HOCM’de YASAK!',
+        colorClass: 'text-amber-700 dark:text-amber-300',
+        bgClass: 'bg-amber-500/10',
+        borderClass: 'border-amber-500/30'
+      },
+      {
+        label: 'Spesifik Antidot & Anestezi',
+        value: 'DigiFab®: (ng/mL × kg) / 100',
+        subtext: 'Süksinilkolin & Hiperventilasyon ❌',
+        tooltip: '1 flakon DigiFab = 0,5 mg digoksin bağlar (arrestte 5–10 flakon); intraop hiperventilasyon K⁺ düşürüp toksisite yapar!',
+        colorClass: 'text-emerald-700 dark:text-emerald-300',
+        bgClass: 'bg-emerald-500/10',
+        borderClass: 'border-emerald-500/30'
+      }
+    ]
+  },
+  {
     id: 'nicardipine',
     category: 'vasoactive',
     categories: ['antihypertensives', 'vasoactive', 'medications'],
@@ -2897,6 +3105,35 @@ export const TreatmentsWorkspace: React.FC<Props> = ({ isDark, initialProtocolId
     adenocor: 'adenosine',
     adenocard: 'adenosine',
     krenosin: 'adenosine',
+    amiodaron: 'amiodarone',
+    cordarone: 'amiodarone',
+    kordaron: 'amiodarone',
+    miyocord: 'amiodarone',
+    cordalin: 'amiodarone',
+    amidovin: 'amiodarone',
+    pacerone: 'amiodarone',
+    nexterone: 'amiodarone',
+    beloc: 'metoprolol',
+    'beloc-zok': 'metoprolol',
+    beloczok: 'metoprolol',
+    saneloc: 'metoprolol',
+    lopresor: 'metoprolol',
+    toprol: 'metoprolol',
+    'metoprolol-tartarat': 'metoprolol',
+    'metoprolol-suksinat': 'metoprolol',
+    diltizem: 'diltiazem',
+    'diltizem-l': 'diltiazem',
+    'diltizem-sr': 'diltiazem',
+    altizem: 'diltiazem',
+    'altizem-sr': 'diltiazem',
+    cardizem: 'diltiazem',
+    tiazac: 'diltiazem',
+    digoksin: 'digoxin',
+    'digoxin-assos': 'digoxin',
+    'digoxin-sandoz': 'digoxin',
+    lanoxin: 'digoxin',
+    dijital: 'digoxin',
+    digifab: 'digoxin',
     ...ANTIMICROBIAL_ALIAS_MAP
   };
   const normalizedProtocolId = activeProtocolId ? (aliasMap[activeProtocolId.toLowerCase()] || activeProtocolId) : null;
@@ -3698,7 +3935,27 @@ export const TreatmentsWorkspace: React.FC<Props> = ({ isDark, initialProtocolId
         <AdenosineProtocol isDark={isDark} />
       )}
 
-      {/* GÖRÜNÜM 52–68: 17 YBÜ & PERİOPERATİF ANTİMİKROBİYAL (ANTİBİYOTİKLER & ANTİFUNGAL) MONOGRAFİLERİ */}
+      {/* GÖRÜNÜM 52: AMİODARON (Cordarone® / Miyocord® / Cordalin®) MONOGRAFİSİ & VF/VT / D5W POMPA / PERİOPERATİF FiO₂ */}
+      {normalizedProtocolId === 'amiodarone' && (
+        <AmiodaroneProtocol isDark={isDark} />
+      )}
+
+      {/* GÖRÜNÜM 53: METOPROLOL (Beloc® 5 mg/5 mL IV · Beloc® ZOK) MONOGRAFİSİ & POISE / COMMIT / TİTRASYON */}
+      {normalizedProtocolId === 'metoprolol' && (
+        <MetoprololProtocol isDark={isDark} />
+      )}
+
+      {/* GÖRÜNÜM 54: DİLTİAZEM (Diltizem-L® 25 mg IV · Diltizem-SR®) MONOGRAFİSİ & BOLUS / POMPA / IV→ORAL / KKB KURTARMA */}
+      {normalizedProtocolId === 'diltiazem' && (
+        <DiltiazemProtocol isDark={isDark} />
+      )}
+
+      {/* GÖRÜNÜM 55: DİGOKSİN (Digoxin-Assos® 0,5 mg/2 mL IV · 0,25 mg Tablet) MONOGRAFİSİ & YÜKLEME / RENAL / DIGIFAB® */}
+      {normalizedProtocolId === 'digoxin' && (
+        <DigoxinProtocol isDark={isDark} />
+      )}
+
+      {/* GÖRÜNÜM 56–72: 17 YBÜ & PERİOPERATİF ANTİMİKROBİYAL (ANTİBİYOTİKLER & ANTİFUNGAL) MONOGRAFİLERİ */}
       {activeAntimicrobial && (
         <AntimicrobialMonographView data={activeAntimicrobial} isDark={isDark} />
       )}

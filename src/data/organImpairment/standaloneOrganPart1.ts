@@ -3,9 +3,12 @@ import type { OrganImpairmentMatrixPayload } from '../../components/treatments/s
 export type StandaloneOrganPart1Id =
   | 'acetazolamide'
   | 'adenosine'
+  | 'amiodarone'
   | 'atropine'
   | 'desflurane'
   | 'dexamethasone'
+  | 'digoxin'
+  | 'diltiazem'
   | 'dobutamine'
   | 'dopamine'
   | 'ephedrine'
@@ -14,7 +17,8 @@ export type StandaloneOrganPart1Id =
   | 'flumazenil'
   | 'furosemide'
   | 'glyceryl-trinitrate'
-  | 'hydrocortisone';
+  | 'hydrocortisone'
+  | 'metoprolol';
 
 /**
  * Bağımsız Monografiler (Part 1 — 13 İlaç) için Tam Böbrek (eGFR / IHD / PD / CRRT / SLED)
@@ -154,6 +158,72 @@ export const STANDALONE_ORGAN_PART1: Record<StandaloneOrganPart1Id, OrganImpairm
     ],
     dualOrganNote:
       'Adenozin, Esmolol ve Remifentanil gibi böbrek ve karaciğer yetmezliğinden TAMAMEN BAĞIMSIZ elimine edilen nadir kardiyak ajanlardandır. Kombine hepatorenal yetmezlikte doz değişikliği gerekmez; doz indirimini belirleyen faktör organ yetmezliği değil, SVK uygulaması, Dipiridamol/Karbamazepin/Tikagrelor kullanımı ve kalp nakli (3 mg kuralı!) öyküsüdür.',
+  },
+
+  amiodarone: {
+    renalMatrix: [
+      {
+        stage: 'eGFR ≥ 60 mL/dk (Normal)',
+        doseBadge: 'Standart (%100)',
+        note: 'Amiodaron böbreklerden neredeyse hiç atılmaz (< %1 değişmeden idrarla); temel eliminasyon hepatik CYP3A4/2C8 metabolizması ve safra/feçes yoludur. Standart IV/oral yükleme ve idame dozları uygulanır.',
+        tone: 'emerald',
+      },
+      {
+        stage: 'Orta KBY (eGFR 30–59 mL/dk)',
+        doseBadge: 'Standart (%100)',
+        note: 'Renal klirens klinik olarak önemsizdir; doz azaltımı gerekmez. Ancak KBY hastasında eşlik eden elektrolit bozuklukları (K⁺, Mg²⁺) ve bazal QTc yakından izlenir.',
+        tone: 'emerald',
+      },
+      {
+        stage: 'Ağır KBY (eGFR < 30 mL/dk)',
+        doseBadge: 'Standart (%100 · Elektrolit & Sıvı İzlemi)',
+        note: 'Amiodaron ve aktif metaboliti N-desetilamiodaron (DEA) böbrek yetmezliğinde birikmez; standart doz verilir. Anürik/oligürik hastada 24 saatlik %5 Dekstroz taşıyıcı hacmini azaltmak için santral venden (SVK) daha konsantre infüzyon (ör. 450–900 mg / 50–100 mL D5W) tercih edilir.',
+        tone: 'sky',
+      },
+      {
+        stage: 'İntermittan Hemodiyaliz (IHD)',
+        doseBadge: 'Standart (%100 · Diyalizle ATILMAZ!)',
+        note: 'Dev dağılım hacmi (Vd ~60 L/kg) ve > %96 protein bağlanması nedeniyle hemodiyalizle uzaklaştırılması %0’a yakındır. Diyaliz sonrası ek doz GEREKMEZ; doz aşımında da diyaliz/hemoperfüzyon etkisizdir! Diyaliz içi hipotansiyon ve K⁺ düşüşüne bağlı QTc uzaması izlenmelidir.',
+        tone: 'sky',
+      },
+      {
+        stage: 'Periton Diyalizi (CAPD / APD)',
+        doseBadge: 'Standart (%100 · Ek Doz Yok)',
+        note: 'Periton diyalizi ile uzaklaştırılmaz; standart doz uygulanır.',
+        tone: 'emerald',
+      },
+      {
+        stage: 'CRRT (CVVH / CVVHD / CVVHDF)',
+        doseBadge: 'Standart (%100 · CRRT’de Atılmaz)',
+        note: 'Yüksek protein bağlanması (> %96) ve aşırı lipofilisitesi nedeniyle CRRT filtrelerinden geçmez. Doz ayarı veya ek doz gerekmez; ancak şok/vazopleji altındaki CRRT hastasında IV Polisorbat 80 kaynaklı hipotansiyon ve akut iskemik hepatit riski için AST/ALT günlük izlenir.',
+        tone: 'sky',
+      },
+    ],
+    hepaticMatrix: [
+      {
+        childPugh: 'Child-Pugh A (Hafif · 5–6)',
+        badge: 'Standart / Dikkatli · AST/ALT İzlemi',
+        detail:
+          'Başlangıç ve acil IV yükleme standart uygulanabilir; ancak hepatik CYP3A4/2C8 ile aktif metabolit DEA’ya dönüşüm ve safra atılımı temel yoldur. Bazal karaciğer fonksiyon testleri alınmalı; transaminazlar > 3× ULN veya bazalin > 2× katına çıkarsa doz azaltılmalı/kesilmelidir.',
+        tone: 'amber',
+      },
+      {
+        childPugh: 'Child-Pugh B (Orta · 7–9)',
+        badge: 'Yüksek Risk · İdameyi Azalt / Alternatif Ara',
+        detail:
+          'Biliyer klirens belirgin yavaşlar ve hem ana ilaç hem lipofilik metabolit dokularda birikir. Yaşamı tehdit eden VT/VF dışında alternatif antiaritmik (ör. Esmolol, Lidokain — yine hepatik dikkatle — veya elektriksel kardiyoversiyon) değerlendirilir. Zorunluysa infüzyon hızı düşürülür, günlük AST/ALT/bilirubin ve INR izlenir.',
+        tone: 'amber',
+      },
+      {
+        childPugh: 'Child-Pugh C (Şiddetli · 10–15) / Akut Hepatit',
+        badge: 'KAÇININ · Fulminan IV Hepatit Riski!',
+        detail:
+          'IV amiodaron (özellikle Polisorbat 80 + düşük kardiyak debide hepatik hipoperfüzyon birleştiğinde) ilk 24 saat içinde transaminazları > 10–50× yükselten akut fulminan hepatit ve karaciğer yetmezliği yapabilir! Şiddetli siroz/akut hepatitte yalnızca dirençli şoklanabilir arrestte (kurtarma) düşünülür; idame infüzyondan kaçınılır.',
+        tone: 'rose',
+      },
+    ],
+    dualOrganNote:
+      'Böbrek yetmezliği (SDBY/IHD/CRRT) Amiodaron için doz kısıtlaması yaratmaz; ancak KARACİĞER YETMEZLİĞİ ve ŞOK KARACİĞERİ (iskemik hepatit) en kritik organ bariyeridir! Akut IV yüklemeden sonraki 24–48 saat içinde AST/ALT’de ani > 3–10× sıçrama görülürse “Akut IV Amiodaron Hepatiti” (Polisorbat 80 + hepatik konjesyon/hipoperfüzyon) düşünülerek IV infüzyon derhal kesilmelidir.',
   },
 
   atropine: {
@@ -952,5 +1022,203 @@ export const STANDALONE_ORGAN_PART1: Record<StandaloneOrganPart1Id, OrganImpairm
     ],
     dualOrganNote:
       'Child-Pugh C siroz + hipoalbüminemi/düşük CBG varlığında total serum kortizol yalancı düşük ölçülebilir (yalancı adrenal yetmezlik tanısı!), oysa serbest aktif kortizol normal veya yüksektir; kombine siroz + ABH’de adrenal kriz/şok başlangıç dozu tam verilirken 1:1 mineralokortikoid sıvı yükü, GİS kanaması ve SBP riski nedeniyle tedavi süresi sıkı sınırlandırılmalıdır.',
+  },
+
+  metoprolol: {
+    renalMatrix: [
+      {
+        stage: 'eGFR ≥ 60 mL/dk (Normal)',
+        doseBadge: 'Standart (%100)',
+        note: 'Metoprolol karaciğerde (%95 · CYP2D6) inaktif metabolitlere yıkılır; idrarla değişmeden atılan oran < %5’tir (t½ 3–5 sa). Standart IV (2,5–5 mg yavaş puşe, maks 15 mg) ve oral dozlar uygulanır.',
+        tone: 'emerald',
+      },
+      {
+        stage: 'Orta KBY (eGFR 30–59 mL/dk)',
+        doseBadge: 'Standart (%100)',
+        note: 'Aktif metabolit birikimi olmadığından böbrek yetmezliğinde doz ayarlaması GEREKMEZ; standart hız/tansiyon titrasyonu yapılır.',
+        tone: 'emerald',
+      },
+      {
+        stage: 'Ağır KBY (eGFR < 30 mL/dk)',
+        doseBadge: 'Standart (%100 · K⁺ İzlemi)',
+        note: 'İnaktif metabolitlerin böbrekte birikmesi klinik bradikardi/hipotansiyon oluşturmaz; standart doz verilir. Ancak β-blokaj hücre içine K⁺ girişini hafif azaltabildiğinden ağır KBY’de serum K⁺ izlenmelidir.',
+        tone: 'sky',
+      },
+      {
+        stage: 'İntermittan Hemodiyaliz (IHD)',
+        doseBadge: 'Standart (%100 · Diyalizle Anlamlı Atılmaz)',
+        note: 'Orta lipofilisitesi ve geniş dağılım hacmi (Vd ~4–5,6 L/kg) nedeniyle hemodiyalizle anlamlı uzaklaştırılmaz (EXTRIP 2021: zehirlenmede diyaliz etkisizdir!). Diyaliz sonrası ek doz gerekmez; intradiyalitik hipotansiyon riskine karşı diyaliz sabahı dozu klinik duruma göre değerlendirilir.',
+        tone: 'sky',
+      },
+      {
+        stage: 'Periton Diyalizi (CAPD / APD)',
+        doseBadge: 'Standart (%100)',
+        note: 'Periton diyaliziyle atılmaz; standart doz uygulanır.',
+        tone: 'emerald',
+      },
+      {
+        stage: 'CRRT (CVVH / CVVHD / CVVHDF)',
+        doseBadge: 'Standart (%100 · Şokta Dikkat!)',
+        note: 'CRRT klirensi ihmal edilebilir; böbrek bazlı doz değişikliği gerekmez. Ancak vazopresör alan septik/kardiyojenik şoktaki CRRT hastasında uzun yarı ömürlü IV metoprolol yerine ultra-kısa etkili Esmolol tercih edilmelidir.',
+        tone: 'sky',
+      },
+    ],
+    hepaticMatrix: [
+      {
+        childPugh: 'Child-Pugh A (Hafif · 5–6)',
+        badge: 'Standart · Yanıta Göre Titre',
+        detail:
+          'Kompanse sirozda TİTCK KÜB standart dozla başlanabileceğini belirtir; ancak ilk geçiş metabolizması kısmen azalabildiğinden kalp hızı ve KB yanıtı yakından izlenir.',
+        tone: 'emerald',
+      },
+      {
+        childPugh: 'Child-Pugh B (Orta · 7–9)',
+        badge: 'Dozu %25–50 Azalt · Yavaş Titre',
+        detail:
+          'Hepatik ekstraksiyon düştüğü için oral biyoyararlanım ~%50’den %80–90’a çıkar, terminal t½ 7–9 saate uzar. IV başlangıç dozu 2,5 mg’a düşürülüp doz aralığı 10 dakikaya uzatılmalıdır.',
+        tone: 'amber',
+      },
+      {
+        childPugh: 'Child-Pugh C (Şiddetli · 10–15) / Portokaval Şant',
+        badge: '%50–75 Doz Azaltımı (IV 1,25–2,5 mg!)',
+        detail:
+          'Ağır siroz ve portokaval şantlı hastalarda ilk geçiş etkisi neredeyse sıfırlanır (biyoyararlanım ~%84–100!) ve yarı ömür belirgin uzar → ağır uzamış bradikardi ve hipotansiyon riski! IV zorunluysa 1,25–2,5 mg yavaş başla veya karaciğerden bağımsız ultra-kısa etkili Esmolol (RBC esteraz!) seç.',
+        tone: 'rose',
+      },
+    ],
+    dualOrganNote:
+      'Metoprolol (Atenolol ve Sotalol’ün aksine!) böbrek yetmezliğinde birikmez ve SDBY/HD hastalarında en güvenli β₁-blokerlerdendir. Buna karşın KARACİĞER YETMEZLİĞİ (Child-Pugh B/C) ve genetik CYP2D6 zayıf metabolize edicilerde (%7–10) plazma düzeyi 4–5× artıp β₁-selektivitesi kaybolabilir; ağır sirozlu kritik hastada IV Esmolol çok daha güvenlidir.',
+  },
+
+  diltiazem: {
+    renalMatrix: [
+      {
+        stage: 'eGFR ≥ 60 mL/dk (Normal)',
+        doseBadge: 'Standart (%100)',
+        note: 'Diltiazem yoğun biçimde karaciğerde (CYP3A4 + deasetilasyon → aktif desasetildiltiazem) metabolize edilir; değişmeden idrarla atılan oran yalnızca %2–4’tür (t½ 3–5 sa). Standart 0,25 → 0,35 mg/kg IV bolus ve 5–15 mg/sa infüzyon uygulanır.',
+        tone: 'emerald',
+      },
+      {
+        stage: 'Orta KBY (eGFR 30–59 mL/dk)',
+        doseBadge: 'Standart (%100)',
+        note: 'Renal eliminasyon ihmal edilebilir düzeyde olduğundan doz ayarlaması gerekmez; KB ve KH yanıtına göre standart titre edilir.',
+        tone: 'emerald',
+      },
+      {
+        stage: 'Ağır KBY (eGFR < 30 mL/dk)',
+        doseBadge: 'Standart (%100 · KBY’de KB/PR İzlemi)',
+        note: 'Ana ilaç ve temel aktif metabolitleri böbrek yetmezliğinde klinik olarak birikmez; standart doz uygulanabilir. Ancak üremik hastada eşlik eden otonom nöropati ve volüm dalgalanmaları nedeniyle düşük başlangıç bolusu (0,15 mg/kg veya 10 mg) ve yakın KB takibi güvenlidir.',
+        tone: 'sky',
+      },
+      {
+        stage: 'İntermittan Hemodiyaliz (IHD)',
+        doseBadge: 'Standart (%100 · Diyalizle ATILMAZ!)',
+        note: '%70–80 plazma protein bağlanması ve geniş dağılım hacmi (Vd ~3–5 L/kg) nedeniyle hemodiyalizle uzaklaştırılmaz (< %1). Diyaliz sonrası ek doz GEREKMEZ; doz aşımında da hemodiyaliz etkisizdir! İntradiyalitik hipotansiyona dikkat edilmelidir.',
+        tone: 'sky',
+      },
+      {
+        stage: 'Periton Diyalizi (CAPD / APD)',
+        doseBadge: 'Standart (%100)',
+        note: 'Periton diyaliziyle atılmaz; standart doz uygulanır.',
+        tone: 'emerald',
+      },
+      {
+        stage: 'CRRT (CVVH / CVVHD / CVVHDF)',
+        doseBadge: 'Standart (%100 · LVEF & Şok Kontrolü!)',
+        note: 'CRRT klirensi ihmal edilebilir olduğundan böbrek bazlı doz değişikliği gerekmez. Ancak vazopresör alan septik/kardiyojenik şok veya HFrEF’li CRRT hastasında negatif inotropisi ve vazodilatasyonu nedeniyle Diltiazem’den KAÇINILIR!',
+        tone: 'amber',
+      },
+    ],
+    hepaticMatrix: [
+      {
+        childPugh: 'Child-Pugh A (Hafif · 5–6)',
+        badge: 'Dikkatli Standart · Yavaş Titrasyon',
+        detail:
+          'Hepatik CYP3A4 ve esteraz metabolizması ana klirens yoludur. Kompanse sirozda standart başlangıç düşünülebilir; ancak bolus 0,15–0,20 mg/kg ile daha nazik titre etmek güvenlidir.',
+        tone: 'emerald',
+      },
+      {
+        childPugh: 'Child-Pugh B (Orta · 7–9)',
+        badge: 'Dozu %25–50 Azalt · 5 mg/sa Başla',
+        detail:
+          'İlk geçiş metabolizması belirgin düşer (oral biyoyararlanım ~%40’tan %70+’a çıkar) ve eliminasyon yarı ömrü uzar. IV bolus 0,15 mg/kg (veya 10 mg), idame infüzyon 5 mg/sa ile başlanıp PR aralığı ve KB yakından izlenmelidir.',
+        tone: 'amber',
+      },
+      {
+        childPugh: 'Child-Pugh C (Şiddetli · 10–15)',
+        badge: '−%50 Azalt / KAÇININ (Uzamış Blok & Şok!)',
+        detail:
+          'Ağır sirozda plazma maruziyeti 2–3× artar, aktif metabolitler birikir ve sirotik vazopleji + negatif inotropi derin hipotansiyon / tam AV blok oluşturur! Zorunluysa düşük doz (10 mg bolus · maks 5 mg/sa) verilir; mümkünse karaciğerden bağımsız ultra-kısa etkili Esmolol tercih edilir.',
+        tone: 'rose',
+      },
+    ],
+    dualOrganNote:
+      'Diltiazem böbrek yetmezliğinde (SDBY/IHD/CRRT) birikmez; doz sınırlayıcı organ KARACİĞER (CYP3A4 / Child-Pugh B–C) ve KARDİYAK POMPA FONKSİYONUDUR (LVEF < %40’ta MUTLAK KAÇIN!). Ayrıca orta-güçlü CYP3A4/P-gp inhibitörü olduğu için sirozda eşlik eden Midazolam, Fentanil, Takrolimus ve Statin birikimini katlar.',
+  },
+
+  digoxin: {
+    renalMatrix: [
+      {
+        stage: 'eGFR ≥ 60 mL/dk (Normal)',
+        doseBadge: 'Standart (0,125–0,25 mg/gün PO)',
+        note: 'Digoksinin %70–80’i böbreklerden değişmeden (GFR + P-gp aracılı tübüler sekresyon) atılır; normal böbrekte t½ = 36–48 saattir. İdame 0,125–0,25 mg/gün PO (IV eşdeğeri %80: 0,10–0,20 mg); hedef serum düzeyi 0,5–0,9 ng/mL (AF < 1,2 ng/mL).',
+        tone: 'emerald',
+      },
+      {
+        stage: 'Orta KBY (eGFR 30–59 mL/dk)',
+        doseBadge: 'Dozu %25–50 Azalt (0,125 mg/gün)',
+        note: 'Renal klirens belirgin düşer ve t½ 2–3 güne uzar. Günlük idame 0,125 mg (yarım tablet) düzeyine indirilir; kararlı duruma ulaşma 10–14 güne uzayacağından 1–2 hafta sonra çukur (trough) digoksin düzeyi ve K⁺/Mg²⁺ kontrol edilir.',
+        tone: 'amber',
+      },
+      {
+        stage: 'Ağır KBY / Anüri (eGFR < 30 mL/dk)',
+        doseBadge: 'Yüksek Toksisite Riski! (0,0625–0,125 mg q48h)',
+        note: 'Ağır KBY’de hem renal klirens çöker (t½ = 3,5–5 gün!) hem de iskelet kası Na⁺/K⁺-ATPaz bağlanma bölgeleri azaldığından dağılım hacmi (Vd) ~%30–50 KÜÇÜLÜR! Bu nedenle YÜKLEME DOZU DA %30–50 azaltılır (0,5–0,75 mg); idame gün aşırı 0,125 mg (veya 0,0625 mg/gün) + sık serum düzeyi şarttır!',
+        tone: 'rose',
+      },
+      {
+        stage: 'İntermittan Hemodiyaliz (IHD)',
+        doseBadge: '0,0625–0,125 mg q48h · Diyalizle ATILMAZ!',
+        note: 'Geniş doku dağılım hacmi (Vd 5–10 L/kg) nedeniyle hemodiyalizle uzaklaştırılması < %3’tür (zehirlenmede HD/HP ETKİSİZDİR!). Diyaliz sonrası ek doz VERİLMEZ! EN BÜYÜK TEHLİKE: Diyaliz sırasında serum K⁺ hızla düşerse normal/sınır digoksin düzeyinde bile ölümcül dijital aritmisi tetiklenir (düşük K⁺ diyalizattan kaçın!).',
+        tone: 'rose',
+      },
+      {
+        stage: 'Periton Diyalizi (CAPD / APD)',
+        doseBadge: '0,0625–0,125 mg q48h · PD ile Atılmaz',
+        note: 'Periton diyalizi klirensi ihmal edilebilir düzeydedir; ağır KBY rejimi (gün aşırı 0,125 mg) uygulanır ve serum düzeyi 0,5–0,9 ng/mL aralığında tutulur.',
+        tone: 'rose',
+      },
+      {
+        stage: 'CRRT (CVVH / CVVHD / CVVHDF)',
+        doseBadge: '0,0625–0,125 mg q24–48h · Sık TDM!',
+        note: 'CRRT ile uzaklaştırılan miktar klinik olarak çok düşüktür (< %10). Akut böbrek hasarı + CRRT’deki YBÜ hastasında yükleme azaltılmalı, idame en düşük düzeyde (0,0625–0,125 mg q48h) tutulup K⁺ > 4,0 mEq/L, Mg²⁺ > 2,0 mg/dL ve serum digoksin düzeyi yakından izlenmelidir.',
+        tone: 'amber',
+      },
+    ],
+    hepaticMatrix: [
+      {
+        childPugh: 'Child-Pugh A (Hafif · 5–6)',
+        badge: 'Standart (Renal Fonksiyona Göre)',
+        detail:
+          'Digoksinin hepatik metabolizması minimaldir (< %15–20); böbrek fonksiyonu normal ise karaciğer kaynaklı doz azaltımı gerekmez.',
+        tone: 'emerald',
+      },
+      {
+        childPugh: 'Child-Pugh B (Orta · 7–9)',
+        badge: 'Standart · Elektrolit & GFR İzlemi',
+        detail:
+          'Hepatik klirens kısıtlı rol oynar; ancak sirozda sık kullanılan diüretiklere (Furosemid/Spironolakton) bağlı hipokalemi, hipomagnezemi ve gizli böbrek disfonksiyonu (düşük kas kütlesi nedeniyle serum kreatinin yalancı düşük çıkar!) toksisiteyi tetikler.',
+        tone: 'amber',
+      },
+      {
+        childPugh: 'Child-Pugh C (Şiddetli · 10–15)',
+        badge: 'Düşük Doz (0,125 mg) · Sarkopeni & HRS Tuzağı!',
+        detail:
+          'Karaciğer yetmezliğinin kendisi digoksin klirensini az etkilese de ağır sirotik hastalarda SARKOPENİ (düşük yağsız kas kütlesi → Vd küçülür ve kreatinin gerçek GFR’yi maskeler!) + hepatorenal sendrom (HRS) + hipokalemi birleştiğinde toksisite riski çok yüksektir; düşük doz başlanıp TDM yapılmalıdır.',
+        tone: 'amber',
+      },
+    ],
+    dualOrganNote:
+      'Digoksin KBY / ABH’nin EN KRİTİK biriken antiaritmiğidir: GFR düştüğünde t½ 4–5 güne uzar ve Vd küçülür; ayrıca hemodiyalizle ATILMAZ! Üstelik sirotik veya yaşlı sarkopenik hastalarda normal görünen serum kreatinin (ör. 0,9 mg/dL) altında ağır gizli böbrek yetmezliği yatabilir — mutlaka yaş, yağsız vücut ağırlığı (IBW) ve çukur serum düzeyiyle yönetin.',
   },
 };
