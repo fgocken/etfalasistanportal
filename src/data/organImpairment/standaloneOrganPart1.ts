@@ -2,6 +2,7 @@ import type { OrganImpairmentMatrixPayload } from '../../components/treatments/s
 
 export type StandaloneOrganPart1Id =
   | 'acetazolamide'
+  | 'adenosine'
   | 'atropine'
   | 'desflurane'
   | 'dexamethasone'
@@ -87,6 +88,72 @@ export const STANDALONE_ORGAN_PART1: Record<StandaloneOrganPart1Id, OrganImpairm
     ],
     dualOrganNote:
       'Hem CrCl < 10 mL/dk hem de Child-Pugh B/C sirozda MUTLAK KONTRENDİKEDİR. Kombine hepatorenal disfonksiyonda tek bir 500 mg IV doz dahi eş zamanlı ağır metabolik asidoz ve hiperamonyemik koma tetikleyebilir; hipoalbüminemi (ilaç %90–95 protein bağlıdır) serbest fraksiyonu ve nörotoksisite riskini daha da artırır.',
+  },
+
+  adenosine: {
+    renalMatrix: [
+      {
+        stage: 'eGFR ≥ 60 mL/dk (Normal)',
+        doseBadge: 'Standart (%100 · 6 → 12 mg)',
+        note: 'Adenozin böbrekten atılmaz; saniyeler içinde (t½ < 10 sn) eritrosit ve vasküler endotel ENT1 taşıyıcılarıyla hücre içine alınıp inozin/AMP’ye yıkılır. Standart 6 → 12 mg hızlı IV bolus uygulanır.',
+        tone: 'emerald',
+      },
+      {
+        stage: 'Orta KBY (eGFR 30–59 mL/dk)',
+        doseBadge: 'Standart (%100)',
+        note: 'Klirens böbrek fonksiyonundan tamamen bağımsızdır; doz değişikliği gerekmez.',
+        tone: 'emerald',
+      },
+      {
+        stage: 'Ağır KBY (eGFR < 30 mL/dk)',
+        doseBadge: 'Standart (%100)',
+        note: 'Doz azaltımı gerekmez. Ancak ileri KBY hastasında eşlik eden hiperkalemi veya AV ileti bloğu riskine karşı bazal 12-derivasyon EKG ve serum K⁺ gözden geçirilir.',
+        tone: 'sky',
+      },
+      {
+        stage: 'İntermittan Hemodiyaliz (IHD)',
+        doseBadge: 'Standart (%100 · Ek Doz Yok)',
+        note: 'Yarı ömrü < 10 sn olduğu için diyaliz klirensi klinik olarak anlamsızdır; standart 6 → 12 mg PSVT protokolü aynen uygulanır (AV fistül bulunan koldan VERİLMEZ — karşı koldan proksimal ven!).',
+        tone: 'sky',
+      },
+      {
+        stage: 'Periton Diyalizi (CAPD / APD)',
+        doseBadge: 'Standart (%100)',
+        note: 'Doz ayarlaması gerekmez; standart proksimal IV hızlı bolus + 20 mL SF flush uygulanır.',
+        tone: 'emerald',
+      },
+      {
+        stage: 'CRRT (CVVH / CVVHD / CVVHDF)',
+        doseBadge: 'Standart (%100 · SVK İse 3 mg!)',
+        note: 'CRRT nedeniyle doz değişikliği gerekmez; ancak CRRT hastasında santral venöz kateterden (SVK) veriliyorsa santral yol kuralı gereği başlangıç dozu 3 mg’a düşürülür!',
+        tone: 'amber',
+      },
+    ],
+    hepaticMatrix: [
+      {
+        childPugh: 'Child-Pugh A (Hafif · 5–6)',
+        badge: 'Standart (%100)',
+        detail:
+          'Hepatik CYP450 veya karaciğer kan akımı adenozin yıkımını etkilemez; standart 6 → 12 mg protokolü güvenle uygulanır.',
+        tone: 'emerald',
+      },
+      {
+        childPugh: 'Child-Pugh B (Orta · 7–9)',
+        badge: 'Standart (%100)',
+        detail:
+          'Eritrosit ve endotel ENT1/ADA klirensi tamamen korunur; doz azaltımı gerekmez.',
+        tone: 'emerald',
+      },
+      {
+        childPugh: 'Child-Pugh C (Şiddetli · 10–15)',
+        badge: 'Standart (%100 · Geçici KB İzlemi)',
+        detail:
+          'Ağır siroz ve karaciğer naklinin anhepatik fazında bile t½ < 10 sn kalır. Yalnızca dekompanse sirozda mevcut vazopleji nedeniyle A₂A aracılı kısa süreli (20–40 sn) hipotansiyon yakından izlenir.',
+        tone: 'amber',
+      },
+    ],
+    dualOrganNote:
+      'Adenozin, Esmolol ve Remifentanil gibi böbrek ve karaciğer yetmezliğinden TAMAMEN BAĞIMSIZ elimine edilen nadir kardiyak ajanlardandır. Kombine hepatorenal yetmezlikte doz değişikliği gerekmez; doz indirimini belirleyen faktör organ yetmezliği değil, SVK uygulaması, Dipiridamol/Karbamazepin/Tikagrelor kullanımı ve kalp nakli (3 mg kuralı!) öyküsüdür.',
   },
 
   atropine: {

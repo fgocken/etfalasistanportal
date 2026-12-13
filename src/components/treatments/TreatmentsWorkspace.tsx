@@ -52,6 +52,7 @@ import { MethylprednisoloneProtocol } from './MethylprednisoloneProtocol';
 import { ThiopentalProtocol } from './ThiopentalProtocol';
 import { TranexamicAcidProtocol } from './TranexamicAcidProtocol';
 import { EsmololProtocol } from './EsmololProtocol';
+import { AdenosineProtocol } from './AdenosineProtocol';
 import { NicardipineProtocol } from './NicardipineProtocol';
 import { GlycerylTrinitrateProtocol } from './GlycerylTrinitrateProtocol';
 import { SodiumNitroprussideProtocol } from './SodiumNitroprussideProtocol';
@@ -80,7 +81,7 @@ interface Props {
   initialProtocolId?: string | null;
 }
 
-type TreatmentCategory = 'medications' | 'general_anesthetics' | 'analgesics' | 'antipyretics' | 'antithrombotics' | 'antihypertensives' | 'antibiotics' | 'sedation' | 'antidotes' | 'diuretics' | 'electrolyte' | 'vasoactive' | 'hemostasis';
+type TreatmentCategory = 'medications' | 'general_anesthetics' | 'analgesics' | 'antipyretics' | 'antithrombotics' | 'antiarrhythmics' | 'antihypertensives' | 'antibiotics' | 'sedation' | 'antidotes' | 'diuretics' | 'electrolyte' | 'vasoactive' | 'hemostasis';
 type MagnesiumViewMode = 'all' | 'calc' | 'infographic';
 
 interface ProtocolCardItem {
@@ -488,7 +489,7 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
   {
     id: 'lidocaine',
     category: 'medications',
-    categories: ['medications', 'analgesics'],
+    categories: ['medications', 'analgesics', 'antiarrhythmics'],
     categoryLabel: 'Lokal / Antiaritmik',
     badge: 'Aritmal · Jetokain · Sınıf Ib',
     title: 'Lidokain',
@@ -890,7 +891,7 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
   {
     id: 'atropine',
     category: 'medications',
-    categories: ['medications'],
+    categories: ['medications', 'antiarrhythmics'],
     categoryLabel: 'Antikolinerjik · M₁–M₅',
     badge: 'ACLS 1 mg · NMB · Antidot',
     title: 'Atropin Sülfat (ATROPINE)',
@@ -1502,7 +1503,7 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
   {
     id: 'esmolol',
     category: 'vasoactive',
-    categories: ['antihypertensives', 'vasoactive', 'medications'],
+    categories: ['antiarrhythmics', 'antihypertensives', 'vasoactive', 'medications'],
     categoryLabel: 'Vazoaktif · Ultra-Kısa Kardiyoselektif β₁-Bloker',
     badge: 't½ 9 dk · Eritrosit Esteraz · Brevibloc®',
     title: 'Esmolol (ESmolol · Brevibloc®)',
@@ -1547,6 +1548,57 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
         colorClass: 'text-amber-700 dark:text-amber-300',
         bgClass: 'bg-amber-500/10',
         borderClass: 'border-amber-500/30'
+      }
+    ]
+  },
+  {
+    id: 'adenosine',
+    category: 'antiarrhythmics',
+    categories: ['antiarrhythmics', 'medications'],
+    categoryLabel: 'Antiaritmik · Endojen Pürin Nükleozidi (Sınıf V)',
+    badge: 't½ < 10 sn · PSVT 6→12 mg · Adozin® / Adenosin-L.M.®',
+    title: 'Adenozin (Adozin® · Adenosin-L.M.® · Adenotek®)',
+    shortDesc: 'AV düğümde geçici tam ileti bloğuyla stabil düzenli dar QRS SVT’yi (> %90) saniyeler içinde sonlandıran ultra-kısa etkili (t½ < 10 sn) endojen nükleozid; Türkiye 3 mg/mL vs 5 mg/mL ampul hesaplayıcısı, SVK/Dipiridamol/Kalp Nakli 3 mg kuralı ve pre-eksite WPW AF yasağı.',
+    status: 'active',
+    hasStandaloneHeader: true,
+    accentColor: 'rose',
+    highlightsHeader: 'Protokol Temel Parametreleri:',
+    highlights: [
+      {
+        label: 'Erişkin PSVT & PALS Dozu',
+        value: '6 mg → 12 mg → 12/18 mg',
+        subtext: 'Pediatri: 0,1 → 0,2 mg/kg (maks 6/12)',
+        tooltip: 'Proksimal geniş venden 3-yollu muslukla 1–2 sn’de sert puşe + anında 20 mL SF hızlı flush + kol elevasyonu',
+        colorClass: 'text-rose-700 dark:text-rose-300',
+        bgClass: 'bg-rose-500/10',
+        borderClass: 'border-rose-500/30'
+      },
+      {
+        label: 'TR Ampul Tuzağı (2 mL!)',
+        value: '3 mg/mL (6 mg) vs 5 mg/mL (10 mg)',
+        subtext: '6 mg = 2,0 mL vs 1,2 mL! · Soğutma ❌',
+        tooltip: 'Türkiye’de Adozin/Adenotek 6 mg/2 mL ile Adenosin-L.M./Adozin 10 mg/2 mL aynı 2 mL hacimdedir; buzdolabında kristalleşir!',
+        colorClass: 'text-amber-700 dark:text-amber-300',
+        bgClass: 'bg-amber-500/10',
+        borderClass: 'border-amber-500/30'
+      },
+      {
+        label: 'Yarı Doz (3 mg) & Yasaklar',
+        value: 'SVK · Dipiridamol · Nakil: ≤ 3 mg',
+        subtext: 'Pre-Eksite WPW AF & Astım ❌',
+        tooltip: 'Pre-eksite AF (“FBI”) VF yapar; aktif bronkospazmda kaçın; kalp naklinde denervasyon hipersensitivitesi uzun asistol yapar!',
+        colorClass: 'text-indigo-700 dark:text-indigo-300',
+        bgClass: 'bg-indigo-500/10',
+        borderClass: 'border-indigo-500/30'
+      },
+      {
+        label: 'Organ & Gebelik · Antidot',
+        value: 'Organ-Bağımsız · Gebelik 1. Tercih',
+        subtext: 'Antidot: IV Aminofilin 100–250 mg',
+        tooltip: 't½ < 10 sn (ENT1 eritrosit alımı): KBY/CRRT, siroz ve gebelikte doz değişmez; ağır yan etkide IV Aminofilin kompetitif antidottur',
+        colorClass: 'text-emerald-700 dark:text-emerald-300',
+        bgClass: 'bg-emerald-500/10',
+        borderClass: 'border-emerald-500/30'
       }
     ]
   },
@@ -2639,6 +2691,7 @@ export const TreatmentsWorkspace: React.FC<Props> = ({ isDark, initialProtocolId
   const analgesicsCount = getCategoryCount('analgesics');
   const antipyreticsCount = getCategoryCount('antipyretics');
   const antithromboticsCount = getCategoryCount('antithrombotics');
+  const antiarrhythmicsCount = getCategoryCount('antiarrhythmics');
   const antihypertensivesCount = getCategoryCount('antihypertensives');
   const antibioticsCount = getCategoryCount('antibiotics');
   const sedationCount = getCategoryCount('sedation');
@@ -2834,6 +2887,16 @@ export const TreatmentsWorkspace: React.FC<Props> = ({ isDark, initialProtocolId
     rivaroksaban: 'rivaroxaban',
     xarelto: 'rivaroxaban',
     riva: 'rivaroxaban',
+    adenozin: 'adenosine',
+    adenosin: 'adenosine',
+    adozin: 'adenosine',
+    adenotek: 'adenosine',
+    adesan: 'adenosine',
+    'adenosin-lm': 'adenosine',
+    'adenosin-l-m': 'adenosine',
+    adenocor: 'adenosine',
+    adenocard: 'adenosine',
+    krenosin: 'adenosine',
     ...ANTIMICROBIAL_ALIAS_MAP
   };
   const normalizedProtocolId = activeProtocolId ? (aliasMap[activeProtocolId.toLowerCase()] || activeProtocolId) : null;
@@ -3098,6 +3161,27 @@ export const TreatmentsWorkspace: React.FC<Props> = ({ isDark, initialProtocolId
                   : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400 font-sans'
               }`}>
                 {vasoactiveCount > 0 ? `${vasoactiveCount} Protokol` : 'Modüler'}
+              </span>
+            </button>
+
+            {/* Antiaritmikler */}
+            <button
+              type="button"
+              onClick={() => setActiveCategory('antiarrhythmics')}
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                activeCategory === 'antiarrhythmics'
+                  ? isDark
+                    ? 'bg-rose-500/20 text-rose-300 border border-rose-500/50 shadow-xs'
+                    : 'bg-rose-50 text-rose-800 border border-rose-400 shadow-xs'
+                  : isDark
+                    ? 'bg-slate-800/60 text-slate-400 hover:text-slate-200 border border-transparent'
+                    : 'bg-slate-100 text-slate-600 hover:text-slate-900 border border-transparent'
+              }`}
+            >
+              <Zap className="w-3.5 h-3.5 text-rose-500" />
+              <span>Antiaritmikler</span>
+              <span className="text-[10px] px-1.5 py-0.2 rounded bg-rose-500/20 text-rose-700 dark:text-rose-300 font-mono font-bold">
+                {antiarrhythmicsCount} İlaç
               </span>
             </button>
 
@@ -3609,7 +3693,12 @@ export const TreatmentsWorkspace: React.FC<Props> = ({ isDark, initialProtocolId
         <RivaroxabanProtocol isDark={isDark} />
       )}
 
-      {/* GÖRÜNÜM 51–67: 17 YBÜ & PERİOPERATİF ANTİMİKROBİYAL (ANTİBİYOTİKLER & ANTİFUNGAL) MONOGRAFİLERİ */}
+      {/* GÖRÜNÜM 51: ADENOZİN (Adozin® / Adenotek® / Adenosin-L.M.®) MONOGRAFİSİ & 3 vs 5 mg/mL AMPUL / PSVT / RİTİM ÇÖZÜCÜ */}
+      {normalizedProtocolId === 'adenosine' && (
+        <AdenosineProtocol isDark={isDark} />
+      )}
+
+      {/* GÖRÜNÜM 52–68: 17 YBÜ & PERİOPERATİF ANTİMİKROBİYAL (ANTİBİYOTİKLER & ANTİFUNGAL) MONOGRAFİLERİ */}
       {activeAntimicrobial && (
         <AntimicrobialMonographView data={activeAntimicrobial} isDark={isDark} />
       )}
@@ -3627,6 +3716,7 @@ export const TreatmentsWorkspace: React.FC<Props> = ({ isDark, initialProtocolId
             {activeCategory === 'analgesics' && 'Analjezikler & Opioidler'}
             {activeCategory === 'antipyretics' && 'Antipiretikler'}
             {activeCategory === 'antithrombotics' && 'Antitrombotikler (Antiplatelet & Antikoagülanlar)'}
+            {activeCategory === 'antiarrhythmics' && 'Antiaritmikler'}
             {activeCategory === 'antihypertensives' && 'Anti-hipertansifler'}
             {activeCategory === 'antibiotics' && 'Antibiyotikler & Antifungaller'}
             {activeCategory === 'antidotes' && 'Antidotlar'}
