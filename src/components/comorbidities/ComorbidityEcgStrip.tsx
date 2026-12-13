@@ -842,6 +842,189 @@ function buildVfFinePath(): string {
   return segments.join(' ');
 }
 
+function buildSinusBradycardiaPath(): string {
+  // Sinüs Bradikardisi — Derivasyon II:
+  // KH = 43 atım/dk (< 60/dk · R-R = 280 px = 1400 ms = TAM 7,0 büyük kare!)
+  // Her dar QRS (80 ms = 16 px) öncesinde pozitif normal sinüs P dalgası ve sabit normal PR (160 ms = 32 px), 1:1 iletim
+  const beats = [64, 344, 624];
+  const segments: string[] = [CAL_PULSE_PATH];
+
+  beats.forEach((x0) => {
+    const pEnd = x0 + 20;
+    const qStart = x0 + 32; // PR = 160 ms (32 px)
+    const qDip = qStart + 2;
+    const rPeak = qStart + 8;
+    const sDip = qStart + 13;
+    const jPt = qStart + 16; // Dar QRS = 80 ms (16 px)
+    const tStart = jPt + 14;
+    const tEnd = tStart + 32;
+    segments.push(
+      `L ${x0} ${BASE_Y}`,
+      `C ${x0 + 5} ${BASE_Y - 14}, ${x0 + 15} ${BASE_Y - 14}, ${pEnd} ${BASE_Y}`,
+      `L ${qStart} ${BASE_Y}`,
+      `L ${qDip} ${BASE_Y + 5}`,
+      `L ${rPeak} 36`,
+      `L ${sDip} ${BASE_Y + 15}`,
+      `L ${jPt} ${BASE_Y}`,
+      `L ${tStart} ${BASE_Y}`,
+      `C ${tStart + 8} ${BASE_Y - 24}, ${tEnd - 8} ${BASE_Y - 24}, ${tEnd} ${BASE_Y}`
+    );
+  });
+
+  segments.push(`L ${VIEW_W - 8} ${BASE_Y}`);
+  return segments.join(' ');
+}
+
+function buildSickSinusSyndromePath(): string {
+  // Hasta Sinüs Sendromu (SSS — Sinüs Duraklaması / Arresti + Kavşak Kaçış Vurusu) — Derivasyon II:
+  // Beat 1 (R1 = 104) & Beat 2 (R2 = 244, R-R = 700 ms): Normal sinüs vuruları
+  // Ardından > 2,0 saniyelik düz izoelektrik SİNÜS DURAKLAMASI (P dalgası YOK! x = 298 → 640; R2-R3 = 2020 ms!)
+  // Beat 3 (qStart = 640, R3 = 648): Önde P dalgası olmayan dar QRS'li KAVŞAK KAÇIŞ VURUSU!
+  const segments: string[] = [CAL_PULSE_PATH];
+
+  const pushSinusBeat = (x0: number) => {
+    const pEnd = x0 + 20;
+    const qStart = x0 + 32;
+    segments.push(
+      `L ${x0} ${BASE_Y}`,
+      `C ${x0 + 5} ${BASE_Y - 14}, ${x0 + 15} ${BASE_Y - 14}, ${pEnd} ${BASE_Y}`,
+      `L ${qStart} ${BASE_Y}`,
+      `L ${qStart + 2} ${BASE_Y + 5}`,
+      `L ${qStart + 8} 36`,
+      `L ${qStart + 13} ${BASE_Y + 15}`,
+      `L ${qStart + 16} ${BASE_Y}`,
+      `L ${qStart + 30} ${BASE_Y}`,
+      `C ${qStart + 38} ${BASE_Y - 24}, ${qStart + 54} ${BASE_Y - 24}, ${qStart + 62} ${BASE_Y}`
+    );
+  };
+
+  pushSinusBeat(64);
+  pushSinusBeat(204);
+
+  // Uzun düz izoelektrik sinüs duraklaması / arresti (x = 298 → 640, P YOK!)
+  // Beat 3: Kavşak kaçış vurusu (önde P yok, dar QRS qStart = 640 → R3 = 648)
+  const escQ = 640;
+  segments.push(
+    `L ${escQ} ${BASE_Y}`,
+    `L ${escQ + 2} ${BASE_Y + 5}`,
+    `L ${escQ + 8} 38`,
+    `L ${escQ + 13} ${BASE_Y + 15}`,
+    `L ${escQ + 16} ${BASE_Y}`,
+    `L ${escQ + 30} ${BASE_Y}`,
+    `C ${escQ + 38} ${BASE_Y - 22}, ${escQ + 54} ${BASE_Y - 22}, ${escQ + 62} ${BASE_Y}`,
+    `L ${VIEW_W - 8} ${BASE_Y}`
+  );
+  return segments.join(' ');
+}
+
+function buildLongQtBaselinePath(): string {
+  // Uzun QT Sendromu (Bazal Sinüs Ritmi — QTc = 540 ms > 500 ms) — Derivasyon II:
+  // KH = 60/dk (R-R = 200 px = 1000 ms = 5,0 büyük kare → QTc = QT / √1,0 = QT!)
+  // Her vuruda belirgin uzun izoelektrik ST + geniş gecikmiş T dalgası: QT = 108 px = 540 ms (> ½ R-R!)
+  const beats = [64, 264, 464];
+  const segments: string[] = [CAL_PULSE_PATH];
+
+  beats.forEach((x0) => {
+    const pEnd = x0 + 20;
+    const qStart = x0 + 32; // PR = 160 ms
+    const jPt = qStart + 16; // Dar QRS = 80 ms
+    const tStart = qStart + 64; // Uzun düz ST segmenti!
+    const tEnd = qStart + 108; // QT = 108 px = 540 ms (R-R = 1000 ms → QTc = 540 ms!)
+    segments.push(
+      `L ${x0} ${BASE_Y}`,
+      `C ${x0 + 5} ${BASE_Y - 14}, ${x0 + 15} ${BASE_Y - 14}, ${pEnd} ${BASE_Y}`,
+      `L ${qStart} ${BASE_Y}`,
+      `L ${qStart + 2} ${BASE_Y + 5}`,
+      `L ${qStart + 8} 36`,
+      `L ${qStart + 13} ${BASE_Y + 15}`,
+      `L ${jPt} ${BASE_Y}`,
+      `L ${tStart} ${BASE_Y}`,
+      `C ${tStart + 11} ${BASE_Y - 26}, ${tEnd - 11} ${BASE_Y - 26}, ${tEnd} ${BASE_Y}`
+    );
+  });
+
+  segments.push(`L ${VIEW_W - 8} ${BASE_Y}`);
+  return segments.join(' ');
+}
+
+function buildTorsadesLongQtPath(): string {
+  // Torsades de Pointes ("Noktaların Dönüşü") — Derivasyon II:
+  // 1. vuru: Uzun QT'li sinüs vurusu (qStart = 92, gecikmiş T tepesi x = 172)
+  // x = 184: Uzun T dalgasının inen koluna düşen R-on-T PVC → dönen iğcik (spindle) şeklinde Torsades de Pointes!
+  const segments: string[] = [
+    CAL_PULSE_PATH,
+    `L 60 ${BASE_Y}`,
+    `C 65 ${BASE_Y - 14}, 75 ${BASE_Y - 14}, 80 ${BASE_Y}`,
+    `L 92 ${BASE_Y}`,
+    `L 94 ${BASE_Y + 5}`,
+    `L 100 36`,
+    `L 105 ${BASE_Y + 15}`,
+    `L 108 ${BASE_Y}`,
+    `L 150 ${BASE_Y}`,
+    `Q 168 ${BASE_Y - 28}, 182 ${BASE_Y - 14}`, // R-on-T: T dalgası bitmeden erken PVC!
+  ];
+
+  // İğcik şeklinde ekseni dönen Torsades kompleksleri (x = 182 → 746)
+  const spindles: Array<[number, number, number, number, number]> = [
+    [182, 206, 230, 34, 152],
+    [230, 254, 278, 30, 156],
+    [278, 300, 322, 54, 144],
+    [322, 344, 366, 86, 138], // 1. Düğüm (twist!)
+    [366, 388, 410, 96, 152],
+    [410, 434, 458, 86, 166],
+    [458, 482, 506, 84, 168], // Negatif dominant iğcik
+    [506, 528, 550, 92, 150],
+    [550, 572, 594, 72, 140], // 2. Düğüm (twist!)
+    [594, 618, 642, 38, 150],
+    [642, 666, 690, 30, 156],
+    [690, 714, 738, 44, 148],
+  ];
+  spindles.forEach(([x0, xm, x1, yP, yT]) => {
+    const q1 = Math.round((x0 + xm) / 2);
+    const q2 = Math.round((xm + x1) / 2);
+    segments.push(
+      `Q ${q1} ${yP}, ${xm} ${Math.round((yP + yT) / 2)}`,
+      `Q ${q2} ${yT}, ${x1} ${BASE_Y}`
+    );
+  });
+
+  segments.push(`L ${VIEW_W - 8} ${BASE_Y}`);
+  return segments.join(' ');
+}
+
+function buildBrugadaType1Path(): string {
+  // Brugada Sendromu Tip 1 (Tanısal Koved / Çadır Tarzı ST Elevasyonu) — Sağ Prekordiyal V1–V2:
+  // KH = 60/dk (R-R = 200 px = 1000 ms)
+  // Patognomonik Tip 1 triad: rSr' benzeri yüksek J noktası (≥ 2 mm; burada ~4 mm / y = 84) +
+  // dışbükey eğik inen "Koved" ST elevasyonu + derin simetrik negatif T dalgası!
+  const beats = [76, 276, 476];
+  const segments: string[] = [CAL_PULSE_PATH];
+
+  beats.forEach((x0) => {
+    const pEnd = x0 + 20;
+    const qStart = x0 + 32; // PR = 160 ms
+    const rPeak = qStart + 7; // İlk r tepesi
+    const notchX = qStart + 13;
+    const jPeakX = qStart + 20; // Yüksek J noktası (y = 84 → bazalden 36 px = 4,5 mm > 2 mm!)
+    const stMidX = qStart + 42;
+    const tTroughX = qStart + 62; // Derin simetrik negatif T (y = 148)
+    const tEnd = qStart + 82;
+    segments.push(
+      `L ${x0} ${BASE_Y}`,
+      `C ${x0 + 5} ${BASE_Y - 12}, ${x0 + 15} ${BASE_Y - 12}, ${pEnd} ${BASE_Y}`,
+      `L ${qStart} ${BASE_Y}`,
+      `L ${rPeak} 64`,
+      `L ${notchX} 96`,
+      `Q ${jPeakX - 3} 80, ${jPeakX} 84`, // Yüksek koved J noktası (≥ 2 mm!)
+      `Q ${stMidX} 94, ${tTroughX} 148`, // Dışbükey (coved) inen ST → derin negatif T!
+      `Q ${tEnd - 10} 146, ${tEnd} ${BASE_Y}`
+    );
+  });
+
+  segments.push(`L ${VIEW_W - 8} ${BASE_Y}`);
+  return segments.join(' ');
+}
+
 function getWaveformPath(patternId: EcgStripPatternId): string {
   switch (patternId) {
     case 'first-degree-av-block':
@@ -888,6 +1071,16 @@ function getWaveformPath(patternId: EcgStripPatternId): string {
       return buildVfCoarsePath();
     case 'vf-fine':
       return buildVfFinePath();
+    case 'sinus-bradycardia':
+      return buildSinusBradycardiaPath();
+    case 'sick-sinus-syndrome':
+      return buildSickSinusSyndromePath();
+    case 'long-qt-baseline':
+      return buildLongQtBaselinePath();
+    case 'torsades-long-qt':
+      return buildTorsadesLongQtPath();
+    case 'brugada-type-1':
+      return buildBrugadaType1Path();
     default:
       return buildFirstDegreeAvBlockPath();
   }
@@ -1902,6 +2095,212 @@ function renderPatternAnnotations(patternId: EcgStripPatternId, theme: StripThem
         <rect x={76} y={8} width={616} height={19} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1.2} />
         <text x={384} y={20.8} textAnchor="middle" fontSize="9.5" fontWeight="800" fill={amberText}>
           İnce VF (“Asistol Tuzağı!”): Tek Derivasyonda Asistol Sanma — Kazanç &amp; 2. Derivasyonla Doğrula!
+        </text>
+        <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
+          1 mV
+        </text>
+      </g>
+    );
+  }
+
+  if (patternId === 'sinus-bradycardia') {
+    return (
+      <g>
+        {/* 1. Vuru: Pozitif Sinüs P + Normal Sabit PR (160 ms) + Dar QRS (80 ms) */}
+        <circle cx={74} cy={98} r={7.5} fill={amberBg} stroke={amberColor} strokeWidth={1.1} />
+        <text x={74} y={101.5} textAnchor="middle" fontSize="9.5" fontWeight="800" fill={amberText}>
+          P
+        </text>
+        <circle cx={354} cy={98} r={7.5} fill={amberBg} stroke={amberColor} strokeWidth={1.1} />
+        <text x={354} y={101.5} textAnchor="middle" fontSize="9.5" fontWeight="800" fill={amberText}>
+          P
+        </text>
+        <rect x={64} y={96} width={32} height={38} rx={3} fill={amberBg} />
+        <line x1={64} y1={134} x2={64} y2={166} stroke={amberColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={96} y1={134} x2={96} y2={166} stroke={amberColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <rect x={58} y={168} width={236} height={20} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1.1} />
+        <text x={176} y={181.5} textAnchor="middle" fontSize="9.3" fontWeight="800" fill={amberText}>
+          1:1 Sinüs P · PR 160 ms · Dar QRS (80 ms)
+        </text>
+
+        {/* 2. → 3. Vuru: Uzun Düzenli R-R = 280 px = 1400 ms (7,0 Büyük Kare → KH: 43/dk!) */}
+        <line x1={384} y1={136} x2={384} y2={165} stroke={roseColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={664} y1={136} x2={664} y2={165} stroke={roseColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={386} y1={159} x2={662} y2={159} stroke={roseColor} strokeWidth={1.7} />
+        <polygon points="384,159 390,156 390,162" fill={roseColor} />
+        <polygon points="664,159 658,156 658,162" fill={roseColor} />
+        <rect x={370} y={168} width={308} height={20} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.2} />
+        <text x={524} y={181.5} textAnchor="middle" fontSize="9.3" fontWeight="800" fill={roseText}>
+          Düzenli Uzun R–R = 1400 ms (7 Büyük Kare → 43/dk)
+        </text>
+
+        {/* Üst bilgi şeridi */}
+        <rect x={80} y={8} width={608} height={19} rx={5} fill={pillFill} stroke={skyColor} strokeWidth={1.1} />
+        <text x={384} y={20.8} textAnchor="middle" fontSize="9.4" fontWeight="800" fill={skyColor}>
+          Sinüs Bradikardisi (43/dk &lt; 60): 1:1 Sinüs P · Normal PR — Asemptomatik = İZLE · İnstabil = ATROPİN 1 mg / TCP!
+        </text>
+        <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
+          1 mV
+        </text>
+      </g>
+    );
+  }
+
+  if (patternId === 'sick-sinus-syndrome') {
+    return (
+      <g>
+        {/* Normal Sinüs R1 (104) → R2 (244) = 700 ms */}
+        <line x1={104} y1={136} x2={104} y2={165} stroke={rrColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={244} y1={136} x2={244} y2={165} stroke={rrColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={106} y1={159} x2={242} y2={159} stroke={rrColor} strokeWidth={1.6} />
+        <rect x={76} y={168} width={174} height={20} rx={5} fill={pillFill} stroke={rrColor} strokeWidth={1} />
+        <text x={163} y={181.5} textAnchor="middle" fontSize="9.2" fontWeight="700" fill={rrColor}>
+          Sinüs R–R = 700 ms
+        </text>
+
+        {/* Sinüs Duraklaması / Arresti (x = 298 → 638 · R2–R3 = 2020 ms > 2,0 sn · P Yok!) */}
+        <rect x={300} y={96} width={334} height={44} rx={6} fill={roseBg} stroke={roseColor} strokeWidth={1.1} strokeDasharray="3 2" />
+        <text x={467} y={114} textAnchor="middle" fontSize="9.4" fontWeight="800" fill={roseText}>
+          SİNÜS DURAKLAMASI / ARRESTİ (P Dalgası YOK!)
+        </text>
+        <line x1={246} y1={159} x2={646} y2={159} stroke={roseColor} strokeWidth={1.7} />
+        <polygon points="244,159 250,156 250,162" fill={roseColor} />
+        <polygon points="648,159 642,156 642,162" fill={roseColor} />
+        <rect x={274} y={168} width={246} height={20} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.2} />
+        <text x={397} y={181.5} textAnchor="middle" fontSize="9.3" fontWeight="800" fill={roseText}>
+          Uzun Duraklama = 2020 ms (&gt; 2,0 sn!)
+        </text>
+
+        {/* Kavşak Kaçış Vurusu (R3 = 648 · Önde P Yok · Dar QRS) */}
+        <line x1={648} y1={136} x2={648} y2={166} stroke={amberColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <rect x={538} y={168} width={208} height={20} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1.1} />
+        <text x={642} y={181.5} textAnchor="middle" fontSize="9.2" fontWeight="800" fill={amberText}>
+          Kavşak Kaçışı (P Yok · Dar QRS)
+        </text>
+
+        {/* Üst bilgi şeridi */}
+        <rect x={80} y={8} width={608} height={19} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.1} />
+        <text x={384} y={20.8} textAnchor="middle" fontSize="9.4" fontWeight="800" fill={roseText}>
+          Hasta Sinüs Sendromu (SSS): Ani Sinüs Arresti / Duraklama + Kaçış Vurusu — Pacemakersız TCP Pedi Yapıştır!
+        </text>
+        <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
+          1 mV
+        </text>
+      </g>
+    );
+  }
+
+  if (patternId === 'long-qt-baseline') {
+    return (
+      <g>
+        {/* 2. Vuru: Belirgin Uzun QT = 108 px = 540 ms (qStart = 296 → tEnd = 404) */}
+        <rect x={296} y={88} width={108} height={52} rx={5} fill={roseBg} stroke={roseColor} strokeWidth={1.1} strokeDasharray="3 2" />
+        <line x1={296} y1={140} x2={296} y2={165} stroke={roseColor} strokeWidth={1.3} strokeDasharray="3 2" />
+        <line x1={404} y1={120} x2={404} y2={165} stroke={roseColor} strokeWidth={1.3} strokeDasharray="3 2" />
+        <line x1={298} y1={159} x2={402} y2={159} stroke={roseColor} strokeWidth={1.7} />
+        <polygon points="296,159 302,156 302,162" fill={roseColor} />
+        <polygon points="404,159 398,156 398,162" fill={roseColor} />
+        <rect x={222} y={168} width={248} height={20} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.2} />
+        <text x={346} y={181.5} textAnchor="middle" fontSize="9.3" fontWeight="800" fill={roseText}>
+          QT = 540 ms (&gt; ½ R–R · QTc = 540 ms!)
+        </text>
+
+        {/* 1. → 2. Vuru: R-R = 200 px = 1000 ms (60/dk → QTc = QT) */}
+        <line x1={104} y1={136} x2={104} y2={165} stroke={amberColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <line x1={106} y1={159} x2={294} y2={159} stroke={amberColor} strokeWidth={1.5} strokeDasharray="4 2" />
+        <rect x={58} y={168} width={150} height={20} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1} />
+        <text x={133} y={181.5} textAnchor="middle" fontSize="9.2" fontWeight="700" fill={amberText}>
+          R–R = 1000 ms (60/dk)
+        </text>
+
+        {/* Sağ güvenlik kutusu */}
+        <rect x={486} y={168} width={260} height={20} rx={5} fill={pillFill} stroke={skyColor} strokeWidth={1.1} />
+        <text x={616} y={181.5} textAnchor="middle" fontSize="9.2" fontWeight="800" fill={skyColor}>
+          Propofol TIVA · Sugammadeks · K⁺ ≥ 4,5
+        </text>
+
+        {/* Üst bilgi şeridi */}
+        <rect x={78} y={8} width={612} height={19} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.1} />
+        <text x={384} y={20.8} textAnchor="middle" fontSize="9.5" fontWeight="800" fill={roseText}>
+          Uzun QT Sendromu (ORPHA:768): QTc = 540 ms (&gt; 500 ms Yüksek TdP Riski!) — CredibleMeds &amp; Propofol TIVA!
+        </text>
+        <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
+          1 mV
+        </text>
+      </g>
+    );
+  }
+
+  if (patternId === 'torsades-long-qt') {
+    return (
+      <g>
+        {/* R-on-T tetikleyici noktası (x = 182) */}
+        <circle cx={182} cy={106} r={11} fill={amberBg} stroke={amberColor} strokeWidth={1.3} strokeDasharray="2.5 2" />
+        <line x1={182} y1={117} x2={182} y2={168} stroke={amberColor} strokeWidth={1.2} strokeDasharray="3 2" />
+        <rect x={60} y={168} width={196} height={20} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1.1} />
+        <text x={158} y={181.5} textAnchor="middle" fontSize="9.2" fontWeight="800" fill={amberText}>
+          Uzun T Üzerine R-on-T Tetikleyici!
+        </text>
+
+        {/* Dönen iğcik (twist) düğümü vurgusu */}
+        <rect x={320} y={76} width={192} height={90} rx={6} fill={roseBg} stroke={roseColor} strokeWidth={1} strokeDasharray="3 2" />
+        <text x={416} y={70} textAnchor="middle" fontSize="8.8" fontWeight="800" fill={roseText}>
+          İğcik Aks Dönüşü (“Torsades de Pointes”)
+        </text>
+        <rect x={268} y={168} width={232} height={20} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.1} />
+        <text x={384} y={181.5} textAnchor="middle" fontSize="9.2" fontWeight="800" fill={roseText}>
+          IV MgSO₄ 2 g (30 mg/kg) + K⁺ ≥ 4,5
+        </text>
+
+        <rect x={512} y={168} width={234} height={20} rx={5} fill={roseBg} stroke={roseColor} strokeWidth={1.2} />
+        <text x={629} y={181.5} textAnchor="middle" fontSize="9.2" fontWeight="800" fill={roseText}>
+          Amiodaron YASAK! · Nabızsız = 200 J
+        </text>
+
+        {/* Üst alarm şeridi */}
+        <rect x={76} y={8} width={616} height={19} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.2} />
+        <text x={384} y={20.8} textAnchor="middle" fontSize="9.5" fontWeight="800" fill={roseText}>
+          Torsades de Pointes (TdP): 1. İlaç IV MgSO₄ 2 g + Overdrive Pacing · Nabızsız = 200 J · AMİODARON VERME!
+        </text>
+        <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
+          1 mV
+        </text>
+      </g>
+    );
+  }
+
+  if (patternId === 'brugada-type-1') {
+    return (
+      <g>
+        {/* 2. Vuru: V1–V2 Tip 1 Koved ST Elevasyonu (jPeak x = 328, y = 84 → bazalden ≥ 2 mm!) + Negatif T (x = 370) */}
+        <rect x={306} y={60} width={88} height={94} rx={6} fill={roseBg} stroke={roseColor} strokeWidth={1.1} strokeDasharray="3 2" />
+        {/* J-noktası elevasyon dikey kaliperi (y = 84 ↔ BASE_Y = 120) */}
+        <line x1={328} y1={84} x2={328} y2={120} stroke={amberColor} strokeWidth={1.7} />
+        <circle cx={328} cy={84} r={3.5} fill={roseColor} />
+        <text x={358} y={76} textAnchor="middle" fontSize="8.8" fontWeight="800" fill={roseText}>
+          Koved ST ≥ 2 mm
+        </text>
+        <line x1={328} y1={154} x2={328} y2={168} stroke={roseColor} strokeWidth={1.2} strokeDasharray="3 2" />
+
+        <rect x={58} y={168} width={220} height={20} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.2} />
+        <text x={168} y={181.5} textAnchor="middle" fontSize="9.2" fontWeight="800" fill={roseText}>
+          V1–V2: Koved ST (≥ 2 mm) + Negatif T
+        </text>
+
+        <rect x={290} y={168} width={228} height={20} rx={5} fill={pillFill} stroke={amberColor} strokeWidth={1.1} />
+        <text x={404} y={181.5} textAnchor="middle" fontSize="9.2" fontWeight="800" fill={amberText}>
+          ATEŞ · Bupivakain · Neostigmin YASAK!
+        </text>
+
+        <rect x={530} y={168} width={216} height={20} rx={5} fill={pillFill} stroke={skyColor} strokeWidth={1.1} />
+        <text x={638} y={181.5} textAnchor="middle" fontSize="9.2" fontWeight="800" fill={skyColor}>
+          Sevofluran · Kriz = IV İzoproterenol!
+        </text>
+
+        {/* Üst alarm şeridi */}
+        <rect x={76} y={8} width={616} height={19} rx={5} fill={pillFill} stroke={roseColor} strokeWidth={1.2} />
+        <text x={384} y={20.8} textAnchor="middle" fontSize="9.5" fontWeight="800" fill={roseText}>
+          Brugada Tip 1 (ORPHA:130 · V1–V2): Koved ST Elevasyonu ≥ 2 mm + Negatif T — Normotermi &amp; IV İzoproterenol!
         </text>
         <text x={30} y={33} textAnchor="middle" fontSize="9" fontWeight="700" fill={skyColor}>
           1 mV

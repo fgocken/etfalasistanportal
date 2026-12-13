@@ -154,8 +154,10 @@ export type EcgStripPatternId =
   | 'vt-polymorphic'
   | 'vf-coarse'
   | 'vf-fine'
+  | 'long-qt-baseline'
   | 'torsades-long-qt'
   | 'brugada-type-1'
+  | 'sinus-bradycardia'
   | 'sick-sinus-syndrome';
 
 export interface ComorbidityEcgMetric {

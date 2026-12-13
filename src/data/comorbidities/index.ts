@@ -48,6 +48,10 @@ import { atrialFlutter } from './atrialFlutter';
 import { prematureVentricularComplexes } from './prematureVentricularComplexes';
 import { ventricularTachycardia } from './ventricularTachycardia';
 import { ventricularFibrillation } from './ventricularFibrillation';
+import { sinusBradycardia } from './sinusBradycardia';
+import { sickSinusSyndrome } from './sickSinusSyndrome';
+import { longQtSyndrome } from './longQtSyndrome';
+import { brugadaSyndrome } from './brugadaSyndrome';
 import { diabetesMellitus } from './diabetesMellitus';
 import { pheochromocytoma } from './pheochromocytoma';
 
@@ -151,6 +155,10 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   prematureVentricularComplexes,
   ventricularTachycardia,
   ventricularFibrillation,
+  sinusBradycardia,
+  sickSinusSyndrome,
+  longQtSyndrome,
+  brugadaSyndrome,
   diabetesMellitus,
   pheochromocytoma,
 ];
