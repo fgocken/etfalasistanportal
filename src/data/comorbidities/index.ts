@@ -55,6 +55,7 @@ import { brugadaSyndrome } from './brugadaSyndrome';
 import { cardiacImplantableElectronicDevices } from './cardiacImplantableElectronicDevices';
 import { pulmonaryArterialHypertension } from './pulmonaryArterialHypertension';
 import { obstructiveSleepApnea } from './obstructiveSleepApnea';
+import { centralSleepApnea } from './centralSleepApnea';
 import { diabetesMellitus } from './diabetesMellitus';
 import { pheochromocytoma } from './pheochromocytoma';
 
@@ -165,6 +166,7 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   cardiacImplantableElectronicDevices,
   pulmonaryArterialHypertension,
   obstructiveSleepApnea,
+  centralSleepApnea,
   diabetesMellitus,
   pheochromocytoma,
 ];
