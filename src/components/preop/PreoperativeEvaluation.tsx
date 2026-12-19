@@ -18,13 +18,15 @@ import {
   Calculator,
   CalendarX2,
   Droplets,
-  Wind
+  Wind,
+  Brain
 } from 'lucide-react';
 import { CardiacRiskEvaluation } from './CardiacRiskEvaluation';
 import { AsaClassification } from '../asa/AsaClassification';
 import { DasiCalculator } from './DasiCalculator';
 import { StopBangCalculator } from './StopBangCalculator';
 import { PulmonaryRiskCalculator } from './PulmonaryRiskCalculator';
+import { FrailtyGeriatricEvaluation } from './FrailtyGeriatricEvaluation';
 import { AdultFastingInfographic } from '../infographics/AdultFastingInfographic';
 import { PediatricFastingInfographic } from '../infographics/PediatricFastingInfographic';
 import { SurgicalCancellationMatrixInfographic } from '../infographics/SurgicalCancellationMatrixInfographic';
@@ -39,8 +41,8 @@ interface PreoperativeEvaluationProps {
   onOpenGastricUsg?: () => void;
 }
 
-export type PreopToolId = 'cancellation-matrix' | 'antithrombotic-matrix' | 'pulmonary-risk' | 'stop-bang' | 'mace' | 'dasi' | 'asa' | 'adult-fasting' | 'pediatric-fasting' | 'weight-fluid';
-const VALID_PREOP_TOOL_IDS: readonly PreopToolId[] = ['cancellation-matrix', 'antithrombotic-matrix', 'pulmonary-risk', 'stop-bang', 'mace', 'dasi', 'asa', 'adult-fasting', 'pediatric-fasting', 'weight-fluid'];
+export type PreopToolId = 'cancellation-matrix' | 'antithrombotic-matrix' | 'pulmonary-risk' | 'mace' | 'frailty-geriatric' | 'stop-bang' | 'dasi' | 'asa' | 'adult-fasting' | 'pediatric-fasting' | 'weight-fluid';
+const VALID_PREOP_TOOL_IDS: readonly PreopToolId[] = ['cancellation-matrix', 'antithrombotic-matrix', 'pulmonary-risk', 'mace', 'frailty-geriatric', 'stop-bang', 'dasi', 'asa', 'adult-fasting', 'pediatric-fasting', 'weight-fluid'];
 
 interface PreopCardItem {
   id: PreopToolId;
@@ -163,6 +165,27 @@ const PREOP_CARDS: PreopCardItem[] = [
       { label: 'Açık Kalp', value: 'EACTS · ERAS 2024', colorClass: 'text-indigo-700 dark:text-indigo-300', bgClass: 'bg-indigo-500/10', borderClass: 'border-indigo-500/30' },
       { label: 'Tetkik/Stent', value: 'MINS · 60g / 3–12a', colorClass: 'text-sky-700 dark:text-sky-300', bgClass: 'bg-sky-500/10', borderClass: 'border-sky-500/30' },
       { label: 'İlaç & CIED', value: 'STOP-or-NOT · SGLT2', colorClass: 'text-emerald-700 dark:text-emerald-300', bgClass: 'bg-emerald-500/10', borderClass: 'border-emerald-500/30' }
+    ]
+  },
+  {
+    id: 'frailty-geriatric',
+    title: 'Preoperatif Kırılganlık (Frailty) & Geriatrik Değerlendirme',
+    badge: 'ASA 2025 · ESAIC 2024',
+    category: 'Kırılganlık · Biliş & Deliryum',
+    shortDesc: 'Rockwood CFS v2.0 (1–9) & FRAIL skalası, Mini-Cog bilişsel tarama, 2025 ASA / 2024 ESAIC Postoperatif Deliryum (POD) koruması, AGS Beers ilaçları ve geriatrik doz ayarı.',
+    icon: Brain,
+    iconBgDark: 'bg-violet-500/15',
+    iconBgLight: 'bg-violet-50',
+    iconColorDark: 'text-violet-400',
+    iconColorLight: 'text-violet-600',
+    borderHoverDark: 'hover:border-violet-500/40',
+    borderHoverLight: 'hover:border-violet-400',
+    highlightsHeader: '3 Geriatrik Modül & Eşikler:',
+    highlights: [
+      { label: 'Kırılganlık', value: 'CFS ≥ 5 · FRAIL ≥ 3', colorClass: 'text-violet-700 dark:text-violet-300', bgClass: 'bg-violet-500/10', borderClass: 'border-violet-500/30' },
+      { label: 'Biliş / POD', value: 'Mini-Cog ≤ 2 · BIS', colorClass: 'text-sky-700 dark:text-sky-300', bgClass: 'bg-sky-500/10', borderClass: 'border-sky-500/30' },
+      { label: 'Beers / İlaç', value: 'BZD · Antikol. ❌', colorClass: 'text-rose-700 dark:text-rose-300', bgClass: 'bg-rose-500/10', borderClass: 'border-rose-500/30' },
+      { label: 'Doz & Prehab', value: 'MAC ↓ · %30–50 ↓', colorClass: 'text-emerald-700 dark:text-emerald-300', bgClass: 'bg-emerald-500/10', borderClass: 'border-emerald-500/30' }
     ]
   },
   {
@@ -460,6 +483,10 @@ export const PreoperativeEvaluation: React.FC<PreoperativeEvaluationProps> = ({ 
 
       {activeToolId === 'mace' && (
         <CardiacRiskEvaluation isDark={isDark} />
+      )}
+
+      {activeToolId === 'frailty-geriatric' && (
+        <FrailtyGeriatricEvaluation isDark={isDark} />
       )}
 
       {activeToolId === 'dasi' && (

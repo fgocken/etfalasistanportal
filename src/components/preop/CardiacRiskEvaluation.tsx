@@ -397,6 +397,7 @@ Bekleyen / Kontrol Edilecekler: ${pendingList.length > 0 ? pendingList.join('; '
     { label: 'Antitrombotik & Rejyonel Matris', badge: 'Preop', toolId: 'preop', subId: 'antithrombotic-matrix' },
     { label: 'Ameliyat Erteleme Matrisi', badge: 'Preop', toolId: 'preop', subId: 'cancellation-matrix' },
     { label: 'Pulmoner Risk (ARISCAT / SFT)', badge: 'Preop', toolId: 'preop', subId: 'pulmonary-risk' },
+    { label: 'Kırılganlık (CFS v2.0 / Mini-Cog)', badge: 'Preop', toolId: 'preop', subId: 'frailty-geriatric' },
     { label: 'Koroner Arter Hastalığı (KAH)', badge: 'Komorbidite', toolId: 'comorbidities', subId: 'coronary-artery-disease' },
     { label: 'Aort Stenozu', badge: 'Komorbidite', toolId: 'comorbidities', subId: 'aortic-stenosis' },
     { label: 'CIED (Pacemaker / ICD)', badge: 'Komorbidite', toolId: 'comorbidities', subId: 'cardiac-implantable-electronic-devices' },

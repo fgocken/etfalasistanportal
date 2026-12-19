@@ -318,6 +318,7 @@ Pulmoner Risk Sınıfı: ${thoracicTier.label}
     { label: 'STOP-BANG & OHS Tarama', badge: 'Preop', toolId: 'preop', subId: 'stop-bang' },
     { label: 'DASI (METs / VO₂peak)', badge: 'Preop', toolId: 'preop', subId: 'dasi' },
     { label: 'Kardiyak Değerlendirme (AHA 2024 / EACTS)', badge: 'Preop', toolId: 'preop', subId: 'mace' },
+    { label: 'Kırılganlık (CFS v2.0 / Mini-Cog)', badge: 'Preop', toolId: 'preop', subId: 'frailty-geriatric' },
     { label: 'Ameliyat Erteleme Matrisi', badge: 'Preop', toolId: 'preop', subId: 'cancellation-matrix' },
     { label: 'KOAH Perioperatif Protokol', badge: 'Komorbidite', toolId: 'comorbidities', subId: 'copd' },
     { label: 'Astım (GINA 2026)', badge: 'Komorbidite', toolId: 'comorbidities', subId: 'asthma' },
