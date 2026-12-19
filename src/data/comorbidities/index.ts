@@ -56,6 +56,15 @@ import { cardiacImplantableElectronicDevices } from './cardiacImplantableElectro
 import { pulmonaryArterialHypertension } from './pulmonaryArterialHypertension';
 import { obstructiveSleepApnea } from './obstructiveSleepApnea';
 import { centralSleepApnea } from './centralSleepApnea';
+import { obesityHypoventilationSyndrome } from './obesityHypoventilationSyndrome';
+import { upperRespiratoryInfections } from './upperRespiratoryInfections';
+import { asthma } from './asthma';
+import { copd } from './copd';
+import { bronchiectasis } from './bronchiectasis';
+import { cysticFibrosis } from './cysticFibrosis';
+import { primaryCiliaryDyskinesia } from './primaryCiliaryDyskinesia';
+import { bronchiolitisObliterans } from './bronchiolitisObliterans';
+import { centralAirwayObstruction } from './centralAirwayObstruction';
 import { diabetesMellitus } from './diabetesMellitus';
 import { pheochromocytoma } from './pheochromocytoma';
 
@@ -167,6 +176,15 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   pulmonaryArterialHypertension,
   obstructiveSleepApnea,
   centralSleepApnea,
+  obesityHypoventilationSyndrome,
+  upperRespiratoryInfections,
+  asthma,
+  copd,
+  bronchiectasis,
+  cysticFibrosis,
+  primaryCiliaryDyskinesia,
+  bronchiolitisObliterans,
+  centralAirwayObstruction,
   diabetesMellitus,
   pheochromocytoma,
 ];
