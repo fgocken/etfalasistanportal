@@ -17,12 +17,14 @@ import {
   Moon,
   Calculator,
   CalendarX2,
-  Droplets
+  Droplets,
+  Wind
 } from 'lucide-react';
 import { MaceCalculator } from './MaceCalculator';
 import { AsaClassification } from '../asa/AsaClassification';
 import { DasiCalculator } from './DasiCalculator';
 import { StopBangCalculator } from './StopBangCalculator';
+import { PulmonaryRiskCalculator } from './PulmonaryRiskCalculator';
 import { AdultFastingInfographic } from '../infographics/AdultFastingInfographic';
 import { PediatricFastingInfographic } from '../infographics/PediatricFastingInfographic';
 import { SurgicalCancellationMatrixInfographic } from '../infographics/SurgicalCancellationMatrixInfographic';
@@ -37,8 +39,8 @@ interface PreoperativeEvaluationProps {
   onOpenGastricUsg?: () => void;
 }
 
-export type PreopToolId = 'cancellation-matrix' | 'antithrombotic-matrix' | 'stop-bang' | 'mace' | 'dasi' | 'asa' | 'adult-fasting' | 'pediatric-fasting' | 'weight-fluid';
-const VALID_PREOP_TOOL_IDS: readonly PreopToolId[] = ['cancellation-matrix', 'antithrombotic-matrix', 'stop-bang', 'mace', 'dasi', 'asa', 'adult-fasting', 'pediatric-fasting', 'weight-fluid'];
+export type PreopToolId = 'cancellation-matrix' | 'antithrombotic-matrix' | 'pulmonary-risk' | 'stop-bang' | 'mace' | 'dasi' | 'asa' | 'adult-fasting' | 'pediatric-fasting' | 'weight-fluid';
+const VALID_PREOP_TOOL_IDS: readonly PreopToolId[] = ['cancellation-matrix', 'antithrombotic-matrix', 'pulmonary-risk', 'stop-bang', 'mace', 'dasi', 'asa', 'adult-fasting', 'pediatric-fasting', 'weight-fluid'];
 
 interface PreopCardItem {
   id: PreopToolId;
@@ -98,6 +100,27 @@ const PREOP_CARDS: PreopCardItem[] = [
       { label: 'Blok Ayrımı', value: 'Nöro · Derin · Yüzeyel', colorClass: 'text-sky-700 dark:text-sky-300', bgClass: 'bg-sky-500/10', borderClass: 'border-sky-500/30' },
       { label: 'Cerrahi Risk', value: 'PAUSE · BRIDGE', colorClass: 'text-amber-700 dark:text-amber-300', bgClass: 'bg-amber-500/10', borderClass: 'border-amber-500/30' },
       { label: 'Renal Profil', value: 'CrCl Uyarlamalı', colorClass: 'text-rose-700 dark:text-rose-300', bgClass: 'bg-rose-500/10', borderClass: 'border-rose-500/30' }
+    ]
+  },
+  {
+    id: 'pulmonary-risk',
+    title: 'Preoperatif Pulmoner Risk & Solunum Değerlendirmesi',
+    badge: 'ARISCAT · ERS/ESTS 2025',
+    category: 'Pulmoner Risk · Torasik & SFT',
+    shortDesc: 'Göğüs dışı cerrahide interaktif ARISCAT PPC hesaplayıcı & önleme paketi, akciğer rezeksiyonunda ppoFEV₁/ppoDLCO & ThRCRI (ACCP/ERS-ESTS 2025) ve SFT/DLCO/AKG/sigara kuralları.',
+    icon: Wind,
+    iconBgDark: 'bg-sky-500/15',
+    iconBgLight: 'bg-sky-50',
+    iconColorDark: 'text-sky-400',
+    iconColorLight: 'text-sky-600',
+    borderHoverDark: 'hover:border-sky-500/40',
+    borderHoverLight: 'hover:border-sky-400',
+    highlightsHeader: '3 Klinik Modül & Eşikler:',
+    highlights: [
+      { label: 'ARISCAT', value: '<26 · 26–44 · ≥45', colorClass: 'text-sky-700 dark:text-sky-300', bgClass: 'bg-sky-500/10', borderClass: 'border-sky-500/30' },
+      { label: 'Rezeksiyon', value: 'ppoFEV₁ & DLCO', colorClass: 'text-indigo-700 dark:text-indigo-300', bgClass: 'bg-indigo-500/10', borderClass: 'border-indigo-500/30' },
+      { label: 'ERS/ESTS 25', value: 'VO₂ <12 · ThRCRI', colorClass: 'text-rose-700 dark:text-rose-300', bgClass: 'bg-rose-500/10', borderClass: 'border-rose-500/30' },
+      { label: 'SFT & Sigara', value: 'Karar Matrisi', colorClass: 'text-emerald-700 dark:text-emerald-300', bgClass: 'bg-emerald-500/10', borderClass: 'border-emerald-500/30' }
     ]
   },
   {
@@ -425,6 +448,10 @@ export const PreoperativeEvaluation: React.FC<PreoperativeEvaluationProps> = ({ 
 
       {activeToolId === 'antithrombotic-matrix' && (
         <PerioperativeAntithromboticMatrixInfographic isDark={isDark} />
+      )}
+
+      {activeToolId === 'pulmonary-risk' && (
+        <PulmonaryRiskCalculator isDark={isDark} />
       )}
 
       {activeToolId === 'stop-bang' && (
