@@ -20,7 +20,7 @@ import {
   Droplets,
   Wind
 } from 'lucide-react';
-import { MaceCalculator } from './MaceCalculator';
+import { CardiacRiskEvaluation } from './CardiacRiskEvaluation';
 import { AsaClassification } from '../asa/AsaClassification';
 import { DasiCalculator } from './DasiCalculator';
 import { StopBangCalculator } from './StopBangCalculator';
@@ -146,10 +146,10 @@ const PREOP_CARDS: PreopCardItem[] = [
   },
   {
     id: 'mace',
-    title: 'MACE Risk Hesaplayıcı',
-    badge: 'RCRI (Lee) · NSQIP Gupta',
-    category: 'Kardiyovasküler Risk',
-    shortDesc: 'Revised Cardiac Risk Index ve NSQIP MICA modelleri ile cerrahi dışı majör kardiyak olay (MI, kardiyak arrest, ölüm) risk tahmini ve ACC/AHA & ESC kılavuz önerileri.',
+    title: 'Preoperatif Kardiyak Risk & Kardiyovasküler Değerlendirme',
+    badge: 'AHA 2024 · EACTS 2024',
+    category: 'Kardiyak Risk · KVC & Stent',
+    shortDesc: 'Kalp dışı cerrahide AHA/ACC 2024 & ESC 2022 karar motoru + RCRI/Gupta MICA, açık kalp cerrahisi (EACTS/ERAS 2024) hazırlık rehberi, EKG/EKO/MINS & stent bekleme süreleri ve kronik CV ilaçlar.',
     icon: Heart,
     iconBgDark: 'bg-rose-500/15',
     iconBgLight: 'bg-rose-50',
@@ -157,12 +157,12 @@ const PREOP_CARDS: PreopCardItem[] = [
     iconColorLight: 'text-rose-600',
     borderHoverDark: 'hover:border-rose-500/40',
     borderHoverLight: 'hover:border-rose-400',
-    highlightsHeader: 'Model ve Eşik Parametreleri:',
+    highlightsHeader: '4 Klinik Modül & Kılavuzlar:',
     highlights: [
-      { label: 'RCRI Modern', value: '%3.9 – %15.0', colorClass: 'text-rose-700 dark:text-rose-300', bgClass: 'bg-rose-500/10', borderClass: 'border-rose-500/30' },
-      { label: 'Gupta MICA', value: 'Lojistik Regresyon', colorClass: 'text-blue-700 dark:text-blue-300', bgClass: 'bg-blue-500/10', borderClass: 'border-blue-500/30' },
-      { label: 'Klinik Eşik', value: '≥ %1 Yüksek Risk', colorClass: 'text-amber-700 dark:text-amber-300', bgClass: 'bg-amber-500/10', borderClass: 'border-amber-500/30' },
-      { label: 'Kılavuz', value: 'ACC/AHA & ESC', colorClass: 'text-emerald-700 dark:text-emerald-300', bgClass: 'bg-emerald-500/10', borderClass: 'border-emerald-500/30' }
+      { label: 'Kalp Dışı', value: 'RCRI · Gupta · AHA 24', colorClass: 'text-rose-700 dark:text-rose-300', bgClass: 'bg-rose-500/10', borderClass: 'border-rose-500/30' },
+      { label: 'Açık Kalp', value: 'EACTS · ERAS 2024', colorClass: 'text-indigo-700 dark:text-indigo-300', bgClass: 'bg-indigo-500/10', borderClass: 'border-indigo-500/30' },
+      { label: 'Tetkik/Stent', value: 'MINS · 60g / 3–12a', colorClass: 'text-sky-700 dark:text-sky-300', bgClass: 'bg-sky-500/10', borderClass: 'border-sky-500/30' },
+      { label: 'İlaç & CIED', value: 'STOP-or-NOT · SGLT2', colorClass: 'text-emerald-700 dark:text-emerald-300', bgClass: 'bg-emerald-500/10', borderClass: 'border-emerald-500/30' }
     ]
   },
   {
@@ -459,7 +459,7 @@ export const PreoperativeEvaluation: React.FC<PreoperativeEvaluationProps> = ({ 
       )}
 
       {activeToolId === 'mace' && (
-        <MaceCalculator isDark={isDark} />
+        <CardiacRiskEvaluation isDark={isDark} />
       )}
 
       {activeToolId === 'dasi' && (
