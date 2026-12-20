@@ -56,7 +56,7 @@ export const URGENCY_MODES: UrgencyModeMeta[] = [
     id: 'zamana',
     label: 'Zamana Duyarlı',
     shortLabel: 'Zamana Duyarlı',
-    timeWindow: '≤ 3 ay (Onkoloji vb.)',
+    timeWindow: '> 24 sa – ≤ 3 ay (Onkoloji vb.)',
     clinicalNote:
       'Gecikme sağkalımı veya prognozu bozar. Multidisipliner (anestezi–cerrahi–ilgili branş) risk–yarar dengesi ve hedeflenmiş kısa optimizasyon ön plandadır.'
   },
@@ -164,14 +164,14 @@ export const CANCELLATION_CRITERIA: CancellationCriterion[] = [
     decision: 'Optimizasyon Gerekli',
     waitDuration: 'Risk bazlı: 24 sa sıvı diyet + POCUS (semptomatik/dolu midede erteleme)',
     rationale:
-      'GLP-1 agonistleri (semaglutid, tirzepatid, liraglutid vb.) vagal inhibisyonla mide boşalmasını belirgin geciktirir ve standart açlık sürelerine uyulsa dahi rezidüel gastrik içerik (RGC) bırakabilir. 2024 Multisociety Uzlaşısı (ASA/AGA/ASMBS/SAGES/ISPCOP) düşük riskli asemptomatik hastalarda rutin kesme yerine risk stratifikasyonunu; yüksek riskli (doz artış fazı, haftalık yüksek doz, GİS semptomu) hastalarda ise 24 saat berrak sıvı diyeti ve Gastrik POCUS kullanımını önerir.',
+      'GLP-1 agonistleri (semaglutid, tirzepatid, liraglutid vb.) vagal inhibisyonla mide boşalmasını belirgin geciktirir ve standart açlık sürelerine uyulsa dahi rezidüel gastrik içerik (RGC) bırakabilir. 2024 Multisociety Uzlaşısı (Kindel et al., ASA/AGA/ASMBS/SAGES/ISPCOP) düşük riskli asemptomatik hastalarda rutin kesme yerine risk stratifikasyonunu; yüksek riskli (doz artış fazı, haftalık yüksek doz, GİS semptomu) hastalarda ise 24 saat sıvı diyet (liquid diet) ve Gastrik POCUS kullanımını önerir.',
     clinicalPearl:
-      'Aktif bulantı/kusma/karın ağrısı varsa veya POCUS’ta katı içerik/Perlas Grade 2 (>1.5 mL/kg) saptanırsa elektif işlem ertelenmelidir. Asemptomatik, uzun süredir stabil dozda ve POCUS Grade 0–1 hastada vaka iptal edilmeden güvenle ilerlenebilir.',
-    guideline: '2024 Multisociety GLP-1 Uzlaşısı (ASA/AGA/ASMBS/SAGES/ISPCOP) ve ESAIC 2025',
+      'Aktif bulantı/kusma/karın ağrısı varsa veya POCUS’ta katı içerik/Perlas Grade 2 (>1,5 mL/kg) saptanırsa elektif işlem ertelenmelidir. Asemptomatik hastada POCUS Grade 0’da güvenle ilerlenir; Perlas Grade 1 hastaların ~%25’inde hacim >1,5 mL/kg olabildiğinden mutlaka sağ lateral dekübit (RLD) antral CSA hacim hesabı (<1,5 mL/kg) doğrulanmalıdır!',
+    guideline: '2024 Multisociety GLP-1 Uzlaşısı (Kindel et al.) & UK Multidisipliner Konsensüsü (El-Boghdadly, Anaesthesia 2025)',
     evidenceLevel: 'Çoklu Dernek Klinik Pratik Uzlaşısı — Gastrik POCUS güçlü öneri',
     plans: {
-      elektif: 'Aktif GİS semptomu veya POCUS’ta dolu mide varsa ertelenir; asemptomatik yüksek riskte 24 sa berrak sıvı diyeti + POCUS uygulanır.',
-      zamana: 'İşlemden önceki 24 saat berrak sıvı diyeti planlanır; ameliyat sabahı Gastrik POCUS ile antrum doğrulanır.',
+      elektif: 'Aktif GİS semptomu veya POCUS’ta dolu mide varsa ertelenir; asemptomatik yüksek riskte 24 sa sıvı diyet + POCUS (Grade 0 veya Grade 1 + RLD CSA <1,5 mL/kg) uygulanır.',
+      zamana: 'İşlemden önceki 24 saat sıvı diyet planlanır; ameliyat sabahı Gastrik POCUS ile antrum doğrulanır.',
       ivedi: 'Gastrik POCUS yapılır; dolu mide bulgusunda veya POCUS yoksa RSI + aspirasyon önlemleriyle işleme alınır.',
       acil: 'Erteleme yok; dolu mide kabul edilerek RSI, baş 30° elevasyon ve gerekirse prokinetik/NG dekompresyon uygulanır.'
     },
@@ -186,25 +186,26 @@ export const CANCELLATION_CRITERIA: CancellationCriterion[] = [
     id: 'c3',
     category: 'Pre-op / Lojistik',
     title: 'SGLT-2 İnhibitörü Kesilmemesi',
-    shortThreshold: 'İşlemden 3–4 gün önce kesilmemiş',
-    threshold: 'Empagliflozin/Dapagliflozin/Kanagliflozin <3 gün, Ertugliflozin <4 gün kesilmemiş',
+    shortThreshold: 'T2DM’de işlemden 3–4 gün önce kesilmemiş',
+    threshold: 'Tip 2 DM’de Empagliflozin/Dapagliflozin/Kanagliflozin <3 gün, Ertugliflozin <4 gün kesilmemiş (diyabetsiz KKY’de bireyselleştirilir)',
     decision: 'Optimizasyon Gerekli',
-    waitDuration: '3 gün (Ertugliflozin 4 gün)',
+    waitDuration: 'T2DM: 3 gün (Ertugliflozin 4 gün) · Diyabetsiz KKY: Risk–yarar bireyselleştirme',
     rationale:
-      'SGLT-2 inhibitörleri renal glukoz atılımını artırırken insülin salınımını düşürür ve glukagonu yükseltir. Cerrahi stres ve açlıkla birleştiğinde normal veya hafif yüksek kan şekerinde dahi (<200–250 mg/dL) ağır yüksek anyon açıklı metabolik asidozla seyreden öglisemik diyabetik ketoasidoz (öDKA) gelişebilir; normoglisemi nedeniyle tanı tehlikeli biçimde gecikebilir.',
+      'SGLT-2 inhibitörleri renal glukoz atılımını artırırken insülin salınımını düşürür ve glukagonu yükseltir. Cerrahi stres ve açlıkla birleştiğinde özellikle Tip 2 DM hastalarında normal/hafif yüksek kan şekerinde dahi (<200–250 mg/dL) ağır yüksek anyon açıklı metabolik asidozla seyreden öglisemik diyabetik ketoasidoz (öDKA) gelişebilir. 2024 AHA/ACC kılavuzuna göre T2DM’de 3–4 gün kesme Sınıf I öneridir; diyabeti olmayan kalp yetmezliği (KKY) hastalarında ise öDKA riski çok daha düşük olduğundan kesme/devam kararı bireyselleştirilir.',
     clinicalPearl:
-      'Kesilmeden gelen acil/ivedi hastalarda kan şekerine aldanmayın! İntraoperatif ve postoperatif ilk 24–48 saatte arteriyel/venöz kan gazında pH, baz fazlası, anyon açığı ve kan β-hidroksibütirat (<0.6 mmol/L) takibi yapın; kalp yetmezliği endikasyonuyla kullanan minör günübirlik olgularda risk–yarar dengesini gözetin.',
+      'Kesilmeden gelen acil/ivedi hastalarda kan şekerine aldanmayın! İntraoperatif ve postoperatif ilk 24–48 saatte arteriyel/venöz kan gazında pH, baz fazlası, anyon açığı ve kan β-hidroksibütirat (<0.6 mmol/L) takibi yapın; diyabetsiz KKY’de (özellikle günübirlik/kısa açlıkta) dekompansasyon riski nedeniyle gereksiz uzun kesintiden kaçının.',
     guideline: '2024 AHA/ACC Perioperatif Kılavuzu, FDA Güvenlik Uyarısı ve ADA 2024',
-    evidenceLevel: 'Sınıf I / Güçlü öneri (öDKA önlenmesi)',
+    evidenceLevel: 'T2DM’de Sınıf I (3–4 gün kes); Diyabetsiz KKY’de bireyselleştirilmiş yaklaşım',
     plans: {
-      elektif: 'Orta–yüksek riskli veya uzamış açlık gerektiren elektif cerrahide 3–4 gün (ertugliflozin 4 gün) kesilmemişse ertele.',
+      elektif: 'Tip 2 DM’de orta–yüksek riskli veya uzamış açlık gerektiren elektif cerrahide 3–4 gün kesilmemişse ertele; diyabetsiz KKY’de kardiyoloji/cerrahi risk–yarar değerlendir.',
       zamana: 'Kısa 3–4 günlük kesme penceresi çoğu onkolojik vakada güvenle beklenebilir; beklenemiyorsa seri keton/AKG takibi yapılır.',
       ivedi: 'SGLT-2 hemen kesilir; preop AKG + kan ketonu bakılır, hidrasyon ve bazal insülin desteğiyle yakın metabolik takipte alınır.',
       acil: 'Erteleme yok; intraop/postop seri AKG, anyon açığı ve kapiller/kan keton izlemi (oral alım başlayana dek yeniden başlanmaz).'
     },
     relatedLinks: [
       { href: '#arac=abg', label: 'Yatak Başı AKG & Anyon Açığı' },
-      { href: '#infografik=diuretics-nephron', label: 'SGLT2i & Nefron İnfo' }
+      { href: '#infografik=diuretics-nephron', label: 'SGLT2i & Nefron İnfografiği' },
+      { href: '#arac=preop&sub=mace', label: 'Preoperatif Kardiyak Değerlendirme (AHA 2024)' }
     ],
     keywords: ['sglt2', 'sglt-2', 'empagliflozin', 'dapagliflozin', 'jardiance', 'forxiga', 'ödka', 'ketoasidoz']
   },
@@ -212,24 +213,24 @@ export const CANCELLATION_CRITERIA: CancellationCriterion[] = [
     id: 'c4',
     category: 'Pre-op / Lojistik',
     title: 'Antikoagülan / Antiagregan Kesilmemesi',
-    shortThreshold: 'Güvenli eliminasyon penceresi sağlanmamış',
-    threshold: 'Yüksek kanama riskli cerrahi veya nöraksiyel blokta DOAC/Varfarin/P2Y12 kesme süresi eksik',
+    shortThreshold: 'Cerrahi (PAUSE) veya Nöraksiyel (ASRA 2025) pencere eksik',
+    threshold: 'Yüksek kanama riskli cerrahi veya nöraksiyel/derin blokta DOAC/Varfarin/P2Y12 kesme süresi eksik',
     decision: 'Kesin Erteleme',
-    waitDuration: 'DOAC 24–72 sa · Varfarin 5 g · Klopidogrel 5 g · Tikagrelor 3–5 g · Prasugrel 7 g',
+    waitDuration: 'Cerrahi (PAUSE): FXa 24–48 sa · Dabig. 24–96 sa · Tikag. 3–5 g | Nöraksiyel (ASRA 2025): Terap. FXa ≥72 sa · Dabig. CrCl 30–49: 120 sa (5 g) · Klopid. 5–7 g · Tikag. 5 g · Prasug. 7–10 g',
     rationale:
-      'Yetersiz kesme süresiyle yüksek kanama riskli cerrahi veya spinal/epidural blok uygulanması; kontrolsüz hemoraji ve kalıcı paraplejiye yol açabilen spinal/epidural hematom riski doğurur. DOAC eliminasyonu böbrek fonksiyonuna bağlıdır (özellikle Dabigatran CrCl <50 mL/dk’da 72–96 saate uzar).',
+      'Cerrahi (PAUSE/ACCP) kesme süreleri ile nöraksiyel/derin blok (ASRA 2025 / ESAIC 2022) kesme süreleri BİRBİRİNDEN FARKLIDIR ve karıştırılması spinal/epidural hematom riski doğurur! Örneğin terapötik Apiksaban/Rivaroksaban/Edoksaban yüksek riskli cerrahide 48 saat kesilirken nöraksiyelde ≥72 saat; Dabigatran CrCl 30–49’da cerrahide 4 gün (96 sa) kesilirken nöraksiyelde 120 saat (5 gün; CrCl <30’da kaçın); Tikagrelor cerrahide 3–5 gün kesilirken nöraksiyelde tam 5 gün (Prasugrel 7–10 gün) kesilmelidir.',
     clinicalPearl:
-      'PAUSE protokolüne göre çoğu DOAC için rutin heparin köprülemesi YAPILMAZ (kanamayı artırır, trombozu azaltmaz). Aspirin monoterapisi ise intrakraniyal, intraspinal ve posterior göz cerrahisi dışındaki çoğu non-kardiyak cerrahide ve nöraksiyel blokta KESİLMEZ.',
-    guideline: '2024 AHA/ACC, 2022 ESC, PAUSE Çalışması ve ASRA/ESAIC Rejyonel Kılavuzları',
-    evidenceLevel: 'Sınıf I / Yüksek kanıt (PAUSE & BRIDGE)',
+      'PAUSE protokolüne göre DOAC’larda rutin heparin köprülemesi YAPILMAZ (kanamayı artırır, trombozu azaltmaz). Aspirin monoterapisinde: sekonder koruma / koroner stentte DEVAM edilir (intrakraniyal, intraspinal, posterior göz hariç); primer korumada ise POISE-2 uyarınca 5–7 gün önce KESİLİR. Tek başına düşük doz Aspirin nöraksiyel blok için engel değildir.',
+    guideline: 'ASRA 5th Ed. (2025), ESAIC/ESRA 2022, PAUSE / ACCP 2022, 2024 AHA/ACC & 2024 EACTS',
+    evidenceLevel: 'Sınıf I / Yüksek kanıt (PAUSE, BRIDGE, POISE-2 & ASRA 2025)',
     plans: {
-      elektif: 'Yüksek kanama riskli cerrahi veya nöraksiyel blokta ilaç ve CrCl’ye uygun pencere dolana dek ertelenir.',
-      zamana: 'Uygun kesme penceresi (2–5 gün) beklenir; sadece nöraksiyel engel varsa genel anestezi alternatifi değerlendirilir.',
-      ivedi: 'Son doz zamanı, CrCl ve INR/anti-Xa düzeyi değerlendirilir; gerekirse IV K vitamini/4F-PCC veya spesifik antidot ile hazırlanır.',
+      elektif: 'Yüksek kanama riskli cerrahi (PAUSE) veya nöraksiyel/derin blok (ASRA 2025) için ilaç ve CrCl’ye özgü süre dolana dek ertelenir.',
+      zamana: 'Uygun kesme penceresi beklenir; yalnızca nöraksiyel blok engeli varsa (cerrahi süre uygunsa) genel anestezi alternatifi seçilebilir.',
+      ivedi: 'Son doz zamanı, CrCl ve INR/anti-Xa/dTT düzeyi değerlendirilir; gerekirse IV K vitamini/4F-PCC veya spesifik antidot ile hazırlanır.',
       acil: 'Erteleme yok; Varfarin’de 4F-PCC + IV K vit, Dabigatran’da İdarusizumab, Xa inh.’de Andeksanet/4F-PCC ve hemostaz protokolü.'
     },
     relatedLinks: [
-      { href: '#infografik=antithrombotic-matrix', label: 'Antitrombotik & Rejyonel Matris' },
+      { href: '#arac=preop&sub=antithrombotic-matrix', label: 'Antitrombotik & Rejyonel Matris' },
       { href: '#arac=nerve-blocks', label: 'Nöraksiyel Blok Güvenliği' },
       { href: '#arac=vascular-access', label: 'SVK Koagülasyon (2025)' },
       { href: '#arac=emergencies&sub=mtp', label: 'Masif Transfüzyon (MTP)' }
@@ -266,14 +267,14 @@ export const CANCELLATION_CRITERIA: CancellationCriterion[] = [
     id: 'c24',
     category: 'Pre-op / Lojistik',
     title: 'Berrak Sıvı (≥2 sa / Çocuk ≥1 sa) veya Sakız Çiğneme',
-    shortThreshold: 'Şekersiz sakız (yutulmamış) · Uygun berrak sıvı',
-    threshold: 'Erişkinde ≥2 sa / çocukta ≥1 sa önce alınmış berrak sıvı veya yutulmamış sakız çiğneme',
+    shortThreshold: 'Yutulmamış sakız (şekerli/şekersiz) · Uygun berrak sıvı',
+    threshold: 'Erişkinde ≥2 sa / çocukta ≥1 sa önce alınmış berrak sıvı veya yutulmamış sakız çiğneme (şekerli/şekersiz)',
     decision: 'İptal Nedeni Değil',
     waitDuration: 'Bekleme / iptal gerekmez',
     rationale:
-      'ASA 2023 ve ESAIC 2022 kanıtları, sakız çiğnemenin (yutulmadığı sürece) gastrik hacmi klinik olarak anlamlı artırmadığını ve mide pH’ını bozmadığını göstermektedir. Gereksiz uzamış susuzluk ise özellikle çocuklarda ve yaşlılarda hipovolemi, indüksiyon hipotansiyonu, insülin direnci, hipoglisemi ve postoperatif deliryumu artırır.',
+      'ASA 2023 ve ESAIC 2022 kanıtları, sakız çiğnemenin (şekerli veya şekersiz, yutulmadığı sürece) gastrik hacmi klinik olarak anlamlı artırmadığını ve mide pH’ını bozmadığını göstermektedir. Gereksiz uzamış susuzluk ise özellikle çocuklarda ve yaşlılarda hipovolemi, indüksiyon hipotansiyonu, insülin direnci, hipoglisemi ve postoperatif deliryumu artırır.',
     clinicalPearl:
-      'Yutulan sakız katı gıda gibi değerlendirilir (6 saat); ancak yutulmadan çıkarılan sakız kesinlikle vaka erteleme/iptal nedeni değildir! Süt/krema eklenmiş kahve katı gıda sayılır, sade su/çay/elma suyu ise berrak sıvıdır.',
+      'Yutulan sakız katı gıda gibi değerlendirilir (6 saat); ancak yutulmadan çıkarılan sakız (şekerli ya da şekersiz — ASA 2023) kesinlikle vaka erteleme/iptal nedeni değildir! Süt/krema eklenmiş kahve katı gıda sayılır, sade su/çay/elma suyu ise berrak sıvıdır.',
     guideline: 'ASA 2023 Preoperatif Açlık Güncellemesi ve ESAIC 2022 Pediatrik Açlık Kılavuzu',
     evidenceLevel: 'Sınıf I / Güçlü öneri — Gereksiz iptalden kaçınılmalı',
     plans: {
@@ -311,7 +312,7 @@ export const CANCELLATION_CRITERIA: CancellationCriterion[] = [
       acil: 'İndüksiyon öncesi invaziv arter, santral kateter, vazoaktif pompa ve gerekirse TEE/defibrilatör pedleri eşliğinde hayati cerrahi.'
     },
     relatedLinks: [
-      { href: '#arac=preop&sub=mace', label: 'MACE Risk Hesaplayıcı' },
+      { href: '#arac=preop&sub=mace', label: 'Preoperatif Kardiyak Değerlendirme (AHA 2024 / RCRI)' },
       { href: '#arac=preop&sub=dasi', label: 'DASI (METs)' },
       { href: '#infografik=vasoactive-decision-matrix', label: 'Vazoaktif Karar Matrisi' },
       { href: '#infografik=surgical-risk', label: 'ESC Cerrahi Risk' }
@@ -339,7 +340,7 @@ export const CANCELLATION_CRITERIA: CancellationCriterion[] = [
       acil: 'Erteleme yok; anti-iskemik strateji, invaziv arter, Hb ≥8–9 g/dL hedefi ve postop YBÜ + seri hs-Troponin takibi.'
     },
     relatedLinks: [
-      { href: '#arac=preop&sub=mace', label: 'MACE Risk (RCRI/Gupta)' },
+      { href: '#arac=preop&sub=mace', label: 'Preoperatif Kardiyak Değerlendirme (AHA 2024 / RCRI)' },
       { href: '#infografik=surgical-urgency-2024', label: 'AHA/ACC 2024 Zamanlama' }
     ],
     keywords: ['mi', 'enfarktüs', 'kalp krizi', 'stemi', 'nstemi', 'troponin', 'mins']
@@ -365,7 +366,8 @@ export const CANCELLATION_CRITERIA: CancellationCriterion[] = [
       acil: 'İlk 30 günde mümkünse DAPT sürdürülür; kanama tehdidinde en azından Aspirin devam edilir, trombosit hazırlığı ve acil kateter lab yedeği planlanır.'
     },
     relatedLinks: [
-      { href: '#arac=preop&sub=mace', label: 'MACE Risk Hesaplayıcı' },
+      { href: '#arac=preop&sub=mace', label: 'Preoperatif Kardiyak Değerlendirme (AHA 2024 / RCRI)' },
+      { href: '#arac=preop&sub=antithrombotic-matrix', label: 'Antitrombotik & Rejyonel Matris' },
       { href: '#infografik=surgical-urgency-2024', label: 'AHA/ACC 2024 Zamanlama' }
     ],
     keywords: ['des', 'stent', 'dapt', 'antiagregan', 'aspirin', 'klopidogrel', 'kangrelor', 'koroner']
@@ -391,7 +393,8 @@ export const CANCELLATION_CRITERIA: CancellationCriterion[] = [
       acil: 'Erteleme yok; kanama–tromboz dengesi cerrahla birlikte intraoperatif yönetilir, postop erken antiagregan başlanır.'
     },
     relatedLinks: [
-      { href: '#arac=preop&sub=mace', label: 'MACE Risk Hesaplayıcı' }
+      { href: '#arac=preop&sub=mace', label: 'Preoperatif Kardiyak Değerlendirme (AHA 2024 / RCRI)' },
+      { href: '#arac=preop&sub=antithrombotic-matrix', label: 'Antitrombotik & Rejyonel Matris' }
     ],
     keywords: ['bms', 'balon', 'ptca', 'anjiyoplasti', 'stent', 'dapt']
   },
@@ -416,7 +419,8 @@ export const CANCELLATION_CRITERIA: CancellationCriterion[] = [
       acil: 'Erteleme yok; indüksiyon öncesi arteriyel hat + IV titre edilebilir kısa etkili ajanlarla (Esmolol, Nikardipin, Labetalol) yönetim.'
     },
     relatedLinks: [
-      { href: '#arac=preop&sub=mace', label: 'MACE Risk Hesaplayıcı' },
+      { href: '#arac=preop&sub=mace', label: 'Preoperatif Kardiyak Değerlendirme (AHA 2024 / RCRI)' },
+      { href: '#arac=comorbidities&sub=hypertension', label: 'Hipertansiyon Protokolü' },
       { href: '#arac=monitoring&sub=ibp-monitoring', label: 'İnvaziv Arter (IBP)' }
     ],
     keywords: ['hipertansiyon', 'tansiyon', '180', '110', 'evre 3', 'skb', 'dkb', 'nikardipin', 'esmolol']
@@ -432,8 +436,8 @@ export const CANCELLATION_CRITERIA: CancellationCriterion[] = [
     rationale:
       'Randomize ve büyük gözlemsel çalışmalar, 180/110 mmHg altındaki izole hipertansiyon nedeniyle elektif cerrahiyi ertelemenin perioperatif kardiyovasküler olayları veya mortaliteyi azaltmadığını kanıtlamıştır. Gereksiz iptaller hastada tedavi gecikmesine ve kaynak israfına yol açar.',
     clinicalPearl:
-      'Kronik beta-bloker ve kalsiyum kanal blokerleri ameliyat sabahı bir yudum suyla alınır. 2024 AHA/ACC kılavuzuna göre yalnızca hipertansiyon endikasyonuyla kullanılan ACEi/ARB’lerin ameliyattan 24 saat önce kesilmesi (Class IIb) refrakter indüksiyon hipotansiyonunu azaltabilir.',
-    guideline: '2024 AHA/ACC ve 2022 ESC Non-Kardiyak Cerrahi Kılavuzları',
+      'Kronik beta-bloker ve kalsiyum kanal blokerleri ameliyat sabahı bir yudum suyla alınır. ACEi/ARB/ARNI için: STOP-or-NOT (JAMA 2024) majör komplikasyonlarda devam ile kesme arasında fark olmadığını ancak kesmenin intra-op hipotansiyonu azalttığını göstermiştir; 2024 AHA/ACC gereği yalnızca HT için kullanılan ACEi/ARB 24 sa önce kesilebilir (Sınıf IIb), ancak HFrEF / kalp yetmezliği endikasyonunda DEVAM edilir!',
+    guideline: '2024 AHA/ACC, 2022 ESC ve STOP-or-NOT (JAMA 2024)',
     evidenceLevel: 'Sınıf III (Yararsız — yalnızca bu nedenle erteleme yapılmamalı)',
     plans: {
       elektif: 'Hedef organ hasarı yoksa erteleme/iptal yapılmaz; antihipertansif rejim yönetilerek güvenle işleme alınır.',
@@ -442,9 +446,10 @@ export const CANCELLATION_CRITERIA: CancellationCriterion[] = [
       acil: 'Doğrudan işleme alınır.'
     },
     relatedLinks: [
-      { href: '#arac=preop&sub=mace', label: 'MACE Risk Hesaplayıcı' }
+      { href: '#arac=preop&sub=mace', label: 'Preoperatif Kardiyak Değerlendirme (AHA 2024 / RCRI)' },
+      { href: '#arac=comorbidities&sub=hypertension', label: 'Hipertansiyon Protokolü' }
     ],
-    keywords: ['hipertansiyon', 'evre 1', 'evre 2', 'tansiyon', 'acei', 'arb', 'iptal değil']
+    keywords: ['hipertansiyon', 'evre 1', 'evre 2', 'tansiyon', 'acei', 'arb', 'stop-or-not', 'hfref', 'iptal değil']
   },
   {
     id: 'c29',
@@ -490,11 +495,13 @@ export const CANCELLATION_CRITERIA: CancellationCriterion[] = [
     evidenceLevel: 'Yüksek perioperatif solunumsal advers olay (PRAE) riski',
     plans: {
       elektif: 'Ateşli ÜSYE’de 2–4 hafta, ASYE/pnömonide 4–6 hafta (semptom ve akciğer bulguları tam düzelene dek) ertelenir.',
-      zamana: 'Risk–yarar değerlendirilir; mümkünse rejyonel/nöroaksiyel anestezi veya enfeksiyonun akut pikinin geçmesi beklenir.',
+      zamana: 'Risk–yarar değerlendirilir; mümkünse rejyonel/nöraksiyel anestezi veya enfeksiyonun akut pikinin geçmesi beklenir.',
       ivedi: 'Bronkodilatör + antipiretik/antibiyotik başlanır; mümkünse rejyonel teknik, genel anestezide derin indüksiyon ve sekresyon kontrolü.',
       acil: 'Erteleme yok; nebülize salbutamol/ipratropium hazırlığı, derin anestezi, akciğer koruyucu ventilasyon ve yakın postop SpO₂ takibi.'
     },
     relatedLinks: [
+      { href: '#arac=preop&sub=pulmonary-risk', label: 'Pulmoner Risk (ARISCAT)' },
+      { href: '#arac=comorbidities&sub=upper-respiratory-infections', label: 'ÜSYE Perioperatif Protokolü' },
       { href: '#infografik=difficult-airway-das', label: 'Zor Havayolu (DAS 2025)' },
       { href: '#infografik=respiratory-failure', label: 'Solunum Yetmezliği Tip 1–4' }
     ],
@@ -521,6 +528,8 @@ export const CANCELLATION_CRITERIA: CancellationCriterion[] = [
       acil: 'Erteleme yok; tam KKE/izolasyon, akciğer koruyucu ventilasyon ve postop tromboprofilaksi uygulanır.'
     },
     relatedLinks: [
+      { href: '#arac=preop&sub=pulmonary-risk', label: 'Pulmoner Risk (ARISCAT)' },
+      { href: '#arac=preop&sub=frailty-geriatric', label: 'Kırılganlık (CFS v2.0)' },
       { href: '#infografik=respiratory-failure', label: 'Solunum Yetmezliği Tip 1–4' },
       { href: '#arac=mechanical-ventilation&sub=oxygen-therapy', label: 'Oksijen Tedavisi Modülü' }
     ],
@@ -547,6 +556,7 @@ export const CANCELLATION_CRITERIA: CancellationCriterion[] = [
       acil: 'Doğrudan işleme alınır.'
     },
     relatedLinks: [
+      { href: '#arac=comorbidities&sub=upper-respiratory-infections', label: 'ÜSYE Perioperatif Protokolü' },
       { href: '#infografik=difficult-airway-das', label: 'Havayolu Yönetimi (DAS)' }
     ],
     keywords: ['nezle', 'burun akıntısı', 'rinore', 'colds', 'hafif üsye', 'iptal değil', 'lma']
@@ -572,8 +582,10 @@ export const CANCELLATION_CRITERIA: CancellationCriterion[] = [
       acil: 'Erteleme yok; indüksiyon öncesi nebülize salbutamol + IV steroid, propofol/ketamin + sevofluran ve uzun ekspiryum (I:E 1:3–4) ventilasyonu.'
     },
     relatedLinks: [
-      { href: '#arac=mechanical-ventilation&sub=oxygen-therapy', label: 'KOAH Oksijen & Hiperkapni' },
-      { href: '#infografik=respiratory-failure', label: 'Solunum Yetmezliği Tip 1–4' }
+      { href: '#arac=preop&sub=pulmonary-risk', label: 'Pulmoner Risk (ARISCAT / SFT)' },
+      { href: '#arac=comorbidities&sub=copd', label: 'KOAH Protokolü' },
+      { href: '#arac=comorbidities&sub=asthma', label: 'Astım (GINA) Protokolü' },
+      { href: '#arac=mechanical-ventilation&sub=oxygen-therapy', label: 'KOAH Oksijen & Hiperkapni' }
     ],
     keywords: ['koah', 'astım', 'bronkospazm', 'wheezing', 'alevlenme', 'salbutamol', 'steroid']
   },
@@ -582,23 +594,25 @@ export const CANCELLATION_CRITERIA: CancellationCriterion[] = [
     category: 'Solunum',
     title: 'Tanısız / Kontrolsüz Ağır OSAS veya OHS Şüphesi',
     shortThreshold: 'STOP-BANG ≥5 + kontrolsüz sistemik komorbidite / HCO₃⁻ ≥27',
-    threshold: 'Yüksek STOP-BANG (≥5) + istirahat hipoksemisi, pulmoner HT, sağ KY veya venöz HCO₃⁻ ≥27 mEq/L (OHS şüphesi)',
+    threshold: 'Yüksek STOP-BANG (≥5) + istirahat hipoksemisi, pulmoner HT, sağ KY veya VKİ ≥30 + venöz HCO₃⁻ ≥27 mEq/L (OHS şüphesi)',
     decision: 'Optimizasyon Gerekli',
     waitDuration: 'Uyku/göğüs değerlendirmesi ve PAP titrasyonu tamamlanana dek',
     rationale:
-      'Obezite Hipoventilasyon Sendromu (OHS: VKİ ≥30 + gündüz PaCO₂ ≥45 mmHg / venöz HCO₃⁻ ≥27) ve pulmoner HT eşlik eden kontrolsüz ağır OSAS hastalarında opioidler ve sedatifler ani hiperkapnik solunum arresti, postoperatif solunum yetmezliği ve sağ ventrikül yetmezliği riskini katlar. Buna karşılık komorbiditesi stabil olan izole OSAS şüphesi tek başına elektif vaka iptal nedeni değildir.',
+      'Obezite Hipoventilasyon Sendromu (OHS: VKİ ≥30 + gündüz PaCO₂ >45 mmHg / venöz HCO₃⁻ ≥27) ve pulmoner HT eşlik eden kontrolsüz ağır OSAS hastalarında opioidler ve sedatifler ani hiperkapnik solunum arresti, postoperatif solunum yetmezliği ve sağ ventrikül yetmezliği riskini katlar. Buna karşılık komorbiditesi stabil olan izole OSAS şüphesi tek başına elektif vaka iptal nedeni değildir.',
     clinicalPearl:
       'SASM kılavuzuna göre izole yüksek STOP-BANG skoru tek başına elektif ameliyatı İPTAL ettirmez (ek önlemlerle — multimodal opioid-sparing analjezi, kapnografi, CPAP — ilerlenir). Erteleme yalnızca kontrolsüz sistemik hastalık (OHS, pulmoner HT, sağ KY, istirahat hipoksemisi) eşlik ediyorsa gerekir.',
-    guideline: 'SASM 2016/2023 ve ASA Obstrüktif Uyku Apnesi Perioperatif Kılavuzları',
+    guideline: 'SASM 2016/2023, ATS 2019 OHS ve ASA Obstrüktif Uyku Apnesi Kılavuzları',
     evidenceLevel: 'SASM Güçlü Uzlaşı — OHS / Pulmoner HT’de optimizasyon; izole OSAS’ta iptal yok',
     plans: {
-      elektif: 'OHS (HCO₃⁻ ≥27 / gündüz hiperkapni), pulmoner HT veya sağ KY eşlik ediyorsa uyku/göğüs optimizasyonu ve PAP için ertelenir; izole OSAS ertelenmez.',
+      elektif: 'OHS (VKİ ≥30 + HCO₃⁻ ≥27 / gündüz PaCO₂ >45), pulmoner HT veya sağ KY eşlik ediyorsa uyku/göğüs optimizasyonu ve PAP için ertelenir; izole OSAS ertelenmez.',
       zamana: 'Hızlı AKG + EKO ile pulmoner HT/hiperkapni dışlanır; opioid-sparing rejim ve postop CPAP + YBÜ/monitörlü izlem planlanır.',
-      ivedi: 'Zor havayolu + kısa etkili/opioid-sparing anestezi, tam NMB derlenmesi (TOF ≥0.9) ve postop sürekli SpO₂/EtCO₂ + NIV/CPAP.',
+      ivedi: 'Zor havayolu + kısa etkili/opioid-sparing anestezi, tam NMB derlenmesi (TOFR ≥0,95) ve postop sürekli SpO₂/EtCO₂ + NIV/CPAP.',
       acil: 'Erteleme yok; rampa pozisyonu, videolaringoskop, minimum opioid ve postop erken NIV/CPAP ile yakın izlem.'
     },
     relatedLinks: [
       { href: '#arac=preop&sub=stop-bang', label: 'STOP-BANG & OHS Hesaplayıcı' },
+      { href: '#arac=preop&sub=pulmonary-risk', label: 'Pulmoner Risk (ARISCAT)' },
+      { href: '#arac=comorbidities&sub=obesity-hypoventilation-syndrome', label: 'OHS Perioperatif Protokolü' },
       { href: '#arac=abg', label: 'AKG / HCO₃⁻ Analizi' }
     ],
     keywords: ['osas', 'osa', 'ohs', 'uyku apnesi', 'stop-bang', 'cpap', 'bikarbonat', 'hco3', 'obezite']
@@ -616,7 +630,7 @@ export const CANCELLATION_CRITERIA: CancellationCriterion[] = [
     rationale:
       'DKA ve HHD; ağır intravasküler volüm açığı, metabolik asidoz, ciddi potasyum kaymaları ve miyokardiyal depresyon ile seyreder. Bu tabloda anestezi indüksiyonu derin vazopleji, dirençli şok ve ölümcül aritmilere neden olur; ağır hiperglisemi ayrıca lökosit fonksiyonunu bozarak enfeksiyon ve yara açılması riskini yükseltir.',
     clinicalPearl:
-      'İnsülin başlarken serum K⁺ düzeyini mutlaka kontrol edin (K⁺ <3.3 mEq/L iken insülin başlanması ölümcül hipokalemiye yol açar!). Perioperatif hedef kan şekeri çoğu hastada 140–180 mg/dL’dir (<100–110 sıkı kontrolden kaçınılır).',
+      'İnsülin başlarken serum K⁺ düzeyini mutlaka kontrol edin (K⁺ <3,3 mEq/L iken insülin başlanması ölümcül hipokalemiye yol açar!). Perioperatif hedef kan şekeri ADA 2024’e göre 100–180 mg/dL’dir (geleneksel/UK JBDS bandı 140–180 mg/dL; <100 sıkı kontrolden hipoglisemi riski nedeniyle kaçınılır).',
     guideline: 'ADA 2024 Perioperatif Bakım Standartları ve UK CPOC / JBDS Kılavuzları',
     evidenceLevel: 'Sınıf I / Mutlak metabolik stabilizasyon gerekliliği',
     plans: {
@@ -634,27 +648,27 @@ export const CANCELLATION_CRITERIA: CancellationCriterion[] = [
   {
     id: 'c16',
     category: 'Endokrin / Metabolik',
-    title: 'Yüksek HbA1c (>%8.5)',
-    shortThreshold: 'HbA1c >%8.5 (69 mmol/mol)',
-    threshold: 'Son 3 ay içinde HbA1c >%8.5 (%8.5–9.0 üzeri; CPOC ≥69 mmol/mol)',
+    title: 'Yüksek HbA1c (>%8,0–8,5)',
+    shortThreshold: 'ADA 2024: >%8,0 · UK CPOC/JBDS: >%8,5 (69 mmol/mol)',
+    threshold: 'Son 3 ay içinde elektif cerrahide HbA1c >%8,0 (ADA 2024 hedefi < %8) veya >%8,5 (UK CPOC/JBDS ≥69 mmol/mol)',
     decision: 'Optimizasyon Gerekli',
     waitDuration: 'Glisemik regülasyon için 1–3 ay (elektif protez/majör cerrahide)',
     rationale:
-      'Kronik kötü glisemik kontrol; mikrovasküler hasar, otonom nöropati (sessiz miyokard iskemisi, gastroparezi ve ortostatik hipotansiyon), bozulmuş kollajen sentezi ve nötrofil kemotaksis kusuruyla ilişkilidir. Özellikle eklem artroplastisi ve implant cerrahilerinde HbA1c >%8.5 düzeyinde cerrahi alan/protez enfeksiyonu, ABH ve yatış süresi anlamlı biçimde artar.',
+      'Kronik kötü glisemik kontrol; mikrovasküler hasar, otonom nöropati (sessiz miyokard iskemisi, gastroparezi ve ortostatik hipotansiyon), bozulmuş kollajen sentezi ve nötrofil kemotaksis kusuruyla ilişkilidir. ADA 2024 elektif cerrahi öncesi HbA1c < %8,0 hedeflerken, UK CPOC/JBDS > %8,5 (69 mmol/mol) eşiğinde özellikle eklem artroplastisi ve implant cerrahilerinde erteleme/optimizasyon önerir.',
     clinicalPearl:
-      'Sadece yüksek HbA1c nedeniyle onkolojik, vasküler veya zamana duyarlı cerrahi ASLA ertelenmez! Bu vakalarda ameliyat günü kan şekerinin 140–180 mg/dL bandında tutulması ve postop endokrin takibi esastır.',
-    guideline: 'ADA 2024 Standartları, UK CPOC Diyabet Kılavuzu ve ANZCA',
+      'Sadece yüksek HbA1c nedeniyle onkolojik, vasküler veya zamana duyarlı cerrahi ASLA ertelenmez! Bu vakalarda ameliyat günü kan şekerinin 100–180 mg/dL (ADA 2024) bandında tutulması ve postop endokrin takibi esastır.',
+    guideline: 'ADA 2024 Standartları (< %8 & 100–180 mg/dL), UK CPOC/JBDS (> %8,5) ve ANZCA',
     evidenceLevel: 'Elektif protez/implant cerrahisinde optimizasyon; onkolojide erteleme yok',
     plans: {
-      elektif: 'Özellikle artroplasti, spinal enstrümantasyon ve yüksek enfeksiyon riskli elektif cerrahilerde glisemik optimizasyon için ertelenir.',
-      zamana: 'Yalnızca HbA1c yüksekliği nedeniyle onkolojik/zamana duyarlı cerrahi ertelenmez; perioperatif KŞ 140–180 mg/dL yönetilir.',
-      ivedi: 'Erteleme yok; ketozis dışlanır ve perioperatif IV/SC insülin protokolüyle KŞ 140–180 mg/dL hedeflenir.',
+      elektif: 'Özellikle artroplasti, spinal enstrümantasyon ve yüksek enfeksiyon riskli elektif cerrahilerde glisemik optimizasyon (hedef < %8,0–8,5) için ertelenir.',
+      zamana: 'Yalnızca HbA1c yüksekliği nedeniyle onkolojik/zamana duyarlı cerrahi ertelenmez; perioperatif KŞ 100–180 mg/dL yönetilir.',
+      ivedi: 'Erteleme yok; ketozis dışlanır ve perioperatif IV/SC insülin protokolüyle KŞ 100–180 mg/dL hedeflenir.',
       acil: 'Erteleme yok; akut hiperglisemi ve ketozis eşzamanlı yönetilir.'
     },
     relatedLinks: [
       { href: '#arac=abg', label: 'Yatak Başı Kan Gazı' }
     ],
-    keywords: ['hba1c', 'diyabet', 'şeker', 'protez', 'artroplasti', 'enfeksiyon', 'cpoc']
+    keywords: ['hba1c', 'diyabet', 'şeker', 'protez', 'artroplasti', 'enfeksiyon', 'cpoc', 'ada']
   },
   {
     id: 'c17',
@@ -714,28 +728,29 @@ export const CANCELLATION_CRITERIA: CancellationCriterion[] = [
   {
     id: 'c19',
     category: 'Nöroloji / Hematoloji',
-    title: 'Yakın Dönem İskemik İnme / GİA',
-    shortThreshold: 'Son 3 ay içinde SVO veya GİA',
-    threshold: 'Son 3 ay içinde geçirilmiş akut iskemik inme (SVO) veya geçici iskemik atak (GİA)',
+    title: 'Yakın Dönem Akut İskemik İnme (SVO) · GİA & CEA İstisnası',
+    shortThreshold: 'Son 3 ay içinde SVO (GİA ayrı · CEA <14 g acil!)',
+    threshold: 'Son 3 ay içinde geçirilmiş akut iskemik inme (SVO); yeni/araştırılmamış GİA (TIA) etiyoloji netleşene dek',
     decision: 'Kesin Erteleme',
-    waitDuration: 'En az 3 ay (yüksek riskli cerrahide 6–9 aya dek değerlendir)',
+    waitDuration: 'Akut SVO: ≥3 ay (yüksek riskli cerrahide 6–9 ay) · GİA: Etiyoloji/sekonder koruma sonrası · Semptomatik Karotis CEA: <14 gün ERTELENMEZ!',
     rationale:
-      'Akut serebral iskemi sonrası enfarkt çevresindeki penumbrada serebral otoregülasyon bozulur ve serebral kan akımı doğrudan sistemik kan basıncına bağımlı hale gelir. İntraoperatif hafif hipotansiyon, hipokapni veya cerrahi protrombotik yanıt; ilk 3 ayda tekrarlayan perioperatif inme ve mortalite riskini katlayarak artırır.',
+      'Akut iskemik inme sonrası enfarkt çevresindeki penumbrada serebral otoregülasyon bozulur ve serebral kan akımı doğrudan sistemik kan basıncına bağımlı hale gelir; ilk 3 ayda tekrarlayan inme ve mortalite riski belirgin yüksektir. Buna karşılık izole GİA (TIA) akut enfarkt yaratmadığından mutlak 3 ay erteleme kuralına tabi değildir (hızlı nöroloji/karotis/kardiyoembolizm incelemesi ve antiagregan/antikoagülan optimizasyonu sonrası yeniden değerlendirilir).',
     clinicalPearl:
-      '2024 AHA/ACC kılavuzu yeni veriler ışığında minimum erteleme eşiğini ≥3 ay (Class IIa) olarak belirlemiştir (yüksek riskli majör/vasküler cerrahilerde 6–9 aya uzatma değerlendirilir). İntraoperatif bazal MAP’ın ±%10–15 içinde tutulması, sıkı normokapni (PaCO₂ 35–40 mmHg) ve normoglisemi esastır.',
-    guideline: '2024 AHA/ACC Perioperatif Kılavuzu ve SNACC / APSF İnme Konsensüsü',
-    evidenceLevel: 'Sınıf IIa (En az 3 ay erteleme)',
+      'KRİTİK İSTİSNA: Semptomatik %50–99 karotis stenozunda Karotis Endarterektomi (CEA), rekürren majör inmeyi önlemek için indeksten sonraki ilk 14 gün (tercihen 48 sa–14 gün) içinde YAPILMALIDIR — 3 ay ertelenmez! Non-karotis cerrahilerde bazal MAP’ın ±%10–15 korunması, sıkı normokapni (PaCO₂ 35–40 mmHg) ve normoglisemi esastır.',
+    guideline: '2024 AHA/ACC Perioperatif Kılavuzu, ESVS Karotis Kılavuzu ve SNACC / APSF İnme Konsensüsü',
+    evidenceLevel: 'Sınıf IIa (Akut SVO sonrası ≥3 ay erteleme; semptomatik CEA <14 gün istisna)',
     plans: {
-      elektif: 'Elektif non-kardiyak cerrahi en az 3 ay ertelenir; yüksek riskli majör cerrahide 6–9 ay değerlendirilir.',
-      zamana: 'Nöroloji konsültasyonu, antiagregan yönetimi, invaziv arterle bazal MAP korunması ve normokapni/normoglisemi planlanır.',
+      elektif: 'Akut iskemik inmede elektif non-kardiyak cerrahi ≥3 ay (majör cerrahide 6–9 ay) ertelenir; GİA’da hızlı nöroloji/karotis değerlendirmesi sonrası karar verilir.',
+      zamana: 'Semptomatik karotis stenozunda CEA <14 gün içinde yapılır; diğer zamana duyarlı vakalarda nöroloji konseyi + bazal MAP/normokapni korunur.',
       ivedi: 'Bazal tansiyonun altına düşmeden (MAP ≥ bazal %85–90), normokapni ve mümkünse NIRS serebral oksimetriyle ilerlenir.',
       acil: 'Erteleme yok; bazal MAP korunması, invaziv arter, NIRS takibi ve postop erken nörolojik muayene.'
     },
     relatedLinks: [
+      { href: '#arac=preop&sub=frailty-geriatric', label: 'Kırılganlık & Deliryum (POD)' },
       { href: '#arac=monitoring&sub=nirs-cerebral-oximetry', label: 'Serebral Oksimetri (NIRS)' },
       { href: '#arac=procedures&sub=endovascular-mechanical-thrombectomy', label: 'EVT / İnme Protokolü' }
     ],
-    keywords: ['inme', 'svo', 'gia', 'tia', 'iskemik', 'serebrovasküler', '3 ay', '9 ay', 'otoregülasyon']
+    keywords: ['inme', 'svo', 'gia', 'tia', 'cea', 'karotis', 'iskemik', 'serebrovasküler', '3 ay', '9 ay', 'otoregülasyon']
   },
   {
     id: 'c20',
@@ -758,6 +773,8 @@ export const CANCELLATION_CRITERIA: CancellationCriterion[] = [
       acil: 'Erteleme yok; eşiklere göre hedeflenmiş kan ürünü transfüzyonu, TXA ve koagülopati önlemi.'
     },
     relatedLinks: [
+      { href: '#tedavi=tranexamic-acid', label: 'Traneksamik Asit (TXA)' },
+      { href: '#arac=preop&sub=frailty-geriatric', label: 'Kırılganlık & Prehabilitasyon' },
       { href: '#arac=emergencies&sub=mtp', label: 'Masif Transfüzyon (MTP)' },
       { href: '#arac=monitoring&sub=intraoperative-bleeding', label: 'İntraop Kanama Takibi' }
     ],
@@ -784,6 +801,7 @@ export const CANCELLATION_CRITERIA: CancellationCriterion[] = [
       acil: 'Erteleme yok; kanama–tromboz dengesi intraoperatif yönetilir, postop erken mekanik ve farmakolojik tromboprofilaksi başlanır.'
     },
     relatedLinks: [
+      { href: '#arac=preop&sub=antithrombotic-matrix', label: 'Antitrombotik & Rejyonel Matris' },
       { href: '#arac=emergencies&sub=pe', label: 'Pulmoner Emboli Krizi' }
     ],
     keywords: ['dvt', 'pe', 'vte', 'pulmoner emboli', 'tromboz', 'ivc filtresi', 'antikoagülan']
@@ -936,7 +954,7 @@ export const CANCELLATION_GUIDELINE_REFS: GuidelineReference[] = [
     title: '2024 AHA/ACC/ACS/ASNC/HRS/SCA/SCCT/SCMR/SVM Guideline for Perioperative Cardiovascular Management for Noncardiac Surgery',
     journal: 'Circulation / JACC',
     year: '2024',
-    scope: 'Cerrahi aciliyet, MI (60 g), DES (6–12 ay / ≥3 ay), İnme (≥3 ay), HT (≥180/110 vs <180/110), SGLT-2i (3–4 g)'
+    scope: 'Cerrahi aciliyet, MI (60 g), DES (6–12 ay / ≥3 ay), İnme (≥3 ay), HT (≥180/110 vs <180/110), SGLT-2i (T2DM 3–4 g) & STOP-or-NOT'
   },
   {
     title: '2022 ESC Guidelines on Cardiovascular Assessment and Management of Patients Undergoing Non-Cardiac Surgery',
@@ -945,16 +963,16 @@ export const CANCELLATION_GUIDELINE_REFS: GuidelineReference[] = [
     scope: 'Cerrahi risk, anemi/PBM (Sınıf I), antikoagülan/DOAC, VTE ve kardiyak stabilizasyon eşikleri'
   },
   {
-    title: 'Multisociety Clinical Practice Guidance for Safe Use of GLP-1 Receptor Agonists in the Perioperative Period (ASA/AGA/ASMBS/SAGES/ISPCOP)',
-    journal: 'Clinical Gastroenterology & Hepatology / Surgery for Obesity / Anesthesia',
-    year: '2024',
-    scope: 'GLP-1 risk stratifikasyonu, 24 saat sıvı diyet ve yatak başı Gastrik POCUS kullanımı'
+    title: 'Multisociety Clinical Practice Guidance for Safe Use of GLP-1 Receptor Agonists in the Perioperative Period (Kindel et al.) & UK Consensus (El-Boghdadly et al.)',
+    journal: 'Clinical Gastroenterology & Hepatology / Anaesthesia',
+    year: '2024–2025',
+    scope: 'GLP-1 risk stratifikasyonu, 24 saat sıvı diyet ve yatak başı Gastrik POCUS (Perlas Grade 0 / Grade 1 + RLD CSA <1,5 mL/kg)'
   },
   {
     title: 'ASA Practice Guidelines for Preoperative Fasting (2017/2023) & ESAIC Pediatric Preoperative Fasting Guideline (2022)',
     journal: 'Anesthesiology / European Journal of Anaesthesiology',
     year: '2022–2023',
-    scope: '2-6-8 erişkin / 6-4-3-1 pediatrik açlık kuralları ve sakız çiğnemenin iptal nedeni olmaması'
+    scope: '2-6-8 erişkin / 6-4-3-1 pediatrik açlık kuralları ve sakız çiğnemenin (şekerli/şekersiz) iptal nedeni olmaması'
   },
   {
     title: 'ASA and APSF Joint Statement on Elective Surgery/Procedures and Anesthesia for Patients after COVID-19 Infection',
@@ -969,9 +987,9 @@ export const CANCELLATION_GUIDELINE_REFS: GuidelineReference[] = [
     scope: 'Elektif postpartum erteleme, 2. trimester tercihi ve acilde anne önceliği'
   },
   {
-    title: 'CPOC / JBDS Guideline for Perioperative Care for People with Diabetes Mellitus & ADA Standards of Care',
-    journal: 'Centre for Perioperative Care / Diabetes Care',
+    title: 'ADA Standards of Care in Diabetes (2024) & UK CPOC / JBDS Perioperative Diabetes Guideline',
+    journal: 'Diabetes Care / Centre for Perioperative Care',
     year: '2023–2024',
-    scope: 'DKA/HHD kesin erteleme, HbA1c >%8.5 optimizasyon eşiği ve 140–180 mg/dL hedefi'
+    scope: 'DKA/HHD kesin erteleme, ADA 2024 hedefi HbA1c < %8 & KŞ 100–180 mg/dL; UK CPOC/JBDS eşiği HbA1c > %8,5 (69 mmol/mol)'
   }
 ];

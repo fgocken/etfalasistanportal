@@ -22,7 +22,7 @@ import {
   HeartPulse,
 } from 'lucide-react';
 import { PortalLink } from '../common/PortalLink';
-import { buildHashHref, updateHashRoute } from '../../utils/deepLink';
+import { buildHashHref, copyToClipboard, updateHashRoute } from '../../utils/deepLink';
 
 interface CardiacRiskEvaluationProps {
   isDark: boolean;
@@ -33,6 +33,31 @@ type ScoreModel = 'rcri' | 'nsqip';
 type SurgicalRiskTier = 'low' | 'intermediate' | 'high';
 type FunctionalCap = 'good' | 'poor';
 type CardiacProcType = 'cabg' | 'valve' | 'combined' | 'aorta-redo';
+
+// Gupta PK et al., Circulation 2011;124(4):381-387 — Table 2 (21 NSQIP procedure categories)
+const GUPTA_MICA_PROCEDURES: { id: string; label: string; beta: number }[] = [
+  { id: 'hernia', label: 'Herni (ventral, inguinal, femoral) [Referans]', beta: 0.0 },
+  { id: 'anorectal', label: 'Anorektal cerrahi', beta: -0.16 },
+  { id: 'aortic', label: 'Aort cerrahisi', beta: 1.6 },
+  { id: 'bariatric', label: 'Bariatrik cerrahi', beta: -0.25 },
+  { id: 'brain', label: 'Beyin / İntrakraniyal cerrahi', beta: 1.4 },
+  { id: 'breast', label: 'Meme cerrahisi', beta: -1.61 },
+  { id: 'cardiac', label: 'Kardiyak cerrahi', beta: 1.01 },
+  { id: 'ent', label: 'KBB (tiroid/paratiroid hariç)', beta: 0.71 },
+  { id: 'foregut', label: 'Üst GİS / Hepatopankreatobiliyer (izole kolesistektomi hariç)', beta: 1.39 },
+  { id: 'gallbladder', label: 'Safra kesesi / Apendiks / Adrenal / Dalak', beta: 0.59 },
+  { id: 'intestinal', label: 'İntestinal cerrahi (duodenum distali)', beta: 1.14 },
+  { id: 'neck', label: 'Boyun cerrahisi (tiroid / paratiroid dahil)', beta: 0.18 },
+  { id: 'obgyn', label: 'Obstetrik / Jinekolojik cerrahi', beta: 0.76 },
+  { id: 'orthopedic', label: 'Ortopedik & non-vasküler ekstremite cerrahisi', beta: 0.8 },
+  { id: 'other-abdomen', label: 'Diğer abdominal cerrahi', beta: 1.13 },
+  { id: 'peripheral-vascular', label: 'Periferik vasküler cerrahi (aort ve ven dışı)', beta: 0.86 },
+  { id: 'skin', label: 'Cilt / Yumuşak doku cerrahisi', beta: 0.54 },
+  { id: 'spine', label: 'Omurga (Spinal) cerrahi', beta: 0.21 },
+  { id: 'thoracic', label: 'Torasik cerrahi (özofagus dışı)', beta: 0.4 },
+  { id: 'urology', label: 'Ürolojik cerrahi', beta: -0.26 },
+  { id: 'vein', label: 'Venöz cerrahi', beta: -1.09 },
+];
 
 interface CardiacChecklistItem {
   id: string;
@@ -163,12 +188,12 @@ export const CardiacRiskEvaluation: React.FC<CardiacRiskEvaluationProps> = ({ is
     renalFailure: false,
   });
 
-  // NSQIP Gupta MICA State
-  const [nsqipAge, setNsqipAge] = useState<number>(0);
-  const [nsqipFunc, setNsqipFunc] = useState<number>(0);
-  const [nsqipAsa, setNsqipAsa] = useState<number>(0);
-  const [nsqipCreatinine, setNsqipCreatinine] = useState<number>(0);
-  const [nsqipProcedure, setNsqipProcedure] = useState<number>(0);
+  // NSQIP Gupta MICA State (Gupta et al., Circulation 2011;124(4):381-387)
+  const [nsqipAgeYears, setNsqipAgeYears] = useState<number>(65);
+  const [nsqipFunc, setNsqipFunc] = useState<number>(0); // 0: Bağımsız, +0.65: Kısmen, +1.03: Tam
+  const [nsqipAsa, setNsqipAsa] = useState<number>(-3.29); // I:-5.17, II:-3.29, III:-1.92, IV:-0.95, V:0
+  const [nsqipCreatinine, setNsqipCreatinine] = useState<number>(0); // 0: <=1.5, +0.61: >1.5, -0.10: Bilinmiyor
+  const [nsqipProcedureId, setNsqipProcedureId] = useState<string>('hernia');
 
   // ==================== TAB 2: CARDIAC SURGERY PREP STATE ====================
   const [cardiacProc, setCardiacProc] = useState<CardiacProcType>('cabg');
@@ -190,12 +215,16 @@ export const CardiacRiskEvaluation: React.FC<CardiacRiskEvaluationProps> = ({ is
   };
   const rcriCurrent = getRcriData(rcriScore);
 
-  const nsqipLogit = -5.5 + nsqipAge + nsqipFunc + nsqipAsa + nsqipCreatinine + nsqipProcedure;
+  const safeNsqipAge = Math.max(18, Math.min(110, Number.isFinite(nsqipAgeYears) ? nsqipAgeYears : 65));
+  const selectedNsqipProc = GUPTA_MICA_PROCEDURES.find((p) => p.id === nsqipProcedureId) ?? GUPTA_MICA_PROCEDURES[0];
+  const nsqipLogit =
+    -5.25 + 0.02 * safeNsqipAge + nsqipFunc + nsqipAsa + nsqipCreatinine + selectedNsqipProc.beta;
   const nsqipRiskPercent = parseFloat(((1 / (1 + Math.exp(-nsqipLogit))) * 100).toFixed(2));
   const isNsqipElevated = nsqipRiskPercent >= 1.0;
 
   const isPatientElevatedRisk =
     scoreModel === 'rcri' ? rcriScore >= 1 : isNsqipElevated;
+  const hasLowSurgRcriMismatch = surgicalRisk === 'low' && scoreModel === 'rcri' && rcriCriteria.highRiskSurgery;
 
   const activeRedFlags: string[] = [];
   if (activeConditions.recentAcsMi) activeRedFlags.push('AKS veya son < 60 günde geçirilmiş MI');
@@ -318,11 +347,11 @@ export const CardiacRiskEvaluation: React.FC<CardiacRiskEvaluationProps> = ({ is
         diabetesInsulin: false,
         renalFailure: false,
       });
-      setNsqipAge(0);
+      setNsqipAgeYears(65);
       setNsqipFunc(0);
-      setNsqipAsa(0);
+      setNsqipAsa(-3.29);
       setNsqipCreatinine(0);
-      setNsqipProcedure(0);
+      setNsqipProcedureId('hernia');
     } else if (activeTab === 'cardiac-surgery') {
       setCheckedItems({});
     }
@@ -340,7 +369,7 @@ export const CardiacRiskEvaluation: React.FC<CardiacRiskEvaluationProps> = ({ is
       const scoreSummary =
         scoreModel === 'rcri'
           ? `RCRI: ${rcriScore}/6 (${rcriCurrent.className} · Modern CCS 30-gün MACE: %${rcriCurrent.percent}, %95 GA: ${rcriCurrent.ci})`
-          : `NSQIP Gupta MICA: %${nsqipRiskPercent} (${isNsqipElevated ? 'Artmış Risk ≥ %1' : 'Düşük Risk < %1'})`;
+          : `NSQIP Gupta MICA (Gupta 2011): %${nsqipRiskPercent} (${isNsqipElevated ? 'Artmış Risk ≥ %1' : 'Düşük Risk < %1'} · Yaş: ${safeNsqipAge}, Prosedür: ${selectedNsqipProc.label})`;
 
       report = `[PREOPERATİF KARDİYAK RİSK & KARDİYOVASKÜLER DEĞERLENDİRME — KALP DIŞI CERRAHİ]
 Kılavuz: 2024 AHA/ACC & 2022 ESC Non-Kardiyak Cerrahi Kılavuzları
@@ -368,9 +397,11 @@ Tamamlananlar: ${doneList.length > 0 ? doneList.join('; ') : 'Henüz işaretlenm
 Bekleyen / Kontrol Edilecekler: ${pendingList.length > 0 ? pendingList.join('; ') : 'Tümü tamamlandı'}`;
     }
 
-    navigator.clipboard.writeText(report).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
+    copyToClipboard(report).then((ok) => {
+      if (ok) {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2200);
+      }
     });
   };
 
@@ -808,23 +839,29 @@ Bekleyen / Kontrol Edilecekler: ${pendingList.length > 0 ? pendingList.join('; '
                         </div>
                       </label>
                     ))}
+                    {hasLowSurgRcriMismatch && (
+                      <div className={`sm:col-span-2 p-2.5 rounded-lg border text-[11px] flex items-start gap-2 ${isDark ? 'bg-amber-500/10 border-amber-500/30 text-amber-200' : 'bg-amber-50 border-amber-300 text-amber-900'}`}>
+                        <AlertTriangle className="w-4 h-4 shrink-0 text-amber-500 mt-0.5" />
+                        <span>
+                          <strong>Tutarsızlık Uyarısı:</strong> Adım 1’de <em>Düşük Riskli Cerrahi (&lt; %1)</em> seçili ancak RCRI içinde <em>Yüksek Riskli Cerrahi</em> işaretli. İntraperitoneal/intratorasik/vasküler vaka ise Adım 1’i Orta/Yüksek risk olarak güncelleyin.
+                        </span>
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                     <div>
-                      <label className="block text-[11px] font-bold mb-1">1. Yaş Grubu</label>
-                      <select
-                        value={nsqipAge}
-                        onChange={(e) => setNsqipAge(Number(e.target.value))}
-                        className={`w-full p-2 rounded-lg border text-xs ${
+                      <label className="block text-[11px] font-bold mb-1">1. Hasta Yaşı (Yıl · +0,02/yıl)</label>
+                      <input
+                        type="number"
+                        min={18}
+                        max={110}
+                        value={nsqipAgeYears}
+                        onChange={(e) => setNsqipAgeYears(Number(e.target.value))}
+                        className={`w-full p-2 rounded-lg border font-mono text-xs ${
                           isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-900'
                         }`}
-                      >
-                        <option value={0}>&lt; 65 yaş</option>
-                        <option value={0.5}>65 – 74 yaş</option>
-                        <option value={1.0}>75 – 84 yaş</option>
-                        <option value={1.5}>≥ 85 yaş</option>
-                      </select>
+                      />
                     </div>
                     <div>
                       <label className="block text-[11px] font-bold mb-1">2. Fonksiyonel Durum</label>
@@ -835,9 +872,9 @@ Bekleyen / Kontrol Edilecekler: ${pendingList.length > 0 ? pendingList.join('; '
                           isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-900'
                         }`}
                       >
-                        <option value={0}>Bağımsız</option>
-                        <option value={0.6}>Kısmen Bağımlı</option>
-                        <option value={1.2}>Tam Bağımlı</option>
+                        <option value={0}>Bağımsız (0)</option>
+                        <option value={0.65}>Kısmen Bağımlı (+0,65)</option>
+                        <option value={1.03}>Tam Bağımlı (+1,03)</option>
                       </select>
                     </div>
                     <div>
@@ -849,14 +886,15 @@ Bekleyen / Kontrol Edilecekler: ${pendingList.length > 0 ? pendingList.join('; '
                           isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-900'
                         }`}
                       >
-                        <option value={0}>ASA I / II</option>
-                        <option value={0.8}>ASA III</option>
-                        <option value={1.5}>ASA IV</option>
-                        <option value={2.2}>ASA V</option>
+                        <option value={-5.17}>ASA I — Sağlıklı (−5,17)</option>
+                        <option value={-3.29}>ASA II — Hafif sistemik hastalık (−3,29)</option>
+                        <option value={-1.92}>ASA III — Ağır sistemik hastalık (−1,92)</option>
+                        <option value={-0.95}>ASA IV — Yaşamı tehdit eden hastalık (−0,95)</option>
+                        <option value={0}>ASA V — Moribund (0)</option>
                       </select>
                     </div>
                     <div>
-                      <label className="block text-[11px] font-bold mb-1">4. Pre-op Kreatinin</label>
+                      <label className="block text-[11px] font-bold mb-1">4. Pre-op Serum Kreatinin</label>
                       <select
                         value={nsqipCreatinine}
                         onChange={(e) => setNsqipCreatinine(Number(e.target.value))}
@@ -864,22 +902,25 @@ Bekleyen / Kontrol Edilecekler: ${pendingList.length > 0 ? pendingList.join('; '
                           isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-900'
                         }`}
                       >
-                        <option value={0}>Normal (≤ 1,5 mg/dL)</option>
-                        <option value={0.5}>Yüksek (&gt; 1,5 mg/dL)</option>
+                        <option value={0}>Normal (≤ 1,5 mg/dL · 0)</option>
+                        <option value={0.61}>Yüksek (&gt; 1,5 mg/dL · +0,61)</option>
+                        <option value={-0.1}>Bilinmiyor (−0,10)</option>
                       </select>
                     </div>
                     <div className="sm:col-span-2">
-                      <label className="block text-[11px] font-bold mb-1">5. Cerrahi Prosedür Tipi</label>
+                      <label className="block text-[11px] font-bold mb-1">5. NSQIP Cerrahi Prosedür Kategorisi (21 Grup · Gupta 2011)</label>
                       <select
-                        value={nsqipProcedure}
-                        onChange={(e) => setNsqipProcedure(Number(e.target.value))}
+                        value={nsqipProcedureId}
+                        onChange={(e) => setNsqipProcedureId(e.target.value)}
                         className={`w-full p-2 rounded-lg border text-xs ${
                           isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-900'
                         }`}
                       >
-                        <option value={0}>Düşük Risk (Meme, herni, yüzeyel, endokrin)</option>
-                        <option value={0.8}>Orta Risk (İntestinal, ortopedi, üroloji, KBB, jinekoloji)</option>
-                        <option value={1.5}>Yüksek Risk (Aort/majör vasküler, üst GİS, pankreas, torasik)</option>
+                        {GUPTA_MICA_PROCEDURES.map((proc) => (
+                          <option key={proc.id} value={proc.id}>
+                            {proc.label} ({proc.beta > 0 ? `+${proc.beta.toFixed(2)}` : proc.beta.toFixed(2)})
+                          </option>
+                        ))}
                       </select>
                     </div>
                   </div>
@@ -893,7 +934,7 @@ Bekleyen / Kontrol Edilecekler: ${pendingList.length > 0 ? pendingList.join('; '
               <div className={`p-5 rounded-2xl border ${isDark ? 'bg-slate-800/60 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <span className="text-[11px] font-bold uppercase tracking-wider opacity-75">
-                    {scoreModel === 'rcri' ? 'RCRI (Modern CCS Kohortu)' : 'NSQIP Gupta MICA'}
+                    {scoreModel === 'rcri' ? 'RCRI (Modern CCS Kohortu)' : 'NSQIP Gupta MICA (2011)'}
                   </span>
                   <span
                     className={`text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full border ${
@@ -915,7 +956,15 @@ Bekleyen / Kontrol Edilecekler: ${pendingList.length > 0 ? pendingList.join('; '
                   </span>
                 </div>
                 <p className="text-[11px] opacity-75 mt-2">
-                  Not: Modern CCS dış doğrulamasında (rutin post-op troponin takipli) RCRI 0’da bile bazal MACE %3,9’dur; <strong>≥ 1 puan</strong> artmış risk kabul edilir.
+                  {scoreModel === 'rcri' ? (
+                    <>
+                      Not: Modern CCS dış doğrulamasında (rutin post-op troponin takipli) RCRI 0’da bile bazal MACE %3,9’dur; <strong>≥ 1 puan</strong> artmış risk kabul edilir.
+                    </>
+                  ) : (
+                    <>
+                      Yayınlanmış Gupta MICA (<em>Circulation</em> 2011) lojistik regresyonu: <code>x = −5,25 + 0,02×Yaş + β</code>. <strong>≥ %1</strong> artmış perioperatif MICA riskidir.
+                    </>
+                  )}
                 </p>
               </div>
 

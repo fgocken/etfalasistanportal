@@ -732,13 +732,19 @@ export const PerioperativeAntithromboticMatrixInfographic: React.FC<
                   <th scope="col" className="py-3 px-4 w-[27%]">
                     Indwelling Catheter Management
                     <span className="block text-[9px] font-normal normal-case tracking-normal opacity-80">
-                      Kateter yerindeyken yönetim &amp; güvenlik
+                      {regionalTier === 'yuzeyel_blok'
+                        ? 'Yüzeyel kateter / kompresyon yönetimi'
+                        : 'Kateter yerindeyken yönetim & güvenlik'}
                     </span>
                   </th>
                   <th scope="col" className="py-3 px-4 w-[24%]">
-                    Post-Placement / Post-Removal Restart
+                    {regionalTier === 'yuzeyel_blok'
+                      ? 'İşlem Sonrası İlaç Devamı (Yüzeyel)'
+                      : 'Post-Placement / Post-Removal Restart'}
                     <span className="block text-[9px] font-normal normal-case tracking-normal opacity-80">
-                      İşlem veya kateter çekim sonrası başlama
+                      {regionalTier === 'yuzeyel_blok'
+                        ? 'Yüzeyel blok sonrası antikoagülan/antiagregan takibi'
+                        : 'İşlem veya kateter çekim sonrası başlama'}
                     </span>
                   </th>
                 </tr>
@@ -750,6 +756,8 @@ export const PerioperativeAntithromboticMatrixInfographic: React.FC<
                   const CatIcon = catStyle.icon;
                   const preHold =
                     crcl === 'dusuk' ? agent.regional.preHoldLowCrCl : agent.regional.preHoldNormal;
+                  const isThrombolytic = agent.drugClass === 'Trombolitik';
+                  const isIvPotentAntiplatelet = agent.id === 'cangrelor_gp2b3a';
 
                   return (
                     <tr
@@ -818,18 +826,24 @@ export const PerioperativeAntithromboticMatrixInfographic: React.FC<
                           <div className="space-y-1">
                             <span
                               className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded border ${
-                                agent.drugClass === 'Trombolitik'
+                                isThrombolytic
                                   ? isDark
                                     ? 'bg-rose-500/15 text-rose-300 border-rose-500/35'
                                     : 'bg-rose-50 text-rose-700 border-rose-200'
-                                  : isDark
-                                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
-                                    : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                  : isIvPotentAntiplatelet
+                                    ? isDark
+                                      ? 'bg-amber-500/15 text-amber-300 border-amber-500/35'
+                                      : 'bg-amber-50 text-amber-800 border-amber-200'
+                                    : isDark
+                                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
+                                      : 'bg-emerald-50 text-emerald-700 border-emerald-200'
                               }`}
                             >
-                              {agent.drugClass === 'Trombolitik'
+                              {isThrombolytic
                                 ? 'Trombolizde kaçın'
-                                : 'ESAIC: Kesme zorunlu değil'}
+                                : isIvPotentAntiplatelet
+                                  ? 'Yüksek kanama riski — dikkat / bireyselleştir'
+                                  : 'ESAIC: Kesme zorunlu değil'}
                             </span>
                             <p className={isDark ? 'text-slate-200' : 'text-slate-800'}>
                               {agent.regional.superficialBlockNote}
@@ -854,24 +868,77 @@ export const PerioperativeAntithromboticMatrixInfographic: React.FC<
 
                       {/* Sütun 3: Indwelling Catheter Management */}
                       <td className="py-3.5 px-4 text-xs leading-relaxed">
-                        <div className="space-y-1.5">
-                          <span
-                            className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md border ${catStyle.badge}`}
-                          >
-                            <CatIcon className="w-3 h-3" />
-                            <span>{agent.regional.catheterStatusLabel}</span>
-                          </span>
-                          <p className={isDark ? 'text-slate-300' : 'text-slate-700'}>
-                            {agent.regional.indwellingCatheter}
-                          </p>
-                        </div>
+                        {regionalTier === 'yuzeyel_blok' ? (
+                          <div className="space-y-1.5">
+                            <span
+                              className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md border ${
+                                isThrombolytic
+                                  ? isDark
+                                    ? 'bg-rose-500/15 text-rose-300 border-rose-500/35'
+                                    : 'bg-rose-50 text-rose-700 border-rose-200'
+                                  : isIvPotentAntiplatelet
+                                    ? isDark
+                                      ? 'bg-amber-500/15 text-amber-300 border-amber-500/35'
+                                      : 'bg-amber-50 text-amber-800 border-amber-200'
+                                    : isDark
+                                      ? 'bg-sky-500/15 text-sky-300 border-sky-500/35'
+                                      : 'bg-sky-50 text-sky-800 border-sky-200'
+                              }`}
+                            >
+                              <span>
+                                {isThrombolytic
+                                  ? 'Yüzeyel kateterden kaçın'
+                                  : isIvPotentAntiplatelet
+                                    ? 'Kateter: Risk–yarar / yakın izlem'
+                                    : 'Yüzeyel kateter: USG + kompresyon'}
+                              </span>
+                            </span>
+                            <p className={isDark ? 'text-slate-300' : 'text-slate-700'}>
+                              {isThrombolytic
+                                ? 'Sistemik fibrinoliz sırasında yüzeyel kateter yerleştirilmesi/çekilmesi ciddi hematom riski taşır; kaçınılmalıdır.'
+                                : isIvPotentAntiplatelet
+                                  ? 'Aktif IV infüzyon altında kateter yerine tek-enjeksiyon USG blok veya infüzyon duraklama penceresi tercih edilir.'
+                                  : 'ESAIC/ESRA 2022: Komprese edilebilir yüzeyel blok kateterlerinde nöraksiyel yasak uygulanmaz; çekimde lokal kompresyon ve hematom izlemi yeterlidir.'}
+                            </p>
+                            <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                              Nöraksiyel/derin ref: {agent.regional.catheterStatusLabel}
+                            </p>
+                          </div>
+                        ) : (
+                          <div className="space-y-1.5">
+                            <span
+                              className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md border ${catStyle.badge}`}
+                            >
+                              <CatIcon className="w-3 h-3" />
+                              <span>{agent.regional.catheterStatusLabel}</span>
+                            </span>
+                            <p className={isDark ? 'text-slate-300' : 'text-slate-700'}>
+                              {agent.regional.indwellingCatheter}
+                            </p>
+                          </div>
+                        )}
                       </td>
 
                       {/* Sütun 4: Post-Placement / Post-Removal Restart */}
                       <td className="py-3.5 px-4 text-xs leading-relaxed">
-                        <p className={`font-medium ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
-                          {agent.regional.postRestart}
-                        </p>
+                        {regionalTier === 'yuzeyel_blok' ? (
+                          <div className="space-y-1">
+                            <p className={`font-medium ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
+                              {isThrombolytic
+                                ? 'Trombolitik uygulama gerekiyorsa yüzeyel ponksiyon bölgesine uzun süreli kompresyon ve yakın hematom/kompartman izlemi yapılır.'
+                                : isIvPotentAntiplatelet
+                                  ? 'İnfüzyon devam ediyorsa/yeniden başlanacaksa ponksiyon bölgesinde aktif kompresyon ve vasküler yaralanma dışlaması şarttır.'
+                                  : 'İlaç kesilmediyse standart tedavi şeması aksatılmadan sürdürülür; vasküler ponksiyon olduysa lokal kompresyon sonrası takip edilir.'}
+                            </p>
+                            <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                              Nöraksiyel/derin ref: {agent.regional.postRestart}
+                            </p>
+                          </div>
+                        ) : (
+                          <p className={`font-medium ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
+                            {agent.regional.postRestart}
+                          </p>
+                        )}
                       </td>
                     </tr>
                   );

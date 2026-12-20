@@ -234,11 +234,19 @@ export const SurgicalCancellationMatrixInfographic: React.FC<
     const hasOptimization = pinnedCriteria.some((c) => c.decision === 'Optimizasyon Gerekli');
 
     if (urgency === 'acil') {
+      if (hasHardDefer || hasOptimization) {
+        return {
+          tone: 'rose' as const,
+          headline: 'ACİL CERRAHİ (<2 SAAT) — ERTELEME YOK · YÜKSEK RİSKLİ YÖNETİM',
+          subtext:
+            'Yaşam/uzuv kurtarıcı cerrahi geciktirilmez. Seçili bulgulara yönelik eşzamanlı intraoperatif resüsitasyon ve koruyucu protokoller derhal devreye alınmalıdır.'
+        };
+      }
       return {
-        tone: 'rose' as const,
-        headline: 'ACİL CERRAHİ (<2 SAAT) — ERTELEME YOK · YÜKSEK RİSKLİ YÖNETİM',
+        tone: 'emerald' as const,
+        headline: 'ACİL CERRAHİ (<2 SAAT) — SEÇİLİ BULGULAR EK RİSK/İPTAL NEDENİ DEĞİL',
         subtext:
-          'Yaşam/uzuv kurtarıcı cerrahi geciktirilmez. Seçili bulgulara yönelik eşzamanlı intraoperatif resüsitasyon ve koruyucu protokoller derhal devreye alınmalıdır.'
+          'İşaretlenen bulgular tek başına ek iptal veya yüksek riskli optimizasyon kriteri oluşturmamaktadır; standart acil anestezi protokolüyle ilerlenir.'
       };
     }
 
@@ -1229,7 +1237,7 @@ export const SurgicalCancellationMatrixInfographic: React.FC<
           </div>
           <ul className={`text-xs space-y-1.5 leading-relaxed list-disc pl-4 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
             <li>Hedef organ hasarı olmayan Evre 1–2 Hipertansiyon (&lt;180/110 mmHg — 2024 AHA/ACC Sınıf III).</li>
-            <li>Yutulmamış şekersiz sakız çiğneme ve erişkinde ≥2 sa / çocukta ≥1 sa önce alınmış berrak sıvı.</li>
+            <li>Yutulmamış sakız çiğneme (şekerli/şekersiz — ASA 2023) ve erişkinde ≥2 sa / çocukta ≥1 sa önce alınmış berrak sıvı.</li>
             <li>&gt;1 yaş, ateşsiz, akciğerleri temiz, havayolu dışı cerrahi geçirecek basit berrak rinoreli ÜSYE.</li>
             <li>Yapısal hastalık/iskemi/elektrolit bozukluğu olmayan izole VES/SVES, RBBB veya kronik stabil LBBB; hafif subklinik hipotiroidi; komorbiditesi stabil izole OSAS.</li>
           </ul>

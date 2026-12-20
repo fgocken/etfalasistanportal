@@ -740,25 +740,25 @@ export const InfographicsView: React.FC<InfographicsViewProps> = ({ isDark, init
 
       {/* VIEW 2B: Pediatric Preoperative Fasting Infographic */}
       {activeInfographicId === 'pediatric-fasting' && (
-        <PediatricFastingInfographic 
-          isDark={isDark} 
-          onOpenAdult={() => setActiveInfographicId('adult-fasting')}
+        <PediatricFastingInfographic
+          isDark={isDark}
+          onOpenAdult={() => handleSelectInfographic('adult-fasting')}
         />
       )}
 
       {/* VIEW 2C: Modified Aldrete Score Infographic */}
       {activeInfographicId === 'modified-aldrete' && (
-        <ModifiedAldreteInfographic 
-          isDark={isDark} 
-          onOpenPADSS={() => setActiveInfographicId('padss')}
+        <ModifiedAldreteInfographic
+          isDark={isDark}
+          onOpenPADSS={() => handleSelectInfographic('padss')}
         />
       )}
 
       {/* VIEW 2D: PADSS Outpatient Recovery Infographic */}
       {activeInfographicId === 'padss' && (
-        <PADSSInfographic 
-          isDark={isDark} 
-          onBackToAldrete={() => setActiveInfographicId('modified-aldrete')}
+        <PADSSInfographic
+          isDark={isDark}
+          onBackToAldrete={() => handleSelectInfographic('modified-aldrete')}
         />
       )}
 

@@ -21,7 +21,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { PortalLink } from '../common/PortalLink';
-import { buildHashHref, updateHashRoute } from '../../utils/deepLink';
+import { buildHashHref, copyToClipboard, updateHashRoute } from '../../utils/deepLink';
 
 interface PulmonaryRiskCalculatorProps {
   isDark: boolean;
@@ -81,7 +81,8 @@ export const PulmonaryRiskCalculator: React.FC<PulmonaryRiskCalculatorProps> = (
   const [preopDlco, setPreopDlco] = useState<number>(68);
   const [selectedPresetId, setSelectedPresetId] = useState<string>('rul');
   const [resectedSegments, setResectedSegments] = useState<number>(3);
-  const [obstructedSegments, setObstructedSegments] = useState<number>(0);
+  const [obstructedInResected, setObstructedInResected] = useState<number>(0);
+  const [obstructedInOther, setObstructedInOther] = useState<number>(0);
   const [perfusionPct, setPerfusionPct] = useState<number>(45);
 
   // ThRCRI (Thoracic Revised Cardiac Risk Index - Brunelli 2010)
@@ -123,7 +124,7 @@ export const PulmonaryRiskCalculator: React.FC<PulmonaryRiskCalculatorProps> = (
             periscopeRate: '~%13',
             tone: 'amber' as const,
             summary:
-              'Klinik olarak anlamlı PPC riski vardır. Değiştirilebilir riskleri (anemi, son 1 ay enfeksiyonu, bronkospazm, sigara) optimize edin; koruyucu ventilasyon, rejyonal analjezi ve tam NMB geri döndürmeyi (`TOFR ≥ 0,90–0,95`) uygulayın.',
+              'Klinik olarak anlamlı PPC riski vardır. Değiştirilebilir riskleri (anemi, son 1 ay enfeksiyonu, bronkospazm, sigara) optimize edin; koruyucu ventilasyon, rejyonal analjezi ve tam NMB geri döndürmeyi (TOFR ≥ 0,90–0,95) uygulayın.',
           }
         : {
             id: 'high' as const,
@@ -133,7 +134,7 @@ export const PulmonaryRiskCalculator: React.FC<PulmonaryRiskCalculatorProps> = (
             periscopeRate: '~%38',
             tone: 'rose' as const,
             summary:
-              'Çok yüksek PPC (atelektazi, pnömoni, solunum yetmezliği, reentübasyon) riski! Mümkünse elektif cerrahi öncesi optimizasyon/prehabilitasyon, rejyonal/epidural analjezi, katı koruyucu ventilasyon, Sugammadeks (`TOFR ≥ 0,95`) ve post-op profilaktik NIV/HFNC + HDU/YBÜ planlayın.',
+              'Çok yüksek PPC (atelektazi, pnömoni, solunum yetmezliği, reentübasyon) riski! Mümkünse elektif cerrahi öncesi optimizasyon/prehabilitasyon, rejyonal/epidural analjezi, katı koruyucu ventilasyon, Sugammadeks (TOFR ≥ 0,95) ve post-op profilaktik NIV/HFNC + HDU/YBÜ planlayın.',
           };
 
   const activeModifierLabels: string[] = [];
@@ -147,8 +148,14 @@ export const PulmonaryRiskCalculator: React.FC<PulmonaryRiskCalculatorProps> = (
   // ==================== THORACIC CALCULATIONS ====================
   const safePreopFev1 = Math.max(10, Math.min(150, Number.isFinite(preopFev1) ? preopFev1 : 0));
   const safePreopDlco = Math.max(10, Math.min(150, Number.isFinite(preopDlco) ? preopDlco : 0));
-  const totalFunctionalSegments = Math.max(1, 19 - Math.max(0, Math.min(10, obstructedSegments)));
-  const effectiveResected = Math.max(0, Math.min(totalFunctionalSegments - 1, resectedSegments));
+  const safeResected = Math.max(1, Math.min(12, Number.isFinite(resectedSegments) ? resectedSegments : 1));
+  const safeObstructedInResected = Math.max(0, Math.min(safeResected, Number.isFinite(obstructedInResected) ? obstructedInResected : 0));
+  const maxOtherObstructed = Math.max(0, Math.min(10, 19 - safeResected - 1));
+  const safeObstructedInOther = Math.max(0, Math.min(maxOtherObstructed, Number.isFinite(obstructedInOther) ? obstructedInOther : 0));
+  const totalObstructed = safeObstructedInResected + safeObstructedInOther;
+  const totalFunctionalSegments = Math.max(1, 19 - totalObstructed);
+  // Çıkarılacak lobun içindeki tıkalı/atelektatik segmentler zaten gaz değişimine katılmadığı için hem paydan (y) hem paydadan (z) düşülür!
+  const effectiveResected = Math.max(0, Math.min(totalFunctionalSegments - 1, safeResected - safeObstructedInResected));
   const safePerfusion = Math.max(0, Math.min(80, perfusionPct));
 
   const retentionFactor =
@@ -176,7 +183,7 @@ export const PulmonaryRiskCalculator: React.FC<PulmonaryRiskCalculatorProps> = (
           badge: 'Ek Egzersiz Testi Gerekmez',
           tone: 'emerald' as const,
           action:
-            'Hem `ppoFEV₁` hem `ppoDLCO` ≥ %60 olduğundan standart anatomik akciğer rezeksiyonu (lobektomi/pnömonektomi) için pulmoner rezerv yeterlidir. ThRCRI < 2 ve fonksiyonel kapasite iyiyse ek egzersiz testi veya CPET gerekmeden cerrahiye ilerlenebilir.',
+            'Hem ppoFEV₁ hem ppoDLCO ≥ %60 olduğundan standart anatomik akciğer rezeksiyonu (lobektomi/pnömonektomi) için pulmoner rezerv yeterlidir. ThRCRI < 2 ve fonksiyonel kapasite iyiyse ek egzersiz testi veya CPET gerekmeden cerrahiye ilerlenebilir.',
           nextStep: 'ThRCRI kontrolü → Standart torasik anestezi + OLV + multimodal/rejyonal analjezi (TEA/PVB/ESP).',
         }
       : minPpo >= 30
@@ -186,9 +193,9 @@ export const PulmonaryRiskCalculator: React.FC<PulmonaryRiskCalculatorProps> = (
             badge: 'Düşük Teknolojili Egzersiz Testi Şart',
             tone: 'amber' as const,
             action:
-              'En az bir parametre %30–59 aralığındadır. **ACCP 2013 & ERS/ESTS 2025** gereği önce düşük teknolojili egzersiz testi yapılmalıdır: **Merdiven Çıkma > 22 m**, **Shuttle Walk ≥ 400 m** veya **6DYT ≥ 400 m** (ERS/ESTS 2025).',
+              'En az bir parametre %30–59 aralığındadır. ACCP 2013 & ERS/ESTS 2025 gereği önce düşük teknolojili egzersiz testi yapılmalıdır: Merdiven Çıkma > 22 m, Shuttle Walk ≥ 400 m veya 6DYT ≥ 400 m (ERS/ESTS 2025).',
             nextStep:
-              'Testi geçerse düşük/orta risk (minimal invaziv VATS/RATS tercih). Geçemezse veya eforda `SpO₂ > %4` düşerse → **Formal CPET (peak VO₂ + VE/VCO₂ eğimi)** zorunludur!',
+              'Testi geçerse düşük/orta risk (minimal invaziv VATS/RATS tercih). Geçemezse veya eforda SpO₂ > %4 düşerse → Formal CPET (peak VO₂ + VE/VCO₂ eğimi) zorunludur!',
           }
         : {
             id: 'high' as const,
@@ -196,14 +203,15 @@ export const PulmonaryRiskCalculator: React.FC<PulmonaryRiskCalculatorProps> = (
             badge: 'Formal CPET (VO₂peak + VE/VCO₂) ZORUNLU!',
             tone: 'rose' as const,
             action:
-              'Yüksek perioperatif mortalite ve uzun dönem solunum sakatlığı riski! **Formal Kardiyopulmoner Egzersiz Testi (CPET)** zorunludur: **ERS/ESTS 2025** eşiklerine göre `peak VO₂ ≥ 15 mL/kg/dk` düşük risk, `12–15` orta risk, **`< 12 mL/kg/dk`** (ACCP 2013: `< 10` veya `< %35`) **yüksek cerrahi risk** göstergesidir; ayrıca `VE/VCO₂` eğimi ve kırılganlık (Fried) değerlendirilir.',
+              'Yüksek perioperatif mortalite ve uzun dönem solunum sakatlığı riski! Formal Kardiyopulmoner Egzersiz Testi (CPET) zorunludur: ERS/ESTS 2025 eşiklerine göre peak VO₂ ≥ 15 mL/kg/dk düşük risk, 12–15 orta risk, < 12 mL/kg/dk (ACCP 2013: < 10 veya < %35) yüksek cerrahi risk göstergesidir; ayrıca VE/VCO₂ eğimi ve kırılganlık (Fried) değerlendirilir.',
             nextStep:
-              'Yüksek CPET riskinde: Multidisipliner konsey, **sublobar rezeksiyon (segmentektomi)**, **SBRT / non-cerrahi tedavi** veya **≤ 3 haftalık süpervize prehabilitasyon** değerlendirilir!',
+              'Yüksek CPET riskinde: Multidisipliner konsey, sublobar rezeksiyon (segmentektomi), SBRT / non-cerrahi tedavi veya ≤ 3 haftalık süpervize prehabilitasyon değerlendirilir!',
           };
 
   const handleSelectPreset = (preset: ResectionPreset) => {
     setSelectedPresetId(preset.id);
     setResectedSegments(preset.segments);
+    setObstructedInResected((prev) => Math.min(prev, preset.segments));
     setThRcri((prev) => ({ ...prev, pneumonectomy: Boolean(preset.isPneumonectomy) }));
     if (preset.isPneumonectomy) {
       setCalcMode('perfusion');
@@ -238,7 +246,8 @@ export const PulmonaryRiskCalculator: React.FC<PulmonaryRiskCalculatorProps> = (
       setPreopDlco(68);
       setSelectedPresetId('rul');
       setResectedSegments(3);
-      setObstructedSegments(0);
+      setObstructedInResected(0);
+      setObstructedInOther(0);
       setPerfusionPct(45);
       setThRcri({ ihd: false, cvd: false, creatinineOver2: false, pneumonectomy: false });
     }
@@ -274,7 +283,7 @@ Klinik Plan: ${ariscatTier.summary}`;
     } else {
       const methodLabel =
         calcMode === 'segments'
-          ? `19-Segment Anatomik Yöntem (Çıkarılacak: ${effectiveResected} / Toplam Fonksiyonel: ${totalFunctionalSegments} seg)`
+          ? `19-Segment Anatomik Yöntem (Çıkarılacak Fonksiyonel y = ${effectiveResected} [${safeResected} − ${safeObstructedInResected} tıkalı] / Toplam Fonksiyonel z = ${totalFunctionalSegments} seg)`
           : `Kantitatif V/Q Perfüzyon Sintigrafisi (Çıkarılacak Akciğer Perfüzyonu: %${safePerfusion})`;
 
       report = `[GÖĞÜS CERRAHİSİ — AKCİĞER REZEKSİYONU PREOPERATİF DEĞERLENDİRMESİ]
@@ -287,9 +296,11 @@ Pulmoner Risk Sınıfı: ${thoracicTier.label}
 Önerilen Basamak: ${thoracicTier.nextStep}`;
     }
 
-    navigator.clipboard.writeText(report).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
+    copyToClipboard(report).then((ok) => {
+      if (ok) {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2200);
+      }
     });
   };
 
@@ -1028,10 +1039,10 @@ Pulmoner Risk Sınıfı: ${thoracicTier.label}
 
                 {/* Mod A veya Mod B İnce Ayar */}
                 {calcMode === 'segments' ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className={`p-3 rounded-xl border ${isDark ? 'bg-slate-900/70 border-slate-700' : 'bg-white border-slate-200'}`}>
                       <label className="block text-[11px] font-bold mb-1">
-                        Çıkarılacak Fonksiyonel Segment (y)
+                        Çıkarılacak Lob Segmenti
                       </label>
                       <div className="flex items-center gap-2">
                         <input
@@ -1039,32 +1050,61 @@ Pulmoner Risk Sınıfı: ${thoracicTier.label}
                           min={1}
                           max={12}
                           value={resectedSegments}
-                          onChange={(e) => setResectedSegments(Math.max(1, Math.min(12, Number(e.target.value))))}
-                          className={`w-20 px-2.5 py-1 rounded-lg border font-mono text-sm font-bold ${
+                          onChange={(e) => {
+                            const val = Math.max(1, Math.min(12, Number(e.target.value) || 1));
+                            setResectedSegments(val);
+                            setObstructedInResected((prev) => Math.min(prev, val));
+                          }}
+                          className={`w-16 px-2 py-1 rounded-lg border font-mono text-sm font-bold ${
                             isDark ? 'bg-slate-800 border-slate-600 text-white' : 'bg-slate-50 border-slate-300 text-slate-900'
                           }`}
                         />
-                        <span className="text-[11px] opacity-75">segment</span>
+                        <span className="text-[11px] opacity-75">seg</span>
                       </div>
                     </div>
 
                     <div className={`p-3 rounded-xl border ${isDark ? 'bg-slate-900/70 border-slate-700' : 'bg-white border-slate-200'}`}>
                       <label className="block text-[11px] font-bold mb-1">
-                        Tümörle Tıkalı / Atelektatik Segment (düşülür)
+                        Çıkarılacak Lobda Tıkalı
                       </label>
                       <div className="flex items-center gap-2">
                         <input
                           type="number"
                           min={0}
-                          max={10}
-                          value={obstructedSegments}
-                          onChange={(e) => setObstructedSegments(Math.max(0, Math.min(10, Number(e.target.value))))}
-                          className={`w-20 px-2.5 py-1 rounded-lg border font-mono text-sm font-bold ${
+                          max={safeResected}
+                          value={safeObstructedInResected}
+                          onChange={(e) =>
+                            setObstructedInResected(Math.max(0, Math.min(safeResected, Number(e.target.value) || 0)))
+                          }
+                          className={`w-16 px-2 py-1 rounded-lg border font-mono text-sm font-bold ${
                             isDark ? 'bg-slate-800 border-slate-600 text-white' : 'bg-slate-50 border-slate-300 text-slate-900'
                           }`}
                         />
-                        <span className="text-[11px] opacity-75">→ Toplam z = {totalFunctionalSegments}</span>
+                        <span className="text-[11px] opacity-75">y = {effectiveResected}</span>
                       </div>
+                      <p className="text-[10px] opacity-65 mt-1">Hem y’den hem 19’dan düşülür</p>
+                    </div>
+
+                    <div className={`p-3 rounded-xl border ${isDark ? 'bg-slate-900/70 border-slate-700' : 'bg-white border-slate-200'}`}>
+                      <label className="block text-[11px] font-bold mb-1">
+                        Diğer Loblarda Tıkalı
+                      </label>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="number"
+                          min={0}
+                          max={maxOtherObstructed}
+                          value={safeObstructedInOther}
+                          onChange={(e) =>
+                            setObstructedInOther(Math.max(0, Math.min(maxOtherObstructed, Number(e.target.value) || 0)))
+                          }
+                          className={`w-16 px-2 py-1 rounded-lg border font-mono text-sm font-bold ${
+                            isDark ? 'bg-slate-800 border-slate-600 text-white' : 'bg-slate-50 border-slate-300 text-slate-900'
+                          }`}
+                        />
+                        <span className="text-[11px] opacity-75">z = {totalFunctionalSegments}</span>
+                      </div>
+                      <p className="text-[10px] opacity-65 mt-1">Yalnızca 19’dan düşülür</p>
                     </div>
                   </div>
                 ) : (
@@ -1091,7 +1131,7 @@ Pulmoner Risk Sınıfı: ${thoracicTier.label}
 
                 <div className={`text-[11px] font-mono p-2.5 rounded-lg border ${isDark ? 'bg-slate-950/60 border-slate-800 text-slate-300' : 'bg-white border-slate-200 text-slate-700'}`}>
                   {calcMode === 'segments'
-                    ? `Formül: ppo = preop × (1 − ${effectiveResected} / ${totalFunctionalSegments}) = preop × ${retentionFactor.toFixed(3)}`
+                    ? `Formül: ppo = preop × (1 − y/z) = preop × (1 − ${effectiveResected}/${totalFunctionalSegments}) = preop × ${retentionFactor.toFixed(3)}`
                     : `Formül: ppo = preop × (1 − ${safePerfusion}% / 100) = preop × ${retentionFactor.toFixed(3)}`}
                 </div>
               </div>

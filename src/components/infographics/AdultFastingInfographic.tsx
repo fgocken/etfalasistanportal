@@ -1,24 +1,17 @@
 import React, { useState } from 'react';
-import { 
-  Coffee, 
-  Utensils, 
-  Clock, 
-  AlertTriangle, 
-  CheckCircle2, 
-  ShieldAlert, 
-  BookOpen, 
-  ExternalLink, 
-  RotateCcw, 
-  Sparkles, 
-  Apple, 
-  ShieldCheck, 
-  AlertCircle, 
-  Info, 
-  Layers, 
-  Pill, 
-  Waves,
+import {
+  Utensils,
+  Clock,
+  AlertTriangle,
+  CheckCircle2,
+  ShieldAlert,
+  BookOpen,
+  ExternalLink,
+  ShieldCheck,
+  Info,
+  Pill,
   Zap,
-  ArrowRight
+  ArrowRight,
 } from 'lucide-react';
 
 interface AdultFastingInfographicProps {

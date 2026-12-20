@@ -1,20 +1,20 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { 
-  ShieldAlert, 
-  Baby, 
-  User, 
-  Heart, 
-  ChevronLeft, 
-  ChevronRight, 
-  AlertTriangle, 
-  Info, 
-  BookOpen, 
+import {
+  ShieldAlert,
+  Baby,
+  User,
+  Heart,
+  ChevronLeft,
+  ChevronRight,
+  AlertTriangle,
+  Info,
+  BookOpen,
   Layers,
   Sparkles,
-  ExternalLink,
-  Flame,
-  HelpCircle
+  ArrowRight,
 } from 'lucide-react';
+import { PortalLink } from '../common/PortalLink';
+import { buildHashHref, updateHashRoute } from '../../utils/deepLink';
 
 export type AsaCategory = 'adult' | 'pediatric' | 'obstetric';
 
@@ -64,7 +64,7 @@ export const ASA_DATA: AsaItem[] = [
       'Yaşa göre normal VKİ persentili'
     ],
     obstetricExamples: [
-      'Normal gebelik dahi fizyolojik değişiklikler nedeniyle doğrudan ASA II olarak sınıflandırılır (Dökümanda ASA I altında obstetrik örnek yer almamaktadır).'
+      'Normal gebelik dahi fizyolojik değişiklikler nedeniyle doğrudan ASA II olarak sınıflandırılır (Dokümanda ASA I altında obstetrik örnek yer almamaktadır).'
     ],
     clinicalNotes: 'Gebelik fizyolojisi (plazma volümü ve kardiyak debi artışı, FRC düşüşü) nedeniyle gebe hastalar konsensüs gereği ASA I olarak sınıflandırılmaz.'
   },
@@ -88,7 +88,7 @@ export const ASA_DATA: AsaItem[] = [
       'Halen sigara içen (Current smoker)',
       'Sosyal alkol tüketicisi (Social alcohol drinker)',
       'Gebelik (komplikasyonsuz)*',
-      'Obezite (30 < VKİ < 40 kg/m²)',
+      'Obezite (30 ≤ VKİ < 40 kg/m²)',
       'İyi kontrollü DM veya HTN',
       'Hafif akciğer hastalığı',
       'KKY NYHA Evre 1 (CHF NYHA Class 1)',
@@ -188,7 +188,7 @@ export const ASA_DATA: AsaItem[] = [
     definitionTr: 'Yaşamı sürekli tehdit eden şiddetli sistemik hastalığı olan hasta.',
     definitionSub: 'Cerrahi girişimden bağımsız olarak hastanın hayatını anlık veya sürekli tehlikeye sokan kritik sistemik disfonksiyon.',
     adultExamples: [
-      'Yakın zamanda (< 3 ay içinde) geçirilmiş SVO (CVA), GİA (TIA) veya KAH (CAD)/stent',
+      'Yakın zamanda (< 3 ay içinde) geçirilmiş MI, SVO (CVA), GİA (TIA), PE veya KAH (CAD)/stent',
       'Devam eden kardiyak iskemi veya şiddetli kapak disfonksiyonu',
       'Ejeksiyon fraksiyonunda (EF) belirgin/şiddetli azalma veya KKY NYHA Evre 4',
       'Şok',
@@ -219,7 +219,7 @@ export const ASA_DATA: AsaItem[] = [
       'Peripartum kardiyomiyopati',
       'Düzeltilmemiş veya dekompanse kalp hastalığı'
     ],
-    clinicalNotes: 'ASA IV hastaları cerrahi olmasa dahi ölüm riski yüksek olan hastalardır. Yakın zamanda (< 3 ay) koroner stent takılmış veya inme geçirmiş hastalar stabil olsalar dahi ASA IV sayılır.'
+    clinicalNotes: 'ASA IV hastaları cerrahi olmasa dahi ölüm riski yüksek olan hastalardır. Yakın zamanda (< 3 ay) MI, koroner stent veya inme geçirmiş hastalar stabil olsalar dahi ASA IV sayılır.'
   },
   {
     id: 'asa-5',
@@ -319,7 +319,6 @@ export const AsaClassification: React.FC<AsaClassificationProps> = ({ isDark }) 
   const [activeCategoryIndex, setActiveCategoryIndex] = useState<number>(0);
   const [viewMode, setViewMode] = useState<'slider' | 'table'>('slider');
   const [showAbbreviations, setShowAbbreviations] = useState<boolean>(false);
-  const [selectedAsaModal, setSelectedAsaModal] = useState<AsaItem | null>(null);
 
   // Touch & Swipe gesture handling
   const touchStartX = useRef<number | null>(null);
@@ -383,8 +382,9 @@ export const AsaClassification: React.FC<AsaClassificationProps> = ({ isDark }) 
     isSwiping.current = false;
   };
 
-  // Keyboard navigation for accessibility
+  // Keyboard navigation for accessibility (only active in slider view)
   useEffect(() => {
+    if (viewMode !== 'slider') return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       if (e.key === 'ArrowRight') {
@@ -395,7 +395,7 @@ export const AsaClassification: React.FC<AsaClassificationProps> = ({ isDark }) 
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [viewMode]);
 
   // Full official ASA Data
   const filteredData = ASA_DATA;
@@ -554,8 +554,12 @@ export const AsaClassification: React.FC<AsaClassificationProps> = ({ isDark }) 
                         {cat.icon}
                         <span>{cat.label}</span>
                         {idx === 0 && (
-                          <span className={`text-[10px] px-1 py-0.2 rounded font-normal hidden lg:inline ${
-                            isActive ? 'bg-black/20 text-slate-950' : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
+                          <span className={`text-[10px] px-1.5 py-0.5 rounded font-normal hidden lg:inline ${
+                            isActive
+                              ? isDark
+                                ? 'bg-black/20 text-slate-950'
+                                : 'bg-white/20 text-white'
+                              : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
                           }`}>
                             Açılış
                           </span>
@@ -878,7 +882,7 @@ export const AsaClassification: React.FC<AsaClassificationProps> = ({ isDark }) 
       <div className={`p-5 rounded-2xl border text-xs space-y-3 transition-colors ${
         isDark ? 'bg-slate-900/60 border-slate-800 text-slate-400' : 'bg-slate-50 border-slate-200 text-slate-600'
       }`}>
-        <div className="flex items-center gap-2 font-bold text-slate-300 dark:text-white">
+        <div className="flex items-center gap-2 font-bold text-slate-800 dark:text-white">
           <BookOpen className="w-4 h-4 text-teal-500" />
           <span>Resmi ASA Bildiri Dipnotları ve Metodoloji</span>
         </div>
@@ -889,9 +893,43 @@ export const AsaClassification: React.FC<AsaClassificationProps> = ({ isDark }) 
           <p>
             <strong className="text-rose-500">(**) Acil Cerrahi (&quot;E&quot; Eki):</strong> &quot;E&quot; harfinin eklenmesi Acil cerrahiyi (Emergency) belirtir. Hastanın tedavisindeki bir gecikmenin hayatı veya bir vücut organını/parçasını tehdit eden riski önemli ölçüde artıracağı klinik durumlar acil olarak tanımlanır.
           </p>
-          <p className="text-[11px] text-slate-400">
-            <strong>Kaynak & Atıf:</strong> Statement on ASA Physical Status Classification System. Approved by the ASA House of Delegates on October 15, 2014, and last amended on October 22, 2025. Anesthesiology open 2026; 1:e0002. DOI: 10.1097/ao9.0000000000000002.
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            <strong>Kaynak &amp; Atıf:</strong> Statement on ASA Physical Status Classification System. Approved by the ASA House of Delegates on October 15, 2014, and last amended on October 22, 2025. Anesthesiology open 2026; 1:e0002. DOI: 10.1097/ao9.0000000000000002.
           </p>
+        </div>
+
+        {/* İlişkili Portal Modülleri */}
+        <div className={`pt-3 border-t ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+            İlişkili Preoperatif Araçlar
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {[
+              { label: 'Kardiyak Değerlendirme (AHA 2024 / Gupta MICA)', badge: 'Preop', toolId: 'preop', subId: 'mace' },
+              { label: 'Pulmoner Risk (ARISCAT)', badge: 'Preop', toolId: 'preop', subId: 'pulmonary-risk' },
+              { label: 'Kırılganlık (CFS v2.0 / Mini-Cog)', badge: 'Preop', toolId: 'preop', subId: 'frailty-geriatric' },
+              { label: 'Ameliyat Erteleme Matrisi', badge: 'Preop', toolId: 'preop', subId: 'cancellation-matrix' },
+            ].map((lnk) => {
+              const href = buildHashHref('arac', lnk.toolId, lnk.subId);
+              const routeTarget = `${lnk.toolId}&sub=${lnk.subId}`;
+              return (
+                <PortalLink
+                  key={`${lnk.toolId}-${lnk.subId}`}
+                  href={href}
+                  onNavigate={() => updateHashRoute('arac', routeTarget)}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
+                    isDark
+                      ? 'bg-slate-800/80 border-slate-700 text-slate-200 hover:border-teal-500/50 hover:text-teal-300'
+                      : 'bg-white border-slate-200 text-slate-700 hover:border-teal-400 hover:text-teal-700'
+                  }`}
+                >
+                  <span className="text-[10px] font-mono opacity-70">{lnk.badge}</span>
+                  <span>{lnk.label}</span>
+                  <ArrowRight className="w-3 h-3 opacity-60" />
+                </PortalLink>
+              );
+            })}
+          </div>
         </div>
       </div>
     </div>

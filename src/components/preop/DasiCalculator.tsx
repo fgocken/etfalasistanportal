@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
+  ArrowRight,
   BookOpen,
   Check,
   CheckCircle2,
@@ -14,6 +15,8 @@ import {
   RotateCcw,
   ShieldAlert
 } from 'lucide-react';
+import { PortalLink } from '../common/PortalLink';
+import { buildHashHref, copyToClipboard, updateHashRoute } from '../../utils/deepLink';
 
 interface DasiCalculatorProps {
   isDark: boolean;
@@ -214,10 +217,10 @@ export const DasiCalculator: React.FC<DasiCalculatorProps> = ({ isDark }) => {
     if (dasiScore <= 34.0) {
       return {
         id: 'intermediate' as const,
-        label: 'Sınırda / Orta Rezerv (DASI ≤ 34 · METS Eşiği)',
+        label: 'Sınırda / Orta Rezerv (DASI ≤ 34 · METS 2020 Eşiği)',
         shortStatus: 'METS Çalışması Artmış Risk Bandı',
         summary:
-          'Klasik 4 METs barajı aşılmış görünse de prospektif METS çalışmasında (Lancet 2018) DASI ≤ 34 puanı, majör cerrahi sonrası 30 günlük ölüm/MI ve MINS riskinde anlamlı artışla ilişkili bulunmuştur.',
+          'Klasik 4 METs barajı aşılmış görünse de prospektif METS kohortunun ikincil eşik analizinde (Wijeysundera et al., Anesthesiology 2020) DASI ≤ 34 puanı, majör cerrahi sonrası 30 günlük ölüm/MI ve MINS riskinde anlamlı artışla ilişkili bulunmuştur.',
         actions: [
           'Tek başına subjektif "4 METs yapabiliyor" ifadesine güvenerek ileri kardiyak risk değerlendirmesini ekarte etmeyin.',
           'RCRI ≥ 1 veya yüksek riskli majör cerrahi varsa preoperatif BNP/NT-proBNP ve bazal/postop troponin takibini değerlendirin.',
@@ -230,7 +233,7 @@ export const DasiCalculator: React.FC<DasiCalculatorProps> = ({ isDark }) => {
       label: 'İyi Fonksiyonel Kapasite (DASI > 34)',
       shortStatus: 'Yeterli Kardiyopulmoner Rezerv',
       summary:
-        'DASI > 34 (tahmini ≥ 7.0 METs) düzeyi majör cerrahi öncesi güçlü aerobik kapasiteyi ve düşük fonksiyonel kaynaklı kardiyovasküler komplikasyon riskini gösterir.',
+        'DASI > 34 (tahmini ≈ 7,0 METs [> 6,9 METs]) düzeyi majör cerrahi öncesi güçlü aerobik kapasiteyi ve düşük fonksiyonel kaynaklı kardiyovasküler komplikasyon riskini gösterir.',
       actions: [
         'Aktif veya kararsız kardiyak semptom (anjina, dekompanse KY, ciddi kapak darlığı, kontrolsüz aritmi) yoksa ek fonksiyonel test olmaksızın cerrahiye ilerlenebilir.',
         'Rutin standart anestezi ve cerrahiye özgü risk profilaksisi uygulanır.'
@@ -256,12 +259,12 @@ Klinik Değerlendirme: ${riskTier.label} — ${riskTier.shortStatus}
 Yapılabilen Aktiviteler:
 ${positiveQuestions ? `  - ${positiveQuestions}` : '  - Hiçbir aktivite işaretlenmedi (0 puan)'}`;
 
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => {
+    copyToClipboard(text).then((ok) => {
+      if (ok) {
         setCopied(true);
         window.setTimeout(() => setCopied(false), 2000);
-      });
-    }
+      }
+    });
   };
 
   return (
@@ -573,11 +576,21 @@ ${positiveQuestions ? `  - ${positiveQuestions}` : '  - Hiçbir aktivite işaret
 
             {/* Calibrated Linear Threshold Bar */}
             <div className="space-y-1.5 pt-1">
-              <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
-                <span>0</span>
-                <span>4 MET (10.2)</span>
-                <span>METS Eşiği (34.0)</span>
-                <span>58.2</span>
+              <div className="relative h-4 text-[10px] sm:text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                <span className="absolute left-0 top-0">0</span>
+                <span
+                  className="absolute top-0 -translate-x-1/2 whitespace-nowrap"
+                  style={{ left: `${fourMetMarkerPct}%` }}
+                >
+                  4 MET (10,2)
+                </span>
+                <span
+                  className="absolute top-0 -translate-x-1/2 whitespace-nowrap"
+                  style={{ left: `${mets34MarkerPct}%` }}
+                >
+                  DASI 34
+                </span>
+                <span className="absolute right-0 top-0">58,2</span>
               </div>
               <div
                 className={`relative h-2.5 rounded-full overflow-hidden ${
@@ -649,7 +662,7 @@ ${positiveQuestions ? `  - ${positiveQuestions}` : '  - Hiçbir aktivite işaret
               <span>Neden Subjektif "4 MET" Yerine DASI Kullanılmalı?</span>
             </div>
             <p className={`text-xs leading-relaxed ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-              Uluslararası prospektif <strong>METS Çalışması</strong> (<em>Lancet 2018</em>, 1.401 hasta), hekimin subjektif değerlendirmesinin kötü kondisyonu saptamada yalnızca <strong>%19.2 duyarlılığa</strong> sahip olduğunu ve postoperatif komplikasyonları öngöremediğini gösterdi. Yapılandırılmış <strong>DASI skoru</strong> ise özellikle <strong>≤ 34 eşiği</strong> altında 30 günlük mortalite/MI ve orta-ciddi komplikasyonları bağımsız olarak öngörür (2024 AHA/ACC Perioperatif Kılavuzu Sınıf 2a önerisi).
+              Uluslararası prospektif <strong>METS Çalışması</strong> (<em>Lancet 2018</em>, 1.401 hasta), hekimin subjektif değerlendirmesinin kötü kondisyonu saptamada yalnızca <strong>%19,2 duyarlılığa</strong> sahip olduğunu ve postoperatif komplikasyonları öngöremediğini gösterdi. Aynı kohortun eşik analizinde (<strong>Wijeysundera et al., <em>Anesthesiology 2020</em></strong>) yapılandırılmış <strong>DASI ≤ 34</strong> puanının 30 günlük mortalite/MI ve orta-ciddi komplikasyonları bağımsız olarak öngördüğü kanıtlandı (<strong>2024 AHA/ACC Perioperatif Kılavuzu Sınıf 2a</strong> önerisi).
             </p>
           </div>
 
@@ -687,7 +700,7 @@ ${positiveQuestions ? `  - ${positiveQuestions}` : '  - Hiçbir aktivite işaret
                   <div>DASI = Σ(Evet işaretlenen maddelerin puanı) [0 – 58.20]</div>
                   <div>VO₂peak (mL/kg/dk) = 0.43 × DASI + 9.6</div>
                   <div>METs = VO₂peak / 3.5</div>
-                  <div>4.0 METs eşiği ≈ DASI 10.23 · METS risk eşiği = DASI ≤ 34</div>
+                  <div>4.0 METs eşiği ≈ DASI 10.23 · METS risk eşiği = DASI ≤ 34 (Wijeysundera 2020)</div>
                 </div>
 
                 <div className="space-y-2.5">
@@ -748,9 +761,81 @@ ${positiveQuestions ? `  - ${positiveQuestions}` : '  - Hiçbir aktivite işaret
                       </a>
                     </div>
                   </div>
+
+                  <div className="space-y-1 pt-2 border-t border-slate-200 dark:border-slate-800">
+                    <div className="font-semibold">
+                      3. DASI ≤ 34 Perioperatif Risk Eşiği Türetme Analizi (Wijeysundera et al., 2020)
+                    </div>
+                    <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                      Wijeysundera DN, Beattie WS, Hillis GS, et al. Integration of the Duke Activity Status Index into preoperative risk evaluation: a multicentre prospective cohort study. <em>Anesthesiology</em>. 2020;132(5):1027–1036.
+                    </p>
+                    <div className="flex flex-wrap gap-2 pt-0.5">
+                      <a
+                        href="https://pubmed.ncbi.nlm.nih.gov/32049689/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-sky-600 dark:text-sky-400 hover:underline"
+                      >
+                        <span>PubMed · 32049689</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                      <a
+                        href="https://doi.org/10.1097/ALN.0000000000003152"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-teal-600 dark:text-teal-400 hover:underline"
+                      >
+                        <span>DOI: 10.1097/ALN.0000000000003152</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1 pt-2 border-t border-slate-200 dark:border-slate-800">
+                    <div className="font-semibold">
+                      4. 2024 AHA/ACC Non-Kardiyak Cerrahi Perioperatif Kardiyovasküler Kılavuzu
+                    </div>
+                    <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                      Thompson A, Fleischmann KE, Smilowitz NR, et al. 2024 AHA/ACC/ACS/ASNC/HRS/SCA/SCCT/SCMR/SVM Guideline for Perioperative Cardiovascular Management for Noncardiac Surgery. <em>Circulation</em>. 2024;150(19):e351–e442.
+                    </p>
+                  </div>
                 </div>
               </div>
             )}
+          </div>
+
+          {/* İlişkili Portal Modülleri */}
+          <div className={`rounded-xl border p-4 space-y-2 ${isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              İlişkili Preoperatif Araçlar
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {[
+                { label: 'Kardiyak Değerlendirme (AHA 2024)', badge: 'Preop', toolId: 'preop', subId: 'mace' },
+                { label: 'Pulmoner Risk (ARISCAT / CPET)', badge: 'Preop', toolId: 'preop', subId: 'pulmonary-risk' },
+                { label: 'Kırılganlık (CFS v2.0 / FRAIL)', badge: 'Preop', toolId: 'preop', subId: 'frailty-geriatric' },
+                { label: 'Ameliyat Erteleme Matrisi', badge: 'Preop', toolId: 'preop', subId: 'cancellation-matrix' },
+              ].map((lnk) => {
+                const href = buildHashHref('arac', lnk.toolId, lnk.subId);
+                const routeTarget = `${lnk.toolId}&sub=${lnk.subId}`;
+                return (
+                  <PortalLink
+                    key={`${lnk.toolId}-${lnk.subId}`}
+                    href={href}
+                    onNavigate={() => updateHashRoute('arac', routeTarget)}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
+                      isDark
+                        ? 'bg-slate-900 border-slate-700 text-slate-200 hover:border-cyan-500/50 hover:text-cyan-300'
+                        : 'bg-white border-slate-200 text-slate-700 hover:border-cyan-400 hover:text-cyan-700'
+                    }`}
+                  >
+                    <span className="text-[10px] font-mono opacity-70">{lnk.badge}</span>
+                    <span>{lnk.label}</span>
+                    <ArrowRight className="w-3 h-3 opacity-60" />
+                  </PortalLink>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>

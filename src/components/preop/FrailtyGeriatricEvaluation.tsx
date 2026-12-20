@@ -19,7 +19,7 @@ import {
   Clock,
 } from 'lucide-react';
 import { PortalLink } from '../common/PortalLink';
-import { buildHashHref, updateHashRoute } from '../../utils/deepLink';
+import { buildHashHref, copyToClipboard, updateHashRoute } from '../../utils/deepLink';
 
 interface FrailtyGeriatricEvaluationProps {
   isDark: boolean;
@@ -183,8 +183,9 @@ export const FrailtyGeriatricEvaluation: React.FC<FrailtyGeriatricEvaluationProp
 
   // Mini-Cog (0-5): Recall (0-3) + Clock (0 or 2)
   const miniCogScore = miniCogRecall + (miniCogClockNormal ? 2 : 0);
-  // Classic Borson rule: 0 recall = positive; 3 recall = negative; 1-2 recall depends on clock (score <= 2 positive; score < 3 also used in strict perioperative screening!)
+  // Klasik Borson 2000 kuralı: ≤ 2 pozitif (demans taraması); Culley et al. Anesth Analg 2017: perioperatif yüksek duyarlılık için ≤ 3 eşiği de kullanılır
   const isMiniCogPositive = miniCogScore <= 2;
+  const isMiniCogBorderline = miniCogScore === 3;
   const podRiskCount = Object.values(podRisks).filter(Boolean).length + (isMiniCogPositive ? 1 : 0) + (isFrailtyPositive ? 1 : 0);
 
   const handleReset = () => {
@@ -237,14 +238,22 @@ Klinik Plan: ${frailtyTier.title}
       report = `[PREOPERATİF BİLİŞSEL TARAMA (MİNİ-COG) & POSTOPERATİF DELİRYUM (POD) RİSKİ]
 Kılavuzlar: 2025 ASA Older Adults Advisory · 2024 ESAIC Postoperative Delirium Guideline
 Mini-Cog Skoru: ${miniCogScore}/5 (Kelime Hatırlama: ${miniCogRecall}/3 · Saat Çizme: ${miniCogClockNormal ? 'Normal [+2]' : 'Anormal [0]'})
-Bilişsel Tarama Sonucu: ${isMiniCogPositive ? 'POZİTİF (≤ 2 — Bilişsel Bozukluk / Yüksek POD Riski!)' : 'NEGATİF (3–5 — Normal Tarama)'}
+Bilişsel Tarama Sonucu: ${
+        isMiniCogPositive
+          ? 'POZİTİF (≤ 2 — Bilişsel Bozukluk / Yüksek POD Riski!)'
+          : isMiniCogBorderline
+            ? 'SINIRDA (3/5 — Klasik Borson negatif, ancak Culley 2017 perioperatif ≤ 3 yüksek duyarlılık eşiğinde dikkat!)'
+            : 'NEGATİF (4–5 — Normal Tarama)'
+      }
 Toplam POD Risk Faktörü Sayısı: ${podRiskCount}
 Anestezi & Önleme Planı: Benzodiazepin ve antikolinerjiklerden kaçın; işlenmiş EEG (BIS/DSA) ile burst supresyonu önle; non-farmakolojik POD paketi (gözlük/işitme cihazı, erken mobilizasyon, uyku düzeni, aile katılımı) uygula; yüksek riskte Deksmedetomidin risk-fayda değerlendirmesi yap.`;
     }
 
-    navigator.clipboard.writeText(report).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
+    copyToClipboard(report).then((ok) => {
+      if (ok) {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2200);
+      }
     });
   };
 
@@ -653,13 +662,21 @@ Anestezi & Önleme Planı: Benzodiazepin ve antikolinerjiklerden kaçın; işlen
                     <Clock className="w-4 h-4 text-sky-500" />
                     <span className="text-xs font-bold">Mini-Cog Bilişsel Tarama Testi (Borson 2000 · ~3 Dakika)</span>
                   </div>
-                  <span className={`text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full border ${isMiniCogPositive ? toneStyles.rose.badge : toneStyles.emerald.badge}`}>
-                    Skor: {miniCogScore} / 5 {isMiniCogPositive ? '(POZİTİF ≤ 2!)' : '(Normal 3–5)'}
+                  <span
+                    className={`text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full border ${
+                      isMiniCogPositive
+                        ? toneStyles.rose.badge
+                        : isMiniCogBorderline
+                          ? toneStyles.amber.badge
+                          : toneStyles.emerald.badge
+                    }`}
+                  >
+                    Skor: {miniCogScore} / 5 {isMiniCogPositive ? '(POZİTİF ≤ 2!)' : isMiniCogBorderline ? '(Sınırda · 3/5)' : '(Normal 4–5)'}
                   </span>
                 </div>
 
                 <p className="text-[11px] opacity-80 leading-relaxed">
-                  <strong>Uygulama:</strong> (1) Hastaya 3 alakasız kelime söyleyip tekrar ettirin (örn. <em>Elma · Masa · Para</em>). (2) Boş bir daireye <strong>“11’i 10 geçe”</strong> saat çizmesini isteyin. (3) Ardından 3 kelimeyi hatırlamasını isteyin.
+                  <strong>Uygulama:</strong> (1) Hastaya 3 alakasız kelime söyleyip tekrar ettirin (örn. <em>Elma · Masa · Para</em>). (2) Boş bir daireye <strong>“11’i 10 geçe”</strong> saat çizmesini isteyin. (3) Ardından 3 kelimeyi hatırlamasını isteyin. <span className="opacity-90">(Klasik Borson eşiği <strong>≤ 2</strong> kesin pozitif; <strong>Culley 2017</strong> perioperatif yüksek duyarlılık taramasında <strong>≤ 3</strong> de dikkat eşiği olarak kullanılır.)</span>
                 </p>
 
                 {/* 3 Kelime Hatırlama */}

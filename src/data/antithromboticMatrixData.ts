@@ -182,13 +182,13 @@ export const ANTITHROMBOTIC_AGENTS: AntithromboticAgent[] = [
       labThreshold: 'Kalibre Apiksaban düzeyi <30 ng/mL veya anti-Xa ≤0.1 IU/mL'
     },
     surgical: {
-      highBleedHoldNormal: '2 gün (48 saat; son doz gün -3)',
-      highBleedHoldLowCrCl: '2–3 gün (48–72 saat; birikim riski)',
+      highBleedHoldNormal: '2 gün (48 saat; son doz gün -3 · PAUSE)',
+      highBleedHoldLowCrCl: 'CrCl 30–49: 2 gün (48 sa — PAUSE’da uzatılmaz); CrCl 15–29: 2–3 gün (48–72 sa)',
       highBleedRestart: '48–72 saat (tam cerrahi hemostaz sonrası)',
-      lowModBleedHoldNormal: '1 gün (24 saat; son doz gün -2)',
-      lowModBleedHoldLowCrCl: '1–2 gün (24–48 saat)',
+      lowModBleedHoldNormal: '1 gün (24 saat; son doz gün -2 · PAUSE)',
+      lowModBleedHoldLowCrCl: 'CrCl 30–49: 1 gün (24 sa — PAUSE); CrCl 15–29: 1–2 gün (24–48 sa)',
       lowModBleedRestart: '24 saat',
-      bridgingNote: 'PAUSE protokolü gereği rutin DMAH/UFH köprülemesi YAPILMAZ (kanamayı artırır, trombozu azaltmaz).'
+      bridgingNote: 'PAUSE protokolü gereği rutin DMAH/UFH köprülemesi YAPILMAZ (kanamayı artırır, trombozu azaltmaz); FXa inhibitörlerinde CrCl ≥30 için 1/2 gün kuralı değişmez.'
     },
     rationale:
       'ASRA 2025 uyarısı: İleri yaş (≥80), düşük kilo (<60 kg) veya böbrek yetmezliği nedeniyle AF inme koruması için azaltılmış 2.5 mg 2×1 dozu KULLANAN HASTALARDA ilaç düzeyi terapötik aralıktadır ve “Yüksek Doz (72 saat)” kuralına tabidir! Nöraksiyel güvenlik için 5×t½ (72 saat) gerekir.',
@@ -260,12 +260,12 @@ export const ANTITHROMBOTIC_AGENTS: AntithromboticAgent[] = [
     },
     surgical: {
       highBleedHoldNormal: '2 gün (48 saat; PAUSE)',
-      highBleedHoldLowCrCl: '2–3 gün (48–72 saat)',
+      highBleedHoldLowCrCl: 'CrCl 30–49: 2 gün (48 sa — PAUSE’da uzatılmaz); CrCl 15–29: 2–3 gün (48–72 sa)',
       highBleedRestart: '48–72 saat',
       lowModBleedHoldNormal: '1 gün (24 saat; PAUSE)',
-      lowModBleedHoldLowCrCl: '36–48 saat',
+      lowModBleedHoldLowCrCl: 'CrCl 30–49: 1 gün (24 sa — PAUSE); CrCl 15–29: 36–48 saat',
       lowModBleedRestart: '24 saat',
-      bridgingNote: 'PAUSE çalışmasına göre rutin heparin köprülemesi YAPILMAZ.'
+      bridgingNote: 'PAUSE çalışmasına göre rutin heparin köprülemesi YAPILMAZ; FXa inhibitörlerinde CrCl 30–49 aralığında ek gün uzatması gerekmez (Dabigatran’dan farklıdır).'
     },
     rationale:
       'Rivaroksaban ve Edoksaban yüksek dozlarda yaşlı ve böbrek fonksiyonu azalmış hastalarda 11–14 saati aşan yarılanma ömrü gösterir; kapalı spinal kanalda kalıntı riskini sıfırlamak için 72 saat (5×t½) kesme gereklidir.',
@@ -651,19 +651,19 @@ export const ANTITHROMBOTIC_AGENTS: AntithromboticAgent[] = [
       labThreshold: 'Rutin laboratuvar testi gerekmez'
     },
     surgical: {
-      highBleedHoldNormal: 'Sekonder korumada DEVAM; intrakraniyal, intraspinal, posterior göz cerrahisinde 5–7 gün kes',
-      highBleedHoldLowCrCl: 'Sekonder korumada DEVAM; kapalı boşluk cerrahisinde 5–7 gün kes',
+      highBleedHoldNormal: 'Sekonder korumada & CABG’de (EACTS 2024) DEVAM; intrakraniyal, intraspinal, posterior göz cerrahisinde 5–7 gün kes',
+      highBleedHoldLowCrCl: 'Sekonder korumada & CABG’de DEVAM; kapalı boşluk cerrahisinde 5–7 gün kes',
       highBleedRestart: 'Kesildiyse 24 saat içinde',
       lowModBleedHoldNormal: 'Sekonder korumada DEVAM; primer korumada (POISE-2) 5–7 gün kes',
       lowModBleedHoldLowCrCl: 'Sekonder korumada DEVAM; primer korumada 5–7 gün kes',
       lowModBleedRestart: 'Kesildiyse 24 saat içinde',
-      bridgingNote: 'Koroner stentli hastalarda Aspirin’in kesilmesi akut stent trombozu riskini katlar; mümkün olan her cerrahide sürdürülür.'
+      bridgingNote: 'Koroner stentli hastalarda ve CABG’de (2024 EACTS: greft açıklığı ↑) Aspirin kesintisiz sürdürülür.'
     },
     rationale:
-      'Büyük prospektif veriler tek başına düşük doz Aspirin/NSAİİ’nin spinal hematom riskini artırmadığını göstermiştir (ASRA Grade 1C). Cerrahide ise POISE-2 uyarınca primer korumada kesilirken, sekonder koruma ve koroner stentlerde kesintisiz sürdürülür.',
+      'Büyük prospektif veriler tek başına düşük doz Aspirin/NSAİİ’nin spinal hematom riskini artırmadığını göstermiştir (ASRA Grade 1C). Cerrahide POISE-2 uyarınca primer korumada kesilirken, sekonder koruma, koroner stent ve CABG’de (EACTS 2024) kesintisiz sürdürülür.',
     antidote: 'Acil nöroşirürjikal/hayati kanamada trombosit süspansiyonu veya Desmopressin (DDAVP 0.3 mcg/kg).',
-    guidelines: 'ASRA 5th Ed. (2025), ESAIC/ESRA 2022, POISE-2, 2024 AHA/ACC',
-    keywords: ['aspirin', 'asa', 'ecopirin', 'coraspin', 'nsaii', 'ibuprofen', 'ketorolak', 'devam']
+    guidelines: 'ASRA 5th Ed. (2025), ESAIC/ESRA 2022, POISE-2, 2024 AHA/ACC, 2024 EACTS',
+    keywords: ['aspirin', 'asa', 'ecopirin', 'coraspin', 'nsaii', 'ibuprofen', 'ketorolak', 'devam', 'cabg', 'eacts']
   },
   {
     id: 'clopidogrel',
@@ -691,19 +691,19 @@ export const ANTITHROMBOTIC_AGENTS: AntithromboticAgent[] = [
       labThreshold: 'Gerekirse VerifyNow / P2Y12 trombosit fonksiyon testi (rutin zorunlu değil)'
     },
     surgical: {
-      highBleedHoldNormal: '5 gün (koroner stentte kardiyoloji onayı + ASA devam)',
-      highBleedHoldLowCrCl: '5 gün',
+      highBleedHoldNormal: '5 gün (Kalp dışı & 2024 EACTS Açık Kalp/CABG ≥5 gün; acilde PFT ile değerlendir · ASA devam)',
+      highBleedHoldLowCrCl: '5 gün (EACTS 2024 CABG: ≥5 gün)',
       highBleedRestart: '24 saat içinde (yüksek kanama riskinde 48 sa)',
       lowModBleedHoldNormal: '5 gün (çok düşük kanama riskli minör işlemde devam tartışılabilir)',
       lowModBleedHoldLowCrCl: '5 gün',
       lowModBleedRestart: '24 saat içinde',
-      bridgingNote: 'DES ilk 30 gününde P2Y12 kesmek Sınıf III (Zarar)! Zorunlu cerrahide IV Kangrelor köprüleme tartışılır.'
+      bridgingNote: 'DES ilk 30 gününde P2Y12 kesmek Sınıf III (Zarar)! Zorunlu cerrahide IV Kangrelor köprüleme tartışılır; acil CABG’de EACTS 2024 PFT rehberliği önerir.'
     },
     rationale:
-      'Klopidogrel P2Y12 reseptörünü geri dönüşümsüz bloke eder. Kemik iliğinden günde %10–15 yeni trombosit salındığı için yeterli hemostatik trombosit havuzu cerrahide 5, nöraksiyel/derin blokta 5–7 günde oluşur.',
+      'Klopidogrel P2Y12 reseptörünü geri dönüşümsüz bloke eder. Kemik iliğinden günde %10–15 yeni trombosit salındığı için yeterli hemostatik trombosit havuzu cerrahide/CABG’de 5 gün, nöraksiyel/derin blokta 5–7 günde oluşur.',
     antidote: 'Acil kanamada trombosit süspansiyonu (son dozdan ≥6–8 saat sonra serbest metabolit temizlendiği için daha etkilidir).',
-    guidelines: 'ASRA 5th Ed. (2025), ESAIC/ESRA 2022, 2024 AHA/ACC, 2022 ESC',
-    keywords: ['klopidogrel', 'clopidogrel', 'plavix', 'p2y12', 'dapt', 'stent', '5 gün', '7 gün']
+    guidelines: 'ASRA 5th Ed. (2025), ESAIC/ESRA 2022, 2024 AHA/ACC, 2024 EACTS, 2022 ESC',
+    keywords: ['klopidogrel', 'clopidogrel', 'plavix', 'p2y12', 'dapt', 'stent', '5 gün', '7 gün', 'cabg', 'eacts']
   },
   {
     id: 'ticagrelor',
@@ -730,20 +730,20 @@ export const ANTITHROMBOTIC_AGENTS: AntithromboticAgent[] = [
       labThreshold: 'Rutin test yok; gerekirse P2Y12 agregometri'
     },
     surgical: {
-      highBleedHoldNormal: '3–5 gün (AHA/ACC 2024 & ESC 2022: 3–5 gün; nöro/yüksek kanamada 5 gün)',
-      highBleedHoldLowCrCl: '3–5 gün (yüksek riskte 5 gün)',
+      highBleedHoldNormal: '3–5 gün (EACTS 2024 CABG: ≥3 gün [acilde PFT]; AHA/ACC 2024: 3–5 gün; nöro/yüksek kanamada 5 gün)',
+      highBleedHoldLowCrCl: '3–5 gün (EACTS 2024 CABG: ≥3 gün; nöro 5 gün)',
       highBleedRestart: '24 saat içinde (yüksek kanama riskinde 48 sa)',
       lowModBleedHoldNormal: '3–5 gün',
       lowModBleedHoldLowCrCl: '3–5 gün',
       lowModBleedRestart: '24 saat içinde',
-      bridgingNote: 'Reversibl bağlanması nedeniyle cerrahide 3–5 günde toparlanır; stentli hastada ASA devam edilir.'
+      bridgingNote: 'Reversibl bağlanması nedeniyle elektif CABG’de (EACTS 2024) ≥3 günde, kalp dışı cerrahide 3–5 günde toparlanır; stentli hastada ASA devam edilir.'
     },
     rationale:
       'ASRA 5. Baskı (2025), 4. baskıdaki 5–7 günlük süreyi ESAIC/ESRA 2022 ile uyumlu biçimde 5 güne güncellemiştir. Reversibl olmasına karşın çok güçlü ve hızlı (1–2 sa) inhibisyon yaptığı için kateter varlığında kesinlikle verilmez.',
     antidote:
       'Serbest dolaşan Tikagrelor yeni verilen trombositleri de bloke ettiğinden trombosit transfüzyonu ilk 24 saatte SINIRLI etkilidir! Spesifik monoklonal antikor (Bentracimab) klinik/onay sürecindedir.',
-    guidelines: 'ASRA 5th Ed. (2025), ESAIC/ESRA 2022, 2024 AHA/ACC, 2022 ESC',
-    keywords: ['tikagrelor', 'ticagrelor', 'brilinta', 'brilique', 'p2y12', '5 gün', 'bentracimab']
+    guidelines: 'ASRA 5th Ed. (2025), ESAIC/ESRA 2022, 2024 AHA/ACC, 2024 EACTS, 2022 ESC',
+    keywords: ['tikagrelor', 'ticagrelor', 'brilinta', 'brilique', 'p2y12', '5 gün', 'bentracimab', 'cabg', 'eacts']
   },
   {
     id: 'prasugrel',
@@ -768,19 +768,19 @@ export const ANTITHROMBOTIC_AGENTS: AntithromboticAgent[] = [
       labThreshold: 'Rutin test yok'
     },
     surgical: {
-      highBleedHoldNormal: '7 gün',
-      highBleedHoldLowCrCl: '7 gün',
+      highBleedHoldNormal: '7 gün (Kalp dışı & 2024 EACTS Açık Kalp/CABG: ≥7 gün)',
+      highBleedHoldLowCrCl: '7 gün (EACTS 2024 CABG: ≥7 gün)',
       highBleedRestart: '24 saat içinde (yüksek kanama riskinde 48 sa)',
       lowModBleedHoldNormal: '7 gün',
       lowModBleedHoldLowCrCl: '7 gün',
       lowModBleedRestart: '24 saat içinde',
-      bridgingNote: 'En uzun kesme süresi gerektiren P2Y12 inhibitörüdür; erken stentte kardiyoloji konseyi + ASA devam şarttır.'
+      bridgingNote: 'En uzun kesme süresi gerektiren P2Y12 inhibitörüdür; erken stentte kardiyoloji konseyi + ASA devam şarttır (acilde PFT değerlendirilir).'
     },
     rationale:
       'Aktif metabolitine dönüşümü klopidogrelden çok daha hızlı ve tam olduğundan en derin ve uzun süreli trombosit inhibisyonunu yapar; trombosit havuzunun neredeyse tamamen yenilenmesi (7–10 gün) beklenir.',
     antidote: 'Trombosit süspansiyonu (son dozdan ≥6 saat sonra daha etkilidir).',
-    guidelines: 'ASRA 5th Ed. (2025), ESAIC/ESRA 2022, 2024 AHA/ACC, 2022 ESC',
-    keywords: ['prasugrel', 'effient', 'p2y12', '7 gün', '10 gün', 'dapt']
+    guidelines: 'ASRA 5th Ed. (2025), ESAIC/ESRA 2022, 2024 AHA/ACC, 2024 EACTS, 2022 ESC',
+    keywords: ['prasugrel', 'effient', 'p2y12', '7 gün', '10 gün', 'dapt', 'cabg', 'eacts']
   },
   {
     id: 'cangrelor_gp2b3a',

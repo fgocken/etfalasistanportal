@@ -1,16 +1,10 @@
 import React from 'react';
-import { 
-  ClipboardCheck, 
-  Heart, 
-  ShieldAlert, 
-  ArrowLeft, 
-  ChevronRight, 
-  Sparkles,
-  Info,
-  Layers,
-  BookOpen,
-  CheckCircle2,
-  Clock,
+import {
+  ClipboardCheck,
+  Heart,
+  ShieldAlert,
+  ArrowLeft,
+  ChevronRight,
   Footprints,
   Coffee,
   Baby,
@@ -19,7 +13,7 @@ import {
   CalendarX2,
   Droplets,
   Wind,
-  Brain
+  Brain,
 } from 'lucide-react';
 import { CardiacRiskEvaluation } from './CardiacRiskEvaluation';
 import { AsaClassification } from '../asa/AsaClassification';
@@ -41,8 +35,8 @@ interface PreoperativeEvaluationProps {
   onOpenGastricUsg?: () => void;
 }
 
-export type PreopToolId = 'cancellation-matrix' | 'antithrombotic-matrix' | 'pulmonary-risk' | 'mace' | 'frailty-geriatric' | 'stop-bang' | 'dasi' | 'asa' | 'adult-fasting' | 'pediatric-fasting' | 'weight-fluid';
-const VALID_PREOP_TOOL_IDS: readonly PreopToolId[] = ['cancellation-matrix', 'antithrombotic-matrix', 'pulmonary-risk', 'mace', 'frailty-geriatric', 'stop-bang', 'dasi', 'asa', 'adult-fasting', 'pediatric-fasting', 'weight-fluid'];
+export type PreopToolId = 'cancellation-matrix' | 'antithrombotic-matrix' | 'mace' | 'pulmonary-risk' | 'frailty-geriatric' | 'stop-bang' | 'dasi' | 'asa' | 'adult-fasting' | 'pediatric-fasting' | 'weight-fluid';
+const VALID_PREOP_TOOL_IDS: readonly PreopToolId[] = ['cancellation-matrix', 'antithrombotic-matrix', 'mace', 'pulmonary-risk', 'frailty-geriatric', 'stop-bang', 'dasi', 'asa', 'adult-fasting', 'pediatric-fasting', 'weight-fluid'];
 
 interface PreopCardItem {
   id: PreopToolId;
@@ -100,50 +94,8 @@ const PREOP_CARDS: PreopCardItem[] = [
     highlights: [
       { label: 'Rejyonel 3-Sütun', value: 'Pre · Kateter · Post', colorClass: 'text-teal-700 dark:text-teal-300', bgClass: 'bg-teal-500/10', borderClass: 'border-teal-500/30' },
       { label: 'Blok Ayrımı', value: 'Nöro · Derin · Yüzeyel', colorClass: 'text-sky-700 dark:text-sky-300', bgClass: 'bg-sky-500/10', borderClass: 'border-sky-500/30' },
-      { label: 'Cerrahi Risk', value: 'PAUSE · BRIDGE', colorClass: 'text-amber-700 dark:text-amber-300', bgClass: 'bg-amber-500/10', borderClass: 'border-amber-500/30' },
+      { label: 'Cerrahi Risk', value: 'PAUSE · EACTS 2024', colorClass: 'text-amber-700 dark:text-amber-300', bgClass: 'bg-amber-500/10', borderClass: 'border-amber-500/30' },
       { label: 'Renal Profil', value: 'CrCl Uyarlamalı', colorClass: 'text-rose-700 dark:text-rose-300', bgClass: 'bg-rose-500/10', borderClass: 'border-rose-500/30' }
-    ]
-  },
-  {
-    id: 'pulmonary-risk',
-    title: 'Preoperatif Pulmoner Risk & Solunum Değerlendirmesi',
-    badge: 'ARISCAT · ERS/ESTS 2025',
-    category: 'Pulmoner Risk · Torasik & SFT',
-    shortDesc: 'Göğüs dışı cerrahide interaktif ARISCAT PPC hesaplayıcı & önleme paketi, akciğer rezeksiyonunda ppoFEV₁/ppoDLCO & ThRCRI (ACCP/ERS-ESTS 2025) ve SFT/DLCO/AKG/sigara kuralları.',
-    icon: Wind,
-    iconBgDark: 'bg-sky-500/15',
-    iconBgLight: 'bg-sky-50',
-    iconColorDark: 'text-sky-400',
-    iconColorLight: 'text-sky-600',
-    borderHoverDark: 'hover:border-sky-500/40',
-    borderHoverLight: 'hover:border-sky-400',
-    highlightsHeader: '3 Klinik Modül & Eşikler:',
-    highlights: [
-      { label: 'ARISCAT', value: '<26 · 26–44 · ≥45', colorClass: 'text-sky-700 dark:text-sky-300', bgClass: 'bg-sky-500/10', borderClass: 'border-sky-500/30' },
-      { label: 'Rezeksiyon', value: 'ppoFEV₁ & DLCO', colorClass: 'text-indigo-700 dark:text-indigo-300', bgClass: 'bg-indigo-500/10', borderClass: 'border-indigo-500/30' },
-      { label: 'ERS/ESTS 25', value: 'VO₂ <12 · ThRCRI', colorClass: 'text-rose-700 dark:text-rose-300', bgClass: 'bg-rose-500/10', borderClass: 'border-rose-500/30' },
-      { label: 'SFT & Sigara', value: 'Karar Matrisi', colorClass: 'text-emerald-700 dark:text-emerald-300', bgClass: 'bg-emerald-500/10', borderClass: 'border-emerald-500/30' }
-    ]
-  },
-  {
-    id: 'stop-bang',
-    title: 'STOP-BANG · OSAS & OHS Değerlendirmesi',
-    badge: '2-Step · SASM / ASA',
-    category: 'Uyku Apnesi & Solunum Riski',
-    shortDesc: '8 soruluk STOP-BANG hesaplayıcı (2-Step yükseltme + venöz HCO₃⁻ OHS taraması), OSAS & OHS tanı kriterleri, patofizyoloji ve ASA/SASM/ATS perioperatif yönetim rehberi.',
-    icon: Moon,
-    iconBgDark: 'bg-indigo-500/15',
-    iconBgLight: 'bg-indigo-50',
-    iconColorDark: 'text-indigo-400',
-    iconColorLight: 'text-indigo-600',
-    borderHoverDark: 'hover:border-indigo-500/40',
-    borderHoverLight: 'hover:border-indigo-400',
-    highlightsHeader: 'Tarama & Klinik Eşikler:',
-    highlights: [
-      { label: 'Yüksek Risk', value: '≥ 5 veya 2-Step', colorClass: 'text-rose-700 dark:text-rose-300', bgClass: 'bg-rose-500/10', borderClass: 'border-rose-500/30' },
-      { label: 'OHS Tarama', value: 'HCO₃⁻ ≥ 27', colorClass: 'text-amber-700 dark:text-amber-300', bgClass: 'bg-amber-500/10', borderClass: 'border-amber-500/30' },
-      { label: 'OSAS Tanı', value: 'AHI ≥ 15 / 5+', colorClass: 'text-sky-700 dark:text-sky-300', bgClass: 'bg-sky-500/10', borderClass: 'border-sky-500/30' },
-      { label: 'Rehber', value: 'SASM · ASA · ATS', colorClass: 'text-emerald-700 dark:text-emerald-300', bgClass: 'bg-emerald-500/10', borderClass: 'border-emerald-500/30' }
     ]
   },
   {
@@ -168,6 +120,27 @@ const PREOP_CARDS: PreopCardItem[] = [
     ]
   },
   {
+    id: 'pulmonary-risk',
+    title: 'Preoperatif Pulmoner Risk & Solunum Değerlendirmesi',
+    badge: 'ARISCAT · ERS/ESTS 2025',
+    category: 'Pulmoner Risk · Torasik & SFT',
+    shortDesc: 'Göğüs dışı cerrahide interaktif ARISCAT PPC hesaplayıcı & önleme paketi, akciğer rezeksiyonunda ppoFEV₁/ppoDLCO & ThRCRI (ACCP/ERS-ESTS 2025) ve SFT/DLCO/AKG/sigara kuralları.',
+    icon: Wind,
+    iconBgDark: 'bg-sky-500/15',
+    iconBgLight: 'bg-sky-50',
+    iconColorDark: 'text-sky-400',
+    iconColorLight: 'text-sky-600',
+    borderHoverDark: 'hover:border-sky-500/40',
+    borderHoverLight: 'hover:border-sky-400',
+    highlightsHeader: '3 Klinik Modül & Eşikler:',
+    highlights: [
+      { label: 'ARISCAT', value: '<26 · 26–44 · ≥45', colorClass: 'text-sky-700 dark:text-sky-300', bgClass: 'bg-sky-500/10', borderClass: 'border-sky-500/30' },
+      { label: 'Rezeksiyon', value: 'ppoFEV₁ & DLCO', colorClass: 'text-indigo-700 dark:text-indigo-300', bgClass: 'bg-indigo-500/10', borderClass: 'border-indigo-500/30' },
+      { label: 'ERS/ESTS 25', value: 'VO₂ <12 · ThRCRI', colorClass: 'text-rose-700 dark:text-rose-300', bgClass: 'bg-rose-500/10', borderClass: 'border-rose-500/30' },
+      { label: 'SFT & Sigara', value: 'Karar Matrisi', colorClass: 'text-emerald-700 dark:text-emerald-300', bgClass: 'bg-emerald-500/10', borderClass: 'border-emerald-500/30' }
+    ]
+  },
+  {
     id: 'frailty-geriatric',
     title: 'Preoperatif Kırılganlık (Frailty) & Geriatrik Değerlendirme',
     badge: 'ASA 2025 · ESAIC 2024',
@@ -186,6 +159,27 @@ const PREOP_CARDS: PreopCardItem[] = [
       { label: 'Biliş / POD', value: 'Mini-Cog ≤ 2 · BIS', colorClass: 'text-sky-700 dark:text-sky-300', bgClass: 'bg-sky-500/10', borderClass: 'border-sky-500/30' },
       { label: 'Beers / İlaç', value: 'BZD · Antikol. ❌', colorClass: 'text-rose-700 dark:text-rose-300', bgClass: 'bg-rose-500/10', borderClass: 'border-rose-500/30' },
       { label: 'Doz & Prehab', value: 'MAC ↓ · %30–50 ↓', colorClass: 'text-emerald-700 dark:text-emerald-300', bgClass: 'bg-emerald-500/10', borderClass: 'border-emerald-500/30' }
+    ]
+  },
+  {
+    id: 'stop-bang',
+    title: 'STOP-BANG · OSAS & OHS Değerlendirmesi',
+    badge: '2-Step · SASM / ASA',
+    category: 'Uyku Apnesi & Solunum Riski',
+    shortDesc: '8 soruluk STOP-BANG hesaplayıcı (2-Step yükseltme + venöz HCO₃⁻ OHS taraması), OSAS & OHS tanı kriterleri, patofizyoloji ve ASA/SASM/ATS perioperatif yönetim rehberi.',
+    icon: Moon,
+    iconBgDark: 'bg-indigo-500/15',
+    iconBgLight: 'bg-indigo-50',
+    iconColorDark: 'text-indigo-400',
+    iconColorLight: 'text-indigo-600',
+    borderHoverDark: 'hover:border-indigo-500/40',
+    borderHoverLight: 'hover:border-indigo-400',
+    highlightsHeader: 'Tarama & Klinik Eşikler:',
+    highlights: [
+      { label: 'Yüksek Risk', value: '≥ 5 veya 2-Step', colorClass: 'text-rose-700 dark:text-rose-300', bgClass: 'bg-rose-500/10', borderClass: 'border-rose-500/30' },
+      { label: 'OHS Tarama', value: 'HCO₃⁻ ≥ 27', colorClass: 'text-amber-700 dark:text-amber-300', bgClass: 'bg-amber-500/10', borderClass: 'border-amber-500/30' },
+      { label: 'OSAS Tanı', value: 'AHI ≥ 15 / 5+', colorClass: 'text-sky-700 dark:text-sky-300', bgClass: 'bg-sky-500/10', borderClass: 'border-sky-500/30' },
+      { label: 'Rehber', value: 'SASM · ASA · ATS', colorClass: 'text-emerald-700 dark:text-emerald-300', bgClass: 'bg-emerald-500/10', borderClass: 'border-emerald-500/30' }
     ]
   },
   {

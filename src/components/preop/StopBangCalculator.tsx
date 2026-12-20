@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   Activity,
   AlertTriangle,
+  ArrowRight,
   BookOpen,
   CheckCircle2,
   Info,
@@ -11,6 +12,8 @@ import {
   Stethoscope,
   Wind,
 } from 'lucide-react';
+import { PortalLink } from '../common/PortalLink';
+import { buildHashHref, updateHashRoute } from '../../utils/deepLink';
 
 interface StopBangCalculatorProps {
   isDark: boolean;
@@ -154,18 +157,20 @@ export const StopBangCalculator: React.FC<StopBangCalculatorProps> = ({ isDark }
         ? 'intermediate'
         : 'low';
 
-  // OHS Red-Flag Evaluation (BMI >= 30 or B=true + HCO3 >= 27 or SpO2 < 94%)
+  // OHS Red-Flag Evaluation — ATS 2019: BMI >= 30 kg/m² is MANDATORY for OHS
   const parsedHco3 = parseFloat(serumHco3);
   const parsedSpo2 = parseFloat(awakeSpo2);
   const hasHighHco3 = !isNaN(parsedHco3) && parsedHco3 >= 27;
   const hasLowAwakeSpo2 = !isNaN(parsedSpo2) && parsedSpo2 > 50 && parsedSpo2 < 94;
   const hasObesityForOhs = answers.B || (computedBmi !== null && computedBmi >= 30);
-  const ohsSuspected = (hasObesityForOhs && (hasHighHco3 || hasLowAwakeSpo2)) || (totalScore >= 3 && hasHighHco3);
+  const isKnownNonObese = !answers.B && computedBmi !== null && computedBmi < 30;
+  const ohsSuspected = hasObesityForOhs && (hasHighHco3 || hasLowAwakeSpo2);
+  const nonObeseHighHco3Note = !ohsSuspected && (hasHighHco3 || hasLowAwakeSpo2);
 
   // Predicted Probabilities of Moderate-to-Severe OSA (AHI >= 15) & Severe OSA (AHI >= 30) — Chung et al. 2012/2016
   const modSevereProb =
     totalScore <= 2
-      ? '~%18 (Yüksek Negatif Öngörü)'
+      ? '~%18 (NPV ~%82)'
       : totalScore === 3
         ? '~%36'
         : totalScore === 4
@@ -178,7 +183,7 @@ export const StopBangCalculator: React.FC<StopBangCalculatorProps> = ({ isDark }
 
   const severeProb =
     totalScore <= 2
-      ? '< %5'
+      ? '< %5 (NPV > %95)'
       : totalScore === 3
         ? '~%15'
         : totalScore === 4
@@ -489,8 +494,8 @@ export const StopBangCalculator: React.FC<StopBangCalculatorProps> = ({ isDark }
               </div>
             </div>
 
-            {/* OHS Red-Flag Banner (Dynamic) */}
-            {ohsSuspected ? (
+            {/* OHS Red-Flag Banner (Dynamic — NEVER hides STOP-BANG summary) */}
+            {ohsSuspected && (
               <div
                 className={`rounded-xl border p-4 space-y-2 ${
                   isDark ? 'bg-rose-950/50 border-rose-500 text-rose-100' : 'bg-rose-100/80 border-rose-400 text-rose-950'
@@ -503,24 +508,46 @@ export const StopBangCalculator: React.FC<StopBangCalculatorProps> = ({ isDark }
                 <p className="text-sm leading-relaxed">
                   {hasHighHco3 && <>Serum <strong>HCO₃⁻ ≥ 27 mEq/L</strong> kronik respiratuvar asidozun renal kompansasyonunu gösterir. </>}
                   {hasLowAwakeSpo2 && <>Uyanık oda havasında <strong>SpO₂ &lt; %94</strong> gündüz hipoksemisi/hipoventilasyonunu işaret eder. </>}
-                  <strong>Aksiyon:</strong> Elektif cerrahi öncesi <strong>Arter Kan Gazı (PaCO₂ ≥ 45?)</strong>, EKO (Pulmoner HT / RV) ve göğüs hastalıkları / perioperatif BiPAP optimizasyonu değerlendirilmelidir!
-                </p>
-              </div>
-            ) : (
-              <div className={`${subCardClass} space-y-2`}>
-                <div className="text-sm font-bold flex items-center gap-1.5 text-indigo-500">
-                  <Info className="w-4 h-4 shrink-0" />
-                  <span>Klinik Karar &amp; Yorum Özeti</span>
-                </div>
-                <p className={`text-sm leading-relaxed ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>
-                  {riskLevel === 'low'
-                    ? 'Düşük Risk (0–2): Orta-ağır OSAS olasılığı düşüktür (%90+ negatif öngörü değeri). Standart perioperatif anestezi yönetimi uygundur.'
-                    : riskLevel === 'intermediate'
-                      ? 'Orta Risk (3–4): Özgüllüğü artırmak için 2-Step kriterlerine (Erkek, VKİ>35, Boyun>40) ve venöz serum HCO₃⁻ (≥28 mmol/L) değerine bakın. Opioid-sparing anestezi ve yakın PACU izlemi önerilir.'
-                      : 'Yüksek Risk (≥5 veya 2-Step Yüksek): Tanısız orta-ağır OSAS varsayın! SASM kılavuzuna göre kompanse hastada cerrahi tek başına ertelenmez; ancak zor havayolu, opioid-sparing rejim, TOFR ≥ 0.90, baş-yukarı ekstübasyon ve yakın postop izlem zorunludur. VKİ ≥ 30 ise HCO₃⁻ ile OHS dışlayın!'}
+                  <strong>Aksiyon:</strong> Elektif cerrahi öncesi <strong>Arter Kan Gazı (PaCO₂ &gt; 45 mmHg?)</strong>, EKO (Pulmoner HT / RV) ve göğüs hastalıkları / perioperatif BiPAP optimizasyonu değerlendirilmelidir!
                 </p>
               </div>
             )}
+
+            {nonObeseHighHco3Note && (
+              <div
+                className={`rounded-xl border p-3.5 space-y-1.5 ${
+                  isDark ? 'bg-amber-950/40 border-amber-500/45 text-amber-100' : 'bg-amber-50 border-amber-300 text-amber-950'
+                }`}
+              >
+                <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-amber-600 dark:text-amber-400">
+                  <Info className="w-4 h-4 shrink-0" />
+                  <span>
+                    {isKnownNonObese
+                      ? 'Non-Obez Hastada Yüksek HCO₃⁻ / Düşük SpO₂ (OHS Dışı Nedenleri Araştırın)'
+                      : 'OHS Değerlendirmesi İçin VKİ (≥ 30 kg/m²) Gerekli'}
+                  </span>
+                </div>
+                <p className="text-xs leading-relaxed">
+                  {isKnownNonObese
+                    ? 'ATS 2019 gereği OHS tanısı için VKİ ≥ 30 kg/m² zorunludur. Obez olmayan hastada yüksek HCO₃⁻ veya düşük SpO₂; KOAH, nöromüsküler hastalık, kifoskolyoz, loop/tiazid diüretik veya metabolik alkaloz açısından değerlendirilmelidir.'
+                    : 'Yüksek HCO₃⁻ (≥ 27) veya uyanık SpO₂ < %94 girildi; OHS taraması için boy/kilo girerek VKİ ≥ 30 kg/m² olup olmadığını doğrulayın.'}
+                </p>
+              </div>
+            )}
+
+            <div className={`${subCardClass} space-y-2`}>
+              <div className="text-sm font-bold flex items-center gap-1.5 text-indigo-500">
+                <Info className="w-4 h-4 shrink-0" />
+                <span>Klinik Karar &amp; Yorum Özeti</span>
+              </div>
+              <p className={`text-sm leading-relaxed ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>
+                {riskLevel === 'low'
+                  ? 'Düşük Risk (0–2): Ağır OSAS (AHI ≥ 30) olasılığı < %5 (> %95 negatif öngörü değeri), orta–ağır OSAS (AHI ≥ 15) olasılığı ~%18’dir (NPV ~%82). Standart perioperatif anestezi yönetimi uygundur.'
+                  : riskLevel === 'intermediate'
+                    ? 'Orta Risk (3–4): Özgüllüğü artırmak için 2-Step kriterlerine (Erkek, VKİ>35, Boyun>40) ve venöz serum HCO₃⁻ (≥28 mmol/L) değerine bakın. Opioid-sparing anestezi ve yakın PACU izlemi önerilir.'
+                    : 'Yüksek Risk (≥5 veya 2-Step Yüksek): Tanısız orta-ağır OSAS varsayın! SASM kılavuzuna göre kompanse hastada cerrahi tek başına ertelenmez; ancak zor havayolu, opioid-sparing rejim, TOFR ≥ 0,90 (tercihen ≥ 0,95), baş-yukarı ekstübasyon ve yakın postop izlem zorunludur. VKİ ≥ 30 ise HCO₃⁻ ile OHS dışlayın!'}
+              </p>
+            </div>
 
             {/* Official 2-Step Rule Summary Box */}
             <div className={subCardClass}>
@@ -528,7 +555,7 @@ export const StopBangCalculator: React.FC<StopBangCalculatorProps> = ({ isDark }
                 Resmi Sınıflama Kuralları (Chung 2016)
               </div>
               <ul className={`space-y-1.5 text-sm leading-relaxed ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>
-                <li><strong className="text-emerald-500">• 0–2 Puan:</strong> Düşük Risk (Sensitivite &gt;%90, orta-ağır OSAS’ı dışlamada güçlü)</li>
+                <li><strong className="text-emerald-500">• 0–2 Puan:</strong> Düşük Risk (Ağır OSAS için NPV &gt; %95, sensitivite &gt; %90)</li>
                 <li><strong className="text-amber-500">• 3–4 Puan:</strong> Orta Risk (2-Step veya Serum HCO₃⁻ ≥ 28 mmol/L ile özgüllük %85+’a çıkar)</li>
                 <li><strong className="text-rose-500">• 5–8 Puan</strong> <em>veya</em> <strong>STOP ≥ 2 + (Erkek / VKİ&gt;35 / Boyun&gt;40):</strong> Yüksek Risk</li>
               </ul>
@@ -625,7 +652,7 @@ export const StopBangCalculator: React.FC<StopBangCalculatorProps> = ({ isDark }
                 <strong>1. Obezite:</strong> VKİ <strong>≥ 30 kg/m²</strong>
               </div>
               <div className={isDark ? 'text-slate-100' : 'text-slate-800'}>
-                <strong>2. Gündüz Uyanık Hiperkapni:</strong> Deniz seviyesinde AKG’de <strong>PaCO₂ ≥ 45 mmHg</strong> (ve renal kompansasyonla venöz <strong>HCO₃⁻ ≥ 27 mEq/L</strong>)
+                <strong>2. Gündüz Uyanık Hiperkapni:</strong> Deniz seviyesinde AKG’de <strong>PaCO₂ &gt; 45 mmHg</strong> (ve renal kompansasyonla venöz <strong>HCO₃⁻ ≥ 27 mEq/L</strong>)
               </div>
               <div className={isDark ? 'text-slate-100' : 'text-slate-800'}>
                 <strong>3. Dışlama:</strong> Hipoventilasyonu açıklayacak başka neden olmaması (ağır KOAH, kifoskolyoz, nöromüsküler hastalık, hipotiroidi, ilaç).
@@ -657,8 +684,8 @@ export const StopBangCalculator: React.FC<StopBangCalculatorProps> = ({ isDark }
                 },
                 {
                   param: 'Gündüz Uyanık PaCO₂',
-                  osas: 'Normal (35–44 mmHg) — gündüz hiperkapni yoktur',
-                  ohs: 'Yüksek (PaCO₂ ≥ 45 mmHg) — kronik gündüz hipoventilasyonu',
+                  osas: 'Normal (35–45 mmHg) — gündüz hiperkapni yoktur',
+                  ohs: 'Yüksek (PaCO₂ > 45 mmHg) — kronik gündüz hipoventilasyonu',
                 },
                 {
                   param: 'Venöz Serum HCO₃⁻ (Tarama)',
@@ -835,7 +862,7 @@ export const StopBangCalculator: React.FC<StopBangCalculatorProps> = ({ isDark }
             </div>
           </div>
 
-          {/* Card 4: REM Rebound (Postop Day 3-5) */}
+          {/* Card 4: REM Rebound (Postop Night 2-5, Peak 3-4) */}
           <div
             className={`rounded-2xl border p-5 flex flex-col justify-between gap-4 ${
               isDark
@@ -849,12 +876,12 @@ export const StopBangCalculator: React.FC<StopBangCalculatorProps> = ({ isDark }
                   4
                 </span>
                 <h4 className={`text-base font-extrabold tracking-tight ${isDark ? 'text-purple-300' : 'text-purple-900'}`}>
-                  POSTOP “REM REBOUND” (3–5. GECE)
+                  POSTOP “REM REBOUND” (2–5. GECE · PİK 3–4)
                 </h4>
               </div>
               <ul className={`space-y-2 text-sm leading-relaxed ${isDark ? 'text-purple-100' : 'text-purple-950'}`}>
                 <li>• Cerrahi stres, genel anestezikler ve opioidler ameliyat sonrası <strong>ilk 1–2 gecede</strong> REM uykusunu baskılar</li>
-                <li>• Postoperatif <strong>3–5. gecelerde</strong> telafi amaçlı yoğun <strong>REM uykusu geri tepmesi (REM rebound)</strong> yaşanır</li>
+                <li>• Postoperatif <strong>2–5. gecelerde (pik 3–4. gece)</strong> telafi amaçlı yoğun <strong>REM uykusu geri tepmesi (REM rebound)</strong> yaşanır</li>
                 <li>• REM evresi, faringeal kaslarda <strong>en derin fizyolojik atoninin</strong> ve en uzun apne epizodlarının görüldüğü dönemdir</li>
               </ul>
             </div>
@@ -870,7 +897,7 @@ export const StopBangCalculator: React.FC<StopBangCalculatorProps> = ({ isDark }
               </div>
               <ul className="space-y-1 text-sm leading-snug">
                 <li>→ Perioperatif solunum riski <strong>yalnızca PACU’da bitmez!</strong></li>
-                <li>→ Postop 3–5. gecede yataklı serviste sessiz ağır hipoksi ve ani ölüm riski</li>
+                <li>→ Postop 2–5. gecede (pik 3–4. gece) yataklı serviste sessiz ağır hipoksi ve ani ölüm riski</li>
                 <li>→ Gece <strong>CPAP/BiPAP cihazının kesintisiz sürdürülmesi</strong> hayati önem taşır!</li>
               </ul>
             </div>
@@ -939,7 +966,7 @@ export const StopBangCalculator: React.FC<StopBangCalculatorProps> = ({ isDark }
               </li>
               <li className="flex gap-2.5">
                 <AlertTriangle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
-                <span><strong>Erteleme / İleri Tetkik Endikasyonları:</strong> Şüpheli/tedavisiz <strong>OHS</strong> (PaCO₂ ≥ 45), <strong>pulmoner HT / sağ kalp yetmezliği</strong>, dinlenme hipoksemisi veya kontrolsüz kardiyak hastalık!</span>
+                <span><strong>Erteleme / İleri Tetkik Endikasyonları:</strong> Şüpheli/tedavisiz <strong>OHS</strong> (PaCO₂ &gt; 45 mmHg), <strong>pulmoner HT / sağ kalp yetmezliği</strong>, dinlenme hipoksemisi veya kontrolsüz kardiyak hastalık!</span>
               </li>
               <li className="flex gap-2.5">
                 <CheckCircle2 className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
@@ -969,7 +996,7 @@ export const StopBangCalculator: React.FC<StopBangCalculatorProps> = ({ isDark }
               </li>
               <li className="flex gap-2.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                <span><strong>Güvenli Ekstübasyon:</strong> <strong>Kantitatif TOF ≥ 0.90</strong> doğrulayın (sugammadeks öncelikli), <strong>tam uyanık</strong> ve <strong>yarı oturur (30–45°)</strong> pozisyonda ekstübe edin.</span>
+                <span><strong>Güvenli Ekstübasyon:</strong> <strong>Kantitatif TOFR ≥ 0,90 (tercihen ≥ 0,95)</strong> doğrulayın (sugammadeks öncelikli), <strong>tam uyanık</strong> ve <strong>yarı oturur (30–45°)</strong> pozisyonda ekstübe edin.</span>
               </li>
             </ul>
           </div>
@@ -995,7 +1022,7 @@ export const StopBangCalculator: React.FC<StopBangCalculatorProps> = ({ isDark }
               </li>
               <li className="flex gap-2.5">
                 <CheckCircle2 className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-                <span><strong>PACU Çıkış &amp; Günübirlik Kuralı:</strong> Supin yatırmayın (yan/30–45°). PACU’da tekrarlayan apne/bradispne/SpO₂ &lt; %90 veya opioid-sedasyon uyumsuzluğu olanlar monitörize yatakta izlenir (postop 3–5. gün REM rebound uyarısı!).</span>
+                <span><strong>PACU Çıkış &amp; Günübirlik Kuralı:</strong> Supin yatırmayın (yan/30–45°). PACU’da tekrarlayan apne/bradipne/SpO₂ &lt; %90 veya opioid-sedasyon uyumsuzluğu olanlar monitörize yatakta izlenir (postop 2–5. gün REM rebound uyarısı!).</span>
               </li>
             </ul>
           </div>
@@ -1011,7 +1038,7 @@ export const StopBangCalculator: React.FC<StopBangCalculatorProps> = ({ isDark }
             <ShieldAlert className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />
             <div className={isDark ? 'text-slate-100' : 'text-slate-800'}>
               <strong className="text-rose-500">PACU “Recurrent Respiratory Events” (Tekrarlayan Solunum Olayı) Kriterleri:</strong>{' '}
-              30 dk’lık 2 ayrı periyotta <strong>apne ≥ 10 sn</strong>, <strong>bradispne &lt; 8/dk</strong>, <strong>SpO₂ &lt; %90</strong> veya{' '}
+              30 dk’lık 2 ayrı periyotta <strong>apne ≥ 10 sn</strong>, <strong>bradipne &lt; 8/dk</strong>, <strong>SpO₂ &lt; %90</strong> veya{' '}
               <strong>ağrı-sedasyon uyumsuzluğu</strong> (şiddetli ağrıya rağmen derin sedasyon) gelişirse hasta yüksek postop arrest riskindedir →{' '}
               <strong>Oda havasında en az 3 saat ek izlem + gece boyu sürekli monitörizasyon / PAP!</strong>
             </div>
@@ -1042,6 +1069,42 @@ export const StopBangCalculator: React.FC<StopBangCalculatorProps> = ({ isDark }
               <span className="font-semibold text-slate-500 dark:text-slate-300">Kaynaklar:</span> Chung F. et al. (Anesthesiology 2008; Chest 2016),
               ASA Practice Guidelines for OSA (2014), SASM Guidelines (Anesth Analg 2016 &amp; 2018), ATS OHS Guideline (2019), ICSD-3.
             </div>
+          </div>
+        </div>
+
+        {/* İlişkili Portal Modülleri */}
+        <div className={`pt-4 border-t ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+            İlişkili Klinik Protokoller &amp; Preoperatif Araçlar
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {[
+              { label: 'OSAS Perioperatif Protokolü', badge: 'Komorbidite', routeType: 'arac' as const, target: 'comorbidities', subId: 'obstructive-sleep-apnea' },
+              { label: 'OHS Perioperatif Protokolü', badge: 'Komorbidite', routeType: 'arac' as const, target: 'comorbidities', subId: 'obesity-hypoventilation-syndrome' },
+              { label: 'Santral Uyku Apnesi (CSA)', badge: 'Komorbidite', routeType: 'arac' as const, target: 'comorbidities', subId: 'central-sleep-apnea' },
+              { label: 'Pulmoner Risk (ARISCAT)', badge: 'Preop', routeType: 'arac' as const, target: 'preop', subId: 'pulmonary-risk' },
+              { label: 'Ameliyat Erteleme Matrisi', badge: 'Preop', routeType: 'arac' as const, target: 'preop', subId: 'cancellation-matrix' },
+              { label: 'Sugammadeks Monografisi', badge: 'İlaç', routeType: 'tedavi' as const, target: 'sugammadex', subId: undefined },
+            ].map((lnk) => {
+              const href = buildHashHref(lnk.routeType, lnk.target, lnk.subId);
+              const routeTarget = lnk.subId ? `${lnk.target}&sub=${lnk.subId}` : lnk.target;
+              return (
+                <PortalLink
+                  key={`${lnk.routeType}-${lnk.target}-${lnk.subId || ''}`}
+                  href={href}
+                  onNavigate={() => updateHashRoute(lnk.routeType, routeTarget)}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
+                    isDark
+                      ? 'bg-slate-800/80 border-slate-700 text-slate-200 hover:border-indigo-500/50 hover:text-indigo-300'
+                      : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-indigo-400 hover:text-indigo-700'
+                  }`}
+                >
+                  <span className="text-[10px] font-mono opacity-70">{lnk.badge}</span>
+                  <span>{lnk.label}</span>
+                  <ArrowRight className="w-3 h-3 opacity-60" />
+                </PortalLink>
+              );
+            })}
           </div>
         </div>
       </section>

@@ -1,24 +1,20 @@
 import React, { useState } from 'react';
-import { 
-  Baby, 
-  Clock, 
-  AlertTriangle, 
-  CheckCircle2, 
-  ShieldAlert, 
-  BookOpen, 
-  ExternalLink, 
-  RotateCcw, 
-  Sparkles, 
-  Milk, 
-  Droplets, 
-  Apple, 
-  HeartCrack, 
-  HeartPulse, 
-  Info, 
-  Layers, 
-  Zap, 
+import {
+  Baby,
+  Clock,
+  CheckCircle2,
+  ShieldAlert,
+  BookOpen,
+  ExternalLink,
+  Sparkles,
+  Milk,
+  Droplets,
+  Apple,
+  HeartCrack,
+  HeartPulse,
+  Info,
+  Zap,
   ArrowRight,
-  ShieldCheck
 } from 'lucide-react';
 
 interface PediatricFastingInfographicProps {
@@ -449,7 +445,7 @@ export const PediatricFastingInfographic: React.FC<PediatricFastingInfographicPr
             <span>Yenidoğan &amp; Prematüreler (&lt; 28 Gün): Hipoglisemi Koruması</span>
           </div>
           <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-            Yenidoğan ve prematürelerde hepatik glikojen depoları minimaldir; uzamış açlıkta semptomatik/nörotoksik <strong>hipoglisemi</strong> hızla gelişebilir. Vaka sabah ilk sıraya alınmalı, açlık süresi <strong>kesinlikle minimize edilmeli</strong>; açlık uzayacaksa <strong>%1–2.5 dekstroz içeren izotonik dengeli IV idame sıvısı</strong> başlanmalı ve seri kan şekeri izlenmelidir.
+            Yenidoğan ve prematürelerde hepatik glikojen depoları minimaldir; uzamış açlıkta semptomatik/nörotoksik <strong>hipoglisemi</strong> hızla gelişebilir. Vaka sabah ilk sıraya alınmalı, açlık süresi <strong>kesinlikle minimize edilmelidir</strong>. İntraoperatif standart idame <strong>%1–2,5 dekstrozlu izotonik dengeli sıvı</strong> ile yapılır; ancak <strong>&lt; 28 gün yenidoğan/prematürede uzamış pre-op açlıkta</strong> bazal <strong>4–6 mg/kg/dk glukoz</strong> gereksinimi için çoğunlukla <strong>%5–10 dekstrozlu idame</strong> ve sık kan şekeri takibi gerekir.
           </p>
         </div>
 
