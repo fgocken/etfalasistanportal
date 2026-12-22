@@ -46,6 +46,7 @@ import { FlumazenilProtocol } from './FlumazenilProtocol';
 import { DopamineProtocol } from './DopamineProtocol';
 import { DobutamineProtocol } from './DobutamineProtocol';
 import { SugammadexProtocol } from './SugammadexProtocol';
+import { DantroleneProtocol } from './DantroleneProtocol';
 import { HydrocortisoneProtocol } from './HydrocortisoneProtocol';
 import { DexamethasoneProtocol } from './DexamethasoneProtocol';
 import { MethylprednisoloneProtocol } from './MethylprednisoloneProtocol';
@@ -1246,6 +1247,57 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
         colorClass: 'text-rose-700 dark:text-rose-300',
         bgClass: 'bg-rose-500/10',
         borderClass: 'border-rose-500/30'
+      }
+    ]
+  },
+  {
+    id: 'dantrolene',
+    category: 'medications',
+    categories: ['medications', 'antidotes'],
+    categoryLabel: 'RYR1 Antagonisti · MH Spesifik Antidotu',
+    badge: 'MH: 2,5 mg/kg IV (TBW) · Sadece Steril Su!',
+    title: 'Dantrolen Sodyum (DANTROLENE · Dantrium® / Agilus® / Ryanodex®)',
+    shortDesc: 'Malign Hipertermi (MH) krizinin tek spesifik antidotu (RYR1 antagonisti); Dantrium® 20 mg (+60 mL AQUA), Agilus® 120 mg (+20 mL AQUA) ve Ryanodex® 250 mg flakon/steril su/mannitol hesaplayıcısı, 24–48 sa rekrüdesans idamesi, NMS rejimi ve KKB (Verapamil/Diltiazem) X-düzeyi yasağı.',
+    status: 'active',
+    hasStandaloneHeader: true,
+    accentColor: 'rose',
+    highlightsHeader: 'Protokol Temel Parametreleri:',
+    highlights: [
+      {
+        label: 'MH Akut Kriz Dozu (MHAUS/EMHG)',
+        value: '2,5 mg/kg IV (TBW)',
+        subtext: 'q5–10 dk 1–2,5 mg/kg · 10 mg/kg stok',
+        tooltip: 'Gerçek vücut ağırlığı (TBW) üzerinden hızlı IV bolus; yanıt alınana dek q5–10 dk tekrarlanır. Post-kriz 24–48 sa 1 mg/kg q4–6h veya 0,25 mg/kg/sa idame şarttır (%20–25 nüks!)',
+        colorClass: 'text-rose-700 dark:text-rose-300',
+        bgClass: 'bg-rose-500/10',
+        borderClass: 'border-rose-500/30'
+      },
+      {
+        label: 'Sadece Steril Su (AQUA)!',
+        value: '20 mg + 60 mL · 120 mg + 20 mL',
+        subtext: 'ASLA SF (%0,9 NaCl) / D5W KULLANMA!',
+        tooltip: 'Dantrium®/Revonto® 20 mg (+60 mL AQUA = 0,333 mg/mL, 3 g mannitol), Agilus® 120 mg (+20 mL AQUA = 5,3 mg/mL, mannitolsüz), Ryanodex® 250 mg (+5 mL AQUA = 50 mg/mL). SF/D5W çökeltir!',
+        colorClass: 'text-amber-700 dark:text-amber-300',
+        bgClass: 'bg-amber-500/10',
+        borderClass: 'border-amber-500/30'
+      },
+      {
+        label: 'X-Düzeyi Ölümcül Etkileşim',
+        value: 'Verapamil / Diltiazem YASAK!',
+        subtext: 'Hiperkalemi + Kardiyak Arrest!',
+        tooltip: 'Kalsiyum kanal blokerleri (özellikle Verapamil/Diltiazem) ile kombine edilirse ölümcül hiperkalemi ve kardiyovasküler kollaps gelişir — MH aritmilerinde Amiodaron / Lidokain / Esmolol seç!',
+        colorClass: 'text-rose-700 dark:text-rose-300',
+        bgClass: 'bg-rose-500/10',
+        borderClass: 'border-rose-500/30'
+      },
+      {
+        label: 'Damar Yolu & MH Arabası Stoğu',
+        value: 'pH ~9,5 (SVK) · ≥ 36 Flakon',
+        subtext: '6 sa ışık korumalı · Buzdolabı YASAK',
+        tooltip: 'Kuvvetli alkali çözelti ekstravazasyonda doku nekrozu yapar (krizde geniş periferik venden gecikmeden başla, sonra SVK!). Ameliyathanede < 10 dk’da ≥ 36 flakon (720 mg) hazır olmalıdır',
+        colorClass: 'text-sky-700 dark:text-sky-300',
+        bgClass: 'bg-sky-500/10',
+        borderClass: 'border-sky-500/30'
       }
     ]
   },
@@ -2941,6 +2993,12 @@ export const TreatmentsWorkspace: React.FC<Props> = ({ isDark, initialProtocolId
     sugammadeks: 'sugammadex',
     bridion: 'sugammadex',
     brimadeks: 'sugammadex',
+    dantrolen: 'dantrolene',
+    'dantrolen-sodyum': 'dantrolene',
+    dantrium: 'dantrolene',
+    revonto: 'dantrolene',
+    agilus: 'dantrolene',
+    ryanodex: 'dantrolene',
     hidrokortizon: 'hydrocortisone',
     'hydrocort-liyo': 'hydrocortisone',
     hidrozon: 'hydrocortisone',
@@ -3955,7 +4013,12 @@ export const TreatmentsWorkspace: React.FC<Props> = ({ isDark, initialProtocolId
         <DigoxinProtocol isDark={isDark} />
       )}
 
-      {/* GÖRÜNÜM 56–72: 17 YBÜ & PERİOPERATİF ANTİMİKROBİYAL (ANTİBİYOTİKLER & ANTİFUNGAL) MONOGRAFİLERİ */}
+      {/* GÖRÜNÜM 56: DANTROLEN SODYUM (Dantrium® 20 mg · Agilus® 120 mg · Ryanodex® 250 mg) MONOGRAFİSİ & MH KRİZ / SULANDIRMA HESAPLAYICISI */}
+      {normalizedProtocolId === 'dantrolene' && (
+        <DantroleneProtocol isDark={isDark} />
+      )}
+
+      {/* GÖRÜNÜM 57–73: 17 YBÜ & PERİOPERATİF ANTİMİKROBİYAL (ANTİBİYOTİKLER & ANTİFUNGAL) MONOGRAFİLERİ */}
       {activeAntimicrobial && (
         <AntimicrobialMonographView data={activeAntimicrobial} isDark={isDark} />
       )}

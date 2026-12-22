@@ -5,6 +5,7 @@ export type StandaloneOrganPart1Id =
   | 'adenosine'
   | 'amiodarone'
   | 'atropine'
+  | 'dantrolene'
   | 'desflurane'
   | 'dexamethasone'
   | 'digoxin'
@@ -1221,4 +1222,71 @@ export const STANDALONE_ORGAN_PART1: Record<StandaloneOrganPart1Id, OrganImpairm
     dualOrganNote:
       'Digoksin KBY / ABH’nin EN KRİTİK biriken antiaritmiğidir: GFR düştüğünde t½ 4–5 güne uzar ve Vd küçülür; ayrıca hemodiyalizle ATILMAZ! Üstelik sirotik veya yaşlı sarkopenik hastalarda normal görünen serum kreatinin (ör. 0,9 mg/dL) altında ağır gizli böbrek yetmezliği yatabilir — mutlaka yaş, yağsız vücut ağırlığı (IBW) ve çukur serum düzeyiyle yönetin.',
   },
+
+  dantrolene: {
+    renalMatrix: [
+      {
+        stage: 'eGFR ≥ 60 mL/dk (Normal)',
+        doseBadge: 'Standart (MH: 2,5 mg/kg IV · TBW)',
+        note: 'Dantrolen öncelikle karaciğerde metabolize olur; < %1–4 oranında idrarla değişmeden atılır. Akut Malign Hipertermi (MH) krizinde Dantrium®/Revonto® 20 mg flakonların içerdiği 3 g/flakon mannitol osmotik diürezi destekleyerek miyoglobinüri ilişkili ABH’ye karşı koruyucudur.',
+        tone: 'emerald',
+      },
+      {
+        stage: 'Orta KBY (eGFR 30–59 mL/dk)',
+        doseBadge: 'MH Krizinde DOZ AZALTILMAZ (2,5 mg/kg!)',
+        note: 'Akut MH yaşamı tehdit eden acildir — böbrek yetmezliğinde Dantrolen dozu ASLA azaltılmaz! Ancak çoklu Dantrium®/Revonto® flakonlarıyla verilen yüksek mannitol yükü (10 flakon = 30 g mannitol) ve sıvı dengesi + serum ozmolalitesi/Na⁺ yakından izlenmelidir.',
+        tone: 'amber',
+      },
+      {
+        stage: 'Ağır KBY / Anüri (eGFR < 30 mL/dk)',
+        doseBadge: 'MH: TAM DOZ · Mannitol & HP-β-CD Yüküne Dikkat!',
+        note: 'MH krizinde başlangıç 2,5 mg/kg ve tekrar boluslardan ASLA kaçınılmaz. Oligoanürik hastada klasik 20 mg flakondaki mannitol (3 g/flakon) intravasküler hacim yükü, pulmoner ödem ve hiperozmolar hiponatremi; yeni nesil Agilus® (120 mg) formülasyonundaki HP-β-CD ise böbrekte birikim yapabilir → idrar çıkışı (< 1 mL/kg/sa), elektrolit ve erken RRT ihtiyacı izlenir.',
+        tone: 'amber',
+      },
+      {
+        stage: 'İntermittan Hemodiyaliz (IHD)',
+        doseBadge: 'MH: TAM DOZ · Dantrolen Diyalizle Minimal Atılır',
+        note: 'Dantrolen yüksek plazma protein bağlanması (%80–90 albümin) nedeniyle hemodiyalizle belirgin uzaklaştırılmaz; diyaliz sonrası rutin ek doz gerekmez. Ancak MH krizinde gelişen hiperkalemi, ağır metabolik asidoz, rabdomiyoliz ve mannitol birikimi için acil HD/CRRT hayat kurtarıcıdır!',
+        tone: 'amber',
+      },
+      {
+        stage: 'Periton Diyalizi (CAPD / APD)',
+        doseBadge: 'MH: TAM DOZ · PD ile Minimal Atılım',
+        note: 'Periton diyalizi Dantrolen klirensini anlamlı değiştirmez. MH krizinde miyoglobinüri/hiperkalemi gelişirse PD yetersiz kalacağından YBÜ’de hemodiyaliz veya CRRT’ye geçilmelidir.',
+        tone: 'amber',
+      },
+      {
+        stage: 'CRRT (CVVH / CVVHD / CVVHDF)',
+        doseBadge: 'MH: Standart Rejim · Rabdomiyoliz & K⁺ Kontrolü',
+        note: 'Yüksek protein bağlanması nedeniyle CRRT’de Dantrolen kaybı düşüktür; akut kriz bolusu (2,5 mg/kg) ve 24–48 saatlik idame (1 mg/kg q4–6h veya 0,25 mg/kg/sa) klinik yanıta (EtCO₂, ateş, rijidite, CK) göre tam doz sürdürülür. CRRT, anürik hastada mannitol ve HP-β-CD uzaklaştırılmasına yardımcı olur.',
+        tone: 'emerald',
+      },
+    ],
+    hepaticMatrix: [
+      {
+        childPugh: 'Child-Pugh A (Hafif · 5–6)',
+        badge: 'IV Akut MH: TAM DOZ · Kronik Oral: DİKKAT!',
+        detail:
+          'Dantrolen ağırlıklı olarak karaciğerde hidroksilasyon (5-hidroksidantrolen — zayıf aktif metabolit) ve indirgenme/asetilasyonla metabolize olur. Akut MH’de IV Dantrolen hayat kurtarıcıdır ve doz kısıtlanmaz; kronik oral kullanımda ise bazal ve aylık ALT/AST/bilirubin takibi şarttır.',
+        tone: 'emerald',
+      },
+      {
+        childPugh: 'Child-Pugh B (Orta · 7–9)',
+        badge: 'IV MH: TAM DOZ · Kronik Oral: KONTRENDİKE!',
+        detail:
+          'Orta karaciğer yetmezliğinde Dantrolen eliminasyon yarı ömrü (normalde IV 4–12 saat) uzayabilir; ancak yaşamı tehdit eden akut MH krizinde IV Dantrolen’in kontrendikasyonu YOKTUR! Buna karşın spastisite için KRONİK ORAL Dantrolen, FDA Kara Kutu (Black Box) hepatotoksisite riski nedeniyle aktif karaciğer hastalığında KONTRENDİKEDİR.',
+        tone: 'amber',
+      },
+      {
+        childPugh: 'Child-Pugh C (Şiddetli · 10–15)',
+        badge: 'IV MH: HAYAT KURTARICI (VER!) · Oral: MUTLAK YASAK!',
+        detail:
+          'Aktif hepatit ve dekompanse sirozda KRONİK ORAL Dantrolen fatal hepatoselüler nekroz riski nedeniyle MUTLAK KONTRENDİKEDİR. Ancak akut Malign Hipertermi krizi tedavi edilmezse > %70–80 ölümcüldür — bu nedenle ağır sirozda bile akut MH krizi geliştiğinde IV Dantrolen TAM DOZ (2,5 mg/kg) uygulanır; yalnızca post-kriz idame dozlarında uzamış kas güçsüzlüğü ve KCFT yakından izlenir.',
+        tone: 'rose',
+      },
+    ],
+    dualOrganNote:
+      'KRİTİK AYRIM: (1) AKUT MALİGN HİPERTERMİ KRİZİNDE ne böbrek yetmezliği ne de karaciğer yetmezliği IV Dantrolen için kontrendikasyon oluşturur — başlangıç 2,5 mg/kg IV bolusu ASLA geciktirme veya azaltma! (2) KRONİK ORAL Dantrolen ise (özellikle > 35 yaş, kadın, > 300–400 mg/gün ve > 60 gün kullanımda) FDA Black Box fatal hepatotoksisite uyarısı taşır ve aktif karaciğer hastalığında MUTLAK KONTRENDİKEDİR. Anürik böbrek yetmezliğinde çoklu 20 mg flakonların mannitol yüküne (3 g/flakon) dikkat edilmelidir.',
+  },
 };
+
