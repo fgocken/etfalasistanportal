@@ -47,6 +47,7 @@ import { DopamineProtocol } from './DopamineProtocol';
 import { DobutamineProtocol } from './DobutamineProtocol';
 import { SugammadexProtocol } from './SugammadexProtocol';
 import { DantroleneProtocol } from './DantroleneProtocol';
+import { RocuroniumProtocol } from './RocuroniumProtocol';
 import { HydrocortisoneProtocol } from './HydrocortisoneProtocol';
 import { DexamethasoneProtocol } from './DexamethasoneProtocol';
 import { MethylprednisoloneProtocol } from './MethylprednisoloneProtocol';
@@ -1298,6 +1299,57 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
         colorClass: 'text-sky-700 dark:text-sky-300',
         bgClass: 'bg-sky-500/10',
         borderClass: 'border-sky-500/30'
+      }
+    ]
+  },
+  {
+    id: 'rocuronium',
+    category: 'medications',
+    categories: ['medications', 'sedation'],
+    categoryLabel: 'Non-Depolarizan Aminosteroid NMB · Kas Gevşetici',
+    badge: '0,6 mg/kg · RSI 1,2 mg/kg (IBW) · TOFR ≥ 0,9',
+    title: 'Roküronyum Bromür (ROCURONIUM · Esmeron® / Myocron®)',
+    shortDesc: 'En hızlı başlangıçlı non-depolarizan aminosteroid NMB (ED95 = 0,3 mg/kg); standart entübasyon (0,6 mg/kg IBW), Süksinilkolin eşdeğeri RSI (1,2 mg/kg · 45–60 sn), OR/YBÜ infüzyon pompası, IBW/LBW obezite skaler ve Sugammadeks/TOF karar okuyucu.',
+    status: 'active',
+    hasStandaloneHeader: true,
+    accentColor: 'purple',
+    highlightsHeader: 'Protokol Temel Parametreleri:',
+    highlights: [
+      {
+        label: 'TR Flakon & Soğuk Zincir',
+        value: '50 mg/5 mL · 100 mg/10 mL',
+        subtext: '10 mg/mL · 2–8 °C (Oda: maks 12 hf)',
+        tooltip: 'Esmeron® / Myocron® / Curon® 10 mg/mL standart derişimdedir; oda sıcaklığına çıkarıldığında üzerine tarih yazılır (maks 12 hafta) ve tekrar buzdolabına KONULMAZ',
+        colorClass: 'text-purple-700 dark:text-purple-300',
+        bgClass: 'bg-purple-500/10',
+        borderClass: 'border-purple-500/30'
+      },
+      {
+        label: 'Entübasyon & RSI (IBW / LBW!)',
+        value: '0,6 mg/kg · RSI 1,2 mg/kg',
+        subtext: 'Onset 60–90 sn · RSI 45–60 sn',
+        tooltip: 'Obezitede IBW/LBW ile dozlanır (TBW süreyi 2× uzatır!); antidotu Sugammadeks ise TBW ile dozlanır. 1,2 mg/kg RSI’da Süksinilkolin eşdeğeridir (60–90 dk sürer)',
+        colorClass: 'text-emerald-700 dark:text-emerald-300',
+        bgClass: 'bg-emerald-500/10',
+        borderClass: 'border-emerald-500/30'
+      },
+      {
+        label: 'Y-Site Çökelti & Reversal',
+        value: 'Tiyopentalde SF Flush!',
+        subtext: 'Sugammadeks 2·4·16 · TOFR ≥ 0,9',
+        tooltip: 'pH 3,8–4,2 asidik olduğundan Tiyopental ve NaHCO₃ ile anında beyaz çökelti yapar! ASA/ESAIC 2023 (1A): Kantitatif Adduktor Pollisis TOFR ≥ 0,90 olmadan ekstübe etme',
+        colorClass: 'text-amber-700 dark:text-amber-300',
+        bgClass: 'bg-amber-500/10',
+        borderClass: 'border-amber-500/30'
+      },
+      {
+        label: 'High-Alert & Anafilaksi (NAP6)',
+        value: 'KIRMIZI Etiket · Biliyer %70–85',
+        subtext: 'Sirozda 1,5–2× · MG’de 0,15–0,2',
+        tooltip: 'Sedatif etkisi yoktur — kırmızı NMB şırınga etiketi zorunludur! NAP6’da en sık perioperatif anafilaksi tetikleyicilerindendir; Child-Pugh B–C’de süre uzar, Myastenia Gravis’te doz %70 düşülür',
+        colorClass: 'text-rose-700 dark:text-rose-300',
+        bgClass: 'bg-rose-500/10',
+        borderClass: 'border-rose-500/30'
       }
     ]
   },
@@ -2999,6 +3051,14 @@ export const TreatmentsWorkspace: React.FC<Props> = ({ isDark, initialProtocolId
     revonto: 'dantrolene',
     agilus: 'dantrolene',
     ryanodex: 'dantrolene',
+    roküronyum: 'rocuronium',
+    rokuronyum: 'rocuronium',
+    'rokuronyum-bromur': 'rocuronium',
+    esmeron: 'rocuronium',
+    myocron: 'rocuronium',
+    curon: 'rocuronium',
+    rocuron: 'rocuronium',
+    romero: 'rocuronium',
     hidrokortizon: 'hydrocortisone',
     'hydrocort-liyo': 'hydrocortisone',
     hidrozon: 'hydrocortisone',
@@ -4018,7 +4078,12 @@ export const TreatmentsWorkspace: React.FC<Props> = ({ isDark, initialProtocolId
         <DantroleneProtocol isDark={isDark} />
       )}
 
-      {/* GÖRÜNÜM 57–73: 17 YBÜ & PERİOPERATİF ANTİMİKROBİYAL (ANTİBİYOTİKLER & ANTİFUNGAL) MONOGRAFİLERİ */}
+      {/* GÖRÜNÜM 57: ROKÜRONYUM BROMÜR (Esmeron® / Myocron® / Curon® 50 mg/5 mL) MONOGRAFİSİ & ENTÜBASYON / RSI / POMPA / TOF HESAPLAYICISI */}
+      {normalizedProtocolId === 'rocuronium' && (
+        <RocuroniumProtocol isDark={isDark} />
+      )}
+
+      {/* GÖRÜNÜM 58–74: 17 YBÜ & PERİOPERATİF ANTİMİKROBİYAL (ANTİBİYOTİKLER & ANTİFUNGAL) MONOGRAFİLERİ */}
       {activeAntimicrobial && (
         <AntimicrobialMonographView data={activeAntimicrobial} isDark={isDark} />
       )}

@@ -20,6 +20,7 @@ export type StandaloneOrganPart2Id =
   | 'pheniramine'
   | 'prasugrel'
   | 'rivaroxaban'
+  | 'rocuronium'
   | 'sevoflurane'
   | 'sodium-bicarbonate'
   | 'sodium-nitroprusside'
@@ -1884,7 +1885,74 @@ export const STANDALONE_ORGAN_PART2: Record<StandaloneOrganPart2Id, OrganImpairm
     dualOrganNote:
       'Kombine hepatorenal yetmezlikte (Child-Pugh B–C + CrCl <30) Rivaroksaban hem hepatik hem aktif renal sekresyon yolunu kaybederek hızla toksik düzeye çıkar ve diyalizle temizlenemez — kesinlikle KONTRENDİKEDİR (UFH seçin)!',
   },
+
+  rocuronium: {
+    renalMatrix: [
+      {
+        stage: 'eGFR ≥ 60 mL/dk (Normal)',
+        doseBadge: '%100 Standart (0,6 mg/kg · RSI 1,2 mg/kg IBW)',
+        tone: 'emerald',
+        note: 'Roküronyum ağırlıklı olarak karaciğer/safra yoluyla (~%70–85) değişmeden atılır; idrarla atılım ~%10–30’dur. Aktif metabolit birikimi yoktur (17-desasetilroküronyum aktivitesi < %5).',
+      },
+      {
+        stage: 'Orta KBY (eGFR 30–59 mL/dk)',
+        doseBadge: '%100 İndüksiyon · İdameyi TOF’a Göre Uzat',
+        tone: 'emerald',
+        note: 'İndüksiyon dozu değişmez (0,6 mg/kg; RSI 1,2 mg/kg). Tekrarlayan idame boluslarında etki süresi hafif uzayabilir ve bireysel değişkenlik artar — mutlaka kantitatif TOF ile titre edilir.',
+      },
+      {
+        stage: 'Ağır KBY / Anüri (eGFR < 30 mL/dk)',
+        doseBadge: 'İndüksiyon %100 · Süre %20–40 Uzar · Reversal Planla!',
+        tone: 'amber',
+        note: 'Renal klirens kaybıyla plazma klirensi ~%20–35 düşer ve etki süresi uzayıp öngörülemez hale gelir (Veküronyum/Panküronyumdaki gibi aktif metabolit birikimi yapmaz!). KRİTİK TUZAK: CrCl < 30 mL/dk’da Sugammadeks-Roküronyum kompleksi günlerce atılamaz (EMA/prospektüs önermez) → elektif vakada Sisatraküryum veya düşük doz idame + TOF ≥ T4 sonrası Neostigmin değerlendir!',
+      },
+      {
+        stage: 'İntermittan Hemodiyaliz (IHD)',
+        doseBadge: 'Tek İndüksiyon OK · İdamede Sisatraküryum Alternatifi',
+        tone: 'amber',
+        note: 'Tek entübasyon dozu güvenle kullanılabilir; uzun infüzyon veya sık idame boluslarından kaçının. Sugammadeks zorunlu olarak kullanılırsa kompleks yalnızca yüksek akımlı (high-flux) hemodiyalizle (~%70/seans) temizlenir.',
+      },
+      {
+        stage: 'Periton Diyalizi (CAPD / APD)',
+        doseBadge: 'İndüksiyon %100 · TOF ile Düşük/Aralıklı İdame',
+        tone: 'amber',
+        note: 'Periton diyalizi Roküronyum veya Sugammadeks kompleksini anlamlı temizlemez. Tekrar dozlarda birikim açısından kantitatif TOF (TOFR ≥ 0,90) zorunludur.',
+      },
+      {
+        stage: 'CRRT (CVVH / CVVHD / CVVHDF)',
+        doseBadge: 'İnfüzyonda %25–50 Azalt / TOF 1–2 Hedefle (veya Sisatraküryum)',
+        tone: 'amber',
+        note: 'YBÜ ARDS/CRRT hastasında sürekli Roküronyum infüzyonu birikim ve uzamış yoğun bakım miyopatisi yapabilir. Zorunluysa TOF 1–2/4 hedefine en düşük hızla (3–6 mcg/kg/dk) titre edin veya organ-bağımsız Hofmann eliminasyonlu Sisatraküryum tercih edin.',
+      },
+    ],
+    hepaticMatrix: [
+      {
+        childPugh: 'Child-Pugh A (Hafif · 5–6)',
+        badge: 'İndüksiyon %100 · İdame Aralığını TOF ile İzle',
+        tone: 'emerald',
+        detail:
+          'Kompanse hafif karaciğer hastalığında başlangıç dozu standarttır (0,6 mg/kg; RSI 1,2 mg/kg); ancak biliyer staz varsa etki süresinde hafif uzama görülebilir.',
+      },
+      {
+        childPugh: 'Child-Pugh B (Orta · 7–9)',
+        badge: 'Başlangıç Gecikir · Etki Süresi 1,5× Uzar!',
+        tone: 'amber',
+        detail:
+          'Roküronyumun %70–85’i hepatik alım (OATP1A2/1B1) ve safra yoluyla atılır. Orta sirozda dağılım hacmi (Vd) genişler (başlangıç süresi biraz uzayabilir), plazma klirensi düşer ve klinik süre ~%40–60 uzar! İdame dozları azaltılmalı ve mutlaka kantitatif TOF ile yönetilmelidir.',
+      },
+      {
+        childPugh: 'Child-Pugh C (Şiddetli · 10–15) & Biliyer Obstrüksiyon',
+        badge: 'Süre 1,5–2× Uzar · İnfüzyondan KAÇIN (Sisatraküryum!)',
+        tone: 'rose',
+        detail:
+          'Ağır siroz, kolestaz ve karaciğer transplantasyonunun anhepatik fazında klirens ciddi düşer ve eliminasyon yarı ömrü 2 katına çıkabilir! Tek RSI/entübasyon dozu (0,6–1,2 mg/kg) verilebilir ancak idame bolusları/infüzyon çok öngörülemez uzamış blok yapar — uzun cerrahide Sisatraküryum tercih edin; Roküronyum kullanıldıysa Sugammadeks ve kantitatif TOF ≥ 0,90 şarttır!',
+      },
+    ],
+    dualOrganNote:
+      'Roküronyumun ana eliminasyon organı KARACİĞER / SAFRA (%70–85), ikincil yolu BÖBREKTİR (%10–30). Kombine hepatorenal yetmezlikte (Child-Pugh B–C + eGFR < 30) hem biliyer hem renal atılım daralır — ayrıca Sugammadeks kompleksi de böbrekten atılamayacağı için elektif vakalarda organ-bağımsız Hofmann eliminasyonlu Sisatraküryum en güvenli kas gevşeticidir!',
+  },
 };
+
 
 
 
