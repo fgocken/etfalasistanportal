@@ -80,7 +80,7 @@ export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
     id: 'solunum',
     name: 'Solunum Sistemi',
     shortName: 'Solunum',
-    description: 'KOAH, astım, OUA/OSAS, santral apne, pulmoner ödem, santral havayolu obstrüksiyonu ve solunum yetmezliği',
+    description: 'KOAH, astım, OUA/OSAS, santral apne, akciğer ödemi, santral hava yolu obstrüksiyonu ve solunum yetmezliği',
   },
   {
     id: 'endokrin_metabolik',
