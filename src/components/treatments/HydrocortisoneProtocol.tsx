@@ -57,7 +57,7 @@ export const HydrocortisoneProtocol: React.FC<Props> = ({ isDark }) => {
 
   // 3. Pediatrik Ağırlık Bazlı Hesaplayıcı State'leri (3 - 80 kg)
   const [pedWeightKg, setPedWeightKg] = useState<number>(20);
-  const [pedMaintenanceDoseMgKg, setPedMaintenanceDoseMgKg] = useState<number>(1.0); // 1–2 mg/kg q6h
+  const [pedMaintenanceDoseMgKg, setPedMaintenanceDoseMgKg] = useState<number>(1.0); // 0,5–1 mg/kg q6h (2–4 mg/kg/gün)
 
   // 4. Kortikosteroid Eşdeğerlik Dönüştürücü State'i
   const [converterHydroMg, setConverterHydroMg] = useState<number>(100);
@@ -519,18 +519,67 @@ export const HydrocortisoneProtocol: React.FC<Props> = ({ isDark }) => {
             <div className="flex items-center justify-between gap-2 mb-2">
               <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                 <Activity className="w-4 h-4 text-indigo-500 shrink-0" />
-                <span>4. Ağır Astım, Anafilaksi Yardımcı &amp; Miksödem Koması</span>
+                <span>4. Akut Ağır Astım, Anafilaksi Yardımcı &amp; Miksödem Koması</span>
               </span>
               <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 shrink-0">
                 100 – 200 mg IV
               </span>
             </div>
             <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-              Anafilakside 1. basamak daima <strong>Adrenalin</strong>dir; Hidrokortizon{' '}
-              <strong className="font-mono text-slate-900 dark:text-white">100–200 mg IV</strong> geç faz/bifazik
-              reaksiyonları önlemede yardımcıdır. <strong>Miksödem komasında</strong> eşlik edebilecek gizli adrenal
-              yetmezliği krize sokmamak için IV Levotiroksin öncesi mutlaka{' '}
-              <strong className="font-mono text-slate-900 dark:text-white">100 mg IV q8h</strong> ampirik başlanır.
+              <strong>Akut Ağır Astım:</strong>{' '}
+              <strong className="font-mono text-slate-900 dark:text-white">100–200 mg IV yükleme → 100 mg IV q6h</strong>{' '}
+              (oral prednizolon/metilprednizolona geçilene dek). <strong>Anafilaksi:</strong> 1. basamak daima{' '}
+              <strong>Adrenalin</strong>dir; Hidrokortizon 100–200 mg IV bifazik reaksiyonlarda yardımcıdır.{' '}
+              <strong>Miksödem komasında</strong> gizli adrenal yetmezliği krize sokmamak için IV Levotiroksin öncesi
+              mutlaka <strong className="font-mono text-slate-900 dark:text-white">100 mg IV q8h</strong> ampirik
+              başlanır.
+            </p>
+          </div>
+
+          {/* 5. Ağır Toplum Kökenli Pnömoni (sCAP — CAPE COD NEJM 2023 / SCCM 2024) */}
+          <div
+            className={`p-4 rounded-xl border ${
+              isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <Activity className="w-4 h-4 text-sky-500 shrink-0" />
+                <span>5. Ağır Toplum Kökenli Pnömoni (sCAP — CAPE COD, NEJM 2023)</span>
+              </span>
+              <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-sky-500/20 text-sky-700 dark:text-sky-300 shrink-0">
+                SCCM 2024 · 200 mg/gün
+              </span>
+            </div>
+            <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+              <strong>CAPE COD Çalışması (Dequin et al., NEJM 2023; SCCM 2024 Güçlü Öneri):</strong> YBÜ&apos;de ağır
+              toplum kökenli pnömonide (influenza dışı) ilk 24 saat içinde{' '}
+              <strong className="font-mono text-slate-900 dark:text-white">200 mg/gün sürekli IV infüzyon × 4–8 gün</strong>{' '}
+              ardından toplam <strong>8–14 güne kademeli taper</strong> 28 günlük mortaliteyi anlamlı azaltmıştır (%6,2 vs
+              %11,9; p=0,006)!
+            </p>
+          </div>
+
+          {/* 6. Tiroid Fırtınası (ATA Kılavuzu) */}
+          <div
+            className={`p-4 rounded-xl border ${
+              isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <Zap className="w-4 h-4 text-rose-500 shrink-0" />
+                <span>6. Tiroid Fırtınası (ATA Kılavuzu)</span>
+              </span>
+              <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-rose-500/20 text-rose-700 dark:text-rose-300 shrink-0">
+                300 mg → 100 mg q8h
+              </span>
+            </div>
+            <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+              Periferik <strong>T4 → T3 dönüşümünü inhibe etmek</strong> ve eşlik edebilecek rölatif adrenal yetmezliği
+              korumak için anti-tiroid + beta-bloker tedavisine ek olarak{' '}
+              <strong className="font-mono text-slate-900 dark:text-white">300 mg IV yükleme → 100 mg IV q8h</strong>{' '}
+              uygulanır.
             </p>
           </div>
         </div>
@@ -1054,11 +1103,13 @@ export const HydrocortisoneProtocol: React.FC<Props> = ({ isDark }) => {
                   3. Pediatrik Adrenal Kriz / Stres Özeti
                 </span>
                 <div className="text-lg font-black font-mono text-slate-900 dark:text-white mt-1">
-                  2 mg/kg Bolus <span className="text-xs font-normal">(maks 100 mg)</span>
+                  25 / 50 / 100 mg <span className="text-xs font-normal">(veya 2 mg/kg · maks 100 mg)</span>
                 </div>
                 <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
-                  Bolus sonrası <strong>2 mg/kg/gün</strong> (veya BSA bazlı <strong>50–100 mg/m²/gün</strong>) sürekli
-                  infüzyon ya da 4 bölünmüş IV doz (q6h). Ağırlığa özel mL hesabı için 3. sekmeyi kullanın.
+                  <strong>Yaş Bandı Acil Bolusu (IV/IM):</strong> <strong>≤1 yaş: 25 mg</strong> ·{' '}
+                  <strong>1–5 yaş: 50 mg</strong> · <strong>&gt;5 yaş: 100 mg</strong> (veya 2 mg/kg, maks 100 mg).
+                  İdame: <strong>0,5–1 mg/kg q6h (2–4 mg/kg/gün</strong> veya BSA bazlı{' '}
+                  <strong>50–100 mg/m²/gün</strong>) sürekli infüzyon ya da 4 bölünmüş IV doz (q6h).
                 </p>
               </div>
             </div>
@@ -1114,7 +1165,7 @@ export const HydrocortisoneProtocol: React.FC<Props> = ({ isDark }) => {
 
               <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2">
-                  İdame Doz Yoğunluğu (q6h · 6 Saatte Bir)
+                  İdame Doz Yoğunluğu (0,5–1 mg/kg q6h = 2–4 mg/kg/gün)
                 </p>
                 <div className="grid grid-cols-2 gap-2.5">
                   <button
@@ -1170,7 +1221,7 @@ export const HydrocortisoneProtocol: React.FC<Props> = ({ isDark }) => {
                 </div>
 
                 <div className={`p-3.5 rounded-xl border ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
-                  <span className="text-[11px] text-slate-500 block">İdame Doz (q6h · maks 50 mg)</span>
+                  <span className="text-[11px] text-slate-500 block">İdame Doz (0,5–1 mg/kg q6h · maks 50 mg)</span>
                   <span className="text-2xl font-black font-mono text-teal-600 dark:text-teal-400 tabular-nums">
                     {pedSingleMaintMg.toFixed(1)} mg
                   </span>
@@ -1180,13 +1231,19 @@ export const HydrocortisoneProtocol: React.FC<Props> = ({ isDark }) => {
                 </div>
               </div>
 
-              <div className={`p-3 rounded-xl border text-xs ${isDark ? 'bg-slate-900/70 border-slate-800 text-slate-300' : 'bg-white border-slate-200 text-slate-700'}`}>
-                <strong>BSA Bazlı Stres Referansı (Tahmini BSA ≈ {pedApproxBsa.toFixed(2)} m²):</strong>{' '}
-                <span className="font-mono font-semibold">
-                  {pedBsaLowMgDay.toFixed(0)} – {pedBsaHighMgDay.toFixed(0)} mg/gün
-                </span>{' '}
-                (50–100 mg/m²/gün, maks 200 mg/gün). Küçük hacimler (&lt;0,5 mL) için 1 mL tüberkülin enjektörü ile
-                çekip SF ile sulandırarak 1–3 dakikada yavaş IV uygulayın.
+              <div className={`p-3 rounded-xl border text-xs space-y-1 ${isDark ? 'bg-slate-900/70 border-slate-800 text-slate-300' : 'bg-white border-slate-200 text-slate-700'}`}>
+                <div>
+                  <strong>Yaş Bandı Acil Adrenal Kriz Bolusu (IV/IM):</strong>{' '}
+                  <span className="font-mono font-semibold">≤1 yaş: 25 mg · 1–5 yaş: 50 mg · &gt;5 yaş: 100 mg</span>.
+                </div>
+                <div>
+                  <strong>BSA Bazlı Stres Referansı (Tahmini BSA ≈ {pedApproxBsa.toFixed(2)} m²):</strong>{' '}
+                  <span className="font-mono font-semibold">
+                    {pedBsaLowMgDay.toFixed(0)} – {pedBsaHighMgDay.toFixed(0)} mg/gün
+                  </span>{' '}
+                  (50–100 mg/m²/gün, maks 200 mg/gün). Küçük hacimler (&lt;0,5 mL) için 1 mL tüberkülin enjektörü ile
+                  çekip SF ile sulandırarak 1–3 dakikada yavaş IV uygulayın.
+                </div>
               </div>
             </div>
           </div>

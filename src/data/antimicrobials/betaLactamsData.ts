@@ -10,7 +10,7 @@ export const BETA_LACTAM_ANTIMICROBIALS: AntimicrobialMonographData[] = [
     accentColor: 'teal',
     atcCode: 'J01DB04',
     classLabel: '1. Kuşak Sefalosporin · Cerrahi Profilaksi Altın Standardı',
-    tradeNamesTr: 'Sefazol® · Eqizolin® · Cezol® · Maksipor® (1 g IV/IM Flakon)',
+    tradeNamesTr: 'Sefazol® · Eqizolin® · Cezol® · Cefamezin® · İespor® (1 g IV/IM Flakon)',
     title: 'Sefazolin Sodyum Monografisi',
     cardTitle: 'Sefazolin (Cefazolin)',
     cardBadge: 'ASHP/IDSA Profilaksi 1. Tercih',
@@ -43,13 +43,15 @@ export const BETA_LACTAM_ANTIMICROBIALS: AntimicrobialMonographData[] = [
         borderClass: 'border-emerald-500/30',
       },
     ],
-    aliases: ['sefazolin', 'cefazolin', 'sefazol', 'eqizolin', 'cezol', 'profilaksi'],
+    aliases: ['sefazolin', 'cefazolin', 'sefazol', 'eqizolin', 'cezol', 'cefamezin', 'iespor', 'profilaksi'],
     searchKeywords: [
       'sefazolin',
       'cefazolin',
       'sefazol',
       'eqizolin',
       'cezol',
+      'cefamezin',
+      'iespor',
       'cerrahi profilaksi',
       'mssa',
       'penisilin alerjisi',
@@ -365,8 +367,8 @@ export const BETA_LACTAM_ANTIMICROBIALS: AntimicrobialMonographData[] = [
       phRange: '4,5 – 6,0',
       osmolalityNote: '1 g / 50 mL SF çözeltisi izoozmolar (~330 mOsm/kg) olup periferik damarlarda iyi tolere edilir.',
       compatibleDiluents: ['%0,9 NaCl (SF)', '%5 Dekstroz (D5W)', 'Ringer Laktat', 'Enjeksiyonluk Su (rekonstitüsyon)'],
-      ySiteCompatible: ['Propofol', 'Fentanil', 'Midazolam', 'Remifentanil', 'Roküronyum', 'Noradrenalin', 'Heparin', 'Metronidazol'],
-      ySiteIncompatible: ['Amiodaron', 'Kalsiyum glukonat (yüksek kons.)', 'Vankomisin (yüksek kons.)', 'Amikasin / Gentamisin (aynı torba)', 'Kaspofungin', 'Pantoprazol'],
+      ySiteCompatible: ['Fentanil', 'Midazolam', 'Remifentanil', 'Roküronyum', 'Noradrenalin', 'Heparin', 'Metronidazol'],
+      ySiteIncompatible: ['Propofol (lipid emülsiyon — ayrı lümen!)', 'Amiodaron', 'Kalsiyum glukonat (yüksek kons.)', 'Vankomisin (yüksek kons.)', 'Amikasin / Gentamisin (aynı torba)', 'Kaspofungin', 'Pantoprazol'],
       stabilityNote:
         'Sulandırıldıktan sonra oda sıcaklığında (25°C) 24 saat, buzdolabında (2–8°C) 72 saat–10 gün stabildir; hafif sararma potens kaybı anlamına gelmez.',
       extravasationProtocol:
@@ -686,7 +688,7 @@ export const BETA_LACTAM_ANTIMICROBIALS: AntimicrobialMonographData[] = [
     accentColor: 'teal',
     atcCode: 'J01CR01',
     classLabel: 'Aminopenisilin + β-Laktamaz İnhibitörü (2:1) · Yüksek Doz CRAB',
-    tradeNamesTr: 'Alfasid® · Combicid® · Duobaktam® · Ampisid® (1,5 g & 3 g Flakon)',
+    tradeNamesTr: 'Alfasid® · Combicid® · Duocid® · Sulcid® · Ampisid® (1,5 g & 3 g Flakon)',
     title: 'Ampisilin-Sulbaktam Monografisi',
     cardTitle: 'Ampisilin-Sulbaktam',
     cardBadge: 'Profilaksi q2sa · CRAB 6–9 g Sulbaktam',
@@ -719,13 +721,14 @@ export const BETA_LACTAM_ANTIMICROBIALS: AntimicrobialMonographData[] = [
         borderClass: 'border-amber-500/30',
       },
     ],
-    aliases: ['ampisilin sulbaktam', 'ampicillin sulbactam', 'sam', 'alfasid', 'combicid', 'duobaktam'],
+    aliases: ['ampisilin sulbaktam', 'ampicillin sulbactam', 'sam', 'alfasid', 'combicid', 'duocid', 'sulcid'],
     searchKeywords: [
       'ampisilin',
       'sulbaktam',
       'alfasid',
       'combicid',
-      'duobaktam',
+      'duocid',
+      'sulcid',
       'crab',
       'acinetobacter',
       'aspirasyon',
@@ -993,7 +996,7 @@ export const BETA_LACTAM_ANTIMICROBIALS: AntimicrobialMonographData[] = [
     turkeyFormulations: {
       preparations: [
         {
-          name: 'Alfasid® / Combicid® / Duobaktam® 1,5 g IV Flakon',
+          name: 'Alfasid® / Combicid® / Duocid® / Sulcid® 1,5 g IV Flakon',
           presentation: '1 g ampisilin + 0,5 g sulbaktam toz flakon (2:1)',
           concentration: '1,5 g (0,5 g sulbaktam) · ~5 mEq Na⁺',
           saltOrBaseNote: 'Standart erişkin YBÜ ve profilaksi dozu 3 g’dır (iki adet 1,5 g flakon = bir adet 3 g flakon).',
@@ -1022,8 +1025,8 @@ export const BETA_LACTAM_ANTIMICROBIALS: AntimicrobialMonographData[] = [
       phRange: '8,0 – 10,0 (Alkali!)',
       osmolalityNote: '3 g / 100 mL SF çözeltisi ~380–420 mOsm/kg; 9 g / 250 mL çözeltisi hiperozmolar ve alkalidir.',
       compatibleDiluents: ['%0,9 NaCl (SF — 1. tercih, 8 saat stabil)', 'Ringer Laktat (8 saat stabil)', '%5 Dekstroz (yalnızca kısa 30 dk infüzyon, 2 saat stabil!)'],
-      ySiteCompatible: ['Fentanil', 'Midazolam', 'Heparin', 'İnsülin', 'Potasyum klorür', 'Kalsiyum glukonat'],
-      ySiteIncompatible: ['Amikasin / Gentamisin', 'Siprofloksasin', 'Amiodaron', 'Nikardipin', 'Ondansetron', 'Dobutamin / Dopamin', 'Kaspofungin'],
+      ySiteCompatible: ['Fentanil', 'Heparin', 'İnsülin', 'Potasyum klorür', 'Kalsiyum glukonat'],
+      ySiteIncompatible: ['Midazolam (çökelti/geçimsiz — ayrı lümen!)', 'Propofol (lipid emülsiyon — ayrı lümen!)', 'Amikasin / Gentamisin', 'Siprofloksasin', 'Amiodaron', 'Nikardipin', 'Ondansetron', 'Dobutamin / Dopamin', 'Kaspofungin'],
       stabilityNote:
         '%0,9 NaCl içinde oda sıcaklığında 8 saat stabildir (4 saatlik EI için güvenlidir); %5 Dekstroz içinde yalnızca 2 saat stabildir!',
       extravasationProtocol:
@@ -1551,6 +1554,15 @@ export const BETA_LACTAM_ANTIMICROBIALS: AntimicrobialMonographData[] = [
         interval: 'q24sa',
         note: 'E. faecalis endokarditinde Ampisilin 2 g q4sa + Seftriakson 2 g q12sa (çift β-laktam PBP doygunluğu) aminoglikozidsiz sinerjistik standart rejimdir!',
       },
+      {
+        title: 'Pediatrik Bakteriyel Menenjit & Ağır Sepsis (>28 gün)',
+        setting: 'special',
+        badge: 'Pediatrik · 100 mg/kg/gün',
+        dose: 'Menenjit: 100 mg/kg/gün (50 mg/kg q12sa; maks 4 g/gün) | Non-SSS: 50–75 mg/kg/gün q24sa',
+        infusionDuration: '30 dk IV infüzyon',
+        interval: 'Menenjit: q12sa | Diğer: q24sa',
+        note: 'Yenidoğanlarda (<28 gün) hiperbilirubinemi/kernikterus ve eşzamanlı IV kalsiyum (RL/TPN) ile fatal akciğer/böbrek çökeltisi nedeniyle MUTLAK KONTRENDİKEDİR (Sefotaksim seçin!).',
+      },
     ],
     calculator: {
       defaultWeightKg: 75,
@@ -1667,8 +1679,8 @@ export const BETA_LACTAM_ANTIMICROBIALS: AntimicrobialMonographData[] = [
       phRange: '6,0 – 8,0',
       osmolalityNote: '1–2 g / 50–100 mL SF veya D5W çözeltisi fizyolojik ozmolaliteye yakındır (~300–360 mOsm/kg).',
       compatibleDiluents: ['%0,9 NaCl (SF)', '%5 Dekstroz (D5W)', '%10 Dekstroz (Kalsiyumsuz!)'],
-      ySiteCompatible: ['Propofol', 'Fentanil', 'Midazolam', 'Noradrenalin', 'Heparin', 'Metronidazol', 'Deksametazon'],
-      ySiteIncompatible: ['RİNGER LAKTAT / HARTMANN (ÇÖKELTİ!)', 'Kalsiyum Glukonat / CaCl₂ (ÇÖKELTİ!)', 'TPN / Kalsiyumlu Aminoasitler', 'Vankomisin', 'Flukonazol', 'Amiodaron', 'Aminoglikozidler'],
+      ySiteCompatible: ['Fentanil', 'Noradrenalin', 'Heparin', 'Metronidazol', 'Deksametazon'],
+      ySiteIncompatible: ['RİNGER LAKTAT / HARTMANN (ÇÖKELTİ!)', 'Kalsiyum Glukonat / CaCl₂ (ÇÖKELTİ!)', 'TPN / Kalsiyumlu Aminoasitler', 'Midazolam (geçimsiz — ayrı lümen!)', 'Propofol (lipid emülsiyon — ayrı lümen!)', 'Vankomisin', 'Flukonazol', 'Amiodaron', 'Aminoglikozidler'],
       stabilityNote:
         'SF veya D5W içinde sulandırıldıktan sonra oda sıcaklığında 24 saat (buzdolabında 3 gün) stabildir.',
       extravasationProtocol:
@@ -2213,15 +2225,15 @@ export const BETA_LACTAM_ANTIMICROBIALS: AntimicrobialMonographData[] = [
         applicable: true,
         summaryTitle: 'Yüksek Riskli HPB / Whipple / Komplike İntra-Abdominal Profilaksi',
         timingWindow: 'İnsizyondan 30–60 dk önce',
-        standardDoseLabel: '4,5 g IV (yüksek riskli biliyer/pankreatik/perforasyon cerrahisi)',
+        standardDoseLabel: '4,5 g IV (yüksek riskli biliyer/pankreatik/perforasyon cerrahisi; pediatrik 100 mg/kg piperasilin bileşeni)',
         adultStandardDoseMg: 4500,
         pediatricMgKg: 100,
-        pediatricMaxMg: 4500,
+        pediatricMaxMg: 4000,
         infusionTimeText: '30 dakikada IV infüzyon',
         redoseHours: 2,
         bloodLossRedoseMl: 1500,
         clinicalNote:
-          'Biliyer stentli pankreatikoduodenektomi (Whipple) ameliyatlarında Sefoksitin/Sefazolinden üstündür (Enterokok + Psödomonas + anaerob kapsar). Kısa t½ nedeniyle 2 saatte bir redozaj şarttır; ek Metronidazol GEREKMEZ.',
+          'Biliyer stentli pankreatikoduodenektomi (Whipple) ameliyatlarında Sefoksitin/Sefazolinden üstündür (Enterokok + Psödomonas + anaerob kapsar). Kısa t½ nedeniyle 2 saatte bir redozaj şarttır; ek Metronidazol GEREKMEZ. PEDİATRİK NOT: 100 mg/kg/doz yalnızca PİPERASİLİN bileşeni üzerinden hesaplanır (= 112,5 mg/kg toplam Pip-Tazo; maks tek doz 4 g piperasilin = 4,5 g toplam Pip-Tazo).',
       },
       icu: {
         pkPdTarget: 'Serbest ilaç konsantrasyonunun %fT>MIC ≥ %50–100 (Septik şokta %100 fT>1–4×MIC için 3–4 saat EI)',
@@ -2329,8 +2341,8 @@ export const BETA_LACTAM_ANTIMICROBIALS: AntimicrobialMonographData[] = [
       phRange: '5,5 – 6,5',
       osmolalityNote: '4,5 g / 100 mL SF çözeltisi hafif hiperozmolardır (~450–500 mOsm/kg).',
       compatibleDiluents: ['%0,9 NaCl (SF)', '%5 Dekstroz (D5W)', 'Enjeksiyonluk Su (rekonstitüsyon)'],
-      ySiteCompatible: ['Fentanil', 'Midazolam', 'Propofol', 'Noradrenalin', 'Heparin', 'İnsülin', 'Potasyum klorür'],
-      ySiteIncompatible: ['VANKOMİSİN (ÇÖKELTİ!)', 'Amikasin / Gentamisin', 'Amiodaron', 'Siprofloksasin', 'Dobutamin', 'Asiklovir / Gansiklovir', 'Kaspofungin', 'Ringer Laktat (EDTA’sız jenerikler)'],
+      ySiteCompatible: ['Fentanil', 'Midazolam (konsantrasyon bağımlı — ayrı lümen önerilir)', 'Noradrenalin', 'Heparin', 'İnsülin', 'Potasyum klorür'],
+      ySiteIncompatible: ['VANKOMİSİN (ÇÖKELTİ!)', 'Propofol (lipid emülsiyon — ayrı lümen!)', 'Midazolam (yüksek konsantrasyonda geçimsiz — ayrı lümen!)', 'Amikasin / Gentamisin', 'Amiodaron', 'Siprofloksasin', 'Dobutamin', 'Asiklovir / Gansiklovir', 'Kaspofungin', 'Ringer Laktat (EDTA’sız jenerikler)'],
       stabilityNote:
         'SF veya D5W içinde oda sıcaklığında 24 saat, buzdolabında 48 saat stabildir (4 saatlik EI ve 24 saatlik CI için tamamen güvenlidir!).',
       extravasationProtocol:
@@ -2847,6 +2859,15 @@ export const BETA_LACTAM_ANTIMICROBIALS: AntimicrobialMonographData[] = [
         interval: 'q8sa',
         note: 'Sağlık bakımı ilişkili menenjitte Vankomisin ile kombine 1. basamak ajanlardan biridir (MRSA + P. aeruginosa kapsama).',
       },
+      {
+        title: 'Pediatrik Ağır Enfeksiyon / Febril Nötropeni / Menenjit (≥2 ay)',
+        setting: 'special',
+        badge: 'Pediatrik · 50 mg/kg q8sa',
+        dose: '50 mg/kg IV q8sa (maks 2 g/doz = 6 g/gün)',
+        infusionDuration: '30 dk IV (ağır Psödomonas/sepsiste 3 sa EI)',
+        interval: 'q8sa (hafif-orta ÜSE/pnömonide 50 mg/kg q12sa)',
+        note: '≥2 ay çocuklarda febril nötropeni, Psödomonas enfeksiyonu ve bakteriyel menenjitte 50 mg/kg IV q8sa (maks 2 g/doz) onaylı standarttır; renal yetmezlikte nörotoksisite (CIN) nedeniyle doz mutlaka ayarlanır.',
+      },
     ],
     calculator: {
       defaultWeightKg: 75,
@@ -2982,8 +3003,8 @@ export const BETA_LACTAM_ANTIMICROBIALS: AntimicrobialMonographData[] = [
       phRange: '4,0 – 6,0',
       osmolalityNote: '2 g / 100 mL SF çözeltisi ~340–380 mOsm/kg olup damar toleransı iyidir.',
       compatibleDiluents: ['%0,9 NaCl (SF)', '%5 Dekstroz (D5W)', 'Ringer Laktat', 'Enjeksiyonluk Su'],
-      ySiteCompatible: ['Propofol', 'Fentanil', 'Midazolam', 'Noradrenalin', 'Heparin', 'İnsülin', 'Potasyum klorür'],
-      ySiteIncompatible: ['Vankomisin (yüksek kons. / değişken)', 'Metronidazol (aynı torba/hatta renk değişimi — ayrı verin!)', 'Aminoglikozidler', 'Amiodaron', 'Siprofloksasin', 'Magnezyum sülfat (yüksek kons.)', 'Kaspofungin'],
+      ySiteCompatible: ['Fentanil', 'Noradrenalin', 'Heparin', 'İnsülin', 'Potasyum klorür'],
+      ySiteIncompatible: ['Midazolam (geçimsiz — ayrı lümen!)', 'Propofol (lipid emülsiyon — ayrı lümen!)', 'Vankomisin (yüksek kons. / değişken)', 'Metronidazol (aynı torba/hatta renk değişimi — ayrı verin!)', 'Aminoglikozidler', 'Amiodaron', 'Siprofloksasin', 'Magnezyum sülfat (yüksek kons.)', 'Kaspofungin'],
       stabilityNote:
         'SF veya D5W içinde oda sıcaklığında 24 saat (2–8°C’de 7 gün) stabildir; hafif kehribar sararması aktivite kaybı değildir.',
       extravasationProtocol:

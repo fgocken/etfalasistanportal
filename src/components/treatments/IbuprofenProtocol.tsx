@@ -115,7 +115,6 @@ export const IbuprofenProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
   const [adultInd, setAdultInd] = useState<AdultIndication>('periop_pain');
   const [adultSingleMg, setAdultSingleMg] = useState<number>(400);
   const [ivFormMode, setIvFormMode] = useState<IvFormMode>('ready_4mg');
-  const [adultWeightKg, setAdultWeightKg] = useState<number>(75);
 
   // Tab 2: Pediatrik Analjezi & Ateş (≥6 Ay)
   const [pedAgeMonths, setPedAgeMonths] = useState<number>(48);
@@ -179,10 +178,12 @@ export const IbuprofenProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
   })();
 
   const minDiluentMl = Math.ceil(adultSingleMg / 4); // ≤4 mg/mL KIRMIZI SINIRI! (400 mg -> 100 mL, 600 mg -> 150 mL, 800 mg -> 200 mL)
-  const practicalBagMl = adultSingleMg <= 400 ? 100 : 200; // Standart 100 mL veya 200 mL torba (≤4 mg/mL garantili)
-  const finalConcMgMl = Number((adultSingleMg / practicalBagMl).toFixed(1));
+  const practicalBagMl = adultSingleMg <= 400 ? 100 : 200; // Konsantre seyreltme için standart 100 mL veya 200 mL torba
+  const readyInfuseMl = adultSingleMg === 600 ? 150 : practicalBagMl; // TR hazır şişeler 400 mg/100 mL ve 800 mg/200 mL (600 mg için 800 mg/200 mL şişeden 150 mL uygulanır, 50 mL atılır!)
+  const activeInfuseMl = ivFormMode === 'ready_4mg' ? readyInfuseMl : practicalBagMl;
+  const finalConcMgMl = Number((adultSingleMg / activeInfuseMl).toFixed(1));
   const concentrateAmpMl = Number((adultSingleMg / 100).toFixed(1)); // 100 mg/mL konsantre ampul (400 mg = 4 mL, 800 mg = 8 mL)
-  const adultPumpRateMlHr = practicalBagMl * 2; // 30 dakikada IV infüzyon = hacim × 2 mL/sa
+  const adultPumpRateMlHr = activeInfuseMl * 2; // 30 dakikada IV infüzyon = hacim × 2 mL/sa
 
   // Tab 2: Pediatrik (≥6 ay)
   const isUnder6Months = pedAgeMonths < 6;
@@ -191,7 +192,7 @@ export const IbuprofenProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
   const pedCapHit = pedRawMg > 400;
   const pedDailyMaxMg = Math.min(2400, Math.round(pedWeightKg * 40)); // Maks 40 mg/kg/gün (2400 mg tavan)
   const pedSyrup100Ml = Number(((pedCappedMg / 100) * 5).toFixed(1)); // TR standart 100 mg / 5 mL (20 mg/mL)
-  const pedIvFinalVolMl = Math.max(25, Math.ceil(pedCappedMg / 4)); // ≤4 mg/mL konsantrasyon garantisi
+  const pedIvFinalVolMl = Math.max(25, Math.ceil(pedCappedMg / 4)); // ≤4 mg/mL konsantrasyon garantisi (TR KÜB: pediatrik IV off-label, FDA ≥6 ay)
   const pedIvPumpRateMlHr = pedIvFinalVolMl * 2; // 30 dk infüzyon
 
   // Tab 3: Prematüre PDA (Pedea® 5 mg/mL)
@@ -223,7 +224,9 @@ export const IbuprofenProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
           adultInd === 'pericarditis' || adultInd === 'antiinflammatory'
             ? `Oral: ${adultSingleMg} mg PO q${adultConfig.intervalHr}sa (tok karnına + yüksek riskte PPI gastroproteksiyonu).`
             : ivFormMode === 'ready_4mg'
-              ? `İV Hazır Şişe (4 mg/mL): ${adultSingleMg} mg / ${practicalBagMl} mL → ≥30 dk IV infüzyon (Pompa: ${adultPumpRateMlHr} mL/sa) · q${adultConfig.intervalHr}sa.`
+              ? adultSingleMg === 600
+                ? `İV Hazır Şişe (4 mg/mL): 800 mg / 200 mL hazır şişeden 150 mL (600 mg) uygulayın (50 mL atılır) → ≥30 dk IV infüzyon (Pompa: ${adultPumpRateMlHr} mL/sa) · q${adultConfig.intervalHr}sa.`
+                : `İV Hazır Şişe (4 mg/mL): ${adultSingleMg} mg / ${readyInfuseMl} mL → ≥30 dk IV infüzyon (Pompa: ${adultPumpRateMlHr} mL/sa) · q${adultConfig.intervalHr}sa.`
               : `İV Konsantre (100 mg/mL — ASLA DİREKT PUŞELEME!): ${concentrateAmpMl
                   .toString()
                   .replace('.', ',')} mL (${adultSingleMg} mg) + ${practicalBagMl} mL SF/D5W (nihai ${finalConcMgMl
@@ -709,7 +712,8 @@ export const IbuprofenProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
             </div>
             <p className={`leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
               <strong>Pediatrik Ağrı &amp; Ateş (≥6 ay):</strong> <strong>5–10 mg/kg PO/IV q6–8sa</strong> (tek doz
-              maks 400 mg; günlük maks <strong>40 mg/kg/gün</strong>, tavan 2400 mg; &lt;6 ay KULLANILMAZ!).{' '}
+              maks 400 mg; günlük maks <strong>40 mg/kg/gün</strong>, tavan 2400 mg; &lt;6 ay KULLANILMAZ!{' '}
+              <em>TR KÜB: erişkin [≥18 yaş] IV ruhsatlı / pediatrik IV off-label [FDA ≥6 ay]</em>).{' '}
               <strong>Prematüre PDA (Pedea® 5 mg/mL):</strong> 1. gün <strong>10 mg/kg IV</strong> → 24. sa{' '}
               <strong>5 mg/kg</strong> → 48. sa <strong>5 mg/kg</strong> (15 dk infüzyon; EKO + idrar çıkışı/Cr
               takibi!).
@@ -916,7 +920,7 @@ export const IbuprofenProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
                         {adultPumpRateMlHr} mL/sa
                       </div>
                       <span className="text-[11px] font-mono text-slate-500 block">
-                        {practicalBagMl} mL ({finalConcMgMl.toString().replace('.', ',')} mg/mL ≤4!)
+                        {activeInfuseMl} mL ({finalConcMgMl.toString().replace('.', ',')} mg/mL ≤4!)
                       </span>
                       <span className="text-[10px] text-slate-500 block">Min seyreltme: ≥{minDiluentMl} mL</span>
                     </>
@@ -952,9 +956,16 @@ export const IbuprofenProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
                         {finalConcMgMl.toString().replace('.', ',')} mg/mL ≤4 mg/mL) ve en az <strong>30 dakikada</strong>{' '}
                         ({adultPumpRateMlHr} mL/sa) infüze edin!
                       </>
+                    ) : adultSingleMg === 600 ? (
+                      <>
+                        <strong>HAZIR İV ŞİŞE (600 mg):</strong> Türkiye&apos;de 600 mg hazır şişe yoktur —{' '}
+                        <strong>800 mg / 200 mL hazır şişeden 150 mL (600 mg) uygulayın (50 mL atılır)</strong> ve en az{' '}
+                        <strong>30 dakikada</strong> ({adultPumpRateMlHr} mL/sa) IV infüze edin. Övolemiyi ve bazal
+                        kreatinini doğrulayın!
+                      </>
                     ) : (
                       <>
-                        <strong>HAZIR İV ŞİŞE:</strong> {adultSingleMg} mg / {practicalBagMl} mL çözeltiyi en az{' '}
+                        <strong>HAZIR İV ŞİŞE:</strong> {adultSingleMg} mg / {readyInfuseMl} mL çözeltiyi en az{' '}
                         <strong>30 dakikada</strong> ({adultPumpRateMlHr} mL/sa) IV infüze edin. Övolemiyi ve bazal
                         kreatinini doğrulayın!
                       </>
@@ -1107,8 +1118,11 @@ export const IbuprofenProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
                   >
                     <strong>Pediatrik İV Uygulama (≤4 mg/mL):</strong> <strong>{pedCappedMg} mg</strong> İbuprofeni en az{' '}
                     <strong>{pedIvFinalVolMl} mL</strong> SF/D5W içinde (≤4 mg/mL) ≥30 dk infüze edin (Pompa:{' '}
-                    <strong className="font-mono">{pedIvPumpRateMlHr} mL/sa</strong>). Dehidrate çocukta (gastroenterit /
-                    kusma!) ABH riski çok yüksek olduğundan NSAİİ VERMEYİN!
+                    <strong className="font-mono">{pedIvPumpRateMlHr} mL/sa</strong>).{' '}
+                    <span className={isDark ? 'text-amber-300 font-semibold' : 'text-amber-800 font-semibold'}>
+                      TR KÜB: erişkin (≥18 yaş) ruhsatlı / pediatrik IV off-label (FDA ≥6 ay).
+                    </span>{' '}
+                    Dehidrate çocukta (gastroenterit / kusma!) ABH riski çok yüksek olduğundan NSAİİ VERMEYİN!
                   </div>
                 </>
               )}
@@ -1451,14 +1465,14 @@ export const IbuprofenProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
 
       <ObesityDosingScaler
         isDark={isDark}
-        drugName="İbuprofen"
+        drugName="İbuprofen (Pediatrik Obezite Ölçekleme)"
         recommendedScalar="IBW"
         secondaryScalar={{ type: 'AdjBW', context: 'Pediatrik Obezite (Maks 400 mg/doz)' }}
-        rationale="Erişkinlerde sabit 400–600 mg (maks 800 mg/doz) kullanılır ve obezitede TBW’ye göre artırılmaz; pediatrik obezitede IBW/AdjBW üzerinden 5–10 mg/kg (maks 400 mg) hedeflenir."
-        currentWeightKg={activeTab === 'pediatric' ? pedWeightKg : adultWeightKg}
+        rationale="Erişkinlerde sabit 400–600 mg (maks 800 mg/doz) kullanılır ve obezitede TBW’ye göre artırılmaz; pediatrik/adolesan obezitede IBW/AdjBW üzerinden 5–10 mg/kg (maks 400 mg) hesaplamak için uygulayın."
+        currentWeightKg={pedWeightKg}
         onApplyWeight={(w) => {
-          setAdultWeightKg(Math.max(40, Math.min(180, Math.round(w))));
-          if (w <= 55) setPedWeightKg(Math.max(4, Math.round(w)));
+          setPedWeightKg(Math.max(4, Math.min(60, Math.round(w))));
+          setActiveTab('pediatric');
         }}
       />
 

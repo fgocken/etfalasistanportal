@@ -556,7 +556,8 @@ export const AmiodaroneProtocol: React.FC<Props> = ({ isDark }) => {
             </div>
             <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
               <strong>VF/nVT Arrest:</strong> 3. şok sonrası <strong>5 mg/kg IV/IO hızlı bolus</strong> (ilk doz maks 300 mg; dirençlide 2 ek doz maks 150 mg/doz, 24 sa maks 15 mg/kg).{' '}
-              <strong>Nabızlı VT / Dirençli SVT:</strong> 5 mg/kg (maks 300 mg) <strong>20–60 dk’da yavaş infüzyon!</strong>
+              <strong>Nabızlı VT / Dirençli SVT:</strong> 5 mg/kg (maks 300 mg) <strong>20–60 dk’da yavaş infüzyon!</strong>{' '}
+              <strong>Sürekli İnfüzyon / Post-op JET (Kavşak Ektopik Taşikardi):</strong> <strong>5–15 mcg/kg/dk</strong> (= <strong>7–21 mg/kg/gün</strong>) sürekli IV infüzyon (SVK üzerinden).
             </p>
           </div>
         </div>
@@ -1048,7 +1049,7 @@ export const AmiodaroneProtocol: React.FC<Props> = ({ isDark }) => {
           'Furosemid, Aminofilin, Kalsiyum Glukonat, Propofol, Tiyopental, Pantoprazol, Fenitoin',
           'Piperasilin-Tazobaktam, Sefazolin, Seftazidim, İmipenem, Ampisilin-Sulbaktam, Digoksin',
         ]}
-        extravasationProtocol="VEZİKAN İLAÇ! Ekstravazasyon şüphesinde infüzyonu derhal durdurun, kateteri çıkarmadan hafifçe aspire edin, ekstremiteyi eleve edin, dokuyu soğuk/ılık lokal protokol ve yakın vasküler/plastik cerrahi takibine alın; santral venöz kateterle devam edin."
+        extravasationProtocol="VEZİKAN İLAÇ! Ekstravazasyon şüphesinde infüzyonu derhal durdurun, kateteri çıkarmadan hafifçe aspire edin, ekstremiteyi eleve edin ve ılık (kuru sıcak) kompres + elevasyon (+ ciddi olguda hiyalüronidaz değerlendirmesi) ile yakın vasküler/plastik cerrahi takibine alın; santral venöz kateterle devam edin."
       />
 
       {/* 11. BÖBREK & KARACİĞER YETMEZLİĞİ MATRİSİ */}

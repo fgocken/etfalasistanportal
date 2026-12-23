@@ -22,7 +22,7 @@ export type StandaloneOrganPart1Id =
   | 'metoprolol';
 
 /**
- * Bağımsız Monografiler (Part 1 — 13 İlaç) için Tam Böbrek (eGFR / IHD / PD / CRRT / SLED)
+ * Bağımsız Monografiler (Part 1 — 19 İlaç) için Tam Böbrek (eGFR / IHD / PD / CRRT / SLED)
  * ve Karaciğer (Child-Pugh A / B / C) Doz Ayarlama Matrisleri.
  *
  * Kaynaklar: KDIGO, EASL, AHA ACLS, Aronoff (Drug Prescribing in Renal Failure),
@@ -394,7 +394,7 @@ export const STANDALONE_ORGAN_PART1: Record<StandaloneOrganPart1Id, OrganImpairm
       {
         stage: 'CRRT (CVVH / CVVHD / CVVHDF)',
         doseBadge: 'Standart (%100)',
-        note: 'CRRT klirensi ihmal edilebilir düzeydedir. COVID-19/ARDS (6 mg/gün), bakteriyel menenjit veya beyin ödemi dozları tam uygulanır.',
+        note: 'CRRT klirensi ihmal edilebilir düzeydedir. COVID-19 (6 mg/gün), orta-ağır ARDS (DEXA-ARDS: 20→10 mg/gün), bakteriyel menenjit veya beyin ödemi dozları tam uygulanır.',
         tone: 'emerald',
       },
     ],

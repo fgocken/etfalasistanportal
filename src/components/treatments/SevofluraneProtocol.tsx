@@ -10,6 +10,7 @@ import {
   ChevronDown,
   ChevronUp,
   Leaf,
+  AlertTriangle,
 } from 'lucide-react';
 import {
   AdverseEffectsBlock,
@@ -111,6 +112,7 @@ export const SevofluraneProtocol: React.FC<Props> = ({ isDark }) => {
   // Hedeflenen toplam MAC'a ulaşmak için gereken Sevofluran MAC fraksiyonu
   const requiredSevoMacFraction = Math.max(0.2, targetMacMultiple * opioidMultiplier - n2oMacContribution);
   const targetEtSevoPercent = Math.max(0.3, tempAdjustedMac * requiredSevoMacFraction);
+  const isAwarenessRisk = requiredSevoMacFraction < 0.5 || (n2oPercent === 0 && requiredSevoMacFraction < 0.7);
   const macAwakePercent = tempAdjustedMac * 0.34; // MAC-awake ≈ 0.34 MAC
   const macBarPercent = tempAdjustedMac * 1.5; // MAC-BAR (otonomik yanıt blokajı) ≈ 1.5–1.6 MAC (opioidsiz)
 
@@ -120,8 +122,10 @@ export const SevofluraneProtocol: React.FC<Props> = ({ isDark }) => {
   const liquidMlPerHour = (fgfLpm * dialPercent * 600) / 182.7;
   const totalLiquidMl = liquidMlPerHour * caseHours;
   const totalGrams = totalLiquidMl * 1.52;
-  // Sevofluran GWP100 ≈ 130–144 (IPCC AR5/AR6 ortalaması ~144)
-  const co2eKg = (totalGrams / 1000) * 144;
+  const bottleCount = totalLiquidMl / 250;
+  const bottlePercent = bottleCount * 100;
+  // Sevofluran GWP100 = 195 (IPCC AR6)
+  const co2eKg = (totalGrams / 1000) * 195;
 
   const getReportText = () => {
     return [
@@ -129,9 +133,9 @@ export const SevofluraneProtocol: React.FC<Props> = ({ isDark }) => {
       `Hasta Yaşı: ${ageYears} yıl${isPregnant ? ' (Gebe)' : ''} | Vücut Isısı: ${tempCelsius.toFixed(1)} °C`,
       `1.0 MAC (Yaş+Isı Düzeltmeli): %${tempAdjustedMac.toFixed(2)} EtSevo`,
       `Hedeflenen Anestezi Derinliği: ${targetMacMultiple.toFixed(2)} MAC | N₂O: %${n2oPercent} | Opioid Modu: ${opioidSparing}`,
-      `Önerilen End-Tidal Sevofluran (EtSevo): %${targetEtSevoPercent.toFixed(2)}`,
+      `Önerilen End-Tidal Sevofluran (EtSevo): %${targetEtSevoPercent.toFixed(2)} (${requiredSevoMacFraction.toFixed(2)} MAC)${isAwarenessRisk ? ' — UYARI: İNTRAOPERATİF FARKINDALIK (AWARENESS) RİSKİ! BIS/SedLine zorunlu veya volatil ≥ 0,5–0,7 MAC tutun!' : ''}`,
       `MAC-Awake (~0.34 MAC): %${macAwakePercent.toFixed(2)} | MAC-BAR (opioidsiz): %${macBarPercent.toFixed(2)}`,
-      `Tahmini Sıvı Tüketimi (${fgfLpm} L/dk FGF @ %${dialPercent}): ${liquidMlPerHour.toFixed(1)} mL/saat (${caseHours} saatte ${totalLiquidMl.toFixed(0)} mL / ${co2eKg.toFixed(2)} kg CO₂e)`,
+      `Tahmini Sıvı Tüketimi (${fgfLpm} L/dk FGF @ %${dialPercent}): ${liquidMlPerHour.toFixed(1)} mL/saat (${caseHours} saatte ${totalLiquidMl.toFixed(0)} mL = ${bottleCount.toFixed(2)} şişe / ${co2eKg.toFixed(2)} kg CO₂e [IPCC AR6 GWP₁₀₀=195])`,
     ].join('\n');
   };
 
@@ -465,6 +469,12 @@ export const SevofluraneProtocol: React.FC<Props> = ({ isDark }) => {
                 <td className="p-3 font-mono">4 – 6 L/dk (hızlı denge)</td>
                 <td className="p-3">Bebek çıkana dek uterin atoniyi önlemek için &lt; 1 MAC tutulur; çıkınca oksitosin başlanır.</td>
               </tr>
+              <tr>
+                <td className="p-3 font-semibold text-slate-900 dark:text-white">YBÜ Volatil Sedasyonu (Sedaconda ACD / AnaConDa)</td>
+                <td className="p-3 font-mono font-bold text-cyan-600 dark:text-cyan-400">EtSevo %0,5 – %1,0 (2–8 mL/sa sıvı)</td>
+                <td className="p-3 font-mono">YBÜ Ventilatör + ACD Reflektör</td>
+                <td className="p-3">Mekanik ventilasyonlu erişkin YBÜ hastalarında (Meiser, Lancet Respir Med 2021 — Sedaconda RCT) standart şırınga pompası + anestezik koruyucu cihaz (ACD) ve atık gaz tutucu (FlurAbsorb) ile uygulanır; hızlı uyanma ve bronkodilatasyon avantajı sağlar.</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -621,17 +631,32 @@ export const SevofluraneProtocol: React.FC<Props> = ({ isDark }) => {
               </label>
             </div>
 
+            {/* KRİTİK İNTRAOPERATİF FARKINDALIK (AWARENESS) UYARI BANNER'I */}
+            {isAwarenessRisk && (
+              <div className="p-4 rounded-xl bg-rose-600/15 border-2 border-rose-500 text-rose-900 dark:text-rose-100 flex items-start gap-3">
+                <AlertTriangle className="w-6 h-6 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                <div className="space-y-1 text-xs leading-relaxed">
+                  <span className="font-black text-sm text-rose-700 dark:text-rose-300 block">
+                    İntraoperatif Farkındalık (Awareness) Riski — İşlenmiş EEG (BIS/SedLine) Zorunlu veya Volatil ≥ 0,5–0,7 MAC Tutun!
+                  </span>
+                  <p>
+                    Hesaplanan Sevofluran fraksiyonu <strong>{requiredSevoMacFraction.toFixed(2)} MAC</strong> düzeyine inmiştir. Opioidler ve N₂O, omurilik immobilite MAC değerini düşürse de <strong>kortikal MAC-awake değerini doğrusal olarak düşürmez</strong> (N₂O&apos;nun MAC-awake değeri ~0,64 MAC&apos;tır; tek başına bilinç kaybı garantisi vermez). Özellikle kas gevşetici (NMB) kullanılan hastalarda <strong>BIS 40–60 / SedLine PSI 25–50</strong> monitörizasyonu zorunludur veya yaş-düzeltmeli volatil ajan <strong>≥ 0,5–0,7 MAC</strong> üzerinde tutulmalıdır.
+                  </p>
+                </div>
+              </div>
+            )}
+
             {/* Sonuç Kartları */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="p-4 rounded-xl bg-amber-500/15 border border-amber-500/30">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 block">
+              <div className={`p-4 rounded-xl border ${isAwarenessRisk ? 'bg-rose-500/15 border-rose-500/40' : 'bg-amber-500/15 border-amber-500/30'}`}>
+                <span className={`text-[10px] font-bold uppercase tracking-wider block ${isAwarenessRisk ? 'text-rose-700 dark:text-rose-300' : 'text-amber-700 dark:text-amber-300'}`}>
                   Hedeflenen EtSevo (Monitör)
                 </span>
-                <span className="text-3xl font-black font-mono tabular-nums text-amber-700 dark:text-amber-300 mt-1 block">
+                <span className={`text-3xl font-black font-mono tabular-nums mt-1 block ${isAwarenessRisk ? 'text-rose-700 dark:text-rose-300' : 'text-amber-700 dark:text-amber-300'}`}>
                   %{targetEtSevoPercent.toFixed(2)}
                 </span>
                 <span className="text-[11px] text-slate-600 dark:text-slate-300 mt-1 block">
-                  BIS 40–60 eşliğinde titre ediniz
+                  Volatil fraksiyon: {requiredSevoMacFraction.toFixed(2)} MAC · BIS 40–60 eşliğinde titre ediniz
                 </span>
               </div>
 
@@ -655,7 +680,7 @@ export const SevofluraneProtocol: React.FC<Props> = ({ isDark }) => {
                   %{macAwakePercent.toFixed(2)}
                 </span>
                 <span className="text-[11px] text-slate-500 mt-1 block">
-                  İntraoperatif farkındalık risk eşiği (&lt; 0.7 MAC tehlikeli)
+                  İntraoperatif farkındalık risk eşiği (&lt; 0.7 MAC N₂O&apos;suz tehlikeli)
                 </span>
               </div>
 
@@ -740,27 +765,33 @@ export const SevofluraneProtocol: React.FC<Props> = ({ isDark }) => {
                 </span>
               </div>
 
-              <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30">
+              <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-2">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 block">
                   Toplam Vaka Tüketimi ({caseHours} sa)
                 </span>
-                <span className="text-3xl font-black font-mono tabular-nums text-amber-700 dark:text-amber-300 mt-1 block">
+                <span className="text-3xl font-black font-mono tabular-nums text-amber-700 dark:text-amber-300 block">
                   {totalLiquidMl.toFixed(0)} mL
                 </span>
-                <span className="text-[11px] text-slate-600 dark:text-slate-300 mt-1 block">
-                  250 mL şişenin %{(Math.min(100, (totalLiquidMl / 250) * 100)).toFixed(0)}'i ({totalGrams.toFixed(0)} g)
+                <div className="w-full h-2 rounded-full bg-amber-500/20 overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all ${bottlePercent > 100 ? 'bg-rose-500' : 'bg-amber-500'}`}
+                    style={{ width: `${Math.min(100, bottlePercent)}%` }}
+                  />
+                </div>
+                <span className="text-[11px] text-slate-600 dark:text-slate-300 block">
+                  250 mL şişenin <strong>%{bottlePercent.toFixed(0)}</strong>&apos;i (<strong>{bottleCount.toFixed(2)} şişe</strong> · {totalGrams.toFixed(0)} g)
                 </span>
               </div>
 
               <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 block">
-                  Sera Gazı Eşdeğeri (GWP₁₀₀ = 144)
+                  Sera Gazı Eşdeğeri (IPCC AR6 GWP₁₀₀ = 195)
                 </span>
                 <span className="text-3xl font-black font-mono tabular-nums text-emerald-700 dark:text-emerald-300 mt-1 block">
                   {co2eKg.toFixed(2)} kg CO₂e
                 </span>
                 <span className="text-[11px] text-slate-600 dark:text-slate-300 mt-1 block">
-                  Desflurana (GWP₁₀₀ = 2540) göre ~18× daha çevreci!
+                  Desflurana (IPCC AR6 GWP₁₀₀ = 2590) göre ~13× daha çevreci!
                 </span>
               </div>
             </div>
@@ -793,9 +824,9 @@ export const SevofluraneProtocol: React.FC<Props> = ({ isDark }) => {
         isDark={isDark}
         sectionTitle="Uygulama Yolu, Vaporizatör, CO₂ Absorbanı & Devre Uyumluluğu"
         accessRequirement="peripheral-ok"
-        accessSummary="Yalnızca solunum devresi ve Sevofluran spesifik sarı kodlu değişken-bypass vaporizatör aracılığıyla İNHALASYON yoluyla uygulanır (IV damar yolundan ASLA verilmez). Standart anestezi devresi, endotrakeal tüp (ETT), LMA veya yüz maskesi ile tam uyumludur; indüksiyon/idame süresince sürekli gaz analizörü (EtSevo, EtCO₂, FiO₂) ve devre ısısı izlenmelidir."
+        accessSummary="Yalnızca solunum devresi ve Sevofluran spesifik sarı kodlu değişken-bypass vaporizatör (veya YBÜ'de Sedaconda ACD / AnaConDa reflektör) aracılığıyla İNHALASYON yoluyla uygulanır (IV damar yolundan ASLA verilmez). Standart anestezi devresi, endotrakeal tüp (ETT), LMA veya yüz maskesi ile tam uyumludur; indüksiyon/idame süresince sürekli gaz analizörü (EtSevo, EtCO₂, FiO₂) ve devre ısısı izlenmelidir."
         phRange="Nötr Uçucu Sıvı (Kaynama: 58.5 °C · Buhar Basıncı: 157 mmHg)"
-        osmolalityNote="1 mL sıvı = 1.52 g ≈ 182.7 mL buhar (20 °C). GWP₁₀₀ = 144 (Desflurana göre ~18 kat daha düşük karbon ayak izi)."
+        osmolalityNote="1 mL sıvı = 1.52 g ≈ 182.7 mL buhar (20 °C). IPCC AR6 GWP₁₀₀ = 195 (Desfluran GWP₁₀₀ = 2590'a göre ~13 kat daha düşük karbon ayak izi)."
         compatibleDiluents={[
           'Taşıyıcı Gazlar: %100 O₂, O₂ / Medikal Hava veya O₂ / N₂O karışımları',
           'Modern KOH/NaOH-Free CO₂ Absorbanları (Amsorb Plus, Drägersorb Free, Medisorb EF): Compound A ve CO oluşumu pratik olarak SIFIR — minimal akım (0.5 L/dk) saatlerce güvenlidir',
@@ -1120,7 +1151,16 @@ export const SevofluraneProtocol: React.FC<Props> = ({ isDark }) => {
             title: 'Long-duration low-flow sevoflurane and isoflurane effects on postoperative renal and hepatic function.',
             journal: 'Anesth Analg',
             year: 2001,
+            pmid: '11273927',
             note: 'Uzun süreli düşük akım (1 L/dk) Sevofluran ile Compound A maruziyetinin böbrek ve karaciğer fonksiyonlarını bozmadığını gösteren prospektif çalışma.',
+          },
+          {
+            authors: 'Meiser A, Volk T, Wallenborn J, et al. (Sedaconda Study Group)',
+            title: 'Inhaled isoflurane via the anaesthetic conserving device versus propofol for sedation of invasively ventilated patients in intensive care units in Germany and Slovenia: an open-label, phase 3, randomised controlled, non-inferiority trial.',
+            journal: 'Lancet Respir Med',
+            year: 2021,
+            pmid: '34454654',
+            note: 'YBÜ mekanik ventilasyonlu erişkinlerde Sedaconda ACD / AnaConDa reflektör ile volatil sedasyonun güvenliğini ve etkinliğini gösteren faz 3 RKÇ.',
           },
           {
             authors: 'Gropper MA, Eriksson LI, Fleisher LA, et al.',

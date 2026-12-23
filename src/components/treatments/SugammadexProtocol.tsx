@@ -68,7 +68,7 @@ export const SugammadexProtocol: React.FC<Props> = ({ isDark }) => {
       tofCriteria: 'TOF ≥ T2 (en az 2 yanıt mevcut)',
       doseMgKg: 2,
       expectedRecoveryMin: '~2,0 dk',
-      nmbNote: 'Roküronyum & Veküronyum (Yetişkin & Pediatrik ≥ 2 yaş)',
+      nmbNote: 'Roküronyum & Veküronyum (Yetişkin · EMA: doğumdan itibaren roküronyum 2 mg/kg · FDA: ≥ 2 yaş)',
       accent: 'teal',
     },
     deep: {
@@ -491,16 +491,19 @@ export const SugammadexProtocol: React.FC<Props> = ({ isDark }) => {
             <div className="flex items-center justify-between gap-2 mb-2">
               <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                 <Activity className="w-4 h-4 text-indigo-500 shrink-0" />
-                <span>4. Pediatrik Hastalar (≥ 2 Yaş) &amp; Nöromüsküler Hastalıklar (Myasthenia Gravis)</span>
+                <span>4. Pediatrik Hastalar (EMA: Doğumdan İtibaren · FDA: ≥ 2 Yaş) &amp; Nöromüsküler Hastalıklar</span>
               </span>
               <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 shrink-0">
                 2–4 mg/kg
               </span>
             </div>
             <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-              2–17 yaş çocuklarda orta (2 mg/kg) ve derin (4 mg/kg) blokta onaylıdır (16 mg/kg pediatride rutin onaylı
-              değildir; CICO&apos;da endikasyon dışı kurtarma olarak bildirilmiştir). <strong>Myasthenia Gravis</strong>{' '}
-              ve kas distrofilerinde kolinerjik kriz riski olmadan güvenli ve öngörülebilir reversal sunar.
+              <strong>EMA 2023/2024 Pediatrik Genişletme (Bridion®):</strong> Doğumdan itibaren{' '}
+              <strong>term yenidoğan ve &lt; 2 yaş infantlarda</strong> roküronyum kaynaklı orta bloğun rutin
+              reversalında <strong>2 mg/kg IV</strong> onaylıdır (2–17 yaşta 2 mg/kg ve 4 mg/kg;{' '}
+              <strong>FDA onayı hâlâ ≥ 2 yaş</strong> ile sınırlıdır). 16 mg/kg pediatride rutin onaylı değildir
+              (CICO’da endikasyon dışı kurtarma olarak bildirilmiştir). <strong>Myasthenia Gravis</strong> ve kas
+              distrofilerinde kolinerjik kriz riski olmadan güvenli ve öngörülebilir reversal sunar.
             </p>
           </div>
         </div>
@@ -591,7 +594,8 @@ export const SugammadexProtocol: React.FC<Props> = ({ isDark }) => {
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
                 En az <strong>T2</strong> yanıtı döndüğünde (TOF 2–4). Beklenen TOFR ≥ 0,9 dönüş süresi{' '}
-                <strong>~2,0 dk</strong>. Yetişkin ve ≥ 2 yaş pediatrik hastalarda standart rejim.
+                <strong>~2,0 dk</strong>. Yetişkin ve pediatrik (EMA: doğumdan itibaren term yenidoğan/&lt;2 yaş
+                roküronyum dahil; FDA: ≥2 yaş) standart rejim.
               </p>
             </div>
             <button
@@ -1246,6 +1250,11 @@ export const SugammadexProtocol: React.FC<Props> = ({ isDark }) => {
             title: 'Geçici Koagülasyon Testi Uzaması (aPTT / PT) ve Antikoagülan Kullanan Hastalar',
             detail:
               'Sugammadeks 4 mg/kg ve özellikle 16 mg/kg dozlarda in vitro fosfolipid bağımlı Faktör Xa / protrombinaz kompleksi ile etkileşerek aPTT ve PT/INR değerlerini geçici olarak (~%25, <30 dakika süreyle) uzatır. Terapötik heparin/LMWH/warfarin/DOAK alan veya majör kanama riski taşıyan hastalarda hemostaz yakından izlenmelidir.',
+          },
+          {
+            title: 'Roküronyum Anafilaksisinde Birinci Basamak Kurtarma DEĞİLDİR (NAP6 / Platt 2015)',
+            detail:
+              'Sugammadeks, roküronyum kaynaklı anafilaksinin primer kurtarma tedavisi DEĞİLDİR ve Epinefrin (Adrenalin) + agresif sıvı resüsitasyonu + %100 O₂ tedavisinin yerini asla almaz (NAP6 / Platt et al. 2015). Birinci basamak tedavi her zaman Epinefrindir; Sugammadeksin kendisi de anafilaksi tetikleyebildiğinden (özellikle 16 mg/kg yüksek dozda) yalnızca standart resüsitasyona dirençli olgularda olası ek (adjuvan) seçenek olarak değerlendirilebilir.',
           },
           {
             title: 'Nöromüsküler Hastalıklarda (Myasthenia Gravis, Kas Distrofileri) Kritik Avantaj',

@@ -53,9 +53,13 @@ export const WarfarinProtocol: React.FC<WarfarinProtocolProps> = ({ isDark }) =>
   const [activeTab, setActiveTab] = useState<CalcTab>('reversal');
 
   // Tab 1: 4F-PCC & K1 Vitamini Reversal Hesaplayıcı
-  const [weightKg, setWeightKg] = useState<number>(75);
-  const [currentInr, setCurrentInr] = useState<number>(5.2);
+  const [weightInput, setWeightInput] = useState<string>('75');
+  const [inrInput, setInrInput] = useState<string>('5.2');
   const [reversalScenario, setReversalScenario] = useState<ReversalScenario>('major_bleed');
+  const [targetInrBand, setTargetInrBand] = useState<'2_3' | '25_35'>('2_3');
+
+  const weightKg = Number.isFinite(parseFloat(weightInput)) && parseFloat(weightInput) > 0 ? parseFloat(weightInput) : 75;
+  const currentInr = Number.isFinite(parseFloat(inrInput)) && parseFloat(inrInput) > 0 ? parseFloat(inrInput) : 5.2;
 
   // Tab 2: Perioperatif Kesme & Köprüleme (BRIDGE / CHEST 2022)
   const [bridgeProfile, setBridgeProfile] = useState<BridgeProfile>('af_low_mod');
@@ -91,20 +95,27 @@ export const WarfarinProtocol: React.FC<WarfarinProtocolProps> = ({ isDark }) =>
     const inr = Math.max(1.0, Math.min(20.0, currentInr || 1.0));
 
     if (reversalScenario === 'no_bleed') {
-      if (inr < 3.0) {
+      const upperTarget = targetInrBand === '25_35' ? 3.5 : 3.0;
+      if (inr <= upperTarget) {
         return {
           urgency: 'normal' as const,
-          headline: 'Terapötik / Normal INR — Reversal Gerekmez',
+          headline:
+            targetInrBand === '25_35' && inr >= 2.5
+              ? 'TERAPÖTİK INR (Mekanik Mitral / Triküspit Hedefi 2,5–3,5) — DOZ ATLAMA / REVERSAL GEREKMEZ!'
+              : 'Terapötik / Normal INR — Reversal Gerekmez',
           pccText: '4F-PCC GEREKMEZ',
           vitKText: 'K1 Vitamini GEREKMEZ',
-          actionText: 'Mevcut endikasyonun hedef INR aralığına (2,0–3,0 veya 2,5–3,5) göre idame dozuna devam edin.',
+          actionText:
+            targetInrBand === '25_35'
+              ? 'Hedef INR 2,5–3,5 aralığındadır (doz atlamayın — kapak trombozu riski!). Mevcut idame dozuna devam edin.'
+              : 'Mevcut endikasyonun hedef INR aralığına (2,0–3,0) göre idame dozuna devam edin.',
           reboundNote: 'Rutin INR izlemi yeterlidir.',
         };
       }
       if (inr < 4.5) {
         return {
           urgency: 'caution' as const,
-          headline: 'Hafif Supraterapötik INR (3,0–4,4 · Kanama Yok)',
+          headline: `Hafif Supraterapötik INR (${targetInrBand === '25_35' ? '3,6–4,4' : '3,1–4,4'} · Kanama Yok)`,
           pccText: '4F-PCC GEREKMEZ',
           vitKText: 'K1 Vitamini RUTİN VERİLMEZ (ACCP)',
           actionText: '1 doz Varfarin atlayın veya haftalık toplam dozu %10–15 azaltın; 2–4 gün içinde INR kontrol edin.',
@@ -145,7 +156,7 @@ export const WarfarinProtocol: React.FC<WarfarinProtocolProps> = ({ isDark }) =>
 
     let iuPerKg = 25;
     let maxIu = 2500;
-    if (inr >= 6.0) {
+    if (inr > 6.0) {
       iuPerKg = 50;
       maxIu = 5000;
     } else if (inr >= 4.0) {
@@ -167,13 +178,13 @@ export const WarfarinProtocol: React.FC<WarfarinProtocolProps> = ({ isDark }) =>
         reversalScenario === 'major_bleed'
           ? 'YAŞAMI TEHDİT EDEN / MAJÖR KANAMA — ACİL 4F-PCC + IV K1 VİTAMİNİ!'
           : 'ACİL CERRAHİ (<6 SAAT) — HIZLI 4F-PCC + IV K1 VİTAMİNİ REVERSAL!',
-      pccText: `4-Faktör PCC (Cofact® / Octaplex® / Beriplex®): ${totalIu.toLocaleString('tr-TR')} IU IV (${iuPerKg} IU/kg · maks ${maxIu.toLocaleString('tr-TR')} IU · ~${vials500} × 500 IU flakon)`,
+      pccText: `4-Faktör PCC (Cofact® / Octaplex® / Beriplex®): ${totalIu.toLocaleString('tr-TR')} IU IV (${iuPerKg} IU/kg · maks ${maxIu.toLocaleString('tr-TR')} IU · ~${vials500} × 500 IU flakon) | ACC 2020 Sabit Doz Alternatifi: 1.500 IU (ekstrakraniyal) / 2.000 IU (İKK)`,
       vitKText: '5 – 10 mg IV K1 Vitamini (Konakion® MM) — 50 mL %0,9 NaCl/D5W içinde EN AZ 30 dk yavaş infüzyon!',
       actionText: `4F-PCC 10–15 dk içinde INR’yi <1,5’e indirir (30 dk sonra kontrol INR bak!). 4F-PCC yoksa 2. seçenek TDP: ~${ffpMl} mL (~${ffpUnits} ünite, 15 mL/kg) — TACO/sıvı yüküne dikkat!`,
       reboundNote:
         'KRİTİK: 4F-PCC içindeki Faktör VII’nin yarı ömrü yalnızca 6 saattir! Eşzamanlı 5–10 mg IV K1 Vitamini verilmezse 6–12 saat sonra INR yeniden yükselir (REBOUND)! IV K1 hızlı puşe YAPILMAZ (anaflaktoid şok riski).',
     };
-  }, [weightKg, currentInr, reversalScenario]);
+  }, [weightKg, currentInr, reversalScenario, targetInrBand]);
 
   // Tab 2: BRIDGE / CHEST 2022 Perioperatif Köprüleme Kararı
   const bridgeCalc = useMemo(() => {
@@ -197,7 +208,7 @@ export const WarfarinProtocol: React.FC<WarfarinProtocolProps> = ({ isDark }) =>
         title: 'VARFARİNİ 5 GÜN ÖNCE KES + PERİOPERATİF KÖPRÜLEME (BRIDGING) ÖNERİLİR!',
         holdDays: 'Cerrahi −5. gün Varfarin kes · Cerrahi sabahı INR <1,5 (nöro/nöraksiyel ≤1,4) doğrula',
         bridging:
-          'INR <2,0’a indiğinde (genellikle −3. gün) terapötik DMAH (Enoksaparin 1 mg/kg q12sa — son doz cerrahiden 24 saat önce, yarı doz!) veya CrCl <30’da IV UFH (cerrahiden 4–6 sa önce kes) ile köprüle!',
+          'INR <2,0’a indiğinde (genellikle −3. gün) terapötik DMAH (Enoksaparin q12sa rejimde ameliyattan önceki sabah 1 mg/kg verilip akşam dozu atlanır = günlük toplam dozun yarısı; q24sa 1,5 mg/kg rejimde 24 sa önce yarım doz!) veya CrCl <30’da IV UFH (cerrahiden 4–6 sa önce kes) ile köprüle!',
         detail:
           surgeryRisk === 'high'
             ? 'Yüksek kanama riskli cerrahide postop Varfarin hemostaz sağlanınca 12–24. saatte başlanır; ancak terapötik DMAH köprülemesine en erken 48–72. saatte (tam cerrahi hemostaz sonrası!) dönülür.'
@@ -211,20 +222,20 @@ export const WarfarinProtocol: React.FC<WarfarinProtocolProps> = ({ isDark }) =>
       holdDays: 'Cerrahi −5. gün Varfarin kes · Cerrahi sabahı INR <1,5 (nöro/nöraksiyel ≤1,4) doğrula',
       bridging: 'KÖPRÜLEME ÖNERİLMEZ (Majör kanamayı ~3 kat artırır, trombozu azaltmaz!)',
       detail:
-        'BRIDGE (NEJM 2015) & CHEST 2022: Düşük-orta riskli AF (CHA₂DS₂-VASc ≤4–5, son 3 ayda inme yok), düşük riskli bileaflet mekanik aort kapağı veya >3–12 ay eski VTE’de perioperatif DMAH köprülemesi tromboemboliyi azaltmazken majör kanamayı 2,5–3 kat artırır! Cerrahi sonrası 12–24. saatte alışılmış idame Varfarin dozuna dönün (VTE profilaksisi endikeyse standart düşük doz DMAH verilebilir).',
+        'BRIDGE (NEJM 2015) & CHEST 2022: Düşük-orta riskli AF (CHA₂DS₂-VASc ≤6 [5–6 orta riskte bireyselleştir], son 3 ayda inme yok), düşük riskli bileaflet mekanik aort kapağı veya >3–12 ay eski VTE’de perioperatif DMAH köprülemesi tromboemboliyi azaltmazken majör kanamayı 2,5–3 kat artırır! Cerrahi sonrası 12–24. saatte alışılmış idame Varfarin dozuna dönün (VTE profilaksisi endikeyse standart düşük doz DMAH verilebilir).',
     };
   }, [bridgeProfile, surgeryRisk]);
 
-  // Tab 3: ASRA 2018 / ESAIC 2022 Nöraksiyel Kontrolü
+  // Tab 3: ASRA 5th Ed (2025) / ESAIC 2022 Nöraksiyel Kontrolü
   const neuraxialCalc = useMemo(() => {
     const inr = neuraxialInr;
     if (hasEpiduralCatheter) {
       if (inr < 1.5) {
         return {
           tone: 'emerald' as const,
-          status: 'EPİDURAL KATETER ÇEKİMİ GÜVENLİ (INR <1,5 · ASRA 2018)',
+          status: 'EPİDURAL KATETER ÇEKİMİ GÜVENLİ (INR <1,5 · ASRA 5th Ed 2025)',
           detail:
-            'ASRA 2018 / ESAIC 2022: Kalıcı nöroaksiyel kateter INR <1,5 iken güvenle çekilebilir. Çekim sonrası 24 saat motor/duyu nörolojik izlem yapılmalıdır.',
+            'ASRA 5th Ed (2025) / ESAIC 2022: Kalıcı nöroaksiyel kateter INR <1,5 iken güvenle çekilebilir. Çekim sonrası 24 saat motor/duyu nörolojik izlem yapılmalıdır.',
         };
       }
       if (inr <= 3.0) {
@@ -248,7 +259,7 @@ export const WarfarinProtocol: React.FC<WarfarinProtocolProps> = ({ isDark }) =>
         tone: 'emerald' as const,
         status: 'NÖRAKSİYEL BLOK UYGUN (INR ≤1,4 · Varfarin ≥4–5 Gün Kesilmiş)',
         detail:
-          'ASRA 2018 / ESAIC 2022: Varfarin 4–5 gün önce kesilmiş ve güncel INR normal (≤1,4) doğrulanmışsa spinal/epidural girişim güvenle yapılabilir.',
+          'ASRA 5th Ed (2025) / ESAIC 2022: Varfarin 4–5 gün önce kesilmiş ve güncel INR normal (≤1,4) doğrulanmışsa spinal/epidural girişim güvenle yapılabilir.',
       };
     }
     return {
@@ -260,14 +271,33 @@ export const WarfarinProtocol: React.FC<WarfarinProtocolProps> = ({ isDark }) =>
   }, [neuraxialInr, hasEpiduralCatheter]);
 
   const buildOrderText = () => {
+    const scenarioLabels: Record<ReversalScenario, string> = {
+      major_bleed: 'Majör / İntrakraniyal Kanama',
+      urgent_surgery: 'Acil Cerrahi (<6 saat)',
+      no_bleed: `Kanama Yok · Hedef INR ${targetInrBand === '25_35' ? '2,5–3,5' : '2,0–3,0'}`,
+    };
+    const bridgeLabels: Record<BridgeProfile, string> = {
+      af_low_mod: 'NVAF (CHA₂DS₂-VASc ≤6 · Düşük/Orta Risk)',
+      af_high_rheumatic: 'AF (CHA₂DS₂-VASc ≥7 / Son 3 Ay İnme / Mitral Darlık)',
+      mech_aortic_low: 'Mekanik Aort Kapağı (Düşük Risk)',
+      mech_mitral_or_high_aortic: 'Mekanik Mitral / Yüksek Riskli Aort Kapağı',
+      recent_vte_3m: 'Son 3 Ay Akut VTE',
+      remote_vte_gt12m: '>3–12 Ay Eski VTE',
+      aps_severe: 'APS / Ağır Trombofili',
+    };
+    const surgeryLabels: Record<SurgeryBleedRisk, string> = {
+      minimal: 'Minimal Riskli İşlem',
+      low_mod: 'Düşük-Orta Riskli Cerrahi',
+      high: 'Yüksek Riskli Cerrahi',
+    };
     return [
-      `VARFARİN SODYUM (Coumadin® / Orfarin®) KLİNİK ÖZET`,
+      `VARFARİN SODYUM (Coumadin® / Warfmadin® / Orfarin®) KLİNİK ÖZET`,
       `Hasta: ${weightKg} kg | Güncel INR: ${currentInr.toFixed(1).replace('.', ',')}`,
-      `Reversal Kararı (${reversalScenario}): ${reversalCalc.headline}`,
+      `Reversal Kararı (${scenarioLabels[reversalScenario]}): ${reversalCalc.headline}`,
       `4F-PCC: ${reversalCalc.pccText}`,
       `K1 Vitamini: ${reversalCalc.vitKText}`,
-      `Köprüleme (${bridgeProfile} / ${surgeryRisk}): ${bridgeCalc.title}`,
-      `ASRA 2018 Nöraksiyel: Blok için INR ≤1,4 (4–5 gün kes) · Kateter çekimi için INR <1,5.`,
+      `Köprüleme (${bridgeLabels[bridgeProfile]} / ${surgeryLabels[surgeryRisk]}): ${bridgeCalc.title}`,
+      `ASRA 5th Ed (2025) Nöraksiyel: Blok için INR ≤1,4 (4–5 gün kes) · Kateter çekimi için INR <1,5.`,
     ].join('\n');
   };
 
@@ -546,6 +576,7 @@ export const WarfarinProtocol: React.FC<WarfarinProtocolProps> = ({ isDark }) =>
                 'Atriyal Fibrilasyon (non-valvüler veya orta-ağır romatizmal mitral darlığı — mitral darlığında DOAC yasak, Varfarin tek seçenek!).',
                 'Akut DVT & Pulmoner Emboli (en az 5 gün UFH/DMAH/Fondaparinuks ile köprüleyip ardışık 2 gün INR ≥2,0 olunca parenteral ajanı kes).',
                 'Düşük riskli Mekanik Aort Kapağı (modern bileaflet, sinüs ritmi, ek risk faktörü yok — ESC 2021 / AHA-ACC 2020).',
+                'LVAD (Sol Ventrikül Destek Cihazı): Hedef INR 2,0–3,0 + Aspirin 81–100 mg/gün; Biyoprotez Mitral / Triküspit Kapak ilk 3 ay: Hedef INR 2,0–3,0 (ESC 2021 Sınıf IIa).',
                 'Antifosfolipid Sendromu (APS — özellikle üçlü pozitif / arteriyel trombozda DOAC kontrendike, Varfarin altın standart!) ve LV apikal trombüsü.',
               ],
             },
@@ -559,11 +590,12 @@ export const WarfarinProtocol: React.FC<WarfarinProtocolProps> = ({ isDark }) =>
               ],
             },
             {
-              title: '3. Başlangıç & İdame Titrasyon Kuralları',
-              badge: '5 mg/gün · Yaşlı/Kırılgan 2,5 mg',
+              title: '3. Başlangıç & İdame Titrasyon Kuralları (Erişkin & Pediatrik)',
+              badge: '5 mg/gün · Pediatrik 0,1–0,2 mg/kg',
               lines: [
                 'YÜKLEME DOZU (10 mg+) VERMEYİN! Yüksek başlangıç dozu Protein C’yi hızla çökertir ve INR’yi overshoot ettirir.',
                 'Sağlıklı erişkin başlangıç: 5 mg PO günde 1 kez (tercihen akşam aynı saatte). >75 yaş, düşük kilo, malnütrisyon, KKY, KC hastalığı veya Amiodaron/CYP2C9 inhibitörü alanlarda 2,5 mg/gün başla!',
+                'Pediatrik Başlangıç (CHEST): 0,1–0,2 mg/kg/gün PO (maks 5 mg; Fontan veya karaciğer disfonksiyonunda 0,1 mg/kg/gün) → 2.–3. gün INR ile titre edilir.',
                 'TTR (Time in Therapeutic Range) hedefi ≥%70’tir. Doz ayarlaması günlük değil, HAFTALIK TOPLAM DOZ üzerinden %10–20 değişiklikle yapılır.',
               ],
             },
@@ -672,8 +704,12 @@ export const WarfarinProtocol: React.FC<WarfarinProtocolProps> = ({ isDark }) =>
                     type="number"
                     min={35}
                     max={180}
-                    value={weightKg}
-                    onChange={(e) => setWeightKg(Number(e.target.value) || 75)}
+                    value={weightInput}
+                    onChange={(e) => setWeightInput(e.target.value)}
+                    onBlur={() => {
+                      const n = parseFloat(weightInput);
+                      if (!Number.isFinite(n) || n < 30) setWeightInput('75');
+                    }}
                     className={`w-24 rounded-lg border px-2.5 py-1.5 font-mono text-sm font-black ${
                       isDark ? 'border-slate-700 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-900'
                     }`}
@@ -683,7 +719,7 @@ export const WarfarinProtocol: React.FC<WarfarinProtocolProps> = ({ isDark }) =>
                       <button
                         key={p}
                         type="button"
-                        onClick={() => setWeightKg(p)}
+                        onClick={() => setWeightInput(String(p))}
                         className={`cursor-pointer rounded-md border px-2 py-1 font-mono text-[11px] font-bold ${
                           weightKg === p
                             ? 'border-amber-500 bg-amber-600 text-white'
@@ -713,18 +749,22 @@ export const WarfarinProtocol: React.FC<WarfarinProtocolProps> = ({ isDark }) =>
                     step={0.1}
                     min={1.0}
                     max={20.0}
-                    value={currentInr}
-                    onChange={(e) => setCurrentInr(Number(e.target.value) || 1.0)}
+                    value={inrInput}
+                    onChange={(e) => setInrInput(e.target.value)}
+                    onBlur={() => {
+                      const n = parseFloat(inrInput);
+                      if (!Number.isFinite(n) || n < 0.8) setInrInput('5.2');
+                    }}
                     className={`w-24 rounded-lg border px-2.5 py-1.5 font-mono text-sm font-black ${
                       isDark ? 'border-slate-700 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-900'
                     }`}
                   />
                   <div className="flex flex-wrap gap-1">
-                    {[2.8, 5.2, 8.5, 12.0].map((val) => (
+                    {[3.3, 5.2, 8.5, 12.0].map((val) => (
                       <button
                         key={val}
                         type="button"
-                        onClick={() => setCurrentInr(val)}
+                        onClick={() => setInrInput(String(val))}
                         className={`cursor-pointer rounded-md border px-2 py-1 font-mono text-[11px] font-bold ${
                           currentInr === val
                             ? 'border-rose-500 bg-rose-600 text-white'
@@ -774,6 +814,36 @@ export const WarfarinProtocol: React.FC<WarfarinProtocolProps> = ({ isDark }) =>
                     </button>
                   ))}
                 </div>
+                {reversalScenario === 'no_bleed' && (
+                  <div className="mt-2.5 pt-2 border-t border-slate-200 dark:border-slate-800">
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                      Hedef INR Aralığı
+                    </span>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {(
+                        [
+                          { id: '2_3', label: '2,0–3,0 (Standart)' },
+                          { id: '25_35', label: '2,5–3,5 (Mek. Mitral)' },
+                        ] as const
+                      ).map((band) => (
+                        <button
+                          key={band.id}
+                          type="button"
+                          onClick={() => setTargetInrBand(band.id)}
+                          className={`cursor-pointer rounded-md border px-2 py-1 text-[11px] font-bold ${
+                            targetInrBand === band.id
+                              ? 'border-emerald-600 bg-emerald-600 text-white'
+                              : isDark
+                                ? 'border-slate-700 bg-slate-900 text-slate-300'
+                                : 'border-slate-200 bg-white text-slate-700'
+                          }`}
+                        >
+                          {band.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -840,7 +910,7 @@ export const WarfarinProtocol: React.FC<WarfarinProtocolProps> = ({ isDark }) =>
                     isDark ? 'border-slate-700 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-900'
                   }`}
                 >
-                  <option value="af_low_mod">Non-Valvüler AF · CHA₂DS₂-VASc ≤5, Son 3 Ay İnme Yok (Düşük/Orta Risk)</option>
+                  <option value="af_low_mod">Non-Valvüler AF · CHA₂DS₂-VASc ≤6, Son 3 Ay İnme Yok (Düşük/Orta Risk · 5–6 bireyselleştir)</option>
                   <option value="af_high_rheumatic">AF · CHA₂DS₂-VASc ≥7 veya Son 3 Ay İnme/TİA veya Romatizmal Mitral Darlık (Yüksek Risk)</option>
                   <option value="mech_aortic_low">Mekanik Aort Kapağı (Bileaflet, Sinüs Ritmi, Ek Risk Yok)</option>
                   <option value="mech_mitral_or_high_aortic">Mekanik Mitral Kapak / Eski Aort Kapağı / İnme Öykülü Mekanik Kapak (Yüksek Risk)</option>
@@ -1092,16 +1162,16 @@ export const WarfarinProtocol: React.FC<WarfarinProtocolProps> = ({ isDark }) =>
           },
           {
             name: 'Coumadin® 10 mg Çentikli Tablet',
-            presentation: '28 tabletlik blister ambalaj · Beyaz renkli, çentikli',
+            presentation: '28 tabletlik blister ambalaj · Beyaz renkli, çentikli (TR piyasasında dönemsel tedarik kısıtlılığı olabilir)',
             concentration: '10 mg / tablet (yarım = 5 mg)',
-            saltOrBaseNote: 'DİKKAT: 5 mg tabletin 2 KATIDIR! Hastanın elindeki kutunun 5 mg mı 10 mg mı olduğu her poliklinik ve yatışta fiziken kontrol edilmelidir!',
+            saltOrBaseNote: 'DİKKAT: 5 mg tabletin 2 KATIDIR! Tedarik kısıtlılığı dönemlerinde hastalarda 5 mg (Coumadin® / Warfmadin® / Orfarin®) ile 10 mg tablet geçişleri yaşanabilir — kutu gücü her vizitte fiziken kontrol edilmelidir!',
             alertLevel: 'high',
           },
           {
-            name: 'Orfarin® 5 mg Tablet',
+            name: 'Warfmadin® 5 mg / Orfarin® 5 mg Tablet',
             presentation: '28 tabletlik ambalaj · 5 mg Varfarin sodyum eşdeğeri',
             concentration: '5 mg / tablet',
-            saltOrBaseNote: 'Jenerik/marka geçişlerinde (Coumadin® ↔ Orfarin®) dar terapötik aralık nedeniyle 5–7 gün içinde kontrol INR ölçümü önerilir.',
+            saltOrBaseNote: 'Türkiye piyasasında yaygın bulunan 5 mg jenerik/eşdeğer formlardır (Warfmadin® 5 mg ve Orfarin® 5 mg). Marka/jenerik geçişlerinde dar terapötik aralık nedeniyle 5–7 gün içinde kontrol INR ölçümü önerilir.',
             alertLevel: 'standard',
           },
         ]}
@@ -1173,7 +1243,7 @@ export const WarfarinProtocol: React.FC<WarfarinProtocolProps> = ({ isDark }) =>
         pregnancyDetails={[
           'Plasentayı serbestçe geçer! 6–12. gebelik haftalarında Fetal Varfarin Sendromu (nazal hipoplazi, epifizyal stippling/kondrodisplazi punktata, optik atrofi, SSS anomalileri) yapar.',
           '2. ve 3. trimester ile doğumda fetal antikoagülasyon nedeniyle fetal intrakraniyal kanama ve ölü doğum riski taşır → VTE/AF için gebelikte DMAH (Enoksaparin) kullanılır.',
-          'Tek İstisna (ESC 2018): Mekanik kalp kapağı olan ve günlük Varfarin ihtiyacı ≤5 mg/gün olan gebelerde 2.–3. trimesterde (36. haftaya kadar) multidisipliner konsey kararıyla kullanılabilir; 36. haftada doğum/epidural için UFH/DMAH’a geçilir!',
+          'Tek İstisna (ESC 2018 Sınıf IIa): Mekanik kalp kapağı olan ve günlük Varfarin ihtiyacı ≤5 mg/gün olan gebelerde embriyopati riski belirgin düşük olduğundan, multidisipliner konsey ve bilgilendirilmiş onamla 1. TRİMESTER DAHİL (36. haftaya kadar) Varfarin devam ettirilebilir; >5 mg/gün gerekiyorsa 1. trimesterde (6–12. hf) DMAH/UFH’ye geçilir ve tüm olgularda 36. haftada doğum/epidural için UFH/DMAH’a dönülür!',
         ]}
         lactationSummary="LAKTASYONDA TAMAMEN GÜVENLİDİR! (Anne sütüne geçmez · Bebekte INR’yi etkilemez — LactMed / ACOG / ESC)."
         lactationDetails={[
@@ -1444,12 +1514,11 @@ export const WarfarinProtocol: React.FC<WarfarinProtocolProps> = ({ isDark }) =>
             note: 'Varfarin için nöraksiyel blok öncesi 4–5 gün kesme, INR ≤1,4 doğrulaması ve kateter çekim kuralları.',
           },
           {
-            authors: 'Horlocker TT, Vandermeuelen E, Kopp SL, et al.',
-            title: 'Regional Anesthesia in the Patient Receiving Antithrombotic or Thrombolytic Therapy (ASRA 4th Edition)',
+            authors: 'Kopp SL, Vandermeulen E, McBane RD, Perlas A, Leffert L, Horlocker TT',
+            title: 'Regional anesthesia in the patient receiving antithrombotic or thrombolytic therapy: ASRA Evidence-Based Guidelines (5th Edition)',
             journal: 'Reg Anesth Pain Med',
-            year: 2018,
-            doi: '10.1097/AAP.0000000000000763',
-            note: 'Kalıcı epidural kateterin INR <1,5 iken çekilmesi ve INR 1,5–3,0 aralığında nörolojik izlem kılavuzu.',
+            year: 2025,
+            note: 'Varfarin 4–5 gün kesilip INR ≤1,4 doğrulandığında nöraksiyel blok; kalıcı epidural kateterin INR <1,5 iken çekilmesi ve INR 1,5–3,0 aralığında nörolojik izlem kılavuzu.',
           },
         ]}
         drugsComUrl="https://www.drugs.com/drug-interactions/warfarin.html"

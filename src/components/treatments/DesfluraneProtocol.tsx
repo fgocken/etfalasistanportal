@@ -10,6 +10,7 @@ import {
   ChevronDown,
   ChevronUp,
   Leaf,
+  AlertTriangle,
 } from 'lucide-react';
 import {
   AdverseEffectsBlock,
@@ -38,18 +39,29 @@ interface Props {
 type ActiveCalcTab = 'mac_titration' | 'consumption';
 
 /**
- * Mapleson (1996) yaşa bağlı MAC denklemi + pediatrik değerler (Taylor & Lerman, Anesthesiology 1991)
+ * Mapleson (1996) yaşa bağlı MAC denklemi + pediatrik değerler (Taylor & Lerman, Anesthesiology 1991):
+ * Yenidoğan %9.2, 1–6 ay %9.4, 6–12 ay %9.9, 1–3 yaş %8.7, 3–5 yaş %8.5, 5–12 yaş %8.0→%7.15 yumuşak geçiş.
  */
 function calculateAgeAdjustedDesMac(ageYears: number, isPregnant: boolean): number {
   let baseMac: number;
   if (ageYears < 0.083) {
     // Yenidoğan (<1 ay)
     baseMac = 9.2;
+  } else if (ageYears < 0.5) {
+    // 1–6 ay (Taylor & Lerman 1991: %9.42)
+    baseMac = 9.4;
   } else if (ageYears < 1.0) {
-    // 6–12 ay (MAC pik ~%9.9–10.0)
+    // 6–12 ay (MAC pik ~%9.92)
     baseMac = 9.9;
   } else if (ageYears < 3.0) {
+    // 1–3 yaş (%8.72)
     baseMac = 8.7;
+  } else if (ageYears < 5.0) {
+    // 3–5 yaş (Taylor & Lerman 1991: %8.0–8.6)
+    baseMac = 8.6 - ((ageYears - 3.0) / 2.0) * 0.6;
+  } else if (ageYears < 12.0) {
+    // 5–12 yaş: %8.0'dan 12 yaş Mapleson değerine (%7.13) yumuşak geçiş
+    baseMac = 8.0 - ((ageYears - 5.0) / 7.0) * 0.87;
   } else {
     baseMac = 6.0 * Math.pow(10, -0.00269 * (ageYears - 40));
   }
@@ -70,7 +82,7 @@ export const DesfluraneProtocol: React.FC<Props> = ({ isDark }) => {
   const [isPregnant, setIsPregnant] = useState<boolean>(false);
   const [targetMacMultiple, setTargetMacMultiple] = useState<number>(1.0);
 
-  // 2. Sıvı Tüketimi & Çevresel Karbon Ayak İzi (GWP100 = 2540)
+  // 2. Sıvı Tüketimi & Çevresel Karbon Ayak İzi (IPCC AR6 GWP100 = 2590)
   const [fgfLpm, setFgfLpm] = useState<number>(0.8);
   const [dialPercent, setDialPercent] = useState<number>(5.0);
   const [caseHours, setCaseHours] = useState<number>(2.0);
@@ -103,6 +115,7 @@ export const DesfluraneProtocol: React.FC<Props> = ({ isDark }) => {
 
   const requiredDesMacFraction = Math.max(0.2, targetMacMultiple * opioidMultiplier - n2oMacContribution);
   const targetEtDesPercent = Math.max(1.0, tempAdjustedMac * requiredDesMacFraction);
+  const isAwarenessRisk = requiredDesMacFraction < 0.5 || (n2oPercent === 0 && requiredDesMacFraction < 0.7);
   const macAwakePercent = tempAdjustedMac * 0.34;
   const isSympatheticSpikeRisk = targetEtDesPercent >= 6.0;
 
@@ -110,8 +123,10 @@ export const DesfluraneProtocol: React.FC<Props> = ({ isDark }) => {
   const liquidMlPerHour = (fgfLpm * dialPercent * 600) / 209.7;
   const totalLiquidMl = liquidMlPerHour * caseHours;
   const totalGrams = totalLiquidMl * 1.465;
-  // Desfluran GWP100 ≈ 2540 (çok yüksek sera gazı potansiyeli!)
-  const co2eKg = (totalGrams / 1000) * 2540;
+  const bottleCount = totalLiquidMl / 240;
+  const bottlePercent = bottleCount * 100;
+  // Desfluran GWP100 = 2590 (IPCC AR6; Sevofluran = 195)
+  const co2eKg = (totalGrams / 1000) * 2590;
   // Araç sürüş eşdeğeri (~0.17 kg CO2/km ortalama binek araç)
   const equivalentCarKm = co2eKg / 0.17;
 
@@ -121,9 +136,9 @@ export const DesfluraneProtocol: React.FC<Props> = ({ isDark }) => {
       `Hasta Yaşı: ${ageYears} yıl${isPregnant ? ' (Gebe)' : ''} | Vücut Isısı: ${tempCelsius.toFixed(1)} °C`,
       `1.0 MAC (Yaş+Isı Düzeltmeli): %${tempAdjustedMac.toFixed(2)} EtDes`,
       `Hedeflenen Anestezi Derinliği: ${targetMacMultiple.toFixed(2)} MAC | N₂O: %${n2oPercent} | Opioid: ${opioidSparing}`,
-      `Önerilen End-Tidal Desfluran (EtDes): %${targetEtDesPercent.toFixed(2)}${isSympatheticSpikeRisk ? ' (UYARI: ≥%6 Sempatik Stimülasyon & Hava Yolu İrritasyon Riski!)' : ''}`,
+      `Önerilen End-Tidal Desfluran (EtDes): %${targetEtDesPercent.toFixed(2)} (${requiredDesMacFraction.toFixed(2)} MAC)${isSympatheticSpikeRisk ? ' (UYARI: ≥%6 Sempatik Stimülasyon & Hava Yolu İrritasyon Riski!)' : ''}${isAwarenessRisk ? ' — UYARI: İNTRAOPERATİF FARKINDALIK (AWARENESS) RİSKİ! BIS/SedLine zorunlu veya volatil ≥ 0,5–0,7 MAC tutun!' : ''}`,
       `MAC-Awake (~0.34 MAC): %${macAwakePercent.toFixed(2)}`,
-      `Sıvı Tüketimi (${fgfLpm} L/dk FGF @ %${dialPercent}): ${liquidMlPerHour.toFixed(1)} mL/saat (${caseHours} saatte ${totalLiquidMl.toFixed(0)} mL = ${co2eKg.toFixed(0)} kg CO₂e ≈ ${equivalentCarKm.toFixed(0)} km araç sürüşü)`,
+      `Sıvı Tüketimi (${fgfLpm} L/dk FGF @ %${dialPercent}): ${liquidMlPerHour.toFixed(1)} mL/saat (${caseHours} saatte ${totalLiquidMl.toFixed(0)} mL = ${bottleCount.toFixed(2)} şişe = ${co2eKg.toFixed(0)} kg CO₂e [IPCC AR6 GWP₁₀₀=2590] ≈ ${equivalentCarKm.toFixed(0)} km araç sürüşü)`,
     ].join('\n');
   };
 
@@ -160,7 +175,7 @@ export const DesfluraneProtocol: React.FC<Props> = ({ isDark }) => {
         confusionRiskWith="sevoFLURANE · isoFLURANE"
         criticalAlerts={[
           'Sadece Mavi kodlu Desfluran şişesi ve elektrikle ısıtmalı/basınçlı TEC-6 / D-Vapor dolum portuna bağlanır; standart vaporizatöre ASLA doldurulmaz (22.8 °C kaynama noktası nedeniyle oda sıcaklığında kaynayıp ölümcül aşırı doz ve basınç hasarı yapar!).',
-          'İnhalasyon (maske) indüksiyonu KESİNLİKLE KONTRENDİKEDİR: %30–50 oranında laringospazm, bronkospazm ve desatürasyon tetikler.',
+          'İnhalasyon (maske) indüksiyonu ve çocuklarda entübe edilmemiş hava yolu (maske/LMA) ile idame KESİNLİKLE KONTRENDİKEDİR: %30–50 oranında laringospazm, bronkospazm ve desatürasyon tetikler.',
           'CO zehirlenmesi şüphesinde standart puls oksimetre SpO₂’yi %98–100 yalancı normal gösterir; kurumuş soda lime/Baralyme temasında mutlaka CO-oksimetreli AKG alın ve absorbanı derhal değiştirin.',
           'Malign Hipertermi (MH) şüphesinde vaporizatörü derhal kapatıp cihazdan çıkarın, aktif kömür filtresi (Vapor-Clean) takarak %100 O₂ 10–15 L/dk yıkayın, TIVA’ya geçin ve Dantrolen 2.5 mg/kg IV başlatın.',
         ]}
@@ -215,7 +230,7 @@ export const DesfluraneProtocol: React.FC<Props> = ({ isDark }) => {
             <span className="text-sm font-black text-sky-600 dark:text-sky-400 block mt-0.5 font-mono tabular-nums">
               %6.0
             </span>
-            <span className="text-[10px] text-slate-500 block mt-0.5">N₂O %60 ile: ~%2.8</span>
+            <span className="text-[10px] text-slate-500 block mt-0.5">N₂O %60 ile: ~%2.5</span>
           </div>
 
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
@@ -260,12 +275,12 @@ export const DesfluraneProtocol: React.FC<Props> = ({ isDark }) => {
 
           <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
             <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider block">
-              Sera Gazı (GWP₁₀₀)
+              Sera Gazı (IPCC AR6)
             </span>
             <span className="text-sm font-black text-amber-700 dark:text-amber-300 block mt-0.5 font-mono tabular-nums">
-              2540 × CO₂
+              2590 × CO₂
             </span>
-            <span className="text-[10px] text-amber-600 dark:text-amber-400 block mt-0.5">Minimal akım şarttır</span>
+            <span className="text-[10px] text-amber-600 dark:text-amber-400 block mt-0.5">EU 2024/573: 2026 kısıtlı</span>
           </div>
         </div>
       </section>
@@ -397,6 +412,7 @@ export const DesfluraneProtocol: React.FC<Props> = ({ isDark }) => {
         absoluteItems={[
           'Malign Hipertermi (MH) bilinen veya şüphelenilen genetik yatkınlık (RYR1/CACNA1S mutasyonu, aile öyküsü).',
           'İnhalasyon (maske) indüksiyonu (pediatri ve erişkinlerde yüksek laringospazm/bronkospazm/apne insidansı nedeniyle kontrendikedir).',
+          'Pediatrik hastalarda entübe edilmemiş hava yolu (yüz maskesi veya LMA) ile anestezi idamesi — Suprane FDA/EMA KÜB’e göre şiddetli laringospazm, öksürük ve desatürasyon riski nedeniyle KONTRENDİKEDİR.',
           'Önceki halojenli anesteziklere bağlı immün hepatit veya ciddi aşırı duyarlılık öyküsü.',
         ]}
         relativeItems={[
@@ -442,10 +458,10 @@ export const DesfluraneProtocol: React.FC<Props> = ({ isDark }) => {
                 <td className="p-3">Yalnızca IV indüksiyon ve entübasyon tamamlandıktan sonra başlanmalıdır; doku birikimi minimaldir.</td>
               </tr>
               <tr>
-                <td className="p-3 font-semibold text-slate-900 dark:text-white">LMA / Supraglottik Hava Yolu ile Kullanım</td>
+                <td className="p-3 font-semibold text-slate-900 dark:text-white">LMA / Supraglottik Hava Yolu (Yalnızca Erişkin!)</td>
                 <td className="p-3 font-mono font-bold text-amber-600 dark:text-amber-400">&lt; %5.0 – %6.0 (Opioid ile)</td>
                 <td className="p-3 font-mono">Yavaş %1'lik basamaklarla artır</td>
-                <td className="p-3">Spontan solunumda &gt;%6 irritasyonla öksürük/laringospazm riskini artırır; LMA'da Sevofluran genelde daha sorunsuzdur.</td>
+                <td className="p-3">Çocuklarda entübe edilmemiş hava yolunda (LMA/maske) KONTRENDİKEDİR! Erişkinde dahi &gt;%6 irritasyon riski nedeniyle Sevofluran genelde daha sorunsuzdur.</td>
               </tr>
               <tr>
                 <td className="p-3 font-semibold text-slate-900 dark:text-white">Maske / İnhalasyon İndüksiyonu</td>
@@ -500,7 +516,7 @@ export const DesfluraneProtocol: React.FC<Props> = ({ isDark }) => {
             }`}
           >
             <Leaf className="w-4 h-4" />
-            <span>2. Şişe Tüketimi &amp; Sera Gazı (GWP₁₀₀ = 2540)</span>
+            <span>2. Şişe Tüketimi &amp; Sera Gazı (IPCC AR6 GWP₁₀₀ = 2590)</span>
           </button>
         </div>
 
@@ -601,15 +617,31 @@ export const DesfluraneProtocol: React.FC<Props> = ({ isDark }) => {
               <span>Gebe Hasta (Terme yakın MAC ~%28–30 azalır)</span>
             </label>
 
+            {/* KRİTİK İNTRAOPERATİF FARKINDALIK (AWARENESS) UYARI BANNER'I */}
+            {isAwarenessRisk && (
+              <div className="p-4 rounded-xl bg-rose-600/15 border-2 border-rose-500 text-rose-900 dark:text-rose-100 flex items-start gap-3">
+                <AlertTriangle className="w-6 h-6 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                <div className="space-y-1 text-xs leading-relaxed">
+                  <span className="font-black text-sm text-rose-700 dark:text-rose-300 block">
+                    İntraoperatif Farkındalık (Awareness) Riski — İşlenmiş EEG (BIS/SedLine) Zorunlu veya Volatil ≥ 0,5–0,7 MAC Tutun!
+                  </span>
+                  <p>
+                    Hesaplanan Desfluran fraksiyonu <strong>{requiredDesMacFraction.toFixed(2)} MAC</strong> düzeyine inmiştir. Opioidler ve N₂O, omurilik immobilite MAC değerini düşürse de <strong>kortikal MAC-awake değerini doğrusal olarak düşürmez</strong> (N₂O&apos;nun MAC-awake değeri ~0,64 MAC&apos;tır; tek başına bilinç kaybı garantisi vermez). Özellikle kas gevşetici (NMB) kullanılan hastalarda <strong>BIS 40–60 / SedLine PSI 25–50</strong> monitörizasyonu zorunludur veya yaş-düzeltmeli volatil ajan <strong>≥ 0,5–0,7 MAC</strong> üzerinde tutulmalıdır.
+                  </p>
+                </div>
+              </div>
+            )}
+
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className={`p-4 rounded-xl border ${isSympatheticSpikeRisk ? 'bg-rose-500/15 border-rose-500/40' : 'bg-sky-500/15 border-sky-500/30'}`}>
-                <span className={`text-[10px] font-bold uppercase tracking-wider block ${isSympatheticSpikeRisk ? 'text-rose-700 dark:text-rose-300' : 'text-sky-700 dark:text-sky-300'}`}>
+              <div className={`p-4 rounded-xl border ${isSympatheticSpikeRisk || isAwarenessRisk ? 'bg-rose-500/15 border-rose-500/40' : 'bg-sky-500/15 border-sky-500/30'}`}>
+                <span className={`text-[10px] font-bold uppercase tracking-wider block ${isSympatheticSpikeRisk || isAwarenessRisk ? 'text-rose-700 dark:text-rose-300' : 'text-sky-700 dark:text-sky-300'}`}>
                   Hedeflenen EtDes (Monitör)
                 </span>
-                <span className={`text-3xl font-black font-mono tabular-nums mt-1 block ${isSympatheticSpikeRisk ? 'text-rose-700 dark:text-rose-300' : 'text-sky-700 dark:text-sky-300'}`}>
+                <span className={`text-3xl font-black font-mono tabular-nums mt-1 block ${isSympatheticSpikeRisk || isAwarenessRisk ? 'text-rose-700 dark:text-rose-300' : 'text-sky-700 dark:text-sky-300'}`}>
                   %{targetEtDesPercent.toFixed(2)}
                 </span>
                 <span className="text-[11px] text-slate-600 dark:text-slate-300 mt-1 block">
+                  Volatil fraksiyon: {requiredDesMacFraction.toFixed(2)} MAC ·{' '}
                   {isSympatheticSpikeRisk
                     ? 'Dikkat: ≥%6! Kademeli (%1–2) artır ve opioid ile sempatik yanıtı körelt.'
                     : 'Sempatik hiperaktivite eşiğinin (%6) altında güvenli aralık.'}
@@ -709,29 +741,39 @@ export const DesfluraneProtocol: React.FC<Props> = ({ isDark }) => {
                 </span>
               </div>
 
-              <div className="p-4 rounded-xl bg-teal-500/10 border border-teal-500/30">
+              <div className="p-4 rounded-xl bg-teal-500/10 border border-teal-500/30 space-y-2">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-300 block">
                   Toplam Tüketim ({caseHours} sa)
                 </span>
-                <span className="text-3xl font-black font-mono tabular-nums text-teal-700 dark:text-teal-300 mt-1 block">
+                <span className="text-3xl font-black font-mono tabular-nums text-teal-700 dark:text-teal-300 block">
                   {totalLiquidMl.toFixed(0)} mL
                 </span>
-                <span className="text-[11px] text-slate-600 dark:text-slate-300 mt-1 block">
-                  240 mL Suprane şişesinin %{(Math.min(100, (totalLiquidMl / 240) * 100)).toFixed(0)}'i
+                <div className="w-full h-2 rounded-full bg-teal-500/20 overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all ${bottlePercent > 100 ? 'bg-rose-500' : 'bg-teal-500'}`}
+                    style={{ width: `${Math.min(100, bottlePercent)}%` }}
+                  />
+                </div>
+                <span className="text-[11px] text-slate-600 dark:text-slate-300 block">
+                  240 mL Suprane şişesinin <strong>%{bottlePercent.toFixed(0)}</strong>&apos;i (<strong>{bottleCount.toFixed(2)} şişe</strong>)
                 </span>
               </div>
 
               <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300 block">
-                  Sera Gazı Yükü (GWP₁₀₀ = 2540)
+                  Sera Gazı Yükü (IPCC AR6 GWP₁₀₀ = 2590)
                 </span>
                 <span className="text-3xl font-black font-mono tabular-nums text-rose-700 dark:text-rose-300 mt-1 block">
                   {co2eKg.toFixed(0)} kg CO₂e
                 </span>
                 <span className="text-[11px] text-rose-700 dark:text-rose-300 mt-1 block">
-                  ≈ {equivalentCarKm.toFixed(0)} km araç sürüşüne eşdeğer karbon ayak izi!
+                  ≈ {equivalentCarKm.toFixed(0)} km araç sürüşü · Sevofluran (195) ile ~13× daha düşük!
                 </span>
               </div>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
+              <strong>AB Yönetmeliği (EU Regulation 2024/573 — 1 Ocak 2026):</strong> Çok yüksek küresel ısınma potansiyeli (IPCC AR6: Desfluran GWP₁₀₀ = <strong>2590</strong> vs Sevofluran GWP₁₀₀ = <strong>195</strong>) nedeniyle Avrupa Birliği&apos;nde 1 Ocak 2026 itibarıyla Desfluranın rutin inhalasyon anesteziği olarak kullanımı yasaklanmış, yalnızca tıbbi olarak kesinlikle zorunlu olan ve başka ajanın kullanılamadığı belgelenmiş istisnai olgularla sınırlandırılmıştır.
             </div>
           </div>
         )}
@@ -751,7 +793,7 @@ export const DesfluraneProtocol: React.FC<Props> = ({ isDark }) => {
         ]}
         standardDilutions={[
           'Vaporizatör Tipi: Isıtmalı & basınçlı elektronik TEC-6 / Dräger D-Vapor (39 °C, ~2 atm, %1–%18 kadran aralığı; elektrik bağlantısı zorunludur!).',
-          'İdame (Minimal / Düşük Akım Zorunlu): 0.5–0.8 L/dk FGF, EtDes %3.5–%5.5 (opioid eşliğinde 0.7–1.0 MAC). GWP₁₀₀ = 2540 nedeniyle yüksek akım (> 1 L/dk) kullanılmamalıdır.',
+          'İdame (Minimal / Düşük Akım Zorunlu): 0.5–0.8 L/dk FGF, EtDes %3.5–%5.5 (opioid eşliğinde 0.7–1.0 MAC). IPCC AR6 GWP₁₀₀ = 2590 (Sevofluran 195) ve EU Regulation 2024/573 (1 Ocak 2026 kısıtlaması) nedeniyle zorunlu olmadıkça tercih edilmez ve yüksek akım (> 1 L/dk) kullanılmaz.',
           'Titrasyon Kuralı: Konsantrasyon ≥ %6 (1 MAC) üzerine çıkarılacaksa sempatik deşarjı önlemek için %1–2’lik yavaş basamaklarla artırın veya opioid/esmolol ekleyin.',
         ]}
         concentrationTrapWarning="Standart değişken-bypass vaporizatöre (Sevofluran/İzofluran) ASLA doldurulmaz! Elektrik kesintisinde TEC-6 / D-Vapor 10–15 saniye içinde gaz akışını keser (farkındalık riski!)."
@@ -762,9 +804,9 @@ export const DesfluraneProtocol: React.FC<Props> = ({ isDark }) => {
         isDark={isDark}
         sectionTitle="Uygulama Yolu, Vaporizatör, CO₂ Absorbanı & Devre Uyumluluğu"
         accessRequirement="peripheral-ok"
-        accessSummary="Yalnızca endotrakeal tüp (ETT) veya dikkatle titre edilmiş LMA üzerinden, ısıtmalı/basınçlı TEC-6 / D-Vapor (39 °C, ~2 atm) aracılığıyla İNHALASYON yoluyla uygulanır (maske indüksiyonu ve IV uygulama KESİNLİKLE KONTRENDİKEDİR). Yüksek rakımda (düşük barometrik basınçta) TEC-6 hacim yüzdesi (%) verdiği için aynı parsiyel basıncı (MAC) korumak adına kadran % değeri yukarı ayarlanmalıdır."
+        accessSummary="Yalnızca endotrakeal tüp (ETT) veya erişkinde dikkatle titre edilmiş LMA üzerinden, ısıtmalı/basınçlı TEC-6 / D-Vapor (39 °C, ~2 atm) aracılığıyla İNHALASYON yoluyla uygulanır (maske indüksiyonu, çocukta entübe edilmemiş hava yolu ve IV uygulama KESİNLİKLE KONTRENDİKEDİR). Yüksek rakımda (düşük barometrik basınçta) TEC-6 hacim yüzdesi (%) verdiği için aynı parsiyel basıncı (MAC) korumak adına kadran % değeri yukarı ayarlanmalıdır."
         phRange="Nötr Uçucu Sıvı (Kaynama: 22.8 °C · Buhar Basıncı: 669 mmHg)"
-        osmolalityNote="1 mL sıvı = 1.465 g ≈ 209.7 mL buhar (20 °C). GWP₁₀₀ = 2540 (sera gazı yükünü sınırlamak için 0.5–0.8 L/dk minimal akım şarttır)."
+        osmolalityNote="1 mL sıvı = 1.465 g ≈ 209.7 mL buhar (20 °C). IPCC AR6 GWP₁₀₀ = 2590 (Sevofluran 195; EU Regulation 2024/573 ile 1 Ocak 2026'dan itibaren AB'de kısıtlı)."
         compatibleDiluents={[
           'Taşıyıcı Gazlar: %100 O₂, O₂ / Medikal Hava veya O₂ / N₂O karışımları',
           'Modern KOH/NaOH-Free CO₂ Absorbanları (Amsorb Plus, Drägersorb Free): Kurumuş olsa dahi Karbonmonoksit (CO) oluşumu pratik olarak SIFIR — Desfluranla en güvenli absorban seçeneği!',
@@ -1078,7 +1120,8 @@ export const DesfluraneProtocol: React.FC<Props> = ({ isDark }) => {
             title: 'Minimum alveolar concentration of desflurane and hemodynamic responses in neonates, infants, and children.',
             journal: 'Anesthesiology',
             year: 1991,
-            note: 'Pediatrik yaş gruplarında Desfluran MAC değerleri (yenidoğan %9.16, 6–12 ay pik %9.92) ve hava yolu irritasyon riski.',
+            pmid: '1952202',
+            note: 'Pediatrik yaş gruplarında Desfluran MAC değerleri (yenidoğan %9.16, 6–12 ay pik %9.92, 3–5 yaş %8.62) ve hava yolu irritasyon riski.',
           },
           {
             authors: 'Fang ZX, Eger EI 2nd, Laster MJ, Chortkoff BS, Kandel L, Ionescu P',

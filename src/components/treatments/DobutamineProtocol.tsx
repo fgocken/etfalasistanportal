@@ -523,6 +523,52 @@ export const DobutamineProtocol: React.FC<Props> = ({ isDark }) => {
               (3&apos;er dakikalık basamaklarla; hedef kalp hızına ulaşılamazsa Atropin 0,25–0,5 mg IV eklenir).
             </p>
           </div>
+
+          {/* 5. Pediatrik / Neonatal Düşük Kardiyak Debi (LCOS) */}
+          <div
+            className={`p-4 rounded-xl border ${
+              isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <HeartPulse className="w-4 h-4 text-sky-500 shrink-0" />
+                <span>5. Pediatrik &amp; Neonatal Düşük Kardiyak Debi (LCOS)</span>
+              </span>
+              <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-sky-500/20 text-sky-700 dark:text-sky-300 shrink-0">
+                2–20 mcg/kg/dk
+              </span>
+            </div>
+            <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+              Yenidoğan (prematüre/term) ve çocuklarda konjenital kalp cerrahisi sonrası LCOS, miyokardit veya septik
+              miyokardiyal depresyonda <strong className="font-mono text-slate-900 dark:text-white">2–20 mcg/kg/dk</strong>{' '}
+              IV infüzyon olarak titre edilir (tipik başlangıç 2,5–5 mcg/kg/dk; yenidoğanlarda taşikardi ve hipotansiyon
+              yakından izlenir).
+            </p>
+          </div>
+
+          {/* 6. Sağ Ventrikül Yetmezliği & Pulmoner Hipertansiyon */}
+          <div
+            className={`p-4 rounded-xl border ${
+              isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
+                <span>6. Sağ Ventrikül (RV) Yetmezliği &amp; Pulmoner Hipertansiyon (PH)</span>
+              </span>
+              <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 shrink-0">
+                Düşük Doz · 2–5 mcg/kg/dk
+              </span>
+            </div>
+            <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+              Akut RV yetmezliği ve pulmoner hipertansiyonda <strong className="font-mono text-slate-900 dark:text-white">2–5 mcg/kg/dk</strong>{' '}
+              düşük doz infüzyon RV kontraktilitesini artırırken PVR’yi hafif düşürür (ventrikülo-arteriyel eşleşmeyi iyileştirir).{' '}
+              <strong>Kritik Uyarı:</strong> <strong>&gt;10 mcg/kg/dk</strong> dozlarda belirgin taşikardi (diyastolik dolum kaybı),
+              sistemik hipotansiyon ve <strong>PVR artışı</strong> gelişerek RV iskemisini ağırlaştırır; MAP koruyucu Noradrenalin/Vazopressin eşlik etmelidir.
+            </p>
+          </div>
         </div>
 
         {/* Klinik Kanıt Kutuları: DOREMI & CATS */}
@@ -1232,7 +1278,7 @@ export const DobutamineProtocol: React.FC<Props> = ({ isDark }) => {
           'Alteplaz (tPA)',
           'Seftriakson / Sefazolin',
         ]}
-        extravasationProtocol="Ekstravazasyon Protokolü: Dobutamin saf vazokonstriktör olmasa da yüksek konsantrasyonda (5000 mcg/mL) ve asidik pH (2,5–5,5) nedeniyle lokal doku irritasyonu ve(-)-izomer α₁ aracılı vazospazm/nekroz yapabilir. (1) İnfüzyonu derhal durdurun. (2) Kanülü çekmeden önce 3–5 mL kan/sıvı aspire edin ve kanülü çıkarın. (3) Ekstremiteyi eleve edin ve kuru ılık kompres uygulayın. (4) Ciltte solukluk, soğukluk veya iskemi bulgusu varsa 12 saat içinde Fentolamin 5–10 mg / 10–15 mL SF içinde iskemik alana subkutan infiltre edin."
+        extravasationProtocol="Ekstravazasyon Protokolü: Dobutamin saf vazokonstriktör olmasa da yüksek konsantrasyonda (5000 mcg/mL) ve asidik pH (2,5–5,5) nedeniyle lokal doku irritasyonu ve (−)-izomer α₁ aracılı vazospazm/nekroz yapabilir. (1) İnfüzyonu derhal durdurun. (2) Kanülü çekmeden önce 3–5 mL kan/sıvı aspire edin ve kanülü çıkarın. (3) Ekstremiteyi eleve edin ve kuru ılık kompres uygulayın. (4) Ciltte solukluk, soğukluk veya iskemi bulgusu varsa 12 saat içinde Fentolamin 5–10 mg / 10–15 mL SF içinde iskemik alana subkutan infiltre edin."
       />
 
       {/* ─────────────────────────────────────────────────────────────────── */}

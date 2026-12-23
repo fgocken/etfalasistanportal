@@ -142,8 +142,6 @@ export const RocuroniumProtocol: React.FC<Props> = ({ isDark }) => {
     setActiveTab(tab);
     if (tab === 'special' && specialProfile === 'peds' && weightKg > 35) {
       setWeightKg(18);
-    } else if (tab !== 'special' && weightKg < 30) {
-      setWeightKg(70);
     }
   };
 
@@ -601,7 +599,9 @@ export const RocuroniumProtocol: React.FC<Props> = ({ isDark }) => {
               <strong>1,2 mg/kg IV (IBW/LBW)</strong> (alternatif 0,9–1,2 mg/kg; ancak 1,2 mg/kg 45–60 sn’de en tutarlı
               mükemmel vokal kord açıklığını verir!). Süre <strong>60–90 dk</strong>’ya uzar; CICO gelişirse 3. dk’da{' '}
               <strong>Sugammadeks 16 mg/kg TBW</strong> ile ~2 dk’da geri çevrilir. Sezaryen RSI’da da Süksinilkolin
-              alternatifi olarak yaygın kullanılır.
+              alternatifi olarak yaygın kullanılır. <strong>Priming Dozu Artık Önerilmez:</strong> Uyanık hastada ön
+              priming dozu (0,06 mg/kg) diplopi, disfaji, sessiz aspirasyon ve hipoksi riski oluşturduğundan güncel
+              kılavuzlarda terk edilmiştir; hızlı başlangıç için doğrudan 1,2 mg/kg tek bolus tercih edilir.
             </p>
           </div>
 
@@ -627,7 +627,7 @@ export const RocuroniumProtocol: React.FC<Props> = ({ isDark }) => {
             <div className="flex items-center justify-between gap-2 mb-2">
               <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                 <ShieldAlert className="w-4 h-4 text-amber-500 shrink-0" />
-                Pediatri (1 ay–17 yaş) &amp; Myastenia Gravis
+                Pediatri (Yenidoğan / &lt; 1 Yaş &amp; 1–17 Yaş) &amp; Myastenia Gravis
               </span>
               <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-amber-500/20 text-amber-700 dark:text-amber-300 shrink-0">
                 Ped: 0,6 · MG: 0,15–0,2
@@ -635,9 +635,11 @@ export const RocuroniumProtocol: React.FC<Props> = ({ isDark }) => {
             </div>
             <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
               <strong>Pediatri:</strong> Standart <strong>0,6 mg/kg</strong> (RSI <strong>1,0–1,2 mg/kg</strong>; idame{' '}
-              <strong>0,1–0,15 mg/kg</strong>). Çocuklarda (1–12 yaş) klinik süre erişkinden kısa (~20–30 dk), yenidoğan
-              ve infantta daha uzundur (~40–60 dk). <strong>Myastenia Gravis:</strong> ED95 %50–75 düşer →{' '}
-              <strong>0,15–0,2 mg/kg</strong> çok düşük doz + kantitatif TOF + Sugammadeks!
+              <strong>0,1–0,15 mg/kg</strong>). 1–12 yaş çocuklarda klinik süre erişkinden kısa (~20–30 dk) iken,{' '}
+              <strong>yenidoğan ve &lt; 1 yaş infantlarda PK farklıdır</strong> (geniş ekstraselüler Vd, immatür
+              hepatobiliyer klirens ve nöromüsküler kavşak duyarlılığı): <strong>0,6 mg/kg ~40–60 dk</strong> sürer →
+              idame aralıkları uzatılmalı ve kantitatif TOF ile izlenmelidir. <strong>Myastenia Gravis:</strong> ED95
+              %50–75 düşer → <strong>0,15–0,2 mg/kg</strong> çok düşük doz + kantitatif TOF + Sugammadeks!
             </p>
           </div>
         </div>
@@ -1013,7 +1015,7 @@ export const RocuroniumProtocol: React.FC<Props> = ({ isDark }) => {
                 16 mg/kg TBW!
               </div>
               <div className="text-xs text-slate-600 dark:text-slate-300 mt-1">
-                ({weightKg} kg için ~{calc.cicoSugaMg} mg; obez hastada <strong>TBW</strong> ile hesapla! →{' '}
+                ({weightKg} kg <em>TBW ise</em> ~{calc.cicoSugaMg} mg →{' '}
                 <PortalLink
                   href={buildHashHref('tedavi', 'sugammadex')}
                   onNavigate={() => updateHashRoute('tedavi', 'sugammadex')}
@@ -1022,6 +1024,9 @@ export const RocuroniumProtocol: React.FC<Props> = ({ isDark }) => {
                   Sugammadeks Hesaplayıcı
                 </PortalLink>
                 )
+              </div>
+              <div className={`mt-2 p-2 rounded-lg border text-[11px] font-semibold leading-snug ${isDark ? 'bg-amber-950/40 border-amber-700/60 text-amber-200' : 'bg-amber-50 border-amber-300 text-amber-900'}`}>
+                TBW Uyarısı: Yukarıdaki ağırlık Roküronyum için IBW/LBW girildiyse bu değer eksik kalır! Obez hastada Sugammadeks 16 mg/kg KESİNLİKLE <strong>Gerçek Vücut Ağırlığı (TBW)</strong> ile hesaplanır.
               </div>
             </div>
           </div>

@@ -90,7 +90,7 @@ const PREP_CONFIGS: Record<DantrolenePrepId, PrepConfig> = {
     concMgMl: 5.3,
     mannitolGPerVial: 0,
     dissolveTime: '< 1 dakika (hızlı çözünür · 1–2 flakon başlangıç dozu)',
-    availabilityNote: 'EMA 2024 onaylı yeni nesil Avrupa formülasyonu — mannitol içermez (HP-β-CD bazlı)',
+    availabilityNote: 'EMA 2024 onaylı yeni nesil Avrupa formülasyonu — mannitol içermez (HP-β-CD bazlı), sulandırıldıktan sonra 25 °C’de 24 saat stabildir',
   },
   ryanodex_250: {
     id: 'ryanodex_250',
@@ -187,7 +187,8 @@ export const DantroleneProtocol: React.FC<Props> = ({ isDark }) => {
     const maintBolusVials = Math.ceil(maintBolusMg / prep.mgPerVial);
     const maintDosesPerDay = 24 / maintIntervalH;
     const maintDailyBolusMg = maintBolusMg * maintDosesPerDay;
-    const maintDailyBolusVials = Math.ceil(maintDailyBolusMg / prep.mgPerVial);
+    // Her aralıklı bolusta taze sulandırılmış flakon gerekir (6 saatlik stabilite / tek kullanımlık flakon kuralı)
+    const maintDailyBolusVials = maintBolusVials * maintDosesPerDay;
 
     const contMgPerHr = Number((weightKg * 0.25).toFixed(1));
     const contMlPerHr = Number((contMgPerHr / prep.concMgMl).toFixed(1));
@@ -247,7 +248,7 @@ export const DantroleneProtocol: React.FC<Props> = ({ isDark }) => {
       return `DANTROLEN SODYUM — MH AKUT KRİZ (${weightKg} kg TBW | ${prep.shortName}): İlk Bolus 2,5 mg/kg = ${calc.initialMg} mg hızlı IV (${calc.initialVials} flakon + ${calc.initialWaterMl} mL Koruyucusuz Steril Enjeksiyonluk Su [AQUA] → ${calc.initialFinalMl} mL; SF/D5W KULLANMA!). Mannitol yükü: ${calc.initialMannitolG} g. Yanıta kadar q5–10 dk 1–2,5 mg/kg tekrarla (10 mg/kg kümülatif stok = ${calc.cum10Mg} mg = ${calc.cum10Vials} flakon + ${calc.cum10WaterMl} mL AQUA). [UYARI: Verapamil/Diltiazem KESİNLİKLE YASAK!]`;
     }
     if (activeTab === 'mh_maint') {
-      return `DANTROLEN SODYUM — MH POST-KRİZ İDAME 24–48 SA (${weightKg} kg TBW | ${prep.shortName}): Aralıklı ${calc.maintBolusMg} mg (1 mg/kg) IV q${maintIntervalH}h (${calc.maintBolusVials} flakon/doz · 24 sa toplam ${calc.maintDailyBolusMg} mg) VEYA Sürekli İnfüzyon 0,25 mg/kg/sa = ${calc.contMgPerHr} mg/sa (${calc.contMlPerHr} mL/sa · 24 sa ${calc.contDailyVials} flakon). İlk 24–48 saatte %20–25 rekrüdesans takibi (EtCO₂, ateş, CK, K⁺, miyoglobinüri)!`;
+      return `DANTROLEN SODYUM — MH POST-KRİZ İDAME 24–48 SA (${weightKg} kg TBW | ${prep.shortName}): Aralıklı ${calc.maintBolusMg} mg (1 mg/kg) IV q${maintIntervalH}h (${calc.maintBolusVials} flakon/doz × ${calc.maintDosesPerDay} doz = ${calc.maintDailyBolusVials} flakon/24 sa · ${calc.maintDailyBolusMg} mg) VEYA Sürekli İnfüzyon 0,25 mg/kg/sa = ${calc.contMgPerHr} mg/sa (${calc.contMlPerHr} mL/sa · 24 sa ${calc.contDailyVials} flakon). İlk 24–48 saatte %20–25 rekrüdesans takibi (EtCO₂, ateş, CK, K⁺, miyoglobinüri)!`;
     }
     if (activeTab === 'nms_hyper') {
       return `DANTROLEN SODYUM — NMS / HİPERMETABOLİK SENDROM (${weightKg} kg | ${nmsDoseMgKg.toFixed(1)} mg/kg | ${prep.shortName}): ${calc.nmsSingleMg} mg IV q6h (${calc.nmsSingleVials} flakon + ${calc.nmsSingleWaterMl} mL AQUA; günlük tavan 10 mg/kg = ${calc.nmsDailyMaxMg} mg/gün). Kombine tedavi: Bromokriptin 2,5–5 mg q8h NG + IV Benzodiazepin + aktif soğutma.`;
@@ -715,6 +716,7 @@ export const DantroleneProtocol: React.FC<Props> = ({ isDark }) => {
                 setWeightKg(70);
                 setNmsDoseMgKg(1.5);
                 setMaintIntervalH(6);
+                setResponseId('responding');
               }}
               className={`p-2 rounded-lg border text-xs transition-colors cursor-pointer ${
                 isDark
@@ -1007,10 +1009,13 @@ export const DantroleneProtocol: React.FC<Props> = ({ isDark }) => {
                 {calc.maintBolusMg} mg IV q{maintIntervalH}h
               </div>
               <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-                Her doz için <strong>{calc.maintBolusVials} flakon</strong> ({prep.shortName}) gerekir. 24 saatlik
-                toplam ({calc.maintDosesPerDay} doz): <strong>{calc.maintDailyBolusMg} mg</strong> (~
-                <strong>{calc.maintDailyBolusVials} flakon/24 sa</strong>). Her bolus 1–3 dk içinde güvenli proksimal
-                veya santral hattan uygulanır.
+                Her doz için taze sulandırılmış <strong>{calc.maintBolusVials} flakon</strong> ({prep.shortName})
+                gerekir. 24 saatlik toplam ({calc.maintDosesPerDay} doz): <strong>{calc.maintDailyBolusMg} mg</strong>{' '}
+                (<strong>
+                  {calc.maintBolusVials} × {calc.maintDosesPerDay} = {calc.maintDailyBolusVials} flakon/24 sa
+                </strong>
+                ; her bolusta 6 saatlik stabilite nedeniyle taze flakon açılır). Her bolus 1–3 dk içinde güvenli
+                proksimal veya santral hattan uygulanır.
               </p>
             </div>
 
@@ -1028,9 +1033,10 @@ export const DantroleneProtocol: React.FC<Props> = ({ isDark }) => {
               </div>
               <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                 24 saatlik toplam: <strong>{calc.contDailyMg} mg</strong> (~<strong>{calc.contDailyVials} flakon</strong>{' '}
-                + <strong>{calc.contDailyWaterMl} mL AQUA</strong>). KRİTİK STABİLİTE: Sulandırılmış çözelti{' '}
-                <strong>ışık korumasında en fazla 6 saat</strong> stabildir — infüzyon enjektörleri her 6 saatte bir
-                taze hazırlanmalı ve SVK’dan verilmelidir!
+                + <strong>{calc.contDailyWaterMl} mL AQUA</strong>). KRİTİK STABİLİTE: Dantrium® / Revonto® / Ryanodex®
+                ışık korumasında en fazla <strong>6 saat</strong> stabildir (enjektörler her 6 saatte bir yenilenmeli);{' '}
+                <strong>Agilus® 120 mg (EMA 2024)</strong> ise sulandırıldıktan sonra 25 °C’de{' '}
+                <strong>24 saat stabildir</strong>. SVK’dan verilmelidir!
               </p>
             </div>
           </div>
@@ -1077,40 +1083,58 @@ export const DantroleneProtocol: React.FC<Props> = ({ isDark }) => {
         )}
 
         {activeTab === 'oral_spast' && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div className={`p-4 rounded-xl border ${isDark ? 'bg-indigo-950/30 border-indigo-800/60' : 'bg-indigo-50 border-indigo-200'}`}>
-              <span className="text-[10px] uppercase font-bold text-indigo-600 dark:text-indigo-400">
-                Başlangıç Dozu ({calc.isPediatric ? 'Pediatri ≥ 5 yaş' : 'Erişkin'})
-              </span>
-              <div className="text-base font-extrabold text-indigo-700 dark:text-indigo-300 mt-1">
-                {calc.oralStartText}
+          <div className="space-y-3">
+            {weightKg < 15 && (
+              <div
+                className={`p-3.5 rounded-xl border text-xs flex items-start gap-2.5 ${
+                  isDark ? 'bg-rose-950/40 border-rose-500/50 text-rose-200' : 'bg-rose-50 border-rose-300 text-rose-950'
+                }`}
+              >
+                <AlertTriangle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+                <div>
+                  <strong>&lt; 5 Yaş / &lt; 15 kg Uyarısı (Oral Spastisite Onaysızdır!):</strong> Oral dantrolen kapsül{' '}
+                  <strong>5 yaş altı çocuklarda onaylı değildir</strong> (güvenlilik ve etkinlik kanıtlanmamıştır). Bu
+                  yaş/ağırlık grubunda kronik spastisite için oral dantrolen yerine pediatrik nöroloji eşliğinde
+                  alternatif tedaviler değerlendirilmelidir.
+                </div>
               </div>
-              <div className="text-xs text-slate-600 dark:text-slate-300 mt-1">
-                Her basamakta en az 7 gün beklenerek titre edilir.
-              </div>
-            </div>
+            )}
 
-            <div className={`p-4 rounded-xl border ${isDark ? 'bg-amber-950/30 border-amber-800/60' : 'bg-amber-50 border-amber-200'}`}>
-              <span className="text-[10px] uppercase font-bold text-amber-600 dark:text-amber-400">
-                Günlük Tavan Doz
-              </span>
-              <div className="text-2xl font-extrabold font-mono text-amber-700 dark:text-amber-300 mt-1">
-                {calc.oralMaxDailyMg} mg/gün
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div className={`p-4 rounded-xl border ${isDark ? 'bg-indigo-950/30 border-indigo-800/60' : 'bg-indigo-50 border-indigo-200'}`}>
+                <span className="text-[10px] uppercase font-bold text-indigo-600 dark:text-indigo-400">
+                  Başlangıç Dozu ({calc.isPediatric ? 'Pediatri ≥ 5 yaş' : 'Erişkin'})
+                </span>
+                <div className="text-base font-extrabold text-indigo-700 dark:text-indigo-300 mt-1">
+                  {calc.oralStartText}
+                </div>
+                <div className="text-xs text-slate-600 dark:text-slate-300 mt-1">
+                  Her basamakta en az 7 gün beklenerek titre edilir.
+                </div>
               </div>
-              <div className="text-xs text-slate-600 dark:text-slate-300 mt-1">
-                Tek seferde maks {calc.oralMaxSingleMg} mg (3–4 bölünmüş doz)
-              </div>
-            </div>
 
-            <div className={`p-4 rounded-xl border ${isDark ? 'bg-rose-950/30 border-rose-800/60' : 'bg-rose-50 border-rose-200'}`}>
-              <span className="text-[10px] uppercase font-bold text-rose-600 dark:text-rose-400">
-                FDA Black Box KCFT Kuralı
-              </span>
-              <div className="text-sm font-bold text-rose-700 dark:text-rose-300 mt-1">
-                Aktif KC Hastalığında YASAK!
+              <div className={`p-4 rounded-xl border ${isDark ? 'bg-amber-950/30 border-amber-800/60' : 'bg-amber-50 border-amber-200'}`}>
+                <span className="text-[10px] uppercase font-bold text-amber-600 dark:text-amber-400">
+                  Günlük Tavan Doz
+                </span>
+                <div className="text-2xl font-extrabold font-mono text-amber-700 dark:text-amber-300 mt-1">
+                  {calc.oralMaxDailyMg} mg/gün
+                </div>
+                <div className="text-xs text-slate-600 dark:text-slate-300 mt-1">
+                  Tek seferde maks {calc.oralMaxSingleMg} mg (3–4 bölünmüş doz)
+                </div>
               </div>
-              <div className="text-xs text-slate-600 dark:text-slate-300 mt-1">
-                Bazal + aylık ALT/AST/Bilirubin izle; 45 günde fayda yoksa kes!
+
+              <div className={`p-4 rounded-xl border ${isDark ? 'bg-rose-950/30 border-rose-800/60' : 'bg-rose-50 border-rose-200'}`}>
+                <span className="text-[10px] uppercase font-bold text-rose-600 dark:text-rose-400">
+                  FDA Black Box KCFT Kuralı
+                </span>
+                <div className="text-sm font-bold text-rose-700 dark:text-rose-300 mt-1">
+                  Aktif KC Hastalığında YASAK!
+                </div>
+                <div className="text-xs text-slate-600 dark:text-slate-300 mt-1">
+                  Bazal + aylık ALT/AST/Bilirubin izle; 45 günde fayda yoksa kes!
+                </div>
               </div>
             </div>
           </div>
@@ -1215,7 +1239,7 @@ export const DantroleneProtocol: React.FC<Props> = ({ isDark }) => {
             presentation: '120 mg Dantrolen sodyum + Hidroksipropil-beta-siklodekstrin (HP-β-CD) — MANNİTOL İÇERMEZ!',
             concentration: '5,3 mg/mL (20 mL Steril Enjeksiyonluk Su ile · final hacim ~22,6 mL)',
             saltOrBaseNote:
-              '1 dakikadan kısa sürede berrak çözünür; 70 kg erişkinde ilk 2,5 mg/kg (175 mg) dozu sadece 2 flakon (40 mL su) ile hazırlanır! Mannitol içermediği için miyoglobinüride zorlu diürez gereksinimi ayrıca değerlendirilmeli; ağır böbrek yetmezliğinde HP-β-CD birikimi izlenmelidir (akut MH’de engel değildir).',
+              '1 dakikadan kısa sürede berrak çözünür ve sulandırıldıktan sonra 25 °C’de 24 saat stabildir (Dantrium®/Revonto®/Ryanodex® için 6 saat)! 70 kg erişkinde ilk 2,5 mg/kg (175 mg) dozu sadece 2 flakon (40 mL su) ile hazırlanır. Mannitol içermediği için miyoglobinüride zorlu diürez gereksinimi ayrıca değerlendirilmeli; ağır böbrek yetmezliğinde HP-β-CD birikimi izlenmelidir (akut MH’de engel değildir).',
             alertLevel: 'standard',
           },
           {
@@ -1237,7 +1261,7 @@ export const DantroleneProtocol: React.FC<Props> = ({ isDark }) => {
         ]}
         standardDilutions={[
           'Dantrium® / Revonto® 20 mg: Her flakona TAM 60 mL Koruyucusuz Steril Enjeksiyonluk Su (AQUA) ekle (mümkünse ~38 °C ılık su çözünmeyi hızlandırır!) → çözelti berrak sarı-turuncu olana dek şiddetle çalkala (0,333 mg/mL).',
-          'Agilus® 120 mg: Her flakona TAM 20 mL Steril Enjeksiyonluk Su ekle → ~1 dk çalkala (5,3 mg/mL; toplam hacim ~22,6 mL).',
+          'Agilus® 120 mg: Her flakona TAM 20 mL Steril Enjeksiyonluk Su ekle → ~1 dk çalkala (5,3 mg/mL; toplam hacim ~22,6 mL; 25 °C’de 24 saat stabil).',
           'Ryanodex® 250 mg: Her flakona TAM 5 mL Koruyucusuz Steril Enjeksiyonluk Su ekle → ~10–15 sn çalkala (50 mg/mL; opalesan turuncu nano-süspansiyon).',
           'İnfüzyon Filtresi: Klasik 20 mg flakonlarda çözünmemiş partikül geçişini önlemek için uygun infüzyon filtresi veya dikkatli görsel berraklık kontrolü önerilir (Ryanodex® süspansiyon olduğu için inline filtre KULLANILMAZ!).',
         ]}
@@ -1256,7 +1280,7 @@ export const DantroleneProtocol: React.FC<Props> = ({ isDark }) => {
         compatibleDiluents={[
           'YALNIZCA Koruyucusuz Steril Enjeksiyonluk Su (AQUA — USP/Ph.Eur.) — TEK GEÇERLİ SULANDIRICI!',
         ]}
-        stabilityNote="Sulandırılmamış flakonlar 15–30 °C oda sıcaklığında ışıktan korunarak saklanır. Sulandırılmış çözelti DOĞRUDAN IŞIKTAN KORUNARAK 15–25 °C oda sıcaklığında EN FAZLA 6 SAAT stabildir! ASLA BUZDOLABINA (2–8 °C) KOYMAYIN — soğutulursa Dantrolen hızla kristalleşip çökelir!"
+        stabilityNote="Sulandırılmamış flakonlar 15–30 °C oda sıcaklığında ışıktan korunarak saklanır. Sulandırılmış Dantrium® / Revonto® / Ryanodex® çözeltisi DOĞRUDAN IŞIKTAN KORUNARAK 15–25 °C oda sıcaklığında EN FAZLA 6 SAAT stabildir; yeni nesil Agilus® 120 mg (EMA 2024) ise sulandırıldıktan sonra 25 °C’de 24 SAAT stabildir! HİÇBİRİNİ BUZDOLABINA (2–8 °C) KOYMAYIN — soğutulursa Dantrolen hızla kristalleşip çökelir!"
         ySiteCompatible={[
           'Özel ayrılmış (dedicated) IV/SVK hattı zorunludur — hiçbir başka ilaçla aynı Y-portundan karıştırılmamalıdır!',
         ]}

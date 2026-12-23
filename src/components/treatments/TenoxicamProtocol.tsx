@@ -31,7 +31,6 @@ import {
   useMonographAccordion,
 } from './shared/DrugMonographBlocks';
 import { STANDALONE_ORGAN_PART2 } from '../../data/organImpairment/standaloneOrganPart2';
-import { ObesityDosingScaler } from './shared/ObesityDosingScaler';
 
 type CalcTab = 'adult_dosing' | 'washout_pk' | 'safety_audit' | 'or_compare';
 type TenoxicamIndication = 'periop_single' | 'postop_severe' | 'chronic_arthritis' | 'acute_gout' | 'dysmenorrhea';
@@ -126,7 +125,6 @@ export const TenoxicamProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
   // Tab 1: Erişkin Doz & Sulandırma
   const [indication, setIndication] = useState<TenoxicamIndication>('periop_single');
   const [route, setRoute] = useState<TenoxicamRoute>('iv_bolus');
-  const [adultWeightKg, setAdultWeightKg] = useState<number>(75);
 
   // Tab 2: 72 Saat Yarı Ömür & Washout Simülatörü
   const [consecutiveDays, setConsecutiveDays] = useState<number>(1);
@@ -1142,17 +1140,7 @@ export const TenoxicamProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
           'Küçük Dağılım Hacmi (~0,15 L/kg): Plazma albuminine >%99 bağlandığı için yağ dokusuna minimal dağılır. Morbid obez erişkinlerde doz 20 mg q24sa üzerine ÇIKARILMAZ!',
           'Obezite Eşlikçi Riskleri: Obezitede eşlik eden hipertansiyon, diyabetik nefropati ve ACEİ/ARB kullanımı nedeniyle renal fonksiyon mutlaka kontrol edilmelidir.',
         ]}
-        clinicalNote="Morbid obezitede sabit 20 mg q24sa tavanı geçerlidir; kilo bazlı doz artırımı yapılmaz:"
-      />
-
-      <ObesityDosingScaler
-        isDark={isDark}
-        drugName="Tenoksikam"
-        recommendedScalar="IBW"
-        secondaryScalar={{ type: 'AdjBW', context: 'Erişkin Sabit 20 mg q24sa (TBW Artışı Yok)' }}
-        rationale=">%99 albumin bağlanması ve küçük dağılım hacmi (Vd ~0,15 L/kg) nedeniyle obezitede doz kilo bazlı artırılmaz — erişkin standart 20 mg q24sa tavanı sabit kalır."
-        currentWeightKg={adultWeightKg}
-        onApplyWeight={(w) => setAdultWeightKg(Math.max(40, Math.min(180, Math.round(w))))}
+        clinicalNote="Morbid obezitede >%99 albumin bağlanması ve küçük dağılım hacmi (Vd ~0,15 L/kg) nedeniyle sabit 20 mg q24sa tavanı geçerlidir; kilo bazlı doz artırımı veya ağırlık ölçeklemesi yapılmaz."
       />
 
       {/* 12. GEBELİK & LAKTASYON */}

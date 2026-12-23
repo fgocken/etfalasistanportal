@@ -95,18 +95,21 @@ export const AcetazolamideProtocol: React.FC<Props> = ({ isDark }) => {
       if (indication === 'iih_csf') {
         const dailyLow = Math.min(1000, Math.round(weightKg * 15));
         const dailyHigh = Math.min(1000, Math.round(weightKg * 25));
-        const perDose = Math.round(dailyLow / (isRenalRestricted ? 2 : 3));
+        const div = isRenalRestricted ? 2 : 3;
+        const perDoseLow = Math.round(dailyLow / div);
+        const perDoseHigh = Math.round(dailyHigh / div);
+        const perDoseRange = perDoseLow === perDoseHigh ? `${perDoseLow}` : `${perDoseLow}–${perDoseHigh}`;
         return {
           title: 'Pediatrik KİB / İİH / Geçici BOS Azaltımı',
-          singleDoseMg: perDose,
-          doseDisplay: `${perDose} mg/doz (Günlük ${dailyLow}–${dailyHigh} mg)`,
+          singleDoseMg: perDoseLow,
+          doseDisplay: `${perDoseRange} mg/doz (Günlük ${dailyLow}–${dailyHigh} mg)`,
           interval: isRenalRestricted ? '12 saatte bir (CrCl 10–50)' : '8 saatte bir (3 bölünmüş doz)',
           duration: 'Klinik/göz dibi ve AKG yanıtına göre titre edilir',
           maxDaily: '15–25 mg/kg/gün (Maks 1.000 mg/gün)',
           prepNote:
             route === 'iv'
-              ? `${(perDose / 100).toFixed(2)} mL (100 mg/mL çözelti) 15–30 dk IV infüzyon. (TR Notu: IV form TR’de rutin bulunmaz.)`
-              : `250 mg tabletten eczane/yatak başı bölünmüş süspansiyon (${perDose} mg/doz).`,
+              ? `${(perDoseLow / 100).toFixed(2)}–${(perDoseHigh / 100).toFixed(2)} mL (100 mg/mL çözelti) 15–30 dk IV infüzyon. (TR Notu: IV form TR’de rutin bulunmaz.)`
+              : `250 mg tabletten eczane/yatak başı bölünmüş süspansiyon (${perDoseRange} mg/doz).`,
         };
       }
       if (indication === 'acute_glaucoma') {
@@ -169,7 +172,7 @@ export const AcetazolamideProtocol: React.FC<Props> = ({ isDark }) => {
         prepNote:
           route === 'iv'
             ? `ADVOR orijinal IV protokolü: 500 mg IV (5 mL WFI ile sulandırılıp yavaş IV bolus veya 50 mL SF içinde 15 dk infüzyon). TR Klinik Notu: IV form Türkiye’de ruhsatlı/rutin mevcut değildir — pratikte yüksek biyoyararlanımlı (>%90) 2 × 250 mg Diazomid tablet PO/NG uygulanır.`
-            : `Türkiye klinik pratiği: IV form TR’de bulunmadığından 500 mg (2 × 250 mg Diazomid tb) PO/NG yüksek biyoyararlanımla (>%90) ADVOR adaptasyonu olarak kullanılır.`,
+            : `Türkiye klinik pratiği: Orijinal ADVOR çalışmasında 500 mg IV kullanılmıştır; IV form Türkiye’de bulunmadığından yüksek biyoyararlanımlı (>%90) 500 mg (2 × 250 mg Diazomid tb) PO/NG eşdeğeri uygulanır.`,
       };
     }
 
@@ -194,10 +197,12 @@ export const AcetazolamideProtocol: React.FC<Props> = ({ isDark }) => {
       return {
         title: 'Akut Açı Kapanması Glokomu (GİB Acili)',
         singleDoseMg,
-        doseDisplay: `${singleDoseMg} mg yükleme, ardından 250 mg`,
-        interval: isRenalRestricted ? '12 saatte bir (CrCl 10–50)' : 'Yükleme sonrası 4–6 saatte bir 250 mg',
+        doseDisplay: `${singleDoseMg} mg yükleme, ardından q6–8h 250 mg`,
+        interval: isRenalRestricted
+          ? '12 saatte bir (CrCl 10–50)'
+          : 'Yükleme sonrası q6–8h 250 mg (ilk 24 sa en fazla 2 ek 250 mg doz)',
         duration: 'Lazer iridotomi / kesin göz içi basınç kontrolüne kadar',
-        maxDaily: 'Maks 1.000 mg/24 saat',
+        maxDaily: 'İlk 24 saatte toplam ≤1.000 mg (500 mg yükleme + maks 2 × 250 mg)',
         prepNote:
           route === 'iv'
             ? `Uluslararası acil protokol: ${singleDoseMg} mg yavaş IV puşe (etki 2 dk'da başlar, 15 dk'da pik). TR Notu: IV form TR’de rutin mevcut olmadığından bulantı/kusma kontrolüyle oral Diazomid 250 mg tb + IV Mannitol uygulanır.`
@@ -612,8 +617,7 @@ export const AcetazolamideProtocol: React.FC<Props> = ({ isDark }) => {
                 type="button"
                 onClick={() => {
                   setIndication(item.id as AcetazolamideIndication);
-                  if (item.id === 'advor_hf') setRoute('iv');
-                  if (item.id === 'ams_altitude') setRoute('po_ng');
+                  if (item.id === 'advor_hf' || item.id === 'ams_altitude') setRoute('po_ng');
                 }}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
                   active

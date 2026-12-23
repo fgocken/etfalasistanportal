@@ -83,6 +83,13 @@ export const TranexamicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isDark }
   // --- HESAPLAYICI STATE'LERİ ---
   const [activeTab, setActiveTab] = useState<CalcTab>('trauma_pph');
   const [weightKg, setWeightKg] = useState<number>(75);
+  const [weightInput, setWeightInput] = useState<string>('75');
+
+  const syncWeight = (val: number) => {
+    const clamped = Math.min(180, Math.max(5, Math.round(val)));
+    setWeightKg(clamped);
+    setWeightInput(String(clamped));
+  };
 
   // Tab 1: Travma & PPH (CRASH-2 / CRASH-3 / WOMAN)
   const [traumaSubtype, setTraumaSubtype] = useState<TraumaSubtype>('trauma_crash2');
@@ -99,6 +106,7 @@ export const TranexamicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isDark }
   const [cardiacRegimen, setCardiacRegimen] = useState<CardiacRegimen>('low_mod');
   const [cpbHours, setCpbHours] = useState<number>(3);
   const [cardiacConcMgMl, setCardiacConcMgMl] = useState<20 | 50>(20);
+  const [cardiacRenalImpaired, setCardiacRenalImpaired] = useState<boolean>(false);
 
   // Tab 4: Renal Doz Ayarlama
   const [serumCr, setSerumCr] = useState<number>(1.8);
@@ -119,13 +127,21 @@ export const TranexamicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isDark }
   // Tab 1: Travma / PPH
   const traumaOver3h = hoursSinceEvent > 3.0;
   const traumaWithin1h = hoursSinceEvent <= 1.0;
-  const traumaLoadMg = isPedTrauma ? Math.min(1000, Math.round(weightKg * 15)) : 1000;
+  const traumaLoadMg = isPedTrauma && traumaSubtype !== 'pph_woman' ? Math.min(1000, Math.round(weightKg * 15)) : 1000;
   const traumaLoadMlStock = traumaLoadMg / 100; // 100 mg/mL stok
   const traumaLoadAmp500 = Math.ceil(traumaLoadMg / 500);
   const traumaLoadAmp250 = Math.ceil(traumaLoadMg / 250);
-  const traumaMaintMgHr = isPedTrauma ? Math.min(125, Number((weightKg * 2).toFixed(1))) : 125;
+  const traumaLoadDilutionMl =
+    isPedTrauma && traumaSubtype !== 'pph_woman'
+      ? Math.min(100, Math.max(10, Math.round(traumaLoadMg / 10)))
+      : 100;
+  const traumaLoadInfMin = isPedTrauma && traumaSubtype !== 'pph_woman' ? Math.max(10, Math.ceil(traumaLoadMg / 100)) : 10;
+  const traumaMaintMgHr = isPedTrauma && traumaSubtype !== 'pph_woman' ? Math.min(125, Number((weightKg * 2).toFixed(1))) : 125;
   const traumaMaintTotal8hMg = Math.round(traumaMaintMgHr * 8);
-  const traumaMaintRateMlHrIn100 = (traumaMaintMgHr / (traumaMaintTotal8hMg || 1)) * 100; // 100 mL SF içinde 8 saat = 12,5 mL/sa
+  const traumaMaintRateMlHrIn100 =
+    isPedTrauma && traumaSubtype !== 'pph_woman'
+      ? Number((traumaMaintMgHr / 10).toFixed(1)) // 10 mg/mL şırınga pompası
+      : (traumaMaintMgHr / (traumaMaintTotal8hMg || 1)) * 100; // 100 mL SF içinde 8 saat = 12,5 mL/sa
 
   // Tab 2: Non-Kardiyak / Ortopedi
   const adultPoiseLoadMg = 1000;
@@ -134,6 +150,7 @@ export const TranexamicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isDark }
   const pedLoadCappedMg = Math.min(2000, pedLoadRawMg);
   const pedLoadCapHit = pedLoadRawMg > 2000;
   const pedLoad1gNote = pedLoadCappedMg > 1000;
+  const pedLoadMinMin = Math.max(15, Math.ceil(pedLoadCappedMg / 100));
   const pedMaintMgHr = Math.min(500, Number((weightKg * pedMaintMgKgHr).toFixed(1)));
   const pedMaintMlHr = pedMaintMgHr / pedInfConcMgMl;
   const pedLoadAmp500 = Math.ceil(pedLoadCappedMg / 500);
@@ -141,6 +158,7 @@ export const TranexamicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isDark }
   // Tab 3: Kardiyak / CPB
   const activeCardiac = CARDIAC_REGIMENS[cardiacRegimen];
   const cardiacLoadMg = Math.round(weightKg * activeCardiac.loadMgKg);
+  const cardiacLoadMinMin = Math.max(30, Math.ceil(cardiacLoadMg / 100));
   const cardiacMaintMgHr = Math.round(weightKg * activeCardiac.maintMgKgHr);
   const cardiacMaintTotalMg = Math.round(cardiacMaintMgHr * cpbHours);
   const cardiacPrimeMg = Math.round(weightKg * activeCardiac.primeMgKg);
@@ -149,7 +167,11 @@ export const TranexamicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isDark }
   const cardiacMaintMlHr = cardiacMaintMgHr / cardiacConcMgMl;
   const cardiacTotalAmp500 = Math.ceil(cardiacCumulativeMg / 500);
   const cardiacSeizureAlertLevel: 'low' | 'moderate' | 'high' =
-    cardiacCumulativeMgKg >= 80 ? 'high' : cardiacCumulativeMgKg >= 50 ? 'moderate' : 'low';
+    cardiacCumulativeMgKg >= 80 || (cardiacRenalImpaired && cardiacCumulativeMgKg >= 50)
+      ? 'high'
+      : cardiacCumulativeMgKg >= 50 || cardiacRenalImpaired
+        ? 'moderate'
+        : 'low';
 
   // Tab 4: Renal Ayarlama (FDA / KÜB Kreatinin Eşikleri)
   const renalTier: RenalTier =
@@ -208,16 +230,21 @@ export const TranexamicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isDark }
   const buildCopySummary = (): string => {
     const activeOrder = (() => {
       if (activeTab === 'trauma_pph') {
-        const subTitle =
-          traumaSubtype === 'trauma_crash2'
-            ? 'Travma (CRASH-2)'
-            : traumaSubtype === 'tbi_crash3'
-              ? 'TBH (CRASH-3)'
-              : 'Postpartum Hemoraji (WOMAN)';
         const timingWarn = traumaOver3h
           ? ` [UYARI: Olaydan ${hoursSinceEvent.toFixed(1)} saat geçmiş (>3 saat) — kanama mortalitesi ARTABİLİR, rutin başlatma ÖNERİLMEZ!]`
           : ` [Olaydan ${hoursSinceEvent.toFixed(1)} saat — İLK 3 SAAT PENCERESİNDE UYGUN]`;
-        return `• Aktif Order (${subTitle}${isPedTrauma ? ` · Pediatrik ${weightKg} kg` : ' · Erişkin'}): Yükleme ${traumaLoadMg} mg (${traumaLoadMlStock.toFixed(
+        if (traumaSubtype === 'pph_woman') {
+          return `• Aktif Order (Postpartum Hemoraji — WOMAN Protokolü): 1 g (1000 mg = 2 × 500 mg ampul, 100 mL SF içinde) IV 10 dk’da (≤100 mg/dk); kanama 30 dk sonra sürerse veya 24 sa içinde tekrarlarsa 2. doz +1 g IV (8 saatlik infüzyon uygulanmaz).${timingWarn}`;
+        }
+        const subTitle = traumaSubtype === 'trauma_crash2' ? 'Travma (CRASH-2)' : 'TBH (CRASH-3)';
+        if (isPedTrauma) {
+          return `• Aktif Order (${subTitle} · Pediatrik ${weightKg} kg): Yükleme ${traumaLoadMg} mg (${traumaLoadMlStock.toFixed(
+            1
+          )} mL stok) ${traumaLoadDilutionMl} mL SF (10 mg/mL şırınga pompası, maks 100 mL) içinde ${traumaLoadInfMin}–15 dk’da IV (≤100 mg/dk) → İdame ${traumaMaintTotal8hMg} mg / 8 saat (${traumaMaintMgHr} mg/saat = ${traumaMaintRateMlHrIn100.toFixed(
+            1
+          )} mL/saat [10 mg/mL SF]).${timingWarn}`;
+        }
+        return `• Aktif Order (${subTitle} · Erişkin): Yükleme ${traumaLoadMg} mg (${traumaLoadMlStock.toFixed(
           1
         )} mL = ${traumaLoadAmp500} × 500 mg ampul) 100 mL SF içinde 10 dk’da IV (≤100 mg/dk) → İdame ${traumaMaintTotal8hMg} mg / 8 saat (${traumaMaintMgHr} mg/saat = ${traumaMaintRateMlHrIn100.toFixed(
           1
@@ -227,16 +254,24 @@ export const TranexamicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isDark }
         if (nonCardiacMode === 'adult_poise3') {
           return `• Aktif Order (Non-Kardiyak Majör Cerrahi / Ortopedi — POISE-3 NEJM 2022): İnsizyon öncesi 1000 mg (2 × 500 mg ampul, 100 mL SF içinde 10–15 dk’da) + Kapanışta 1000 mg IV (Toplam 2 g).`;
         }
-        return `• Aktif Order (Pediatrik Majör Cerrahi, ${weightKg} kg): Yükleme ${pedLoadMgKg} mg/kg = ${pedLoadCappedMg} mg (${pedLoadAmp500} × 500 mg ampul, 15 dk’da IV) → İdame ${pedMaintMgKgHr} mg/kg/sa = ${pedMaintMgHr} mg/saat (${pedMaintMlHr.toFixed(
+        return `• Aktif Order (Pediatrik Majör Cerrahi, ${weightKg} kg): Yükleme ${pedLoadMgKg} mg/kg = ${pedLoadCappedMg} mg (${pedLoadAmp500} × 500 mg ampul, ≥${pedLoadMinMin} dk’da IV [≤100 mg/dk]) → İdame ${pedMaintMgKgHr} mg/kg/sa = ${pedMaintMgHr} mg/saat (${pedMaintMlHr.toFixed(
           1
         )} mL/saat [${pedInfConcMgMl} mg/mL SF]).`;
       }
       if (activeTab === 'cardiac_cpb') {
-        return `• Aktif Order (Kardiyak Cerrahi / CPB — ${activeCardiac.shortLabel}, ${weightKg} kg, ${cpbHours} sa CPB): Yükleme ${cardiacLoadMg} mg (30 dk’da) + Prime ${cardiacPrimeMg} mg + İdame ${cardiacMaintMgHr} mg/saat (${cardiacMaintMlHr.toFixed(
+        const renalWarn = cardiacRenalImpaired
+          ? ' [BÖBREK YETMEZLİĞİ (Cr >1,36): İdame hızını %50–75 azalt / düşük doz seç — yüksek nöbet riski!]'
+          : '';
+        if (cardiacRegimen === 'atacas_50') {
+          return `• Aktif Order (Kardiyak Cerrahi / CPB — ${activeCardiac.shortLabel}, ${weightKg} kg · Tek Bolus): Yükleme ${cardiacLoadMg} mg (≥${cardiacLoadMinMin} dk’da yavaş IV [≤100 mg/dk] · ${cardiacTotalAmp500} × 500 mg ampul; idame/prime yok).${renalWarn}${
+            cardiacCumulativeMgKg >= 50 ? ' [NÖBET UYARISI: ≥50 mg/kg doz-bağımlı postop nöbet riski!]' : ''
+          }`;
+        }
+        return `• Aktif Order (Kardiyak Cerrahi / CPB — ${activeCardiac.shortLabel}, ${weightKg} kg, ${cpbHours} sa CPB): Yükleme ${cardiacLoadMg} mg (≥${cardiacLoadMinMin} dk’da [≤100 mg/dk]) + Prime ${cardiacPrimeMg} mg + İdame ${cardiacMaintMgHr} mg/saat (${cardiacMaintMlHr.toFixed(
           1
         )} mL/saat [${cardiacConcMgMl} mg/mL]). Toplam Kümülatif: ${cardiacCumulativeMg} mg (${cardiacCumulativeMgKg.toFixed(
           1
-        )} mg/kg · ${cardiacTotalAmp500} × 500 mg ampul).${
+        )} mg/kg · ${cardiacTotalAmp500} × 500 mg ampul).${renalWarn}${
           cardiacCumulativeMgKg >= 50 ? ' [NÖBET UYARISI: ≥50 mg/kg doz-bağımlı postop nöbet riski!]' : ''
         }`;
       }
@@ -592,7 +627,7 @@ export const TranexamicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isDark }
               <strong className="font-mono text-slate-900 dark:text-white">1 g IV</strong> + kapanışta{' '}
               <strong className="font-mono text-slate-900 dark:text-white">1 g IV</strong> rejimi majör kanamayı %24
               azaltmıştır (eklem artroplastisi TKA/THA, omurga, majör jinekolojik/ürolojik/hepatik cerrahi). Pediatrik
-              majör cerrahide: <strong className="font-mono">10–30 mg/kg yükleme (15 dk) → 5–10 mg/kg/sa</strong>.
+              majör cerrahide: <strong className="font-mono">10–30 mg/kg yükleme (≥15 dk) → 1–10 mg/kg/sa</strong> (ESAIC 2023: infant/kraniyosinostozda &gt;5 mg/kg/sa nöbet uyarısı!).
             </p>
           </div>
 
@@ -605,7 +640,7 @@ export const TranexamicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isDark }
             <div className="flex items-center justify-between gap-2 mb-2">
               <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                 <Zap className="w-4 h-4 text-amber-500 shrink-0" />
-                <span>4. Kardiyak Cerrahi / CPB (ATACAS · BART)</span>
+                <span>4. Kardiyak Cerrahi / CPB (ATACAS · BART · OPTIMAL)</span>
               </span>
               <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-amber-500/20 text-amber-700 dark:text-amber-300 shrink-0">
                 Nöbet Sınırı &lt;50 mg/kg!
@@ -614,8 +649,34 @@ export const TranexamicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isDark }
             <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
               <strong>Düşük-orta doz:</strong> <strong className="font-mono">10 mg/kg yükleme + 1 mg/kg/sa + 1 mg/kg prime</strong>.{' '}
               <strong>ATACAS (NEJM 2017):</strong> <strong className="font-mono">50 mg/kg</strong> tek yavaş infüzyon
-              (30 dk). <strong>BART yüksek doz:</strong> <strong className="font-mono">30 mg/kg + 16 mg/kg/sa + 2 mg/kg prime</strong>{' '}
+              (≥30 dk, ≤100 mg/dk). <strong>BART / OPTIMAL yüksek doz:</strong> <strong className="font-mono">30 mg/kg + 16 mg/kg/sa + 2 mg/kg prime</strong>{' '}
               — kümülatif &gt;50–100 mg/kg&apos;da doz-bağımlı postoperatif nöbet riski belirgin yükselir!
+            </p>
+          </div>
+
+          {/* 5. Oral & Topikal / Dental Kullanım (Menoraji · HAE · Dental) */}
+          <div
+            className={`p-4 rounded-xl border md:col-span-2 ${
+              isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <BookOpen className="w-4 h-4 text-sky-500 shrink-0" />
+                <span>5. Oral &amp; Mukozal / Dental Dozlama Özeti (Menoraji · HAE · %5 Gargara)</span>
+              </span>
+              <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-sky-500/20 text-sky-700 dark:text-sky-300 shrink-0">
+                PO / Topikal
+              </span>
+            </div>
+            <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+              <strong>Ağır Menstrüel Kanama (Menoraji):</strong>{' '}
+              <strong className="font-mono text-slate-900 dark:text-white">1.000–1.300 mg PO günde 3 kez (TID) × maks 5 gün</strong>{' '}
+              (yalnızca kanama günlerinde; östrojenli KOK ile birlikte önerilmez).{' '}
+              <strong>Herediter Anjiyoödem (HAE) Uzun Dönem Profilaksisi:</strong>{' '}
+              <strong className="font-mono text-slate-900 dark:text-white">1.000–1.500 mg PO günde 2–3 kez</strong> (2. basamak seçenek, çocukta 20–50 mg/kg/gün bölünmüş).{' '}
+              <strong>Dental Çekim / Antikoagülanlı Hasta:</strong>{' '}
+              <strong className="font-mono text-slate-900 dark:text-white">%5 TXA ağız gargarası</strong> (500 mg ampul + 5 mL SF = 10 mL, 2 dk çalkala-tükür, günde 4 kez × 5–7 gün).
             </p>
           </div>
         </div>
@@ -652,15 +713,21 @@ export const TranexamicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isDark }
               </tr>
               <tr>
                 <td className="px-3.5 py-2.5 font-semibold text-slate-900 dark:text-white">Pediatrik Majör Cerrahi</td>
-                <td className="px-3.5 py-2.5 font-mono">10–30 mg/kg (15 dk&apos;da)</td>
-                <td className="px-3.5 py-2.5 font-mono">5–10 mg/kg/sa</td>
-                <td className="px-3.5 py-2.5">Maks yükleme 1–2 g · Kraniyosinostoz / skolyoz</td>
+                <td className="px-3.5 py-2.5 font-mono">10–30 mg/kg (≥15 dk)</td>
+                <td className="px-3.5 py-2.5 font-mono">1–10 mg/kg/sa</td>
+                <td className="px-3.5 py-2.5">Maks yükleme 1–2 g · ESAIC 2023: &gt;5 mg/kg/sa nöbet dikkati</td>
               </tr>
               <tr>
                 <td className="px-3.5 py-2.5 font-semibold text-slate-900 dark:text-white">Kardiyak Cerrahi (CPB)</td>
-                <td className="px-3.5 py-2.5 font-mono">10–30 mg/kg (30 dk&apos;da)</td>
+                <td className="px-3.5 py-2.5 font-mono">10–50 mg/kg (≥30 dk)</td>
                 <td className="px-3.5 py-2.5 font-mono">1–16 mg/kg/sa + 1–2 mg/kg prime</td>
-                <td className="px-3.5 py-2.5">&gt;50–100 mg/kg kümülatif = NÖBET RİSKİ ↑</td>
+                <td className="px-3.5 py-2.5">&gt;50–100 mg/kg kümülatif veya Cr &gt;1,36 = NÖBET RİSKİ ↑</td>
+              </tr>
+              <tr>
+                <td className="px-3.5 py-2.5 font-semibold text-slate-900 dark:text-white">Oral (Menoraji / HAE) &amp; Dental</td>
+                <td className="px-3.5 py-2.5 font-mono">1.000–1.300 mg PO TID</td>
+                <td className="px-3.5 py-2.5 font-mono">Maks 5 gün (Menoraji) · %5 Gargara QID</td>
+                <td className="px-3.5 py-2.5">HAE profilaksi 1–1,5 g BID–TID · KOK ile birlikte kaçın</td>
               </tr>
             </tbody>
           </table>
@@ -739,8 +806,19 @@ export const TranexamicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isDark }
                   type="number"
                   min={5}
                   max={180}
-                  value={weightKg}
-                  onChange={(e) => setWeightKg(Math.min(180, Math.max(5, Number(e.target.value) || 5)))}
+                  value={weightInput}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setWeightInput(val);
+                    const parsed = parseFloat(val);
+                    if (Number.isFinite(parsed) && parsed >= 5 && parsed <= 180) {
+                      setWeightKg(Math.round(parsed));
+                    }
+                  }}
+                  onBlur={() => {
+                    const parsed = parseFloat(weightInput);
+                    syncWeight(Number.isFinite(parsed) ? parsed : weightKg);
+                  }}
                   className={`w-20 px-2.5 py-1 rounded-lg border font-mono font-bold text-sm text-right ${
                     isDark
                       ? 'bg-slate-900 border-slate-700 text-white'
@@ -757,7 +835,7 @@ export const TranexamicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isDark }
               max={180}
               step={1}
               value={weightKg}
-              onChange={(e) => setWeightKg(Number(e.target.value))}
+              onChange={(e) => syncWeight(Number(e.target.value))}
               className="w-full accent-teal-500 cursor-pointer"
             />
           </div>
@@ -769,7 +847,7 @@ export const TranexamicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isDark }
             secondaryScalar={{ type: 'LBW', context: 'Kardiyak/CPB' }}
             rationale="Traneksamik asit suda çözünen (hidrofilik, Vd 9–12 L) bir moleküldür ve yağ dokusuna minimal dağılır. Sabit erişkin 1 g rejimleri (CRASH-2 / WOMAN / POISE-3) çoğu hastada güvenlidir; ancak kg-bazlı kardiyak veya cerrahi rejimlerde morbid obezlerde gerçek ağırlık (TBW) kullanmak aşırı doz ve postoperatif nöbet riskini artırır — IBW veya LBW kullanın."
             currentWeightKg={weightKg}
-            onApplyWeight={(w) => setWeightKg(Math.min(180, Math.max(5, Math.round(w))))}
+            onApplyWeight={(w) => syncWeight(w)}
           />
         </div>
 
@@ -926,7 +1004,9 @@ export const TranexamicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isDark }
                 }`}
               >
                 <div className={`p-3 rounded-xl border ${isDark ? 'bg-slate-900/80 border-slate-800' : 'bg-white border-teal-100'}`}>
-                  <span className="text-[10px] font-bold uppercase text-slate-500">Yükleme Dozu (10 dk&apos;da IV)</span>
+                  <span className="text-[10px] font-bold uppercase text-slate-500">
+                    Yükleme Dozu ({isPedTrauma && traumaSubtype !== 'pph_woman' ? `${traumaLoadInfMin}–15 dk` : '10 dk'} IV)
+                  </span>
                   <div className="text-2xl font-black font-mono text-teal-600 dark:text-teal-400 mt-1 tabular-nums">
                     {traumaLoadMg} mg
                   </div>
@@ -953,18 +1033,40 @@ export const TranexamicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isDark }
                   <span className="text-[10px] text-slate-500 block mt-0.5">
                     {traumaSubtype === 'pph_woman'
                       ? 'veya 24 sa içinde tekrarlarsa'
-                      : `100 mL SF’de: ${traumaMaintRateMlHrIn100.toFixed(1)} mL/sa`}
+                      : isPedTrauma
+                        ? `10 mg/mL pompada: ${traumaMaintRateMlHrIn100.toFixed(1)} mL/sa`
+                        : `100 mL SF’de: ${traumaMaintRateMlHrIn100.toFixed(1)} mL/sa`}
                   </span>
                 </div>
 
                 <div className={`p-3 rounded-xl border col-span-2 text-xs leading-relaxed ${isDark ? 'bg-slate-900/80 border-slate-800 text-slate-300' : 'bg-white border-teal-100 text-slate-700'}`}>
-                  <strong>Hazırlama &amp; Hız Güvenliği:</strong> Yükleme dozunu ({traumaLoadMg} mg) <strong>100 mL %0,9 NaCl</strong>{' '}
-                  içine ekleyip <strong>10 dakikada</strong> (600 mL/sa · ≤100 mg/dk) infüze edin. Hızlı bolus
-                  hipotansiyon oluşturabilir!{' '}
-                  {traumaSubtype !== 'pph_woman' && (
+                  <strong>Hazırlama &amp; Hız Güvenliği:</strong>{' '}
+                  {isPedTrauma && traumaSubtype !== 'pph_woman' ? (
                     <>
-                      Takiben <strong>{traumaMaintTotal8hMg} mg</strong> ({Math.ceil(traumaMaintTotal8hMg / 500)} × 500 mg
-                      ampul) 100 mL SF içinde <strong>8 saatte ({traumaMaintRateMlHrIn100.toFixed(1)} mL/sa)</strong> verin.
+                      Pediatrik yükleme dozunu ({traumaLoadMg} mg) kiloya ölçekli{' '}
+                      <strong>{traumaLoadDilutionMl} mL %0,9 NaCl</strong> (10 mg/mL şırınga pompası, maks 100 mL —
+                      küçük çocukta sabit 100 mL torba KULLANMAYIN!) içinde{' '}
+                      <strong>{traumaLoadInfMin}–15 dakikada</strong> (≤100 mg/dk) infüze edin. Takiben{' '}
+                      <strong>{traumaMaintTotal8hMg} mg</strong>’ı 10 mg/mL şırınga pompasında{' '}
+                      <strong>8 saatte ({traumaMaintRateMlHrIn100.toFixed(1)} mL/sa)</strong> verin.
+                    </>
+                  ) : (
+                    <>
+                      Yükleme dozunu ({traumaLoadMg} mg) <strong>100 mL %0,9 NaCl</strong> içine ekleyip{' '}
+                      <strong>10 dakikada</strong> (600 mL/sa · ≤100 mg/dk) infüze edin. Hızlı bolus hipotansiyon
+                      oluşturabilir!{' '}
+                      {traumaSubtype === 'pph_woman' ? (
+                        <>
+                          <strong>WOMAN Protokolü:</strong> 8 saatlik sürekli infüzyon YAPILMAZ; kanama 30 dk sonra
+                          sürerse veya 24 sa içinde tekrarlarsa 2. doz <strong>+1 g IV</strong> (10 dk&apos;da) verilir.
+                        </>
+                      ) : (
+                        <>
+                          Takiben <strong>{traumaMaintTotal8hMg} mg</strong> ({Math.ceil(traumaMaintTotal8hMg / 500)} ×
+                          500 mg ampul) 100 mL SF içinde <strong>8 saatte ({traumaMaintRateMlHrIn100.toFixed(1)} mL/sa)</strong>{' '}
+                          verin.
+                        </>
+                      )}
                     </>
                   )}
                 </div>
@@ -1030,7 +1132,7 @@ export const TranexamicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isDark }
                   <div>
                     <div className="flex justify-between text-xs mb-1">
                       <label htmlFor={pedLoadSliderId} className="font-bold text-slate-600 dark:text-slate-300">
-                        Pediatrik Yükleme (10–30 mg/kg · 15 dk&apos;da)
+                        Pediatrik Yükleme (10–30 mg/kg · ≥{pedLoadMinMin} dk&apos;da)
                       </label>
                       <span className="font-mono font-bold text-teal-600 dark:text-teal-400">
                         {pedLoadMgKg} mg/kg
@@ -1051,7 +1153,7 @@ export const TranexamicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isDark }
                   <div>
                     <div className="flex justify-between text-xs mb-1">
                       <label htmlFor={pedMaintSliderId} className="font-bold text-slate-600 dark:text-slate-300">
-                        İdame İnfüzyonu (5–10 mg/kg/saat)
+                        İdame İnfüzyonu (1–10 mg/kg/saat)
                       </label>
                       <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">
                         {pedMaintMgKgHr} mg/kg/sa
@@ -1060,13 +1162,19 @@ export const TranexamicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isDark }
                     <input
                       id={pedMaintSliderId}
                       type="range"
-                      min={5}
+                      min={1}
                       max={10}
                       step={1}
                       value={pedMaintMgKgHr}
                       onChange={(e) => setPedMaintMgKgHr(Number(e.target.value))}
                       className="w-full accent-indigo-500 cursor-pointer"
                     />
+                    {pedMaintMgKgHr > 5 && (
+                      <p className="text-[11px] text-amber-600 dark:text-amber-400 mt-1">
+                        ESAIC 2023 uyarısı: İnfantlarda ve kraniyosinostoz cerrahisinde &gt;5 mg/kg/sa idame nöbet
+                        riskini artırabilir (genellikle 1–5 mg/kg/sa tercih edilir).
+                      </p>
+                    )}
                   </div>
 
                   <div className="grid grid-cols-2 gap-2">
@@ -1129,7 +1237,9 @@ export const TranexamicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isDark }
                   }`}
                 >
                   <div className={`p-3 rounded-xl border ${isDark ? 'bg-slate-900/80 border-slate-800' : 'bg-white border-indigo-100'}`}>
-                    <span className="text-[10px] font-bold uppercase text-slate-500">Pediatrik Yükleme (15 dk)</span>
+                    <span className="text-[10px] font-bold uppercase text-slate-500">
+                      Pediatrik Yükleme (≥{pedLoadMinMin} dk · ≤100 mg/dk)
+                    </span>
                     <div className="text-2xl font-black font-mono text-teal-600 dark:text-teal-400 mt-1 tabular-nums">
                       {pedLoadCappedMg} mg
                     </div>
@@ -1148,10 +1258,10 @@ export const TranexamicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isDark }
                   </div>
                   {(pedLoadCapHit || pedLoad1gNote) && (
                     <div className={`p-3 rounded-xl border col-span-2 text-xs ${isDark ? 'bg-amber-950/30 border-amber-500/40 text-amber-200' : 'bg-amber-50 border-amber-200 text-amber-900'}`}>
-                      <strong>Güvenlik Tavanı Uyarısı:</strong>{' '}
+                      <strong>Güvenlik Tavanı &amp; Hız Uyarısı:</strong>{' '}
                       {pedLoadCapHit
-                        ? `Hesaplanan ${pedLoadRawMg} mg yükleme 2000 mg üst tavanına sınırlandırıldı!`
-                        : `Yükleme >1000 mg; birçok pediatrik merkez kraniyosinostoz/skolyoz dışında maksimum yüklemeyi 1000–2000 mg ile sınırlar ve ≥15–30 dk’da uygular.`}
+                        ? `Hesaplanan ${pedLoadRawMg} mg yükleme 2000 mg üst tavanına sınırlandırıldı; ≤100 mg/dk hız kuralı gereği en az ${pedLoadMinMin} dakikada infüze edin!`
+                        : `Yükleme >1000 mg; birçok pediatrik merkez kraniyosinostoz/skolyoz dışında maksimum yüklemeyi 1000–2000 mg ile sınırlar ve ≥${pedLoadMinMin} dk’da (≤100 mg/dk) uygular.`}
                     </div>
                   )}
                 </div>
@@ -1194,6 +1304,28 @@ export const TranexamicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isDark }
                   );
                 })}
               </div>
+
+              <label
+                className={`flex items-center gap-2.5 p-3 rounded-xl border cursor-pointer text-xs ${
+                  cardiacRenalImpaired
+                    ? isDark
+                      ? 'border-rose-500/60 bg-rose-950/30 text-rose-200'
+                      : 'border-rose-400 bg-rose-50 text-rose-900'
+                    : isDark
+                      ? 'border-slate-800 bg-slate-950/60 text-slate-300'
+                      : 'border-slate-200 bg-slate-50 text-slate-700'
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  checked={cardiacRenalImpaired}
+                  onChange={(e) => setCardiacRenalImpaired(e.target.checked)}
+                  className="accent-rose-600"
+                />
+                <span className="font-bold">
+                  Böbrek Yetmezliği Mevcut (Cr &gt;1,36 mg/dL / eGFR &lt;50 — Nöbet Riski Katlanır!)
+                </span>
+              </label>
 
               {cardiacRegimen !== 'atacas_50' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
@@ -1245,7 +1377,9 @@ export const TranexamicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isDark }
                 }`}
               >
                 <div className={`p-3 rounded-xl border ${isDark ? 'bg-slate-900/80 border-slate-800' : 'bg-white border-amber-100'}`}>
-                  <span className="text-[10px] font-bold uppercase text-slate-500">Yükleme (30 dk&apos;da IV)</span>
+                  <span className="text-[10px] font-bold uppercase text-slate-500">
+                    Yükleme (≥{cardiacLoadMinMin} dk IV · ≤100 mg/dk)
+                  </span>
                   <div className="text-2xl font-black font-mono text-amber-600 dark:text-amber-400 mt-1 tabular-nums">
                     {cardiacLoadMg} mg
                   </div>
@@ -1269,7 +1403,9 @@ export const TranexamicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isDark }
                 <div className={`p-3 rounded-xl border col-span-2 ${isDark ? 'bg-slate-900/80 border-slate-800' : 'bg-white border-amber-100'}`}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                      Tahmini Kümülatif Toplam Doz ({cpbHours} sa):
+                      {cardiacRegimen === 'atacas_50'
+                        ? 'Toplam Tek Bolus Dozu (ATACAS):'
+                        : `Tahmini Kümülatif Toplam Doz (${cpbHours} sa):`}
                     </span>
                     <span className="font-mono text-sm font-black text-slate-900 dark:text-white tabular-nums">
                       {cardiacCumulativeMg} mg ({cardiacCumulativeMgKg.toFixed(1)} mg/kg · {cardiacTotalAmp500} × 500 mg amp)
@@ -1277,6 +1413,18 @@ export const TranexamicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isDark }
                   </div>
                 </div>
               </div>
+
+              {cardiacRenalImpaired && (
+                <div
+                  className={`p-3 rounded-xl border text-xs leading-relaxed ${
+                    isDark ? 'border-rose-500/60 bg-rose-950/35 text-rose-200' : 'border-rose-300 bg-rose-50 text-rose-900'
+                  }`}
+                >
+                  <strong>RENAL UYARI (Cr &gt;1,36 mg/dL):</strong> Böbrek yetmezliğinde ATACAS 50 mg/kg veya yüksek doz
+                  BART rejiminden KAÇININ! Düşük-orta dozu seçip idame infüzyon hızını %50–75 azaltın (bkz. Sekme 4
+                  Renal Doz Ayarlama).
+                </div>
+              )}
 
               <div
                 className={`p-3.5 rounded-xl border text-xs leading-relaxed ${
@@ -1298,9 +1446,9 @@ export const TranexamicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isDark }
                   <div>
                     <strong>
                       {cardiacSeizureAlertLevel === 'high'
-                        ? 'YÜKSEK POSTOP NÖBET RİSKİ (≥80–100 mg/kg KÜMÜLATİF)!'
+                        ? 'YÜKSEK POSTOP NÖBET RİSKİ (≥80–100 mg/kg KÜMÜLATİF veya KBY)!'
                         : cardiacSeizureAlertLevel === 'moderate'
-                          ? 'ORTA-YÜKSEK POSTOP NÖBET UYARISI (≥50 mg/kg KÜMÜLATİF)'
+                          ? 'ORTA-YÜKSEK POSTOP NÖBET UYARISI (≥50 mg/kg KÜMÜLATİF veya KBY)'
                           : 'Düşük Nöbet Riski Profili (<50 mg/kg)'}
                     </strong>{' '}
                     Yüksek doz TXA beyin omurilik sıvısına geçerek <strong>GABA-A ve glisin reseptörlerini</strong>{' '}
@@ -1473,7 +1621,6 @@ export const TranexamicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isDark }
           '%0,9 Sodyum Klorür (SF)',
           '%5 Dekstroz (D5W)',
           'Ringer Laktat (RL) / Dengeli Elektrolit Çözeltileri',
-          '%20 Fruktoz / Dekstran 40',
         ]}
         stabilityNote="Seyreltilmiş çözeltiler oda sıcaklığında tercihen hemen (en geç 24 saat içinde) kullanılmalıdır; koruyucu içermez."
         ySiteCompatible={[
@@ -1611,9 +1758,14 @@ export const TranexamicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isDark }
               '12.009 hastayı içeren HALT-IT çalışmasında yüksek doz (1 g + 3 g/24 sa) TXA akut gastrointestinal kanamada 5 günlük kanama mortalitesini azaltmamış, VTE (RR 1,85) ve nöbet (RR 1,73) riskini artırmıştır — GİS kanamasında rutin kullanmayın.',
           },
           {
-            title: 'Topikal / İnhale / Lokal Hemostaz Kullanımları',
+            title: 'Topikal / İnhale / Lokal Hemostaz & NoPAC (2021) Epistaksis Nüansı',
             detail:
-              'Epistaksiste 500 mg TXA emdirilmiş tampon, dental kanamalarda %5 TXA gargara, hemoptizide nebülize 500 mg TXA (q8sa) ve eklem artroplastisinde 1–3 g intra-artiküler uygulama sistemik emilimi minimal tutarak etkin lokal hemostaz sağlar.',
+              'Dental kanamalarda %5 TXA gargara, hemoptizide nebülize 500 mg TXA (q8sa) ve eklem artroplastisinde 1–3 g intra-artiküler uygulama etkin lokal hemostaz sağlar. Epistaksiste 500 mg TXA emdirilmiş tampon sık kullanılsa da NoPAC RKÇ’sinde (Ann Emerg Med 2021) standart anterior tampon ihtiyacını anlamlı azaltmamıştır — yine de antikoagülan/antiplatelet kullanan inatçı burun kanamalarında düşük riskli lokal destek olarak değerlendirilebilir.',
+          },
+          {
+            title: 'Spontan İntraserebral Kanama — TICH-2 (Lancet 2018)',
+            detail:
+              'TICH-2 çalışmasında (n=2.325) spontan nontravmatik intraserebral hemorajide ilk 8 saatte verilen 1 g + 1 g TXA erken hematom büyümesini hafif azaltsa da 90. gün fonksiyonel sağkalımda anlamlı iyileşme sağlamamıştır — spontan İSK’de rutin standart tedavi değildir.',
           },
         ]}
       />
@@ -1792,6 +1944,20 @@ export const TranexamicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isDark }
             journal: 'New England Journal of Medicine',
             year: 2017,
             note: 'n=4.631; kardiyak cerrahide kanama ve reoperasyonu azaltırken doz-bağımlı postoperatif nöbet riskini (%0,7 vs %0,1) ortaya koymuştur.',
+          },
+          {
+            authors: 'Fergusson DA, Hébert PC, Mazer CD, et al. (BART Investigators)',
+            title: 'A Comparison of Aprotinin and Lysine Analogues in High-Risk Cardiac Surgery (BART)',
+            journal: 'New England Journal of Medicine',
+            year: 2008,
+            note: 'Yüksek riskli kalp cerrahisinde 30 mg/kg + 16 mg/kg/sa + 2 mg/kg prime (BART) protokolünü tanımlayan ve TXA’nın aprotinine karşı mortalite avantajını gösteren temel RKÇ.',
+          },
+          {
+            authors: 'Shi J, Zhou C, Pan W, et al. (OPTIMAL Study Group)',
+            title: 'Effect of High- vs Low-Dose Tranexamic Acid Infusion on Need for Red Blood Cell Transfusion and Adverse Events in Patients Undergoing Cardiac Surgery (OPTIMAL)',
+            journal: 'JAMA',
+            year: 2022,
+            note: 'n=3.079; yüksek doz (30 mg/kg + 16 mg/kg/sa) transfüzyonu hafif azaltmış (%21,8 vs %26,0) ancak nöbet eğilimi (%1,0 vs %0,4) nedeniyle düşük-orta dozun güvenlik avantajını doğrulamıştır.',
           },
           {
             authors: 'HALT-IT Trial Collaborators',

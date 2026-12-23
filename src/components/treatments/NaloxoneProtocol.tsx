@@ -69,15 +69,20 @@ export const NaloxoneProtocol: React.FC<Props> = ({ isDark }) => {
   const getPacuRec = () => {
     if (pacuGroup === 'pediatric') {
       const pedWt = Math.min(pacuWeightKg, 50);
-      const lowMcg = Number((pedWt * 1).toFixed(1));
-      const highMcg = Number((pedWt * 2).toFixed(1));
+      const isHighRisk = isChronicOpioid || hasCardiacDisease;
+      const lowFactor = isHighRisk ? 0.5 : 1;
+      const highFactor = isHighRisk ? 1 : 2;
+      const lowMcg = Number((pedWt * lowFactor).toFixed(1));
+      const highMcg = Number((pedWt * highFactor).toFixed(1));
       const suggestedMcg = pacuRespRate <= 6 ? highMcg : lowMcg;
       // Çift sulandırma 4 mcg/mL (40 mcg/mL'den 1 mL + 9 mL SF)
       const vol4McgMl = suggestedMcg / 4;
       const vol40McgMl = suggestedMcg / 40;
       return {
         doseLabel: `${suggestedMcg} mcg (${(suggestedMcg / 1000).toFixed(3)} mg) IV`,
-        rangeText: `${lowMcg} – ${highMcg} mcg IV (1 – 2 mcg/kg · q2–3 dk titre et; analjeziyi koru!)`,
+        rangeText: isHighRisk
+          ? `${lowMcg} – ${highMcg} mcg IV (0,5 – 1 mcg/kg · yüksek risk en düşük uçtan q2–3 dk titre et!)`
+          : `${lowMcg} – ${highMcg} mcg IV (1 – 2 mcg/kg · q2–3 dk titre et; analjeziyi koru!)`,
         dilutionText:
           suggestedMcg < 20
             ? `${vol4McgMl.toFixed(1)} mL (4 mcg/mL pediatrik çift sulandırma: 40 mcg/mL’den 1 mL + 9 mL SF)`
@@ -88,10 +93,11 @@ export const NaloxoneProtocol: React.FC<Props> = ({ isDark }) => {
     }
 
     const startMcg = isChronicOpioid || hasCardiacDisease ? 20 : 40;
+    const startMgStr = (startMcg / 1000).toFixed(2).replace('.', ',');
     const volMl = startMcg / 40; // 40 mcg/mL standart PACU sulandırma (0.4 mg + 9 mL SF)
     return {
-      doseLabel: `${startMcg} mcg (0,0${startMcg / 10} mg) IV`,
-      rangeText: `${startMcg} – 80 mcg IV (0,04 – 0,08 mg) · Her 2–3 dk’da bir SS ≥ 10–12/dk olana kadar titre et`,
+      doseLabel: `${startMcg} mcg (${startMgStr} mg) IV`,
+      rangeText: `${startMcg} – 80 mcg IV (${startMgStr} – 0,08 mg) · Her 2–3 dk’da bir SS ≥ 10–12/dk olana kadar titre et`,
       dilutionText: `${volMl.toFixed(1)} mL (40 mcg/mL standart PACU enjektörü: 1 ampul 0,4 mg + 9 mL %0,9 NaCl = 10 mL)`,
       targetNote:
         'AMAÇ: Hastayı tamamen uyandırıp ağrıdan bağırtmak DEĞİL, yeterli spontan ventilasyonu (SS ≥ 10–12/dk, SpO₂ ≥ %94, EtCO₂ normal) analjeziyi koruyarak geri kazandırmaktır (Dahan 2010).',
@@ -122,10 +128,18 @@ export const NaloxoneProtocol: React.FC<Props> = ({ isDark }) => {
         flags.push('ACİL HAVA YOLU: SS < 6/dk — İlaçtan önce derhal çene itme/maske + %100 O₂ ile BVM ventilasyonu başlatın!');
       }
       if (isChronicOpioid) {
-        flags.push('KRONİK OPİOİD / BAĞIMLILIK: Akut şiddetli yoksunluk ve katekolamin fırtınasını önlemek için 20 mcg (0,5 mL) mikro-boluslarla titre edin.');
+        flags.push(
+          pacuGroup === 'adult'
+            ? 'KRONİK OPİOİD / BAĞIMLILIK: Akut şiddetli yoksunluk ve katekolamin fırtınasını önlemek için 20 mcg (0,02 mg / 0,5 mL) mikro-boluslarla titre edin.'
+            : 'KRONİK OPİOİD / BAĞIMLILIK (PEDİATRİK): En düşük uçtan 0,5–1 mcg/kg ile yavaş titre edin.'
+        );
       }
       if (hasCardiacDisease) {
-        flags.push('KAH / HİPERTANSİYON: Hızlı tam reversal ani hipertansiyon, taşikardi, MINS ve akut flash pulmoner ödem yapabilir — 20 mcg mikro-titrasyon!');
+        flags.push(
+          pacuGroup === 'adult'
+            ? 'KAH / HİPERTANSİYON: Hızlı tam reversal ani hipertansiyon, taşikardi, MINS ve akut flash pulmoner ödem yapabilir — 20 mcg (0,02 mg) mikro-titrasyon!'
+            : 'KARDİYAK / VASKÜLER RİSK (PEDİATRİK): En düşük uçtan 0,5–1 mcg/kg ile yavaş titre edin.'
+        );
       }
       if (isLongActingOpioid) {
         flags.push('RENARKOTİZASYON RİSKİ: Nalokson süresi 30–60 dk’dır; son dozdan sonra en az 2 saat PACU/monitörlü gözlem şarttır!');
@@ -436,11 +450,11 @@ export const NaloxoneProtocol: React.FC<Props> = ({ isDark }) => {
                 </td>
                 <td className="py-3 pr-4 font-mono font-bold tabular-nums">
                   0,04 → 0,4 → 2 mg IV/IO<br />
-                  <span className="text-[11px] font-normal text-slate-500">IN sprey: 4 mg · IM: 0,4–2 mg · Maks 10 mg</span>
+                  <span className="text-[11px] font-normal text-slate-500">IM: 0,4–2 mg · Hazır IN sprey: 4 mg · Maks 10 mg</span>
                 </td>
                 <td className="py-3 text-xs leading-relaxed">
                   <strong>Boyer 2012 &amp; AHA 2023:</strong> Kronik kullanıcıda/nabız varken 0,04–0,4 mg ile başla; apneik/hayatı tehdit edici toksisitede
-                  0,4–2 mg IV/IM/IN ver. 10 mg’a dek yanıt yoksa opioid dışı nedenleri araştır (sentetik fentanil/buprenorfinde ek doz gerekebilir).
+                  0,4–2 mg IV/IM/IN ver. <strong>Türkiye IN Kısıtı:</strong> 0,4 mg/mL ampulden MAD ile burun deliği başına ≤1 mL = toplam maks <strong>0,8 mg</strong> verilebilir (ticari 4 mg spreyin 1/5’i); Türkiye’de IV erişim yoksa <strong>IM 0,4–2 mg</strong> çok daha güvenilirdir!
                 </td>
               </tr>
               <tr className="align-top">
@@ -465,6 +479,18 @@ export const NaloxoneProtocol: React.FC<Props> = ({ isDark }) => {
                 </td>
                 <td className="py-3 text-xs leading-relaxed">
                   Apne/ağır zehirlenme içindir; hafif-orta sedasyonda 0,01 mg/kg ile kademeli titrasyon tercih edilebilir.
+                </td>
+              </tr>
+              <tr className="align-top">
+                <td className="py-3 pr-4 font-bold text-purple-600 dark:text-purple-400">
+                  Yenidoğan Doğum Salonu Kurtarma (NRP — Nadir)
+                </td>
+                <td className="py-3 pr-4 font-mono font-bold tabular-nums">
+                  0,1 mg/kg IV / IM<br />
+                  <span className="text-[11px] font-normal text-slate-500">YALNIZCA non-bağımlı anne + PPV yanıtsız apne</span>
+                </td>
+                <td className="py-3 text-xs leading-relaxed">
+                  <strong>NRP Kılavuzu:</strong> Birinci basamak tedavi her zaman etkili <strong>pozitif basınçlı ventilasyon (PPV)</strong> ve solunum desteğidir. Yalnızca doğumdan &lt;4 saat önce opioid alan <em>bağımlı olmayan</em> annenin PPV ile normale dönen kalp hızı/renge rağmen ısrarlı solunum depresyonunda düşünülür. <strong>Opioid bağımlısı annenin yenidoğanında KONTRENDİKEDİR</strong> (akut yoksunluk ve nöbet!).
                 </td>
               </tr>
               <tr className="align-top">
@@ -650,7 +676,16 @@ export const NaloxoneProtocol: React.FC<Props> = ({ isDark }) => {
                 <div className={`rounded-xl border p-3 text-xs flex items-start gap-2 ${isDark ? 'bg-amber-950/40 border-amber-500/40 text-amber-200' : 'bg-amber-50 border-amber-300 text-amber-900'}`}>
                   <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
                   <span>
-                    <strong>Yüksek Sempatik Fırtına / Yoksunluk Riski:</strong> Başlangıç dozu <strong>20 mcg (0,5 mL)</strong> mikro-bolusa düşürüldü. Hızlı tam reversal hipertansif kriz, MINS ve akut flash pulmoner ödem yapabilir!
+                    {pacuGroup === 'adult' ? (
+                      <>
+                        <strong>Yüksek Sempatik Fırtına / Yoksunluk Riski:</strong> Başlangıç dozu{' '}
+                        <strong>20 mcg (0,02 mg / 0,5 mL)</strong> mikro-bolusa düşürüldü. Hızlı tam reversal hipertansif kriz, MINS ve akut flash pulmoner ödem yapabilir!
+                      </>
+                    ) : (
+                      <>
+                        <strong>Pediatrik Yüksek Risk (Kronik Opioid / Kardiyak):</strong> Erişkin 20 mcg sabit dozu uygulanmaz — <strong>en düşük uçtan 0,5–1 mcg/kg ile titre edin</strong>. Hızlı tam reversal şiddetli ağrı krizi, hipertansif kriz ve akut pulmoner ödem yapabilir!
+                      </>
+                    )}
                   </span>
                 </div>
               )}
@@ -951,11 +986,11 @@ export const NaloxoneProtocol: React.FC<Props> = ({ isDark }) => {
             alertLevel: 'high',
           },
           {
-            name: 'İntranazal (IN) Sprey / Atomizer Hazırlığı (Off-Label MAD)',
-            presentation: 'Türkiye’de hazır 4 mg IN sprey her merkezde bulunmayabilir; acil damar yolu yoksa 0,4 mg/mL ampulden Mukozal Atomizasyon Cihazı (MAD) ile her burun deliğine ≤ 1 mL uygulanır.',
-            concentration: '0,4 mg/mL (ampul) · 4 mg/0,1 mL (hazır sprey)',
-            saltOrBaseNote: 'Damar yolu yoksa IM (deltoid/vastus lateralis) veya IN uygulama hayat kurtarıcıdır; ilk etki 2–5 dk’da başlar.',
-            alertLevel: 'standard',
+            name: 'İntranazal (IN) Sprey / Atomizer (MAD) Kısıtlılığı (Türkiye)',
+            presentation: 'Türkiye’de hazır 4 mg/0,1 mL IN sprey (Narcan) her merkezde bulunmaz. Mevcut 0,4 mg/mL IV ampulden MAD ile burun deliği başına ≤ 1 mL uygulanabildiğinden toplam en fazla 0,8 mg (2 mL) verilebilir — bu doz ticari 4 mg spreyin yalnızca 1/5’idir ve aşırı hacim nazofarenkse akar.',
+            concentration: '0,4 mg/mL (TR ampul · maks 0,8 mg IN) · 4 mg/0,1 mL (hazır sprey)',
+            saltOrBaseNote: 'Bu konsantrasyon kısıtı nedeniyle Türkiye’de IV erişim yoksa deltoid/vastus lateralis kasına IM 0,4–2 mg uygulama, 0,4 mg/mL ampulle MAD IN uygulamasına kıyasla çok daha hızlı ve güvenilir bir kurtarma yoludur!',
+            alertLevel: 'high',
           },
         ]}
         standardDilutions={[

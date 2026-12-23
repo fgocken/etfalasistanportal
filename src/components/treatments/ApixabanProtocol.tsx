@@ -46,19 +46,25 @@ export const ApixabanProtocol: React.FC<ApixabanProtocolProps> = ({ isDark }) =>
 
   // Tab 1: NVAF ABC (≥2/3) & Endikasyon Doz Hesaplayıcı
   const [indication, setIndication] = useState<IndicationKey>('nvaf');
-  const [ageYears, setAgeYears] = useState<number>(72);
-  const [weightKg, setWeightKg] = useState<number>(74);
-  const [serumCr, setSerumCr] = useState<number>(1.1);
+  const [ageInput, setAgeInput] = useState<string>('72');
+  const [weightInput, setWeightInput] = useState<string>('74');
+  const [crInput, setCrInput] = useState<string>('1.1');
   const [renalCat, setRenalCat] = useState<RenalCategory>('ge30');
   const [strongDualInhibitor, setStrongDualInhibitor] = useState<boolean>(false);
 
-  // Tab 2: PAUSE Perioperatif & ASRA/ESAIC Nöraksiyel
+  const ageYears = Number.isFinite(parseFloat(ageInput)) && parseFloat(ageInput) > 0 ? parseFloat(ageInput) : 72;
+  const weightKg = Number.isFinite(parseFloat(weightInput)) && parseFloat(weightInput) > 0 ? parseFloat(weightInput) : 74;
+  const serumCr = Number.isFinite(parseFloat(crInput)) && parseFloat(crInput) > 0 ? parseFloat(crInput) : 1.1;
+
+  // Tab 2: PAUSE Perioperatif & ASRA 5th Ed (2025)/ESAIC 2022 Nöraksiyel
   const [surgeryRisk, setSurgeryRisk] = useState<SurgeryBleedRisk>('high');
   const [periopRenal, setPeriopRenal] = useState<'ge30' | '15_29'>('ge30');
   const [isProphylacticDose, setIsProphylacticDose] = useState<boolean>(false);
 
   // Tab 3: Majör Kanama Reversal Hesaplayıcı
-  const [bleedWeightKg, setBleedWeightKg] = useState<number>(75);
+  const [bleedWeightInput, setBleedWeightInput] = useState<string>('75');
+  const bleedWeightKg =
+    Number.isFinite(parseFloat(bleedWeightInput)) && parseFloat(bleedWeightInput) > 0 ? parseFloat(bleedWeightInput) : 75;
   const [lastDoseMg, setLastDoseMg] = useState<number>(5);
   const [hoursSinceDose, setHoursSinceDose] = useState<number>(4);
 
@@ -227,6 +233,19 @@ export const ApixabanProtocol: React.FC<ApixabanProtocolProps> = ({ isDark }) =>
     }
 
     if (indication === 'vte_ext') {
+      if (strongDualInhibitor) {
+        return {
+          abcCount,
+          critAge,
+          critWeight,
+          critCr,
+          tone: 'rose' as const,
+          doseHeadline: 'KONTRENDİKE / KULLANMAYIN (2,5 mg + Güçlü Çift CYP3A4/P-gp İnhibitörü)',
+          detail:
+            'Uzatılmış VTE profilaksisinde zaten en düşük doz olan 2,5 mg q12sa verilir; güçlü çift CYP3A4 + P-gp inhibitörü (Ketokonazol, İtrakonazol, Ritonavir/Paxlovid®) eklenirse Apiksaban KULLANILMAZ — alternatif (DMAH / inhibitör değişikliği) seçin!',
+          warning: 'FDA ve EMA KÜB: 2,5 mg q12sa rejiminde güçlü çift CYP3A4/P-gp inhibitörleriyle eşzamanlı kullanım kontrendikedir!',
+        };
+      }
       return {
         abcCount,
         critAge,
@@ -236,11 +255,24 @@ export const ApixabanProtocol: React.FC<ApixabanProtocolProps> = ({ isDark }) =>
         doseHeadline: renalCat === 'hd_esrd' ? 'CrCl <15 / HD’de ÖNERİLMEZ' : '2,5 mg PO q12sa (AMPLIFY-EXT · ≥6 Ay Tedavi Sonrası)',
         detail:
           'AMPLIFY-EXT (NEJM 2013): İlk ≥6 aylık akut DVT/PE tedavisini tamamlayan ve nüks riski süren hastalarda 2,5 mg q12sa, tekrarlayan VTE’yi %80 azaltırken majör kanamayı plasebo düzeyinde (%0,2 vs %0,5) tuttu!',
-        warning: strongDualInhibitor ? 'Güçlü çift CYP3A4+P-gp inhibitörü varken 2,5 mg q12sa KULLANILMAZ!' : 'Kanser aktifse tam 5 mg q12sa ile devam edilmesi tercih edilir.',
+        warning: 'Kanser aktifse tam 5 mg q12sa ile devam edilmesi tercih edilir.',
       };
     }
 
     // Ortopedik Profilaksi
+    if (strongDualInhibitor) {
+      return {
+        abcCount,
+        critAge,
+        critWeight,
+        critCr,
+        tone: 'rose' as const,
+        doseHeadline: 'KONTRENDİKE / KULLANMAYIN (2,5 mg + Güçlü Çift CYP3A4/P-gp İnhibitörü)',
+        detail:
+          'Ortopedik VTE profilaksisinde zaten en düşük doz olan 2,5 mg q12sa kullanılır; güçlü çift CYP3A4 + P-gp inhibitörü (Ketokonazol, İtrakonazol, Ritonavir/Paxlovid®) varken Apiksaban KULLANILMAZ — DMAH (Enoksaparin) seçin!',
+        warning: 'FDA ve EMA KÜB: 2,5 mg q12sa rejiminde güçlü çift CYP3A4/P-gp inhibitörleriyle eşzamanlı kullanım kontrendikedir!',
+      };
+    }
     return {
       abcCount,
       critAge,
@@ -250,11 +282,11 @@ export const ApixabanProtocol: React.FC<ApixabanProtocolProps> = ({ isDark }) =>
       doseHeadline: renalCat === 'hd_esrd' ? 'CrCl <15 / HD’de ÖNERİLMEZ' : '2,5 mg PO q12sa (Postop 12–24. Saatte Başla!)',
       detail:
         'ADVANCE-2 & ADVANCE-3: Elektif diz protezinde 10–14 gün, kalça protezinde 32–38 gün. İlk doz cerrahi hemostaz sağlandıktan 12–24 saat sonra verilir.',
-      warning: strongDualInhibitor ? 'Güçlü çift CYP3A4+P-gp inhibitörü ile 2,5 mg q12sa KULLANILMAZ!' : 'Kalıcı epidural kateter varsa kateter çekiminden ≥6 saat sonra başlayın!',
+      warning: 'Kalıcı epidural kateter varsa kateter çekiminden ≥6 saat sonra başlayın!',
     };
   }, [indication, ageYears, weightKg, serumCr, renalCat, strongDualInhibitor]);
 
-  // Tab 2: PAUSE & ASRA/ESAIC Hesaplaması
+  // Tab 2: PAUSE & ASRA 5th Ed (2025) / ESAIC 2022 Hesaplaması
   const periopCalc = useMemo(() => {
     if (surgeryRisk === 'minimal') {
       return {
@@ -266,11 +298,17 @@ export const ApixabanProtocol: React.FC<ApixabanProtocolProps> = ({ isDark }) =>
       };
     }
     if (surgeryRisk === 'neuraxial') {
-      const waitHours = isProphylacticDose ? 'ESAIC 2022: 36 saat · ASRA 2018: 72 saat (güvenli pratik: 48–72 sa)' : '72 saat (3 tam gün) — CrCl 15–29 ise Anti-Xa <30 ng/mL doğrula!';
+      const waitHours = isProphylacticDose
+        ? periopRenal === '15_29'
+          ? '≥48 saat (CrCl 15–29 mL/dk + düşük doz 2,5 mg q12sa · tercihen Anti-Xa <30 ng/mL doğrula!)'
+          : '36 saat (ASRA 5th Ed 2025 & ESAIC/ESRA 2022 uyumlu · CrCl ≥30 mL/dk!)'
+        : periopRenal === '15_29'
+          ? '≥72–96 saat + Apiksaban-kalibreli Anti-Xa <30 ng/mL doğrulanmadan ponksiyon YAPMA (CrCl 15–29)!'
+          : '72 saat (3 tam gün — ASRA 5th Ed 2025 & ESAIC 2022)!';
       return {
         tone: 'rose' as const,
         holdText: `NÖRAKSİYEL BLOK ÖNCESİ: ${waitHours}`,
-        restartText: 'Kateter çekiminden / bloktan EN AZ 6–8 saat sonra (ASRA: 6 sa · ESAIC: 6–8 sa) yeniden başla!',
+        restartText: 'Kateter çekiminden / bloktan EN AZ 6–8 saat sonra (ASRA 2025: 6 sa · ESAIC: 6–8 sa) yeniden başla!',
         detail:
           'Apiksaban altında KALICI EPİDURAL KATETER önerilmez! Spontane/travmatik ponksiyonda ilk doz ≥24 sa ertelenmelidir. Rutin PT/aPTT Apiksaban etkisini DIŞLAMAZ!',
       };
@@ -314,12 +352,22 @@ export const ApixabanProtocol: React.FC<ApixabanProtocolProps> = ({ isDark }) =>
   }, [bleedWeightKg, lastDoseMg, hoursSinceDose]);
 
   const buildOrderText = () => {
+    const indLabel: Record<IndicationKey, string> = {
+      nvaf: 'NVAF',
+      vte_acute: 'Akut DVT/PE',
+      vte_ext: 'Uzatılmış VTE Profilaksisi',
+      ortho_prophylaxis: 'Ortopedik VTE Profilaksisi',
+    };
+    const patientLine =
+      indication === 'nvaf'
+        ? `Hasta (${indLabel[indication]}): ${ageYears}y · ${weightKg} kg · Cr ${serumCr} mg/dL (ABC Kriteri: ${doseCalc.abcCount}/3)`
+        : `Hasta (${indLabel[indication]}): ${ageYears}y · ${weightKg} kg · Cr ${serumCr} mg/dL`;
     return [
       `APİKSABAN (Eliquis®) KLİNİK ORDER ÖZETİ`,
-      `Hasta: ${ageYears}y · ${weightKg} kg · Cr ${serumCr} mg/dL (ABC Kriteri: ${doseCalc.abcCount}/3)`,
+      patientLine,
       `Doz Önerisi: ${doseCalc.doseHeadline}`,
-      `Perioperatif (PAUSE): ${periopCalc.holdText}`,
-      `Acil Kanama (ACC 2020): Protamin & K1 Vit %0 ETKİSİZ! 4F-PCC ${reversalCalc.pccIu} IU (50 IU/kg · ~${reversalCalc.pccVials}×500 IU flakon) veya Andeksanet Alfa + TXA 1 g IV.`,
+      `Perioperatif (PAUSE / ASRA 2025): ${periopCalc.holdText}`,
+      `Acil Kanama (ACC 2020 / ANNEXA-I): Protamin & K1 Vit %0 ETKİSİZ! 4F-PCC ${reversalCalc.pccIu} IU (50 IU/kg · ~${reversalCalc.pccVials}×500 IU flakon) veya Andeksanet Alfa (tromboz %10,3 vs %5,6!) + TXA 1 g IV.`,
     ].join('\n');
   };
 
@@ -337,11 +385,11 @@ export const ApixabanProtocol: React.FC<ApixabanProtocolProps> = ({ isDark }) =>
         criticalAlerts={[
           'NVAF "ABC ≥2/3" KURALINI YANLIŞ UYGULAMAYIN (OFF-LABEL UNDERDOSING!): 5 mg q12sa standarttır; 2,5 mg q12sa YALNIZCA ≥2/3 kriter (Yaş ≥80 · Kilo ≤60 kg · Cr ≥1,5 mg/dL) veya CrCl 15–29 mL/dk varsa verilir! Tek kriterle 2,5 mg yazmak hastayı inmeden koruyamaz!',
           'MEKANİK KAPAK, MİTRAL DARLIK & ÜÇLÜ POZİTİF APS’DE MUTLAK KONTRENDİKE: Bu üç grupta tüm DOAC’lar kontrendikedir — Varfarin kullanılmalıdır!',
-          'PROTAMİN SÜLFAT VE K1 VİTAMİNİ %0 ETKİSİZDİR! Yaşamı tehdit eden kanamada vakit kaybetmeden Andeksanet Alfa (varsa) veya TR pratiğinde 4-Faktör PCC (50 IU/kg IV, maks 5.000 IU veya sabit 2.000 IU) + TXA 1 g IV verin; son doz ≤2–4 sa ise 50 g Aktif Kömür ekleyin!',
+          'PROTAMİN SÜLFAT VE K1 VİTAMİNİ %0 ETKİSİZDİR! Yaşamı tehdit eden kanamada vakit kaybetmeden Andeksanet Alfa (varsa — ANNEXA-I: hemostaz ↑ ancak trombotik olay %10,3 vs %5,6!) veya TR pratiğinde 4-Faktör PCC (50 IU/kg IV, maks 5.000 IU veya sabit 2.000 IU) + TXA 1 g IV verin; son doz ≤2–4 sa ise 50 g Aktif Kömür ekleyin!',
           'RUTİN PT/INR VE aPTT GÜVENİLMEZDİR! Normal PT/aPTT sonucu terapötik Apiksaban düzeyini ASLA dışlamaz — acil ameliyat/nöraksiyel öncesi ancak Apiksaban-kalibreli Anti-Xa (<30 ng/mL) güvenle dışlama yapar!',
-          'NÖRAKSİYEL BLOK ÖNCESİ 72 SAAT KURALI (ASRA 2018 / ESAIC 2022): Terapötik Apiksaban (5–10 mg q12sa) spinal/epidural bloktan EN AZ 72 SAAT (3 gün) önce kesilmeli ve kalıcı epidural kateter bırakılmamalıdır!',
+          'NÖRAKSİYEL BLOK ÖNCESİ ASRA 5th Ed (2025) / ESAIC 2022 KURALI: Terapötik Apiksaban (5–10 mg q12sa) EN AZ 72 SAAT (CrCl 15–29’da ≥72–96 sa + Anti-Xa!), düşük profilaktik doz (2,5 mg q12sa) EN AZ 36 SAAT (CrCl 15–29’da ≥48 sa!) önce kesilmeli ve kalıcı epidural kateter bırakılmamalıdır!',
         ]}
-        antidoteOrRescue="YAŞAMI TEHDİT EDEN KANAMA (ACC 2020): (1) İlacı kes, mekanik/cerrahi hemostaz + TXA 1 g IV + son doz ≤2–4 saat ise 50 g Aktif Kömür PO/NG; (2) Spesifik Antidot: Andeksanet Alfa (düşük doz: 400 mg IV → 480 mg/2 sa; yüksek doz [>5 mg ve <8 sa]: 800 mg IV → 960 mg/2 sa — TR’de çoğu merkezde stokta yoktur); (3) 1. Basamak TR Kurtarma: 4-Faktör PCC (Cofact® / Octaplex® / Beriplex®) 50 IU/kg IV (maks 5.000 IU; alternatif sabit 2.000 IU). PROTAMİN & K1 VİTAMİNİ ETKİSİZDİR; Hemodiyaliz yalnızca ~%14 temizler!"
+        antidoteOrRescue="YAŞAMI TEHDİT EDEN KANAMA (ACC 2020 & ANNEXA-I 2024): (1) İlacı kes, mekanik/cerrahi hemostaz + TXA 1 g IV + son doz ≤2–4 saat ise 50 g Aktif Kömür PO/NG; (2) Spesifik Antidot: Andeksanet Alfa (düşük doz: 400 mg IV → 480 mg/2 sa; yüksek doz [>5 mg ve <8 sa]: 800 mg IV → 960 mg/2 sa — ANNEXA-I [NEJM 2024]: intrakraniyal kanamada hemostatik etkinlik ↑, ancak trombotik olaylar %10,3 vs %5,6 [özellikle iskemik inme] ve mortalite farkı yok! TR’de çoğu merkezde stokta yoktur); (3) 1. Basamak TR Kurtarma: 4-Faktör PCC (Cofact® / Octaplex® / Beriplex®) 50 IU/kg IV (maks 5.000 IU; alternatif sabit 2.000 IU). PROTAMİN & K1 VİTAMİNİ ETKİSİZDİR; Hemodiyaliz yalnızca ~%14 temizler!"
       />
 
       {/* 3. KİMLİK & HIZLI ÖZET KARTI (DAİMA AÇIK) */}
@@ -575,9 +623,9 @@ export const ApixabanProtocol: React.FC<ApixabanProtocolProps> = ({ isDark }) =>
       <MonographAccordionSection
         isDark={isDark}
         sectionId="apx-indications"
-        eyebrow="ARISTOTLE · AMPLIFY · AMPLIFY-EXT · CARAVAGGIO · ADVANCE"
+        eyebrow="ARISTOTLE · AMPLIFY · AMPLIFY-EXT · CARAVAGGIO · ADVANCE · AVERT"
         title="Klinik Endikasyonlar, ABC (≥2/3) Kuralı ve Doz Rejimleri"
-        subtitle="NVAF 5 mg q12sa (≥2/3 ABC → 2,5 mg) · Akut DVT/PE 10 mg × 7g → 5 mg · Uzatma & Ortopedi 2,5 mg q12sa"
+        subtitle="NVAF 5 mg q12sa (≥2/3 ABC → 2,5 mg) · Akut DVT/PE 10 mg × 7g → 5 mg · Uzatma, Ortopedi & AVERT 2,5 mg q12sa"
         icon={<Syringe className={`h-5 w-5 ${isDark ? 'text-sky-400' : 'text-sky-600'}`} />}
         badge={
           <span
@@ -585,7 +633,7 @@ export const ApixabanProtocol: React.FC<ApixabanProtocolProps> = ({ isDark }) =>
               isDark ? 'border-sky-500/30 bg-sky-950/40 text-sky-300' : 'border-sky-200 bg-sky-50 text-sky-700'
             }`}
           >
-            5 Endikasyon
+            6 Endikasyon
           </span>
         }
       >
@@ -631,6 +679,14 @@ export const ApixabanProtocol: React.FC<ApixabanProtocolProps> = ({ isDark }) =>
               lines: [
                 'Elektif total diz protezi (10–14 gün) ve total kalça protezi (32–38 gün): 2,5 mg PO q12sa.',
                 'İlk doz cerrahi hemostaz sağlandıktan 12–24 saat sonra verilir (kalıcı epidural kateter varsa çekimden ≥6 sa sonra!).',
+              ],
+            },
+            {
+              title: '6. Ayaktan Kanser Hastası VTE Profilaksisi (AVERT, NEJM 2019)',
+              badge: 'Khorana ≥2 · 2,5 mg PO q12sa',
+              lines: [
+                'Sistemik kemoterapi başlanan orta-yüksek tromboz riskli (Khorana skoru ≥2) ayaktan kanser hastalarında 2,5 mg PO q12sa (6 ay süreyle — ASCO / NCCN / ITAC önerisi!).',
+                'AVERT’te VTE insidansını %10,2’den %4,2’ye (HR 0,41) düşürdü; aktif GİS/ürotelyal kanama riski düşük seçilmiş hastalarda kullanılır.',
               ],
             },
           ].map((card) => (
@@ -750,7 +806,7 @@ export const ApixabanProtocol: React.FC<ApixabanProtocolProps> = ({ isDark }) =>
 
               <div
                 className={`rounded-xl border p-3.5 ${
-                  doseCalc.critAge
+                  indication === 'nvaf' && doseCalc.critAge
                     ? isDark
                       ? 'border-amber-500/50 bg-amber-950/20'
                       : 'border-amber-300 bg-amber-50/70'
@@ -761,9 +817,9 @@ export const ApixabanProtocol: React.FC<ApixabanProtocolProps> = ({ isDark }) =>
               >
                 <div className="flex items-center justify-between">
                   <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    A · Yaş (≥80)
+                    {indication === 'nvaf' ? 'A · Yaş (≥80)' : 'Yaş (yıl)'}
                   </label>
-                  {doseCalc.critAge && (
+                  {indication === 'nvaf' && doseCalc.critAge && (
                     <span className="rounded bg-amber-500 px-1.5 py-0.5 text-[10px] font-bold text-slate-950">+1 ABC</span>
                   )}
                 </div>
@@ -771,8 +827,12 @@ export const ApixabanProtocol: React.FC<ApixabanProtocolProps> = ({ isDark }) =>
                   type="number"
                   min={18}
                   max={110}
-                  value={ageYears}
-                  onChange={(e) => setAgeYears(Number(e.target.value) || 70)}
+                  value={ageInput}
+                  onChange={(e) => setAgeInput(e.target.value)}
+                  onBlur={() => {
+                    const n = parseFloat(ageInput);
+                    if (!Number.isFinite(n) || n < 18) setAgeInput('72');
+                  }}
                   className={`mt-2 w-full rounded-lg border px-2.5 py-1.5 font-mono text-sm font-black ${
                     isDark ? 'border-slate-700 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-900'
                   }`}
@@ -781,7 +841,7 @@ export const ApixabanProtocol: React.FC<ApixabanProtocolProps> = ({ isDark }) =>
 
               <div
                 className={`rounded-xl border p-3.5 ${
-                  doseCalc.critWeight
+                  indication === 'nvaf' && doseCalc.critWeight
                     ? isDark
                       ? 'border-amber-500/50 bg-amber-950/20'
                       : 'border-amber-300 bg-amber-50/70'
@@ -792,9 +852,9 @@ export const ApixabanProtocol: React.FC<ApixabanProtocolProps> = ({ isDark }) =>
               >
                 <div className="flex items-center justify-between">
                   <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    B · Kilo (≤60 kg)
+                    {indication === 'nvaf' ? 'B · Kilo (≤60 kg)' : 'Kilo (kg)'}
                   </label>
-                  {doseCalc.critWeight && (
+                  {indication === 'nvaf' && doseCalc.critWeight && (
                     <span className="rounded bg-amber-500 px-1.5 py-0.5 text-[10px] font-bold text-slate-950">+1 ABC</span>
                   )}
                 </div>
@@ -802,8 +862,12 @@ export const ApixabanProtocol: React.FC<ApixabanProtocolProps> = ({ isDark }) =>
                   type="number"
                   min={30}
                   max={220}
-                  value={weightKg}
-                  onChange={(e) => setWeightKg(Number(e.target.value) || 75)}
+                  value={weightInput}
+                  onChange={(e) => setWeightInput(e.target.value)}
+                  onBlur={() => {
+                    const n = parseFloat(weightInput);
+                    if (!Number.isFinite(n) || n < 30) setWeightInput('74');
+                  }}
                   className={`mt-2 w-full rounded-lg border px-2.5 py-1.5 font-mono text-sm font-black ${
                     isDark ? 'border-slate-700 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-900'
                   }`}
@@ -812,7 +876,7 @@ export const ApixabanProtocol: React.FC<ApixabanProtocolProps> = ({ isDark }) =>
 
               <div
                 className={`rounded-xl border p-3.5 ${
-                  doseCalc.critCr
+                  indication === 'nvaf' && doseCalc.critCr
                     ? isDark
                       ? 'border-amber-500/50 bg-amber-950/20'
                       : 'border-amber-300 bg-amber-50/70'
@@ -823,9 +887,9 @@ export const ApixabanProtocol: React.FC<ApixabanProtocolProps> = ({ isDark }) =>
               >
                 <div className="flex items-center justify-between">
                   <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    C · Kreatinin (≥1,5)
+                    {indication === 'nvaf' ? 'C · Kreatinin (≥1,5)' : 'Kreatinin (mg/dL)'}
                   </label>
-                  {doseCalc.critCr && (
+                  {indication === 'nvaf' && doseCalc.critCr && (
                     <span className="rounded bg-amber-500 px-1.5 py-0.5 text-[10px] font-bold text-slate-950">+1 ABC</span>
                   )}
                 </div>
@@ -834,8 +898,12 @@ export const ApixabanProtocol: React.FC<ApixabanProtocolProps> = ({ isDark }) =>
                   step={0.1}
                   min={0.4}
                   max={12.0}
-                  value={serumCr}
-                  onChange={(e) => setSerumCr(Number(e.target.value) || 1.0)}
+                  value={crInput}
+                  onChange={(e) => setCrInput(e.target.value)}
+                  onBlur={() => {
+                    const n = parseFloat(crInput);
+                    if (!Number.isFinite(n) || n < 0.3) setCrInput('1.1');
+                  }}
                   className={`mt-2 w-full rounded-lg border px-2.5 py-1.5 font-mono text-sm font-black ${
                     isDark ? 'border-slate-700 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-900'
                   }`}
@@ -894,7 +962,7 @@ export const ApixabanProtocol: React.FC<ApixabanProtocolProps> = ({ isDark }) =>
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-bold uppercase tracking-wider opacity-80">
-                  Hesaplanan Rejim (ABC Skoru: {doseCalc.abcCount}/3)
+                  {indication === 'nvaf' ? `Hesaplanan Rejim (ABC Skoru: ${doseCalc.abcCount}/3)` : 'Hesaplanan Rejim'}
                 </span>
                 <span className="font-mono text-sm font-black">{doseCalc.doseHeadline}</span>
               </div>
@@ -1038,8 +1106,12 @@ export const ApixabanProtocol: React.FC<ApixabanProtocolProps> = ({ isDark }) =>
                   type="number"
                   min={35}
                   max={180}
-                  value={bleedWeightKg}
-                  onChange={(e) => setBleedWeightKg(Number(e.target.value) || 75)}
+                  value={bleedWeightInput}
+                  onChange={(e) => setBleedWeightInput(e.target.value)}
+                  onBlur={() => {
+                    const n = parseFloat(bleedWeightInput);
+                    if (!Number.isFinite(n) || n < 30) setBleedWeightInput('75');
+                  }}
                   className={`mt-2 w-full rounded-lg border px-2.5 py-1.5 font-mono text-sm font-black ${
                     isDark ? 'border-slate-700 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-900'
                   }`}
@@ -1119,10 +1191,15 @@ export const ApixabanProtocol: React.FC<ApixabanProtocolProps> = ({ isDark }) =>
                 }`}
               >
                 <p className={`text-xs font-bold uppercase tracking-wider ${isDark ? 'text-sky-300' : 'text-sky-800'}`}>
-                  Spesifik Antidot &amp; Aktif Kömür
+                  Spesifik Antidot (ANNEXA-I 2024 Uyarısı) &amp; Aktif Kömür
                 </p>
                 <p className={`text-xs font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
                   {reversalCalc.andexanetRegimen}
+                </p>
+                <p className={`text-[11px] leading-relaxed ${isDark ? 'text-amber-200' : 'text-amber-900'}`}>
+                  <strong>ANNEXA-I (NEJM 2024):</strong> Andeksanet Alfa intrakraniyal kanamada hemostatik etkinliği
+                  artırsa da trombotik olayları (<strong>%10,3 vs %5,6</strong> — özellikle iskemik inme) artırmış ve
+                  mortalite avantajı göstermemiştir!
                 </p>
                 <p className={`text-xs leading-relaxed ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
                   {reversalCalc.charcoalEligible
@@ -1153,9 +1230,9 @@ export const ApixabanProtocol: React.FC<ApixabanProtocolProps> = ({ isDark }) =>
                   ['Renal Atılım', '~%27 (DOAC’lar içinde en düşük!)', '<%1 değişmeden (Hepatik CYP2C9)', 'Ağırlıklı Renal (CrCl <30 azalt!)'],
                   ['Rutin Lab İzlemi', 'Gerekmez (gerekirse kalibreli Anti-Xa)', 'Zorunlu INR (2–3 / 2,5–3,5)', 'Gerekmez (özelde 4.sa Anti-Xa)'],
                   ['Mekanik Kapak / APS', 'MUTLAK KONTRENDİKE!', 'ALTIN STANDART (Tek Oral!)', 'Köprülemede kullanılır'],
-                  ['Perioperatif Köprüleme', 'YAPILMAZ (1–2 gün kes · PAUSE)', 'Yalnızca yüksek riskte (BRIDGE)', 'Son doz 24 sa önce (yarı doz)'],
-                  ['Nöraksiyel Bekleme', '72 saat (terapötik · ASRA/ESAIC)', '4–5 gün kes + INR ≤1,4', 'Prof 12 sa · Tedavi 24 sa'],
-                  ['Acil Kanama Antidotu', 'Andeksanet Alfa veya 4F-PCC 50 IU/kg', '4F-PCC 25–50 IU/kg + IV K1 Vit', 'Protamin (~%60 kısmi reversal)'],
+                  ['Perioperatif Köprüleme', 'YAPILMAZ (1–2 gün kes · PAUSE)', 'Yalnızca yüksek riskte (BRIDGE)', 'q12sa: preop sabah 1 mg/kg (akşam atla); q24sa: 24 sa önce yarım doz'],
+                  ['Nöraksiyel Bekleme', 'Düşük 36 sa · Tedavi 72 sa (ASRA 2025)', '4–5 gün kes + INR ≤1,4', 'Düşük 12 sa · 40 q12 & Tedavi 24 sa'],
+                  ['Acil Kanama Antidotu', 'Andeksanet Alfa (tromboz ↑) veya 4F-PCC 50 IU/kg', '4F-PCC 25–50 IU/kg + IV K1 Vit', 'Protamin (~%60 kısmi reversal)'],
                 ].map(([feat, apx, wrf, lmwh]) => (
                   <tr key={feat} className={isDark ? 'odd:bg-slate-950/40' : 'odd:bg-slate-50/50'}>
                     <td className={`p-3 font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>{feat}</td>
@@ -1307,7 +1384,7 @@ export const ApixabanProtocol: React.FC<ApixabanProtocolProps> = ({ isDark }) =>
           {
             title: 'Akut İskemik İnmede IV Tromboliz (tPA / Tenekteplaz)',
             detail:
-              'Son 48 saat içinde Apiksaban almış akut iskemik inme hastasında rutin IV tromboliz (Alteplaz/Tenekteplaz) genellikle KONTRENDİKEDİR — yalnızca hızlı Apiksaban-kalibreli Anti-Xa düzeyi <30 ng/mL (<0,5 IU/mL) doğrulanabilirse nöroloji konseyiyle değerlendirilir; mekanik trombektomi güvenle yapılabilir!',
+              'Son 48 saat içinde Apiksaban almış akut iskemik inme hastasında rutin IV tromboliz (Alteplaz/Tenekteplaz) genellikle KONTRENDİKEDİR — yalnızca hızlı Apiksaban-kalibreli Anti-Xa <30 ng/mL (veya kalibreli test yoksa LMWH-kalibreli Anti-Xa tespit sınırı altı / <0,1 IU/mL) doğrulanabilirse nöroloji konseyiyle değerlendirilir; mekanik trombektomi güvenle yapılabilir!',
           },
           {
             title: 'Laboratuvar İzlemi (PT/aPTT Yanıltıcıdır!)',
@@ -1516,6 +1593,29 @@ export const ApixabanProtocol: React.FC<ApixabanProtocolProps> = ({ isDark }) =>
             year: 2019,
             doi: '10.1056/NEJMoa1814051',
             note: 'Andeksanet Alfa’nın Apiksaban anti-Xa aktivitesini %92 oranında hızla düşürdüğünü gösteren faz IIIb/IV çalışma.',
+          },
+          {
+            authors: 'Connolly SJ, Sharma M, Cohen AT, et al. (ANNEXA-I Investigators)',
+            title: 'Andexanet for Factor Xa Inhibitor–Associated Acute Intracerebral Hemorrhage',
+            journal: 'N Engl J Med',
+            year: 2024,
+            doi: '10.1056/NEJMoa2313040',
+            note: 'İntraserebral kanamada hemostatik etkinlik üstün (%67 vs %53,1), ancak trombotik olaylar %10,3 vs %5,6 (özellikle iskemik inme) artmış ve mortalite farkı görülmemiştir.',
+          },
+          {
+            authors: 'Carrier M, Abou-Nassar K, Mallick R, et al. (AVERT Investigators)',
+            title: 'Apixaban to Prevent Venous Thromboembolism in Patients with Cancer',
+            journal: 'N Engl J Med',
+            year: 2019,
+            doi: '10.1056/NEJMoa1814468',
+            note: 'Khorana ≥2 ayaktan kemoterapi hastalarında 2,5 mg PO q12sa ile primer VTE profilaksisinde anlamlı azalma (%4,2 vs %10,2).',
+          },
+          {
+            authors: 'Kopp SL, Vandermeulen E, McBane RD, Perlas A, Leffert L, Horlocker TT',
+            title: 'Regional anesthesia in the patient receiving antithrombotic or thrombolytic therapy: ASRA Evidence-Based Guidelines (5th Edition)',
+            journal: 'Reg Anesth Pain Med',
+            year: 2025,
+            note: 'Düşük doz Apiksaban (2,5 mg q12sa) için nöraksiyel bekleme 36 saate (CrCl <30’da ≥48 sa), terapötik doz için 72 saate (CrCl <30’da ≥72–96 sa + Anti-Xa) güncellenmiştir.',
           },
           {
             authors: 'Kietaibl S, Ferrandis R, Godier A, et al.',

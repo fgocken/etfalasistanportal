@@ -68,9 +68,9 @@ export const DigoxinProtocol: React.FC<Props> = ({ isDark }) => {
         : Math.min(1.0, Math.max(0.5, Math.round(rawTotalMg * 4) / 4));
 
     const firstDoseMg = totalLoadMg >= 0.75 ? 0.5 : 0.25;
-    const remainMg = Math.max(0, totalLoadMg - firstDoseMg);
-    const secondDoseMg = remainMg >= 0.5 ? 0.25 : remainMg;
-    const thirdDoseMg = Math.max(0, remainMg - secondDoseMg);
+    const remainMg = Number(Math.max(0, totalLoadMg - firstDoseMg).toFixed(3));
+    const secondDoseMg = remainMg > 0.25 ? 0.25 : remainMg;
+    const thirdDoseMg = Number(Math.max(0, remainMg - secondDoseMg).toFixed(3));
 
     // Digoxin-Assos® 0,5 mg / 2 mL = 0,25 mg/mL (1 mL = 0,25 mg; 2 mL = 0,5 mg!)
     const toAmpMl = (mg: number) => mg / 0.25;
@@ -93,7 +93,7 @@ export const DigoxinProtocol: React.FC<Props> = ({ isDark }) => {
       steadyState = '15 – 25 gün (t½ 3,5–5 gün!)';
     }
 
-    // DigiFab® flakon hesabı (1 flakon = 40 mg Fab ≈ 0,5 mg digoksin bağlar)
+    // DigiFab® flakon hesabı (1 flakon = 40 mg Fab ≈ 0,5 mg digoksin bağlar; serum formülünde TBW kullanılır; oral tablet faktörü 0,8, IV/sıvı kapsül 1,0)
     const rawVialsLevel = (serumLevel * ibwKg) / 100;
     const rawVialsIngested = (ingestedMg * 0.8) / 0.5;
     const fabVials = Math.max(1, Math.ceil(fabMode === 'by_level' ? rawVialsLevel : rawVialsIngested));
@@ -121,9 +121,9 @@ export const DigoxinProtocol: React.FC<Props> = ({ isDark }) => {
     if (activeTab === 'iv_loading') {
       return [
         `DİGOKSİN (DIGOXIN-ASSOS® 0,5 mg/2 mL = 0,25 mg/mL) IV YÜKLEME ORDER — IBW ${ibwKg} kg`,
-        `• 24 Saatlik Toplam Hedef Yükleme: ${fmt(calc.totalLoadMg, 3)} mg IV (Böbrek grubu: ${renalTier === 'egfr_60' ? 'eGFR ≥ 60' : renalTier === 'egfr_30_59' ? 'eGFR 30–59' : 'eGFR < 30 / Yaşlı'})`,
+        `• 24 Saatlik Toplam Hedef Yükleme: ${fmt(calc.totalLoadMg, calc.totalLoadMg % 0.25 !== 0 ? 3 : 2)} mg IV (Böbrek grubu: ${renalTier === 'egfr_60' ? 'eGFR ≥ 60' : renalTier === 'egfr_30_59' ? 'eGFR 30–59' : 'eGFR < 30 / Yaşlı'})`,
         `• 1. Doz (0. saat): ${fmt(calc.firstDoseMg)} mg IV (${fmt(calc.firstDoseMl, 1)} mL) — ≥ 4× SF/D5W ile sulandırıp 10–15 dk’da YAVAŞ ver!`,
-        `• 2. Doz (6. saat): ${fmt(calc.secondDoseMg)} mg IV (${fmt(calc.secondDoseMl, 1)} mL)${calc.thirdDoseMg > 0 ? ` · 3. Doz (12. saat): ${fmt(calc.thirdDoseMg)} mg IV (${fmt(calc.thirdDoseMl, 1)} mL)` : ''}`,
+        `• 2. Doz (6. saat): ${fmt(calc.secondDoseMg)} mg IV (${fmt(calc.secondDoseMl, 1)} mL)${calc.thirdDoseMg > 0 ? ` · 3. Doz (12. saat): ${fmt(calc.thirdDoseMg, calc.thirdDoseMg === 0.125 ? 3 : 2)} mg IV (${fmt(calc.thirdDoseMl, 1)} mL)` : ''}`,
         '• Zorunlu Şartlar: K⁺ > 4,0 mEq/L, Mg²⁺ > 2,0 mg/dL, Pre-eksite WPW AF YOK, AV blok/SSS YOK!',
       ].join('\n');
     }
@@ -138,11 +138,11 @@ export const DigoxinProtocol: React.FC<Props> = ({ isDark }) => {
     }
     if (activeTab === 'digifab_calc') {
       return [
-        `DİGİFAB® (DİGOKSİN İMMÜN FAB) ACİL ANTİDOT HESABI (${ibwKg} kg)`,
+        `DİGİFAB® (DİGOKSİN İMMÜN FAB) ACİL ANTİDOT HESABI (TBW ${ibwKg} kg)`,
         fabMode === 'by_level'
-          ? `• Serum Düzeyine Göre (${fmt(serumLevel, 1)} ng/mL × ${ibwKg} kg / 100 = ${fmt(calc.rawVialsLevel, 1)}): ${calc.fabVials} FLAKON IV (100 mL SF içinde 30 dk)`
-          : `• Alınan Doza Göre (${fmt(ingestedMg, 1)} mg × 0,8 / 0,5 = ${fmt(calc.rawVialsIngested, 1)}): ${calc.fabVials} FLAKON IV (100 mL SF içinde 30 dk)`,
-        '• Ampirik Kritik Doz (Arrest / K⁺ > 5,0 / Hayatı Tehdit Eden Aritmi): Akut 5–10 flakon · Kronik 3–6 flakon!',
+          ? `• Serum Düzeyine Göre (${fmt(serumLevel, 1)} ng/mL × ${ibwKg} kg TBW / 100 = ${fmt(calc.rawVialsLevel, 1)}): ${calc.fabVials} FLAKON IV (100 mL SF içinde 30 dk; arrestte hızlı bolus)`
+          : `• Alınan Oral Tablet Dozuna Göre (${fmt(ingestedMg, 1)} mg × 0,8 / 0,5 = ${fmt(calc.rawVialsIngested, 1)}; IV/sıvı kapsülde faktör 1,0!): ${calc.fabVials} FLAKON IV (100 mL SF içinde 30 dk)`,
+        '• Ampirik Kritik Doz (FDA / AHA 2023): Akut arrest/bilinmeyen aşırı doz 10 flakon IV hızlı bolus (yanıt yoksa 10 flakon tekrar) · Kronik erişkin 6 flakon · < 20 kg çocuk 1 flakon!',
         '• Uyarı: DigiFab sonrası rutin serum digoksin düzeyi BAKILMAZ (total bağlı+serbest ölçer, yalancı yüksek çıkar!); 12–24 sa rebound izle!',
       ].join('\n');
     }
@@ -191,7 +191,7 @@ export const DigoxinProtocol: React.FC<Props> = ({ isDark }) => {
           'TÜRKİYE AMPUL TUZAĞI (1 AMPUL = 0,5 mg / 2 mL!): Digoxin-Assos® ampulü 0,25 mg DEĞİL 0,5 mg (500 mcg) içerir! 0,25 mg vermek için 1 mL (yarım ampul!), 0,125 mg için 0,5 mL çekilir; 0,5 mg/mL oral damla ise çok konsantredir (1 mL = 500 mcg)!',
           'PRE-EKSİTE WPW AF (SINIF III ZARARLI!) & P-gp İLAÇ ETKİLEŞİMLERİ: Pre-eksite WPW AF’de aksesuar yol refrakterliğini kısaltıp ani VF yapar! Amiodaron, Verapamil, Klaritromisin, İtrakonazol veya Kinidin başlandığında Digoksin dozu DERHAL %50 AZALTILMALIDIR!',
         ]}
-        antidoteOrRescue="SPESİFİK ANTİDOT: DİGOKSİN İMMÜN FAB (DIGIFab® — 1 flakon = 40 mg Fab ≈ 0,5 mg digoksini bağlar!). ENDİKASYONLAR: Yaşamı tehdit eden aritmi (VT/VF, semptomatik ağır bradikardi/tam AV blok), akut zehirlenmede K⁺ > 5,0–5,5 mEq/L, erişkin > 10 mg (çocuk > 4 mg) alım veya serum > 10 ng/mL. DOZ: Flakon = (Serum ng/mL × kg) / 100 veya (Alınan mg × 0,8) / 0,5 (amprik arrestte 5–10 flakon IV 30 dk’da). YANINDA: K⁺/Mg²⁺ düzelt (hipokalemide!), Lidokain/Fenitoin (ventriküler aritmi), Atropin/Pacing. HEMODİYALİZ ETKİSİZDİR; akut hiperkalemide IV Kalsiyumdan kaçınılıp DigiFab + İnsülin/Dekstroz verilir!"
+        antidoteOrRescue="SPESİFİK ANTİDOT: DİGOKSİN İMMÜN FAB (DIGIFab® — 1 flakon = 40 mg Fab ≈ 0,5 mg digoksini bağlar!). ENDİKASYONLAR: Yaşamı tehdit eden aritmi (VT/VF, semptomatik ağır bradikardi/tam AV blok), akut zehirlenmede K⁺ > 5,0–5,5 mEq/L, erişkin > 10 mg (çocuk > 4 mg) alım veya serum > 10 ng/mL. DOZ (FDA / AHA 2023): Flakon = (Serum ng/mL × TBW kg) / 100 veya (Alınan mg × 0,8 [oral tablet; IV/sıvı kapsülde 1,0]) / 0,5. Ampirik doz: Akut arrest / bilinmeyen aşırı dozda 10 flakon IV hızlı bolus (yanıt yoksa 10 flakon tekrar); kronik erişkin 6 flakon (30 dk infüzyon); < 20 kg çocuk 1 flakon. YANINDA: K⁺/Mg²⁺ düzelt (hipokalemide!), Lidokain/Fenitoin (ventriküler aritmi), Atropin/Pacing. HEMODİYALİZ ETKİSİZDİR; akut hiperkalemide IV Kalsiyumdan kaçınılıp DigiFab + İnsülin/Dekstroz verilir!"
       />
 
       {/* 3. KİMLİK & KLİNİK ÖZET HEADER */}
@@ -491,6 +491,71 @@ export const DigoxinProtocol: React.FC<Props> = ({ isDark }) => {
             </p>
           </div>
         </div>
+
+        {/* Pediatrik Dijitalizasyon & İdame Doz Tablosu */}
+        <div className={`mt-4 p-4 rounded-xl border text-xs ${isDark ? 'bg-slate-800/40 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span className="font-bold text-slate-900 dark:text-white">
+              Pediatrik Dijitalizasyon (Toplam Yükleme · TDD) &amp; İdame Doz Tablosu (mcg/kg)
+            </span>
+            <span className="text-[11px] font-mono text-purple-600 dark:text-purple-400">
+              Yükleme: ½ (0. sa) → ¼ (8. sa) → ¼ (16. sa) · İdame: q12h bölünmüş (&lt;10 y)
+            </span>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className={`border-b text-[11px] ${isDark ? 'border-slate-700 text-slate-400' : 'border-slate-200 text-slate-500'}`}>
+                  <th className="py-1.5 pr-3">Yaş Grubu</th>
+                  <th className="py-1.5 pr-3 font-mono">Toplam Yükleme (PO)</th>
+                  <th className="py-1.5 pr-3 font-mono">Toplam Yükleme (IV)</th>
+                  <th className="py-1.5 pr-3 font-mono">Günlük İdame (PO)</th>
+                  <th className="py-1.5 font-mono">Günlük İdame (IV)</th>
+                </tr>
+              </thead>
+              <tbody className={`divide-y font-mono tabular-nums ${isDark ? 'divide-slate-800 text-slate-200' : 'divide-slate-200 text-slate-700'}`}>
+                <tr>
+                  <td className="py-1.5 pr-3 font-sans font-semibold">Prematüre Yenidoğan</td>
+                  <td className="py-1.5 pr-3">20 mcg/kg</td>
+                  <td className="py-1.5 pr-3">15 mcg/kg</td>
+                  <td className="py-1.5 pr-3">5 mcg/kg/gün</td>
+                  <td className="py-1.5">3–4 mcg/kg/gün</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 pr-3 font-sans font-semibold">Term Yenidoğan (0–1 ay)</td>
+                  <td className="py-1.5 pr-3">30 mcg/kg</td>
+                  <td className="py-1.5 pr-3">20–25 mcg/kg</td>
+                  <td className="py-1.5 pr-3">8–10 mcg/kg/gün</td>
+                  <td className="py-1.5">6–8 mcg/kg/gün</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 pr-3 font-sans font-semibold">Süt Çocuğu (1 ay – 2 yaş)</td>
+                  <td className="py-1.5 pr-3">40–50 mcg/kg</td>
+                  <td className="py-1.5 pr-3">30–40 mcg/kg</td>
+                  <td className="py-1.5 pr-3">10–12 mcg/kg/gün</td>
+                  <td className="py-1.5">7,5–9 mcg/kg/gün</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 pr-3 font-sans font-semibold">Çocuk (2 – 10 yaş)</td>
+                  <td className="py-1.5 pr-3">30–40 mcg/kg</td>
+                  <td className="py-1.5 pr-3">20–30 mcg/kg</td>
+                  <td className="py-1.5 pr-3">8–10 mcg/kg/gün</td>
+                  <td className="py-1.5">6–8 mcg/kg/gün</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 pr-3 font-sans font-semibold">Adolesan (&gt; 10 yaş)</td>
+                  <td className="py-1.5 pr-3">10–15 mcg/kg (maks 1 mg)</td>
+                  <td className="py-1.5 pr-3">8–12 mcg/kg (maks 1 mg)</td>
+                  <td className="py-1.5 pr-3">2,5–5 mcg/kg/gün (q24h)</td>
+                  <td className="py-1.5">2–3 mcg/kg/gün (q24h)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-2">
+            <strong>Pediatrik Konsantrasyon Uyarısı:</strong> TR Digoxin-Assos® oral damlası <strong>500 mcg/mL</strong> (0,5 mg/mL) konsantrasyonundadır; tüberkülin enjektörüyle çift kontrol yapılmadan verilmez ve toplam pediatrik yükleme erişkin tavanını (1 mg) asla aşmaz!
+          </p>
+        </div>
       </MonographAccordionSection>
 
       {/* 8. İNTERAKTİF YÜKLEME, RENAL İDAME, DİGİFAB & EKG HESAPLAYICISI */}
@@ -575,7 +640,9 @@ export const DigoxinProtocol: React.FC<Props> = ({ isDark }) => {
             <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-800/60 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
               <div className="flex items-center justify-between gap-4">
                 <label htmlFor={ibwSliderId} className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                  İdeal / Yağsız Vücut Ağırlığı (IBW — Obezitede TBW Değil!):
+                  {activeTab === 'digifab_calc'
+                    ? 'Toplam Vücut Ağırlığı (TBW — DigiFab® formülünde TBW kullanılır!):'
+                    : 'İdeal / Yağsız Vücut Ağırlığı (IBW — Obezitede TBW Değil!):'}
                 </label>
                 <span className="text-lg font-black font-mono text-purple-600 dark:text-purple-400">
                   {ibwKg} kg
@@ -665,7 +732,7 @@ export const DigoxinProtocol: React.FC<Props> = ({ isDark }) => {
               </div>
               <div className="text-xs font-mono font-bold text-amber-700 dark:text-amber-300 mt-1">
                 {calc.thirdDoseMg > 0
-                  ? `12. sa: ${fmt(calc.thirdDoseMg)} mg (${fmt(calc.thirdDoseMl, 1)} mL)`
+                  ? `12. sa: ${fmt(calc.thirdDoseMg, calc.thirdDoseMg === 0.125 ? 3 : 2)} mg (${fmt(calc.thirdDoseMl, 1)} mL)`
                   : '12. sa ek doz GEREKMEZ (KBY/düşük yükleme)!'}
               </div>
               <p className="text-[11.5px] text-slate-600 dark:text-slate-300 mt-2">
@@ -678,7 +745,7 @@ export const DigoxinProtocol: React.FC<Props> = ({ isDark }) => {
                 24 Saatlik Toplam Yükleme &amp; Geçiş
               </div>
               <div className="text-2xl font-black font-mono text-slate-900 dark:text-white mt-1">
-                {fmt(calc.totalLoadMg)} mg / 24 sa
+                {fmt(calc.totalLoadMg, calc.totalLoadMg % 0.25 !== 0 ? 3 : 2)} mg / 24 sa
               </div>
               <div className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-300 mt-1">
                 Ertesi gün idame: {calc.maintOral}
@@ -739,7 +806,7 @@ export const DigoxinProtocol: React.FC<Props> = ({ isDark }) => {
                     : 'bg-slate-100 text-slate-700 border-slate-200'
                 }`}
               >
-                Serum Düzeyine Göre [(ng/mL × kg) / 100]
+                Serum Düzeyine Göre [(ng/mL × TBW kg) / 100]
               </button>
               <button
                 type="button"
@@ -752,7 +819,7 @@ export const DigoxinProtocol: React.FC<Props> = ({ isDark }) => {
                     : 'bg-slate-100 text-slate-700 border-slate-200'
                 }`}
               >
-                Alınan Oral Doza Göre [(mg × 0,8) / 0,5]
+                Alınan Oral Tablet Dozuna Göre [(mg × 0,8) / 0,5]
               </button>
             </div>
 
@@ -776,6 +843,9 @@ export const DigoxinProtocol: React.FC<Props> = ({ isDark }) => {
                   onChange={(e) => setSerumLevel(Number(e.target.value))}
                   className="w-full mt-2 accent-rose-600 cursor-pointer"
                 />
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
+                  Not: DigiFab® serum formülünde yükleme dozundan farklı olarak <strong>Toplam Vücut Ağırlığı (TBW)</strong> kullanılır.
+                </p>
               </div>
             ) : (
               <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-800/60 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
@@ -797,6 +867,9 @@ export const DigoxinProtocol: React.FC<Props> = ({ isDark }) => {
                   onChange={(e) => setIngestedMg(Number(e.target.value))}
                   className="w-full mt-2 accent-rose-600 cursor-pointer"
                 />
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
+                  Oral tablet biyoyararlanım faktörü <strong>0,8</strong> alınır; <strong>IV uygulama veya sıvı jel kapsül/damla</strong> doz aşımında faktör <strong>1,0</strong> [(mg × 1,0) / 0,5 = mg × 2 flakon] kullanılır.
+                </p>
               </div>
             )}
 
@@ -809,10 +882,10 @@ export const DigoxinProtocol: React.FC<Props> = ({ isDark }) => {
                   {calc.fabVials} FLAKON IV
                 </div>
                 <div className="text-xs font-mono font-bold text-rose-700 dark:text-rose-300 mt-1">
-                  = {calc.fabVials * 40} mg Fab · 100 mL %0,9 NaCl içinde 30 dk (arrestte hızlı puşe!)
+                  = {calc.fabVials * 40} mg Fab · 100 mL %0,9 NaCl içinde 30 dk (arrestte hızlı IV bolus!)
                 </div>
                 <p className="text-[11.5px] text-slate-700 dark:text-slate-300 mt-2">
-                  Düzey bilinmeyen acil arrest / yaşamı tehdit eden aritmide ampirik: <strong>Akut 5–10 flakon</strong>, <strong>Kronik 3–6 flakon</strong>!
+                  FDA / AHA 2023 Ampirik Dozlar (düzey bilinmeyen): <strong>Akut arrest / bilinmeyen aşırı doz = 10 flakon IV hızlı bolus</strong> (yanıt yoksa 10 flakon tekrar) · <strong>Kronik erişkin = 6 flakon</strong> · <strong>&lt; 20 kg çocuk = 1 flakon</strong>.
                 </p>
               </div>
 
@@ -861,7 +934,7 @@ export const DigoxinProtocol: React.FC<Props> = ({ isDark }) => {
                 Anesteziyoloji &amp; Yoğun Bakım 4 Altın Kuralı
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-slate-700 dark:text-slate-300">
-                <div><strong>1. Hiperventilasyondan Kaçın:</strong> Respiratuar alkaloz K⁺’yı hücre içine çekerek akut hipokalemi → ani intraop dijital aritmisi tetikler (normokapni `EtCO₂ 35–40 mmHg` koru!).</div>
+                <div><strong>1. Hiperventilasyondan Kaçın:</strong> Respiratuar alkaloz K⁺’yı hücre içine çekerek akut hipokalemi → ani intraop dijital aritmisi tetikler (normokapni <span className="font-mono font-semibold">EtCO₂ 35–40 mmHg</span> koru!).</div>
                 <div><strong>2. Süksinilkolinden Kaçın:</strong> Akut K⁺ artışı ve otonom uyarı dijitalize kalpte ventriküler aritmi/bradikardi riskini artırır → Rokuronyum/Sisatrakuryum seç!</div>
                 <div><strong>3. Kardiyoversiyon Uyarısı:</strong> Toksik hastada elektif DC şok dirençli VF yapar! Acil anstabil ritimde önce DigiFab®/Lidokain + düşük enerji (25–50 J) kullan.</div>
                 <div><strong>4. IV Kalsiyum &amp; Hiperkalemi:</strong> Akut zehirlenmede hiperkalemi (K⁺ &gt; 5,0) doğrudan mortalite göstergesidir → IV Kalsiyum yerine <strong>DigiFab®</strong> + İnsülin/Dekstroz/NaHCO₃ ver!</div>

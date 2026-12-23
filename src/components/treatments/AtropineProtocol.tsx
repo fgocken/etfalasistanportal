@@ -125,13 +125,13 @@ export const AtropineProtocol: React.FC<Props> = ({ isDark }) => {
 
   const bradyRec = getBradyRecommendation();
 
-  // --- 2. NMB REVERSAL (NEOSTİGMİN + ATROPİN) HESAPLAMALARI ---
-  const neoMgPerKg = nmbDepth === 'shallow' ? 0.04 : 0.05;
+  // --- 2. NMB REVERSAL (NEOSTİGMİN + ATROPİN) HESAPLAMALARI (ASA 2023) ---
+  const neoMgPerKg = nmbDepth === 'shallow' ? 0.03 : 0.05;
   const neoDoseMg = Math.min(5.0, Number((nmbWeightKg * neoMgPerKg).toFixed(2)));
   // Pratik klinik oran: 1 mg Neostigmin için 0.4 mg Atropin (~0.015–0.02 mg/kg; tavan 1.5–2.0 mg)
   const atrForNeoMg = Math.min(2.0, Number((neoDoseMg * 0.4).toFixed(2)));
   const neoAmpCount = neoDoseMg / 0.5; // TR Neostigmin ampul: 0.5 mg / 1 mL
-  const atrAmpCount05 = atrForNeoMg / 0.5; // TR Atropin 0.5 mg / 1 mL
+  const atrAmpCount = atrForNeoMg / ampuleStrength; // Seçili TR Atropin ampulü (0,25 / 0,5 / 1 mg/mL)
   const isTachycardicForAtropine = nmbBaselineHr > 105;
 
   // --- 3. ORGANOFOSFAT ATROPİNİZASYON HESAPLAMALARI ---
@@ -171,11 +171,11 @@ export const AtropineProtocol: React.FC<Props> = ({ isDark }) => {
 
     if (activeTab === 'nmb_reversal') {
       return [
-        'NEOSTİGMİN + ATROPİN (NMB REVERSAL) KOMBİNASYON RAPORU',
-        `Hasta Kilosu: ${nmbWeightKg} kg | Blok Derinliği: ${nmbDepth === 'shallow' ? 'Yüzeyel (TOF 4/4 fade yok / minimal)' : 'Orta (TOF 2–4 yanıt, kantitatif TOF < 0,9)'} | Bazal KTA: ${nmbBaselineHr}/dk`,
+        'NEOSTİGMİN + ATROPİN (NMB REVERSAL · ASA 2023) KOMBİNASYON RAPORU',
+        `Hasta Kilosu: ${nmbWeightKg} kg | Blok Derinliği: ${nmbDepth === 'shallow' ? 'Yüzeyel (TOF 4/4 fade var · TOFR 0,4–0,89 → 0,025–0,03 mg/kg)' : 'Orta (TOF 2–4 yanıt, TOFR < 0,4 → 0,05 mg/kg)'} | Bazal KTA: ${nmbBaselineHr}/dk`,
         `Neostigmin Dozu (${neoMgPerKg} mg/kg, maks 5 mg): ${neoDoseMg.toFixed(2)} mg IV → ${neoAmpCount.toFixed(1)} ampul (0,5 mg/1 mL)`,
-        `Atropin Dozu (~0,4 mg / 1 mg Neostigmin): ${atrForNeoMg.toFixed(2)} mg IV → ${atrAmpCount05.toFixed(1)} ampul (0,5 mg/1 mL)`,
-        `Uygulama: Aynı enjektörde karıştırılarak 1–2 dakikada yavaş IV (veya bazal KTA düşükse atropin 30–60 sn önce). Kantitatif TOF ≥ 0,90 olmadan ekstübasyon YAPMA!`,
+        `Atropin Dozu (~0,4 mg / 1 mg Neostigmin): ${atrForNeoMg.toFixed(2)} mg IV → ${atrAmpCount.toFixed(1)} ampul (${ampuleStrength} mg/1 mL TR ampul)`,
+        'ASA 2023 Kuralı: TOFR ≥ 0,90 / fade yoksa Neostigmin VERİLMEZ (paradoksal kas güçsüzlüğü riski)! Aynı enjektörde 1–2 dk yavaş IV; kantitatif TOF ≥ 0,90 doğrulanmadan ekstübasyon YAPMA!',
         isTachycardicForAtropine
           ? 'UYARI: Bazal KTA > 105/dk — Atropin taşikardiyi belirgin artırabilir; mümkünse Glikopirolat veya Sugammadeks tercih edin.'
           : 'Not: Atropin (pik 2–4 dk) Neostigmin’den (pik 7–10 dk) önce etki ettiği için ilk dakikalarda geçici taşikardi normaldir.',
@@ -490,15 +490,16 @@ export const AtropineProtocol: React.FC<Props> = ({ isDark }) => {
               </tr>
               <tr className="align-top">
                 <td className="py-3 pr-4 font-bold text-amber-600 dark:text-amber-400">
-                  Organofosfat / Karbamat Zehirlenmesi
+                  Organofosfat / Karbamat Zehirlenmesi (Erişkin &amp; Pediatrik)
                 </td>
                 <td className="py-3 pr-4 font-mono font-bold tabular-nums">
-                  1 – 3 mg IV → her 5 dk 2× artır<br />
-                  <span className="text-[11px] font-normal text-slate-500">Üst sınır YOK (onlarca–yüzlerce mg!)</span>
+                  Erişkin: 1–3 mg IV → q5 dk 2×<br />
+                  Pediatrik: 0,02–0,05 mg/kg IV → q5 dk 2×<br />
+                  <span className="text-[11px] font-normal text-slate-500">Üst sınır YOK + %10–20/saat infüzyon</span>
                 </td>
                 <td className="py-3 text-xs leading-relaxed">
                   <strong>Eddleston (Lancet 2008):</strong> 3 mg ACLS tavanı burada GEÇERSİZDİR! Hedef pupilla dilatasyonu değil,{' '}
-                  <strong>akciğer sekresyonlarının (bronkorenin) kurumasıdır</strong>. Sonrasında saatte toplam atropinizasyon dozunun %10–20’si infüzyon.
+                  <strong>akciğer sekresyonlarının (bronkorenin) kurumasıdır</strong>. Pediatride ilk bolus <strong>0,02–0,05 mg/kg IV</strong> (5 dk’da bir 2× artış); atropinizasyon sonrası hem erişkin hem çocukta toplam atropinizasyon dozunun <strong>%10–20/saat</strong> sürekli IV infüzyonu başlanır.
                 </td>
               </tr>
               <tr className="align-top">
@@ -511,6 +512,18 @@ export const AtropineProtocol: React.FC<Props> = ({ isDark }) => {
                 </td>
                 <td className="py-3 text-xs leading-relaxed">
                   Topikal lokal anestezik temasını artırmak ve ketamin hipersalivasyonunu azaltmak için kullanılır; erişkinde taşikardi ve ağız kuruluğu yapar (glikopirolat yoksa tercih edilir).
+                </td>
+              </tr>
+              <tr className="align-top">
+                <td className="py-3 pr-4 font-bold text-purple-600 dark:text-purple-400">
+                  Dobutamin Stres Ekokardiyografi Adjuvanı
+                </td>
+                <td className="py-3 pr-4 font-mono font-bold tabular-nums">
+                  0,25 – 0,5 mg IV (q1–2 dk)<br />
+                  <span className="text-[11px] font-normal text-slate-500">Maks toplam 1 – 2 mg</span>
+                </td>
+                <td className="py-3 text-xs leading-relaxed">
+                  Yüksek doz dobutaminle (40 mcg/kg/dk) yaşa göre hedef kalp hızına (%85 maks KTA) ulaşılamayan hastalarda (özellikle β-bloker kullananlarda) kronotropik yanıtı tamamlamak için 1–2 dakikada bir bölünmüş dozlarda verilir.
                 </td>
               </tr>
             </tbody>
@@ -817,8 +830,8 @@ export const AtropineProtocol: React.FC<Props> = ({ isDark }) => {
                           : 'bg-slate-50 border-slate-200 text-slate-700'
                     }`}
                   >
-                    <div className="font-bold">Yüzeyel Blok</div>
-                    <div className="text-[11px] opacity-80 mt-0.5">TOF 4/4 (0,04 mg/kg Neo)</div>
+                    <div className="font-bold">Yüzeyel Blok (ASA 2023)</div>
+                    <div className="text-[11px] opacity-80 mt-0.5">TOF 4/4 fade var · TOFR 0,4–0,89 (0,025–0,03 mg/kg Neo)</div>
                   </button>
                   <button
                     type="button"
@@ -834,12 +847,36 @@ export const AtropineProtocol: React.FC<Props> = ({ isDark }) => {
                     }`}
                   >
                     <div className="font-bold">Orta Blok</div>
-                    <div className="text-[11px] opacity-80 mt-0.5">TOF 2–4 (0,05 mg/kg Neo)</div>
+                    <div className="text-[11px] opacity-80 mt-0.5">TOF 2–4 · TOFR &lt; 0,4 (0,05 mg/kg Neo)</div>
                   </button>
                 </div>
                 <p className="text-[11px] text-slate-500 leading-relaxed">
-                  Derin blokta (TOF 0–1 / sadece PTC) Neostigmin etkisizdir → Sugammadeks veya spontan TOF ≥ 2 dönüşünü bekleyin (ASA 2023).
+                  <strong>ASA 2023 Kritik Kuralı:</strong> <strong>TOFR ≥ 0,90 / fade yoksa</strong> Neostigmin <strong>VERİLMEZ</strong> (paradoksal nöromüsküler kas güçsüzlüğü!). Derin blokta (TOF 0–1 / sadece PTC) Neostigmin etkisizdir → Sugammadeks veya spontan TOF ≥ 2 dönüşünü bekleyin.
                 </p>
+
+                <div className="space-y-1.5 pt-1">
+                  <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                    Eldeki TR Atropin Ampulü (1 mL)
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {([0.25, 0.5, 1] as const).map((str) => (
+                      <button
+                        key={str}
+                        type="button"
+                        onClick={() => setAmpuleStrength(str)}
+                        className={`px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold border cursor-pointer ${
+                          ampuleStrength === str
+                            ? 'bg-emerald-600 text-white border-emerald-600'
+                            : isDark
+                              ? 'bg-slate-950 border-slate-800 text-slate-300'
+                              : 'bg-slate-50 border-slate-200 text-slate-700'
+                        }`}
+                      >
+                        {str} mg/mL
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -871,7 +908,7 @@ export const AtropineProtocol: React.FC<Props> = ({ isDark }) => {
                     <div className="text-[10px] uppercase text-slate-400">Atropin Sülfat (Antimuskarinik)</div>
                     <div className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">{atrForNeoMg.toFixed(2)} mg IV</div>
                     <div className="text-[11px] text-slate-500 mt-0.5">
-                      ≈ <strong>{atrAmpCount05.toFixed(1)} ampul</strong> (0,5 mg / 1 mL TR)
+                      ≈ <strong>{atrAmpCount.toFixed(1)} ampul</strong> ({ampuleStrength} mg / 1 mL TR)
                     </div>
                   </div>
                 </div>
@@ -988,6 +1025,9 @@ export const AtropineProtocol: React.FC<Props> = ({ isDark }) => {
                   <strong>5 Atropinizasyon Hedefi (Pupillaya göre DOZLAMA!):</strong> (1) Akciğer dinlemekle temiz / bronkore yok,
                   (2) KTA &gt; 80/dk, (3) SKB &gt; 80 mmHg, (4) Aksilla kuru, (5) Pupillalar artık nokta değil.
                   <em> Taşikardi tek başına kontrendikasyon değildir (hipoksi/hipovolemiden olabilir); akciğerler ıslaksa atropine devam!</em>
+                  <div className="mt-1.5 pt-1.5 border-t border-slate-200 dark:border-slate-800">
+                    <strong>Pediatrik Organofosfat Dozu:</strong> Başlangıç <strong>0,02–0,05 mg/kg IV</strong> bolus → yanıt yoksa her 5 dk’da 2× artırılır; atropinizasyon sonrası toplam dozun <strong>%10–20/saat</strong> sürekli IV infüzyonu sürdürülür.
+                  </div>
                 </div>
               </div>
             </div>
@@ -1061,7 +1101,7 @@ export const AtropineProtocol: React.FC<Props> = ({ isDark }) => {
         ySiteIncompatible={[
           'Sodyum Bikarbonat (%8.4 NaHCO₃ — alkali çökme/hidroliz!)',
           'Tiyopental',
-          'Noradrenalin (alkali/stabilite riski — ayrı lümen)',
+          'Noradrenalin (fiziksel değil klinik hat güvenliği — asidik pH’tadır ancak vazopressör lümeninden bolus/flush yapılmaz; ayrı lümen)',
           'Diazepam',
           'Pantoprazol / Alkali çözeltiler',
         ]}

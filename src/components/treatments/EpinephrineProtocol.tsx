@@ -141,10 +141,19 @@ export const EpinephrineProtocol: React.FC<Props> = ({ isDark }) => {
   const aclsPedsDoseMg = Math.min(1.0, Number((weightKg * 0.01).toFixed(2)));
   const aclsPedsVol1to10k = Number((aclsPedsDoseMg * 10).toFixed(1)); // 0.1 mg/mL (1:10.000)
 
-  const anaphImDoseMg = isPediatricWeight
-    ? Math.min(0.5, Number((weightKg * 0.01).toFixed(2)))
-    : 0.5;
+  const anaphImDoseMg =
+    weightKg < 50 ? Math.min(0.3, Number((weightKg * 0.01).toFixed(2))) : 0.5;
   const anaphImVol1to1k = Number(anaphImDoseMg.toFixed(2)); // 1 mg/mL (1:1.000)
+  const anaphAutoInjectorLabel =
+    weightKg < 15
+      ? '<15 kg: Ampulden ağırlığa göre çekim (oto-enjektör 0,15 mg uzman/acil kararı)'
+      : weightKg < 30
+      ? '15–30 kg: 0,15 mg Pediatrik Oto-enjektör'
+      : '≥30 kg: 0,3 mg Oto-enjektör';
+  const anaphPedsIvStage2Mcg = Math.min(50, Math.round(weightKg * 1));
+  const anaphPedsIvStage3LowMcg = Math.min(50, Math.round(weightKg * 1));
+  const anaphPedsIvStage3HighMcg = Math.min(100, Math.round(weightKg * 5));
+  const anaphPedsIvArrestMcg = Math.min(1000, Math.round(weightKg * 10));
 
   const lastMaxBolusMcg = Math.min(100, Math.round(weightKg * 1.0)); // ≤ 1 mcg/kg
   const lastBolusVol10McgMl = Number((lastMaxBolusMcg / 10).toFixed(1));
@@ -432,9 +441,10 @@ export const EpinephrineProtocol: React.FC<Props> = ({ isDark }) => {
         isDark={isDark}
         absoluteItems={[
           'Hayati tehlike oluşturan ANAFİLAKSİ ve KARDİYAK ARRESTTE hiçbir mutlak kontrendikasyon YOKTUR.',
-          'Parmağa, buruna, kulak kepçesine veya penise yapılan lokal anestezik enjeksiyonlarında adrenalinli solüsyonlar doku nekrozu riski nedeniyle kullanılmamalıdır (elektif dijital blok).',
+          'Penil dorsal sinir bloğu ve ciddi bozulmuş distal dolaşım (Raynaud fenomeni, Buerger hastalığı, ileri periferik vasküler hastalık, replante parmak/flep) varlığında adrenalin katkılı lokal anestezik kullanılmamalıdır.',
         ]}
         relativeItems={[
+          'Sağlıklı dokuda elektif parmak/el (WALANT), kulak kepçesi ve burun infiltrasyonlarında düşük konsantrasyon (1:100.000–1:200.000) adrenalinin güvenli olduğu kanıtlanmıştır; ancak periferik vazospazm/vaskülopati şüphesinde dikkatle kaçınılır.',
           'Ciddi koroner arter hastalığı, hipertrofik obstrüktif kardiyomiyopati (HOCM) ve feokromositoma krizi.',
           'Non-selektif beta-bloker (ör. Propranolol) veya kokain/MAOI entoksikasyonu: Karşılanmamış α₁ vazokonstriksiyon hipertansif krizi tetikleyebilir.',
           'Dar açılı glokom ve kontrolsüz tirotoksikoz (sempatomimetik aşırı duyarlılık).',
@@ -615,7 +625,11 @@ export const EpinephrineProtocol: React.FC<Props> = ({ isDark }) => {
                 >
                   <button
                     type="button"
-                    onClick={() => setDoseMode('weight_based')}
+                    onClick={() => {
+                      const syncedKgMin = Math.min(0.5, Math.max(0.01, Number(activeDoseMcgKgMin.toFixed(2))));
+                      setDoseMcgKgMin(syncedKgMin);
+                      setDoseMode('weight_based');
+                    }}
                     className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                       doseMode === 'weight_based'
                         ? 'bg-amber-600 text-white shadow-xs'
@@ -627,8 +641,9 @@ export const EpinephrineProtocol: React.FC<Props> = ({ isDark }) => {
                   <button
                     type="button"
                     onClick={() => {
+                      const syncedMin = Math.min(30, Math.max(0.5, Number(activeDoseMcgMin.toFixed(1))));
+                      setDoseMcgMin(syncedMin);
                       setDoseMode('absolute');
-                      setDoseMcgMin(Number(activeDoseMcgMin.toFixed(1)));
                     }}
                     className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                       doseMode === 'absolute'
@@ -838,7 +853,7 @@ export const EpinephrineProtocol: React.FC<Props> = ({ isDark }) => {
         >
           {[
             { id: 'anaphylaxis', label: 'Anafilaksi (IM / IV)' },
-            { id: 'acls', label: 'Kardiyak Arrest (ACLS / PALS)' },
+            { id: 'acls', label: 'Arrest · Bradikardi · NRP' },
             { id: 'last', label: 'LAST Kurtarma (Modifiye)' },
             { id: 'push_dose', label: 'Push-Dose Köprü (IV)' },
             { id: 'nebulized', label: 'Stridor / Krup (Nebül)' }
@@ -903,26 +918,54 @@ export const EpinephrineProtocol: React.FC<Props> = ({ isDark }) => {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                   <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
                     <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-400 block">
-                      Evre II – III (Hipotansiyon / Bronkospazm)
+                      {isPediatricWeight
+                        ? `Pediatrik Evre II (${weightKg} kg · 1 mcg/kg IV)`
+                        : 'Evre II – III (Hipotansiyon / Bronkospazm)'}
                     </span>
                     <span className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white block mt-1">
-                      20 – 50 mcg IV
+                      {isPediatricWeight ? `${anaphPedsIvStage2Mcg} mcg IV` : '20 – 50 mcg IV'}
                     </span>
                     <p className="text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
-                      <strong>10 mcg/mL</strong> (1:100.000) çözeltisinden <strong>2 – 5 mL</strong> yavaş IV bolus
-                      (veya 1:10.000'den 0.2–0.5 mL). Her 1–2 dakikada yanıta göre tekrarlanır.
+                      {isPediatricWeight ? (
+                        <>
+                          Pediatrik IV titrasyon: <strong>1 mcg/kg IV</strong> (10 mcg/mL [1:100.000] çözeltisinden{' '}
+                          <strong>{(anaphPedsIvStage2Mcg / 10).toFixed(1)} mL</strong>). Erişkin sabit 100–200 mcg doz
+                          çocukta ASLA uygulanmaz; her 1–2 dk yanıta göre titre edilir.
+                        </>
+                      ) : (
+                        <>
+                          <strong>10 mcg/mL</strong> (1:100.000) çözeltisinden <strong>2 – 5 mL</strong> yavaş IV bolus
+                          (veya 1:10.000'den 0,2–0,5 mL). Her 1–2 dakikada yanıta göre tekrarlanır.
+                        </>
+                      )}
                     </p>
                   </div>
                   <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
                     <span className="text-[11px] font-semibold text-rose-700 dark:text-rose-400 block">
-                      Evre III – IV (Ağır Şok / Kollaps)
+                      {isPediatricWeight
+                        ? `Pediatrik Evre III – IV (${weightKg} kg · Ağır Şok / Arrest)`
+                        : 'Evre III – IV (Ağır Şok / Kollaps)'}
                     </span>
                     <span className="text-2xl font-bold font-mono tabular-nums text-rose-600 dark:text-rose-400 block mt-1">
-                      100 – 200 mcg IV
+                      {isPediatricWeight
+                        ? `${anaphPedsIvStage3LowMcg} – ${anaphPedsIvStage3HighMcg} mcg IV`
+                        : '100 – 200 mcg IV'}
                     </span>
                     <p className="text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
-                      <strong>1:10.000 (100 mcg/mL)</strong> çözeltiden <strong>1 – 2 mL</strong> IV titrasyon. Nabız
-                      alınamıyorsa (Evre IV) hemen KPR + <strong>1 mg IV</strong> ACLS protokolüne geçilir.
+                      {isPediatricWeight ? (
+                        <>
+                          <strong>Evre III (Ağır Şok):</strong> <strong>1–5 mcg/kg IV</strong> (tek doz maks{' '}
+                          <strong>50–100 mcg</strong>; 10 mcg/mL'den{' '}
+                          <strong>{(anaphPedsIvStage3LowMcg / 10).toFixed(1)}–{(anaphPedsIvStage3HighMcg / 10).toFixed(1)} mL</strong>).{' '}
+                          <strong>Evre IV (Arrest):</strong> KPR + <strong>10 mcg/kg IV</strong> ({anaphPedsIvArrestMcg} mcg ={' '}
+                          {aclsPedsVol1to10k} mL [1:10.000]).
+                        </>
+                      ) : (
+                        <>
+                          <strong>1:10.000 (100 mcg/mL)</strong> çözeltiden <strong>1 – 2 mL</strong> IV titrasyon. Nabız
+                          alınamıyorsa (Evre IV) hemen KPR + <strong>1 mg IV</strong> ACLS protokolüne geçilir.
+                        </>
+                      )}
                     </p>
                   </div>
                   <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
@@ -930,11 +973,11 @@ export const EpinephrineProtocol: React.FC<Props> = ({ isDark }) => {
                       Refrakter Anafilakside İnfüzyon
                     </span>
                     <span className="text-2xl font-bold font-mono tabular-nums text-teal-700 dark:text-teal-400 block mt-1">
-                      0.05 – 0.1 mcg/kg/dk
+                      0,05 – 0,1 mcg/kg/dk
                     </span>
                     <p className="text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
                       2–3 IV bolusa rağmen hipotansiyon sürüyorsa hızlı sıvı (20–30 mL/kg SF) eşliğinde infüzyona geçin;
-                      β-bloker alan hastada yanıtsızlıkta <strong>Glukagon 1–5 mg IV</strong> ekleyin.
+                      β-bloker alan hastada yanıtsızlıkta <strong>Glukagon 1–5 mg IV</strong> (çocukta 20–30 mcg/kg, maks 1 mg) ekleyin.
                     </p>
                   </div>
                 </div>
@@ -942,7 +985,7 @@ export const EpinephrineProtocol: React.FC<Props> = ({ isDark }) => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                   <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
                     <span className="text-[11px] font-semibold text-rose-700 dark:text-rose-400 block">
-                      {weightKg} kg İçin Hesaplanan İntramüsküler Doz
+                      {weightKg} kg İçin Hesaplanan İntramüsküler Doz ({weightKg < 50 ? 'Pediatrik Tavan 0,3 mg' : 'Erişkin 0,5 mg'})
                     </span>
                     <div className="text-2xl font-bold font-mono tabular-nums text-rose-600 dark:text-rose-400 mt-1">
                       {anaphImDoseMg.toFixed(2)} mg IM
@@ -951,9 +994,12 @@ export const EpinephrineProtocol: React.FC<Props> = ({ isDark }) => {
                       </span>
                     </div>
                     <p className="text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
-                      <strong>Uygulama Yeri:</strong> Orta-dış uyluk (<strong>M. vastus lateralis</strong>) derin IM.
-                      Subkutan veya deltoid enjeksiyona göre plazma pikine 4 kat daha hızlı ulaşır. Yanıt yetersizse
+                      <strong>Uygulama Yeri:</strong> Orta-dış uyluk (<strong>M. vastus lateralis</strong>) derin IM (0,01 mg/kg;{' '}
+                      <strong>&lt;50 kg pediatrik tavan 0,3 mg</strong>, ≥50 kg erişkin <strong>0,5 mg</strong>). Yanıt yetersizse
                       5–15 dakikada bir tekrarlanır.
+                    </p>
+                    <p className="text-[11px] text-amber-700 dark:text-amber-300 mt-1.5 font-medium">
+                      <strong>Oto-enjektör Basamakları:</strong> 15–30 kg → 0,15 mg · ≥30 kg → 0,3 mg ({anaphAutoInjectorLabel}).
                     </p>
                   </div>
                   <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
@@ -973,45 +1019,89 @@ export const EpinephrineProtocol: React.FC<Props> = ({ isDark }) => {
           )}
 
           {activeScenario === 'acls' && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-              <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
-                <span className="text-[11px] font-semibold text-rose-700 dark:text-rose-400 block">
-                  Erişkin Arrest (AHA ACLS / ERC ALS)
-                </span>
-                <span className="text-2xl font-bold font-mono tabular-nums text-rose-600 dark:text-rose-400 block mt-1">
-                  1 mg IV / IO
-                </span>
-                <p className="text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
-                  Her <strong>3 – 5 dakikada</strong> bir (1 mL 1:1.000 veya 10 mL 1:10.000) + 20 mL SF flush ve kol
-                  elevasyonu. <strong>Şoklanamaz ritimde (PEA/Asistoli)</strong> en kısa sürede;{' '}
-                  <strong>VF/pVT'de</strong> 2. defibrilasyon sonrası başlanır.
-                </p>
+            <div className="space-y-4 text-xs">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
+                  <span className="text-[11px] font-semibold text-rose-700 dark:text-rose-400 block">
+                    Erişkin Arrest (AHA ACLS / ERC ALS)
+                  </span>
+                  <span className="text-2xl font-bold font-mono tabular-nums text-rose-600 dark:text-rose-400 block mt-1">
+                    1 mg IV / IO
+                  </span>
+                  <p className="text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                    Her <strong>3 – 5 dakikada</strong> bir (1 mL 1:1.000 veya 10 mL 1:10.000) + 20 mL SF flush ve kol
+                    elevasyonu. <strong>Şoklanamaz ritimde (PEA/Asistoli)</strong> en kısa sürede;{' '}
+                    <strong>VF/pVT'de</strong> 2. defibrilasyon sonrası başlanır.
+                  </p>
+                </div>
+                <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
+                  <span className="text-[11px] font-semibold text-cyan-700 dark:text-cyan-400 block">
+                    Pediatrik Arrest Hesabı ({weightKg} kg — PALS)
+                  </span>
+                  <span className="text-2xl font-bold font-mono tabular-nums text-cyan-700 dark:text-cyan-400 block mt-1">
+                    {aclsPedsDoseMg.toFixed(2)} mg IV/IO
+                  </span>
+                  <span className="text-[11px] font-mono tabular-nums text-slate-500 block">
+                    = {aclsPedsVol1to10k} mL [1:10.000 çözeltiden]
+                  </span>
+                  <p className="text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                    <strong>0,01 mg/kg (10 mcg/kg)</strong> her 3–5 dakikada bir (tek doz tavanı 1 mg). Endotrakeal
+                    (IV/IO yoksa): <strong>0,1 mg/kg</strong> (1:1.000'den 0,1 mL/kg; tek doz maksimum{' '}
+                    <strong>2,5 mg</strong>).
+                  </p>
+                </div>
+                <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
+                  <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-400 block">
+                    Kanıt &amp; Perioperatif Not (PARAMEDIC2)
+                  </span>
+                  <p className="text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                    PARAMEDIC2 RKÇ (NEJM 2018) adrenalinin ROSC ve 30 günlük sağkalımı artırdığını göstermiştir.
+                    Ameliyathanede <strong>invaziv arter diyastolik basıncını &gt; 25–30 mmHg</strong> ve{' '}
+                    <strong>EtCO₂ &gt; 10–20 mmHg</strong> tutacak KPR kalitesi esastır; geri döndürülebilir 5H/5T
+                    nedenlerini eş zamanlı düzeltin.
+                  </p>
+                </div>
               </div>
-              <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
-                <span className="text-[11px] font-semibold text-cyan-700 dark:text-cyan-400 block">
-                  Pediatrik Arrest Hesabı ({weightKg} kg — PALS)
-                </span>
-                <span className="text-2xl font-bold font-mono tabular-nums text-cyan-700 dark:text-cyan-400 block mt-1">
-                  {aclsPedsDoseMg.toFixed(2)} mg IV/IO
-                </span>
-                <span className="text-[11px] font-mono tabular-nums text-slate-500 block">
-                  = {aclsPedsVol1to10k} mL [1:10.000 çözeltiden]
-                </span>
-                <p className="text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
-                  <strong>0.01 mg/kg (10 mcg/kg)</strong> her 3–5 dakikada bir (tek doz tavanı 1 mg). Endotrakeal
-                  (IV/IO yoksa): <strong>0.1 mg/kg</strong> (1:1.000'den 0.1 mL/kg).
-                </p>
-              </div>
-              <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
-                <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-400 block">
-                  Kanıt &amp; Perioperatif Not (PARAMEDIC2)
-                </span>
-                <p className="text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
-                  PARAMEDIC2 RKÇ (NEJM 2018) adrenalinin ROSC ve 30 günlük sağkalımı artırdığını göstermiştir.
-                  Ameliyathanede <strong>invaziv arter diyastolik basıncını &gt; 25–30 mmHg</strong> ve{' '}
-                  <strong>EtCO₂ &gt; 10–20 mmHg</strong> tutacak KPR kalitesi esastır; geri döndürülebilir 5H/5T
-                  nedenlerini eş zamanlı düzeltin.
-                </p>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
+                  <span className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-400 block">
+                    ACLS Semptomatik Bradikardi (Erişkin)
+                  </span>
+                  <span className="text-xl font-bold font-mono tabular-nums text-indigo-700 dark:text-indigo-400 block mt-1">
+                    2 – 10 mcg/dk IV İnfüzyon
+                  </span>
+                  <p className="text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                    Atropine yanıtsız veya hemodinamik instabil semptomatik bradikardide transkütanöz pacing’e alternatif
+                    ya da köprü olarak <strong>2–10 mcg/dk</strong> sürekli IV infüzyon kalp hızı ve KB yanıtına göre titre edilir.
+                  </p>
+                </div>
+                <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
+                  <span className="text-[11px] font-semibold text-sky-700 dark:text-sky-400 block">
+                    PALS Pediatrik Semptomatik Bradikardi
+                  </span>
+                  <span className="text-xl font-bold font-mono tabular-nums text-sky-700 dark:text-sky-400 block mt-1">
+                    0,01 mg/kg IV/IO (q3–5 dk)
+                  </span>
+                  <p className="text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                    Etkin ventilasyon/oksijenasyona rağmen KTA &lt;60/dk ve bozulmuş perfüzyon sürerse 1. tercih:{' '}
+                    <strong>0,01 mg/kg IV/IO (= 0,1 mL/kg 1:10.000)</strong> her 3–5 dk’da bir ({weightKg} kg için{' '}
+                    <strong>{aclsPedsDoseMg.toFixed(2)} mg = {aclsPedsVol1to10k} mL</strong>).
+                  </p>
+                </div>
+                <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
+                  <span className="text-[11px] font-semibold text-teal-700 dark:text-teal-400 block">
+                    NRP 8th Ed — Yenidoğan Resüsitasyonu
+                  </span>
+                  <span className="text-xl font-bold font-mono tabular-nums text-teal-700 dark:text-teal-400 block mt-1">
+                    0,01–0,03 mg/kg IV/UVK
+                  </span>
+                  <p className="text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                    30 sn etkin PPV + 60 sn göğüs basısına rağmen KTA &lt;60/dk ise <strong>0,01–0,03 mg/kg</strong>{' '}
+                    (0,1–0,3 mL/kg <strong>1:10.000</strong>; önerilen başlangıç 0,02 mg/kg) umblikal ven/IO + 3 mL SF flush.
+                    ETT (damar yolu yoksa): <strong>0,05–0,1 mg/kg</strong> (0,5–1 mL/kg 1:10.000).
+                  </p>
+                </div>
               </div>
             </div>
           )}
@@ -1036,16 +1126,21 @@ export const EpinephrineProtocol: React.FC<Props> = ({ isDark }) => {
               </div>
               <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
                 <span className="text-[11px] font-semibold text-teal-700 dark:text-teal-400 block">
-                  Eş Zamanlı %20 İntralipid Kurtarma Dozu ({weightKg} kg)
+                  Eş Zamanlı ASRA 2020 %20 İntralipid Kurtarma Dozu ({weightKg} kg)
                 </span>
                 <ul className="space-y-1.5 text-slate-600 dark:text-slate-300 list-disc list-inside mt-2 leading-relaxed font-mono tabular-nums">
                   <li>
-                    <strong>Bolus (1 dk IV):</strong> {Math.min(100, Math.round(weightKg * 1.5))} mL %20 İntralipid
-                    <span className="font-sans"> (1.5 mL/kg; ≥70 kg için 100 mL)</span>
+                    <strong>Bolus (2–3 dk IV):</strong> {weightKg >= 70 ? 100 : Math.round(weightKg * 1.5)} mL %20 İntralipid
+                    <span className="font-sans"> (&lt;70 kg: 1,5 mL/kg; ≥70 kg: sabit 100 mL)</span>
                   </li>
                   <li>
-                    <strong>İnfüzyon:</strong> {Math.round(weightKg * 15)} mL/saat
-                    <span className="font-sans"> (0.25 mL/kg/dk; ≥70 kg için 1000 mL/saat hızında)</span>
+                    <strong>İnfüzyon:</strong>{' '}
+                    {weightKg >= 70
+                      ? '200–250 mL (15–20 dk’da; ~750–1000 mL/saat)'
+                      : `${Math.round(weightKg * 15)} mL/saat (0,25 mL/kg/dk)`}
+                  </li>
+                  <li>
+                    <strong>Maksimum Kümülatif Tavan:</strong> ~12 mL/kg ({Math.round(weightKg * 12)} mL)
                   </li>
                 </ul>
                 <p className="text-slate-500 dark:text-slate-400 mt-2">
@@ -1195,9 +1290,10 @@ export const EpinephrineProtocol: React.FC<Props> = ({ isDark }) => {
               Kullanılmaması Gereken Durumlar
             </span>
             <p className="text-rose-900 dark:text-rose-200 mt-1.5 leading-relaxed">
-              Penis bloğu, periferik vasküler hastalıklı/Raynaud parmak-ayak ucu, kulak kepçesi ve burun ucu infiltrasyonlarında
-              iskemik nekroz riski nedeniyle adrenalin katkısından kaçınılmalıdır. Ayrıca non-selektif β-bloker (ör.
-              propranolol) alanlarda yüksek doz emilim hipertansif krize yol açabilir.
+              Penil dorsal sinir bloğu ve bozulmuş distal dolaşım (Raynaud, Buerger, ileri periferik vasküler hastalık,
+              replante parmak/flep) varlığında adrenalin katkısından kaçınılmalıdır; sağlıklı dokuda elektif parmak/el
+              (WALANT), kulak ve burun infiltrasyonlarında düşük konsantrasyon (1:100.000–1:200.000) güvenlidir. Non-selektif
+              β-bloker (ör. propranolol) alanlarda yüksek doz emilim hipertansif krize yol açabilir.
             </p>
           </div>
         </div>

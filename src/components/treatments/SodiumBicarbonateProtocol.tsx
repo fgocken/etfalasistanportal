@@ -504,10 +504,10 @@ export const SodiumBicarbonateProtocol: React.FC<{ isDark: boolean }> = ({ isDar
               <div>
                 <strong className={isDark ? 'text-white' : 'text-slate-900'}>• CO₂ Yükü ve Ventilasyon Bağımlılığı:</strong>{' '}
                 Verilen <strong>50 mEq</strong> NaHCO₃, serbest H⁺ ile birleştiğinde yaklaşık{' '}
-                <strong>1,12 litre CO₂</strong> üretir. Normal ventile edilen hastada bu CO₂ 5–15 dk içinde ekshale
-                edilir; ancak mekanik ventilasyonun sabit tutulduğu veya solunum depresyonu olan hastada PaCO₂ hızla
-                yükselir ve CO₂ lipid membranlardan serbestçe geçerek <strong>miyokard ve beyin hücre içi pH&apos;sını
-                daha da düşürür!</strong>
+                <strong>~1,12 L STP (0 °C) / ~1,27 L BTPS (37 °C) CO₂</strong> üretir. Normal ventile edilen hastada bu
+                CO₂ 5–15 dk içinde ekshale edilir; ancak mekanik ventilasyonun sabit tutulduğu veya solunum depresyonu
+                olan hastada PaCO₂ hızla yükselir ve CO₂ lipid membranlardan serbestçe geçerek{' '}
+                <strong>miyokard ve beyin hücre içi pH&apos;sını daha da düşürür!</strong>
               </div>
               <div>
                 <strong className={isDark ? 'text-white' : 'text-slate-900'}>• Serum Elektrolit Kaymaları:</strong>{' '}
@@ -1546,7 +1546,7 @@ export const SodiumBicarbonateProtocol: React.FC<{ isDark: boolean }> = ({ isDar
                   {useHalfMolar ? '0,5 mEq/mL (%4,2)' : '1,0 mEq/mL (%8,4)'}
                 </span>
                 <span className="text-[10px] text-slate-500 block">
-                  {isNeonateOrInfant ? '≥20–30 dk yavaş IV!' : '≥10–15 dk yavaş IV'}
+                  {isNeonateOrInfant ? 'Non-arrest ≥1–2 sa (Resüsitasyon ≥2–5 dk)' : '≥10–15 dk yavaş IV'}
                 </span>
               </div>
 
@@ -1561,9 +1561,10 @@ export const SodiumBicarbonateProtocol: React.FC<{ isDark: boolean }> = ({ isDar
                     <strong>{pedVolume84Ml.toString().replace('.', ',')} mL %8,4 Sodyum Bikarbonat</strong> çekip üzerine{' '}
                     <strong>{pedVolume84Ml.toString().replace('.', ',')} mL Steril Enjeksiyonluk Su</strong> (1:1) ekleyin →
                     toplam <strong>{pedVolume42Ml.toString().replace('.', ',')} mL %4,2 (0,5 mEq/mL)</strong> çözelti elde
-                    edilir. Yenidoğanda <strong>saatte ≤1 mEq/kg hızda</strong> (1–2 mEq/kg dozunu{' '}
-                    <strong>≥20–30 dk yavaş IV infüzyonla</strong>; İVH riski nedeniyle asla hızlı puşe yapmadan) verin;
-                    pediatrik DKA&apos;da serebral ödem riski nedeniyle rutin kullanmayın!
+                    edilir. <strong>Yenidoğan Hız Kuralı:</strong> Non-arrest metabolik asidozda İVH koruması için{' '}
+                    <strong>≤1 mEq/kg/saat</strong> hızında (1–2 mEq/kg dozu <strong>≥1–2 saatte yavaş IV infüzyon</strong>);
+                    yalnızca akut resüsitasyonda <strong>≥2–5 dk</strong> yavaş IV puşe uygulanır! Pediatrik DKA&apos;da
+                    serebral ödem riski nedeniyle rutin kullanmayın!
                   </>
                 ) : (
                   <>
@@ -1706,8 +1707,12 @@ export const SodiumBicarbonateProtocol: React.FC<{ isDark: boolean }> = ({ isDar
         rationale="Bikarbonat yağ dokusuna değil ekstraselüler su kompartmanına dağılır; acil bolus (1–2 mEq/kg) ve HCO₃⁻ açığı hesabında IBW/AdjBW kullanmak aşırı Na⁺ yükü, hipernatremi ve rebound alkalozu önler."
         currentWeightKg={activeTab === 'toxicology' ? toxWeightKg : acidWeightKg}
         onApplyWeight={(w) => {
-          setAcidWeightKg(Math.max(30, Math.min(180, Math.round(w))));
-          setToxWeightKg(Math.max(30, Math.min(160, Math.round(w))));
+          const nextAcid = Math.max(30, Math.min(180, Math.round(w)));
+          const nextTox = Math.max(30, Math.min(160, Math.round(w)));
+          setAcidWeightKg(nextAcid);
+          setAcidWeightDraft(String(nextAcid));
+          setToxWeightKg(nextTox);
+          setToxWeightDraft(String(nextTox));
         }}
       />
 

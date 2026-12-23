@@ -154,6 +154,7 @@ export const NorepinephrineProtocol: React.FC<Props> = ({ isDark }) => {
           { id: 'sec-endikasyon', label: 'Endikasyonlar' },
           { id: 'sec-dozaj', label: 'Dozaj' },
           { id: 'sec-hesaplayici', label: 'Hesaplayıcı' },
+          { id: 'sec-push-dose', label: 'Push-Dose' },
           { id: 'sec-tr-preparat', label: 'TR Preparat' },
           { id: 'sec-uyumluluk', label: 'Damar Yolu & Y-Site' },
           { id: 'sec-organ', label: 'Böbrek & KC' },
@@ -503,6 +504,46 @@ export const NorepinephrineProtocol: React.FC<Props> = ({ isDark }) => {
               sağlayarak serebral hipoperfüzyondan korur.
             </p>
           </div>
+
+          {/* Pediatrik Septik Şok (SSC Pediatri 2020) */}
+          <div className={`p-4 rounded-xl border ${
+            isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'
+          }`}>
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <Activity className="w-4 h-4 text-sky-500" />
+                Pediatrik Septik Şok (Sıcak / Vazodilatatuar Şok)
+              </span>
+              <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-sky-500/20 text-sky-700 dark:text-sky-300">
+                SSC Pediatri 2020
+              </span>
+            </div>
+            <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+              Başlangıç dozu <strong>0,05–0,1 mcg/kg/dk</strong> (terapötik aralık <strong>0,05–2 mcg/kg/dk</strong>) IV infüzyondur.
+              SSC Pediatri 2020 kılavuzu, çocuklarda sıvıya dirençli septik şokta Dopamin yerine <strong>Adrenalin veya Noradrenalin</strong>{' '}
+              kullanılmasını güçlü biçimde önerir (özellikle düşük SVR/sıcak şokta Noradrenalin 1. tercihtir).
+            </p>
+          </div>
+
+          {/* Hepatorenal Sendrom (HRS-AKI) */}
+          <div className={`p-4 rounded-xl border ${
+            isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'
+          }`}>
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <Droplet className="w-4 h-4 text-teal-500" />
+                Hepatorenal Sendrom (HRS-AKI)
+              </span>
+              <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-teal-500/20 text-teal-700 dark:text-teal-300">
+                EASL / AASLD
+              </span>
+            </div>
+            <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+              Terlipresine etkin ve maliyet-etkin YBÜ alternatifi: <strong>0,5–3 mg/saat IV</strong> (~8–50 mcg/dk) sürekli infüzyon +{' '}
+              <strong>%20 Albümin</strong> (1 g/kg 1. gün, ardından 20–40 g/gün). Hedef bazale göre <strong>MAP +≥10 mmHg</strong> artışı
+              ve idrar çıkışı &gt;50 mL/saat sağlanmasıdır (14 güne kadar).
+            </p>
+          </div>
         </div>
       </MonographAccordionSection>
 
@@ -830,6 +871,8 @@ export const NorepinephrineProtocol: React.FC<Props> = ({ isDark }) => {
                   <button
                     type="button"
                     onClick={() => {
+                      const syncedKgMin = Math.min(1.0, Math.max(0.01, Number(activeDoseMcgKgMin.toFixed(2))));
+                      setDoseMcgKgMin(syncedKgMin);
                       setDoseMode('weight_based');
                     }}
                     className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
@@ -843,8 +886,9 @@ export const NorepinephrineProtocol: React.FC<Props> = ({ isDark }) => {
                   <button
                     type="button"
                     onClick={() => {
+                      const syncedMin = Math.min(60, Math.max(1, Number(activeDoseMcgMin.toFixed(1))));
+                      setDoseMcgMin(syncedMin);
                       setDoseMode('absolute');
-                      setDoseMcgMin(activeDoseMcgMin);
                     }}
                     className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
                       doseMode === 'absolute'
@@ -1315,7 +1359,7 @@ export const NorepinephrineProtocol: React.FC<Props> = ({ isDark }) => {
         pregnancySummary="FDA Gebelik Kategorisi C · SOAP 2023 konsensusunda obstetrik spinal hipotansiyonda güvenli seçenek."
         pregnancyDetails={[
           'Plasentayı yüksek konsantrasyonda geçmez (COMT/MAO plasental bariyer), ancak yüksek sistemik dozlar uterin arter vazokonstriksiyonu yapabilir.',
-          'Sezaryen spinal hipotansiyonunda düşük doz noradrenalin (5–10 mcg bolus veya 0.02–0.05 mcg/kg/dk) fenilefrine göre maternal kalp hızını daha iyi korur ve fetal asidoz yaratmaz.',
+          'Sezaryen spinal hipotansiyonunda düşük doz noradrenalin (4–8 mcg bolus veya 0,02–0,05 mcg/kg/dk) fenilefrine göre maternal kalp hızını daha iyi korur ve fetal asidoz yaratmaz.',
           'Maternal şok/sepsiste anne hayatı ve uteroplasental perfüzyon için hedef MAP ≥ 65 mmHg sağlanması esastır.',
         ]}
         lactationSummary="Yarı ömrü 1–2 dakika, oral biyoyararlanımı ~0% olduğundan emzirmeye engel oluşturmaz."
@@ -1487,7 +1531,7 @@ export const NorepinephrineProtocol: React.FC<Props> = ({ isDark }) => {
             points: [
               'Kan-Beyin Bariyeri (KBB) & Serebral Perfüzyon Basıncı (CPP = MAP − ICP): Polar katekolamin yapısı ve serebral endotelyal MAO/COMT enzimatik bariyeri nedeniyle sağlam KBB’yi geçmez; pial/intraserebral damarlarda α₁ yoğunluğu düşük olduğundan serebral vazokonstriksiyon yapmadan MAP’ı yükselterek travmatik beyin hasarı ve şokta CPP’yi restore eder (yalnızca KBB yıkılmışsa lokal serebral vazokonstriksiyon ve CMRO₂ artışı yapabilir).',
               'Pulmoner Vasküler Direnç (PVR/SVR Oranı): Pulmoner arteriyol düz kasında α₁ reseptör yoğunluğu sistemik arteriyollere göre çok daha düşüktür; bu nedenle PVR’de yalnızca minimal artış yaparken SVR’yi güçlü artırır ve PVR/SVR oranını düşürerek sağ-sol şantı ve RV iskemisini önler.',
-              'Uteroplasental Dolaşım & Plasental Enzim Bariyeri: Plasental sinsityotrofoblastlardaki yoğun COMT ve MAO enzimleri maternal noradrenalini hızla yıkarak fetüse geçişini engeller; düşük-orta dozlarda (obstetrik spinal hipotansiyonda 4–8 mcg bolus veya 0,05 mcg/kg/dk) maternal KTA ve CO’yu Fenilefrinden daha iyi koruyarak uteroplasental perfüzyonu ve umblikal arter pH’sını optimize eder.',
+              'Uteroplasental Dolaşım & Plasental Enzim Bariyeri: Plasental sinsityotrofoblastlardaki yoğun COMT ve MAO enzimleri maternal noradrenalini hızla yıkarak fetüse geçişini engeller; düşük-orta dozlarda (obstetrik spinal hipotansiyonda 4–8 mcg bolus veya 0,02–0,05 mcg/kg/dk) maternal KTA ve CO’yu Fenilefrinden daha iyi koruyarak uteroplasental perfüzyonu ve umblikal arter pH’sını optimize eder.',
             ],
           },
         ]}

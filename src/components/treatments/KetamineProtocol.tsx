@@ -137,11 +137,10 @@ export const KetamineProtocol: React.FC<Props> = ({ isDark }) => {
 
   // 2. Ketofol Parametreleri
   const [ketofolRatio, setKetofolRatio] = useState<'1_to_1' | '1_to_2' | '1_to_4'>('1_to_1');
-  const [ketofolSyringeVolumeMl, setKetofolSyringeVolumeMl] = useState<number>(20); // 10 veya 20 mL
-  const [ketofolTargetDoseMl, setKetofolTargetDoseMl] = useState<number>(3); // bolus mL
+  const [ketofolSyringeVolumeMl, setKetofolSyringeVolumeMl] = useState<number>(20); // 10 veya 20 mL enjektör
+  const [ketofolTargetDoseMl, setKetofolTargetDoseMl] = useState<number>(2); // bolus mL
 
   // 3. Sub-dissosiyatif Ağrı & İnfüzyon Parametreleri
-  const [painPhase, setPainPhase] = useState<'acute_bolus' | 'continuous_infusion'>('acute_bolus');
   const [subdissociativeBolusMgKg, setSubdissociativeBolusMgKg] = useState<number>(0.25); // 0.1 - 0.3 mg/kg
   const [infusionRateMgKgHr, setInfusionRateMgKgHr] = useState<number>(0.2); // 0.1 - 0.5 mg/kg/saat
   const [infusionBagPrep, setInfusionBagPrep] = useState<'500ml_500mg' | '100ml_200mg' | 'pure_50mg_ml'>('500ml_500mg'); // 1 mg/mL, 2 mg/mL veya saf 50 mg/mL
@@ -170,7 +169,7 @@ export const KetamineProtocol: React.FC<Props> = ({ isDark }) => {
   const KETALAR_CONC_MG_ML = 50.0;
 
   // A. RSI & Prosedürel Dozlar
-  // RSI Standart: 1.5 - 2.0 mg/kg IV (Şokta katekolamin deplesyonu varsa 1.0 - 1.5 mg/kg)
+  // RSI Standart: 1.5 - 2.0 mg/kg IV (Şokta katekolamin deplesyonu veya geriatrik kırılganlıkta 1.0 - 1.2 mg/kg)
   let rsiTargetMgKg = 2.0;
   if (patientProfile === 'hemodynamic_shock' || patientProfile === 'elderly_frail') {
     rsiTargetMgKg = 1.2;
@@ -178,47 +177,38 @@ export const KetamineProtocol: React.FC<Props> = ({ isDark }) => {
   const rsiTotalMg = Math.round(weightKg * rsiTargetMgKg * 10) / 10;
   const rsiTotalMl_50mgml = Math.round((rsiTotalMg / KETALAR_CONC_MG_ML) * 10) / 10;
 
-  // Prosedürel Sedasyon IV (0.5 - 1.5 mg/kg)
-  const procIvTotalMg = Math.round(weightKg * proceduralIvDoseMgKg * 10) / 10;
+  // Prosedürel Sedasyon IV (Erişkin 1.0 mg/kg; Pediatrik ACEP 2011: 1.5 - 2.0 mg/kg; Geriatrik: %30 azaltım)
+  const elderlyProcFactor = patientProfile === 'elderly_frail' ? 0.7 : 1.0;
+  const effectiveProcIvMgKg = Math.round(proceduralIvDoseMgKg * elderlyProcFactor * 100) / 100;
+  const procIvTotalMg = Math.round(weightKg * effectiveProcIvMgKg * 10) / 10;
   const procIvTotalMl_50mgml = Math.round((procIvTotalMg / KETALAR_CONC_MG_ML) * 10) / 10;
 
   // Prosedürel Sedasyon IM (3.0 - 5.0 mg/kg)
   const procImTotalMg = Math.round(weightKg * proceduralImDoseMgKg * 10) / 10;
   const procImTotalMl_50mgml = Math.round((procImTotalMg / KETALAR_CONC_MG_ML) * 10) / 10;
 
-  // B. Ketofol Karışımı Hesapları
-  // Propofol %1 = 10 mg/mL
-  // Ketalar = 50 mg/mL (Sulandırılarak veya doğrudan 10 mg/mL'ye çekilerek)
-  // 1:1 Ketofol Karışımı: 10 mg/mL Ketamin + 10 mg/mL Propofol
-  // Örneğin 20 mL enjektör için: 10 mL Propofol %1 (100 mg) + 2 mL Ketalar %5 (100 mg) + 8 mL SF = 20 mL karışım (5 mg/mL Ketamin + 5 mg/mL Propofol)
-  let ketofolKetaminMgPerMl = 5.0;
-  let ketofolPropofolMgPerMl = 5.0;
-  let ketofolPrepDescription = '';
+  // B. Ketofol Karışımı Hesapları (Donnelly 2008 — Seyreltilmemiş; Propofol emülsiyonuna ASLA %0,9 NaCl eklenmez!)
+  // Seyreltme gerekirse YALNIZCA %5 Dekstroz (D5W) kullanılır.
+  const isSmallSyringe = ketofolSyringeVolumeMl === 10;
+  const syringeScale = isSmallSyringe ? 0.5 : 1.0;
+  const propMl = 10 * syringeScale; // 10 mL (20 mL enj) veya 5 mL (10 mL enj) Propofol %1
+  const propMg = propMl * 10; // 100 mg veya 50 mg
+  let ketMl = 2 * syringeScale; // 1:1 → 2 mL (100 mg) veya 1 mL (50 mg)
+  if (ketofolRatio === '1_to_2') ketMl = 1 * syringeScale; // 1 mL (50 mg) veya 0.5 mL (25 mg)
+  if (ketofolRatio === '1_to_4') ketMl = 0.5 * syringeScale; // 0.5 mL (25 mg) veya 0.25 mL (12.5 mg)
+  const ketMg = ketMl * 50;
+  const ketofolTotalVolMl = Number((propMl + ketMl).toFixed(2));
+  const ketofolKetaminMgPerMl = ketMg / ketofolTotalVolMl;
+  const ketofolPropofolMgPerMl = propMg / ketofolTotalVolMl;
+  const d5wDilutionMl = Number((ketofolSyringeVolumeMl - ketofolTotalVolMl).toFixed(2));
+  const ketofolPrepDescription =
+    `${ketofolSyringeVolumeMl} mL Enjektör (Donnelly 2008, Seyreltilmemiş): ${ketMl} mL Ketalar 50 mg/mL (${ketMg} mg) + ${propMl} mL Propofol %1 (${propMg} mg) = ${ketofolTotalVolMl} mL ` +
+    `(Her 1 mL = ${ketofolKetaminMgPerMl.toFixed(1)} mg Ketamin + ${ketofolPropofolMgPerMl.toFixed(1)} mg Propofol). ` +
+    `Seyreltme istenirse YALNIZCA +${d5wDilutionMl} mL %5 Dekstroz (D5W) eklenebilir; %0,9 NaCl emülsiyonu kırar, ASLA eklenmez!`;
 
-  if (ketofolRatio === '1_to_1') {
-    // 20 mL'lik enjektörde: 100 mg Ketamin (2 mL Ketalar 50mg/mL) + 100 mg Propofol (10 mL Propofol %1) + 8 mL %0.9 NaCl
-    // Toplam 20 mL -> Her 1 mL'de 5 mg Ketamin + 5 mg Propofol
-    ketofolKetaminMgPerMl = 5.0;
-    ketofolPropofolMgPerMl = 5.0;
-    ketofolPrepDescription = '20 mL Enjektör: 2 mL Ketalar (100 mg) + 10 mL Propofol %1 (100 mg) + 8 mL SF (Her 1 mL = 5 mg Ketamin + 5 mg Propofol)';
-  } else if (ketofolRatio === '1_to_2') {
-    // 1:2 Oranı: 1 mg Ketamin : 2 mg Propofol
-    // 20 mL Enjektör: 1 mL Ketalar (50 mg) + 10 mL Propofol %1 (100 mg) + 9 mL SF
-    // Her 1 mL = 2.5 mg Ketamin + 5 mg Propofol
-    ketofolKetaminMgPerMl = 2.5;
-    ketofolPropofolMgPerMl = 5.0;
-    ketofolPrepDescription = '20 mL Enjektör: 1 mL Ketalar (50 mg) + 10 mL Propofol %1 (100 mg) + 9 mL SF (Her 1 mL = 2.5 mg Ketamin + 5 mg Propofol)';
-  } else {
-    // 1:4 Oranı: 1 mg Ketamin : 4 mg Propofol
-    // 20 mL Enjektör: 0.5 mL Ketalar (25 mg) + 10 mL Propofol %1 (100 mg) + 9.5 mL SF
-    // Her 1 mL = 1.25 mg Ketamin + 5 mg Propofol
-    ketofolKetaminMgPerMl = 1.25;
-    ketofolPropofolMgPerMl = 5.0;
-    ketofolPrepDescription = '20 mL Enjektör: 0.5 mL Ketalar (25 mg) + 10 mL Propofol %1 (100 mg) + 9.5 mL SF (Her 1 mL = 1.25 mg Ketamin + 5 mg Propofol)';
-  }
-
-  const ketofolDeliveredKetaminMg = Math.round(ketofolTargetDoseMl * ketofolKetaminMgPerMl * 10) / 10;
-  const ketofolDeliveredPropofolMg = Math.round(ketofolTargetDoseMl * ketofolPropofolMgPerMl * 10) / 10;
+  const clampedKetofolDoseMl = Math.min(ketofolTargetDoseMl, Math.floor(ketofolTotalVolMl));
+  const ketofolDeliveredKetaminMg = Math.round(clampedKetofolDoseMl * ketofolKetaminMgPerMl * 10) / 10;
+  const ketofolDeliveredPropofolMg = Math.round(clampedKetofolDoseMl * ketofolPropofolMgPerMl * 10) / 10;
 
   // C. Sub-dissosiyatif Akut Ağrı & YBÜ İnfüzyon Hesapları
   // Akut Ağrı Bolusu: 0.15 - 0.3 mg/kg IV (15 dakikada infüzyon veya yavaş puşe)
@@ -619,6 +609,10 @@ export const KetamineProtocol: React.FC<Props> = ({ isDark }) => {
                 <span className="text-rose-600 font-bold">•</span>
                 <span><strong>Feokromositoma:</strong> Katekolamin salınımını tetikleyerek ölümcül hipertansif krize yol açabilir.</span>
               </li>
+              <li className="flex items-start gap-2">
+                <span className="text-rose-600 font-bold">•</span>
+                <span><strong>&lt; 3 Ay İnfantlarda Prosedürel Sedasyon (ACEP 2011):</strong> Bu yaş grubunda hava yolu anomalisi ve ağır laringospazm / apne riski yüksek olduğundan prosedürel sedasyon amaçlı kullanımı mutlak kontrendikedir.</span>
+              </li>
             </ul>
           </div>
 
@@ -702,11 +696,11 @@ export const KetamineProtocol: React.FC<Props> = ({ isDark }) => {
                 <span>3. Prosedürel Sedasyon (PSA)</span>
               </span>
               <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-bold">
-                0.5 – 1.0 mg/kg IV / 3–4 IM
+                Erişkin 1,0 · Ped 1,5–2,0 IV
               </span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-300">
-              Kırık/çıkık redüksiyonu, abse drenajı, yanık pansumanı, acil dikiş. Spontan solunum ve koruyucu hava yolu refleksleri bozulmadan konforlu girişim sağlar.
+              Kırık/çıkık redüksiyonu, abse drenajı, yanık pansumanı, acil dikiş. ACEP 2011: erişkinde 1,0 mg/kg IV, pediatride 1,5–2,0 mg/kg IV (veya 3–5 mg/kg IM / 3–6 mg/kg IN MAD; &lt;3 ayda kontrendike!).
             </p>
           </div>
 
@@ -731,14 +725,14 @@ export const KetamineProtocol: React.FC<Props> = ({ isDark }) => {
             <div className="flex items-center justify-between">
               <span className="font-bold text-xs text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-emerald-500" />
-                <span>5. Sub-dissosiyatif Akut Ağrı</span>
+                <span>5. Sub-dissosiyatif Akut &amp; Pediatrik IN Ağrı</span>
               </span>
               <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-bold">
-                0.15 – 0.3 mg/kg IV
+                0,15–0,3 IV · 0,5–1,0 IN
               </span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-300">
-              Bilinç kaybı yaratmadan (psikotropik eşiğin altında) renal kolik, kırık ağrısı, orak hücre krizi ve postoperatif refrakter ağrıda opioid tüketimini azaltır.
+              Renal kolik, kırık ağrısı ve postop refrakter ağrıda IV 0,15–0,3 mg/kg (15 dk infüzyon). Pediatrik akut travma ağrısında intranazal <strong>0,5–1,0 mg/kg IN</strong> (PRIME RCT, Frey JAMA Pediatr 2019 — IN fentanile eşdeğer analjezi!).
             </p>
           </div>
 
@@ -770,7 +764,7 @@ export const KetamineProtocol: React.FC<Props> = ({ isDark }) => {
               </span>
             </div>
             <p className="text-xs text-slate-700 dark:text-slate-300">
-              Hastane öncesinde veya acil serviste kendine ve personele zarar verme riski taşıyan, damar yolu açılamayan şiddetli ajite hastalarda <strong>3–5 dakikada</strong> güvenli sedasyon.
+              Hastane öncesinde veya acil serviste kendine ve personele zarar verme riski taşıyan, damar yolu açılamayan şiddetli ajite hastalarda <strong>3–5 dakikada</strong> güvenli sedasyon (&gt;3–5 mL hacim 2 kas bölgesine bölünmelidir).
             </p>
           </div>
 
@@ -779,14 +773,14 @@ export const KetamineProtocol: React.FC<Props> = ({ isDark }) => {
             <div className="flex items-center justify-between">
               <span className="font-bold text-xs text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
                 <Zap className="w-4 h-4 text-rose-500" />
-                <span>8. Refrakter Status Epilepticus</span>
+                <span>8. Refrakter / Süper Refrakter SE (RSE/SRSE)</span>
               </span>
               <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-700 dark:text-rose-300 font-bold">
-                1.5–3 Bolus + 1–5 mg/kg/sa
+                1–2 mg/kg → 1–5 (maks 7,5–10)
               </span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-300">
-              GABA reseptörlerinin tükendiği uzamış nöbetlerde NMDA reseptör up-regülasyonunu kırarak nörotoksisiteyi durdurur; nöbet sonlandırmada etkindir.
+              GABA reseptörlerinin internalize olduğu uzamış nöbetlerde <strong>1–2 mg/kg IV yükleme → 1–5 (maks 7,5–10) mg/kg/saat</strong> infüzyon ile NMDA up-regülasyonunu kırarak nöbetleri sonlandırır.
             </p>
           </div>
 
@@ -847,10 +841,10 @@ export const KetamineProtocol: React.FC<Props> = ({ isDark }) => {
                 <td className="p-3">Kas gevşetici öncesi dissosiyasyon sağlar. Spontan solunumu en az deprese eden indüksiyon ajanıdır.</td>
               </tr>
               <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                <td className="p-3 font-semibold text-slate-900 dark:text-white">Prosedürel Sedasyon (IV)</td>
+                <td className="p-3 font-semibold text-slate-900 dark:text-white">Prosedürel Sedasyon — Erişkin vs Pediatrik (IV)</td>
                 <td className="p-3 font-mono text-purple-600 dark:text-purple-400">IV Yavaş</td>
                 <td className="p-3 font-mono font-bold text-purple-600 dark:text-purple-400">
-                  <DoseHover doseText="0.5 – 1.0 mg/kg" equivText="70 kg için 35 – 70 mg (1–2 dakikada yavaş)" explanation="Gereğinde 0.5 mg/kg ek doz" />
+                  <DoseHover doseText="Erişkin 1,0 · Ped 1,5–2,0 mg/kg" equivText="ACEP 2011: Erişkin 1,0 mg/kg (60 sn yavaş IV) · Pediatrik 1,5–2,0 mg/kg IV (gereğinde 0,5–1,0 mg/kg ek)" explanation="<3 ay infantta KONTRENDİKE" />
                 </td>
                 <td className="p-3 font-mono">1 – 2 dk / 15 – 30 dk</td>
                 <td className="p-3">Kısa ağrılı acil cerrahi girişimler. Hızlı puşede geçici apne olabileceğinden 60 saniyede yavaş verilmelidir.</td>
@@ -859,10 +853,19 @@ export const KetamineProtocol: React.FC<Props> = ({ isDark }) => {
                 <td className="p-3 font-semibold text-slate-900 dark:text-white">Prosedürel Sedasyon (IM)</td>
                 <td className="p-3 font-mono text-blue-600 dark:text-blue-400">IM Derin</td>
                 <td className="p-3 font-mono font-bold text-blue-600 dark:text-blue-400">
-                  <DoseHover doseText="3.0 – 5.0 mg/kg" equivText="70 kg için 210 – 350 mg (4.2 – 7.0 mL Ketalar %5)" explanation="Pediatride ve koopere olmayan hastada" />
+                  <DoseHover doseText="3.0 – 5.0 mg/kg" equivText="70 kg için 210 – 350 mg (4.2 – 7.0 mL Ketalar %5)" explanation="Pediatride 4–5 mg/kg IM; >3–5 mL ise 2 bölgeye bölün" />
                 </td>
                 <td className="p-3 font-mono">3 – 5 dk / 30 – 60 dk</td>
-                <td className="p-3">Damar yolu bulunmayan çocuklarda veya ajite yetişkinlerde deltoid ya da vastus lateralis kasına uygulanır.</td>
+                <td className="p-3">Damar yolu bulunmayan çocuklarda veya ajite yetişkinlerde deltoid ya da vastus lateralis kasına uygulanır (&gt;3–5 mL ise 2 ayrı bölgeye bölün!).</td>
+              </tr>
+              <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                <td className="p-3 font-semibold text-slate-900 dark:text-white">Pediatrik İntranazal (IN) Analjezi &amp; Sedasyon</td>
+                <td className="p-3 font-mono text-violet-600 dark:text-violet-400">İntranazal (MAD)</td>
+                <td className="p-3 font-mono font-bold text-violet-600 dark:text-violet-400">
+                  <DoseHover doseText="Analjezi: 0,5–1,0 · Sedasyon: 3–6 mg/kg" equivText="PRIME RCT (Frey JAMA Pediatr 2019): 1 mg/kg IN analjezi · MAD ile sedasyon 3–6 mg/kg IN (≤1 mL/burun deliği)" explanation="50 mg/mL konsantre form MAD atomizörle iki burun deliğine bölünerek" />
+                </td>
+                <td className="p-3 font-mono">5 – 10 dk / 45 – 60 dk</td>
+                <td className="p-3">Damar yolu olmayan çocuklarda travma/kırık analjezisi (PRIME çalışması: IN fentanile eşdeğer) veya iğnesiz prosedürel sedasyon.</td>
               </tr>
               <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                 <td className="p-3 font-semibold text-slate-900 dark:text-white">Sub-dissosiyatif Akut Ağrı (Analjezi)</td>
@@ -883,13 +886,22 @@ export const KetamineProtocol: React.FC<Props> = ({ isDark }) => {
                 <td className="p-3">Multimodal analjezi parçası olarak postoperatif 24–48 saat sürdürülür. Opioid tüketimini %40 azaltır.</td>
               </tr>
               <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                <td className="p-3 font-semibold text-slate-900 dark:text-white">Refrakter / Süper Refrakter SE (RSE / SRSE)</td>
+                <td className="p-3 font-mono text-rose-600 dark:text-rose-400">IV Yükleme + İnfüzyon</td>
+                <td className="p-3 font-mono font-bold text-rose-600 dark:text-rose-400">
+                  <DoseHover doseText="1–2 mg/kg → 1–5 (maks 7,5–10) mg/kg/sa" equivText="70 kg: 70–140 mg IV yükleme → 70–350 mg/sa (dirençlide 525–700 mg/sa)" explanation="cEEG ve hemodinamik izlemle titre edilir" />
+                </td>
+                <td className="p-3 font-mono">1 – 2 dk / Sürekli</td>
+                <td className="p-3">GABAerjik ajanlara (midazolam/propofol) dirençli nöbetlerde NMDA up-regülasyonunu kırar; hemodinamiyi diğer anesteziklere göre daha iyi korur.</td>
+              </tr>
+              <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                 <td className="p-3 font-semibold text-slate-900 dark:text-white">Akut Ciddi Ajitasyon / Excited Delirium</td>
                 <td className="p-3 font-mono text-rose-600 dark:text-rose-400">IM Acil</td>
                 <td className="p-3 font-mono font-bold text-rose-600 dark:text-rose-400">
-                  <DoseHover doseText="4.0 – 5.0 mg/kg IM" equivText="70 kg için 300 – 350 mg IM (Maks: 500 mg)" explanation="Acil kimyasal kısıtlama" />
+                  <DoseHover doseText="4.0 – 5.0 mg/kg IM" equivText="70 kg için 300 – 350 mg IM (Maks: 500 mg; >3–5 mL ise 2 kas bölgesine bölün)" explanation="Acil kimyasal kısıtlama" />
                 </td>
                 <td className="p-3 font-mono">3 – 5 dk / 30 – 60 dk</td>
-                <td className="p-3">Hipertermi ve rabdomiyoliz riskini hızla kırar. Hastayı güvenli sedasyona sokup monitörizasyon ve damar yolu sağlar.</td>
+                <td className="p-3">Hipertermi ve rabdomiyoliz riskini hızla kırar. Tek kas içine &gt;3–5 mL verilmemeli; büyük hacimler 2 ayrı vastus lateralis bölgesine bölünmelidir.</td>
               </tr>
               <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                 <td className="p-3 font-semibold text-slate-900 dark:text-white">Status Asthmaticus İdame İnfüzyon</td>
@@ -1137,7 +1149,11 @@ export const KetamineProtocol: React.FC<Props> = ({ isDark }) => {
                     className="w-full px-3 py-2 rounded-lg text-sm font-mono font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white"
                   />
                   <span className="text-[10px] text-slate-400 mt-1 block">
-                    {rsiIndication === 'procedural_iv' ? 'Kılavuz aralığı: 0.5 – 1.0 mg/kg IV' : `Profil kaynaklı otomatik katsayı: ${rsiTargetMgKg} mg/kg`}
+                    {rsiIndication === 'procedural_iv'
+                      ? patientProfile === 'elderly_frail'
+                        ? `Geriatrik %30 azaltım aktif → Efektif: ${effectiveProcIvMgKg} mg/kg (Erişkin 1,0 · Ped 1,5–2,0 mg/kg)`
+                        : 'Erişkin: 1,0 mg/kg IV · Pediatrik (ACEP 2011): 1,5–2,0 mg/kg IV'
+                      : `Profil kaynaklı otomatik katsayı: ${rsiTargetMgKg} mg/kg`}
                   </span>
                 </div>
               )}
@@ -1158,7 +1174,7 @@ export const KetamineProtocol: React.FC<Props> = ({ isDark }) => {
                     className="w-full px-3 py-2 rounded-lg text-sm font-mono font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white"
                   />
                   <span className="text-[10px] text-slate-400 mt-1 block">
-                    Kılavuz aralığı: 3.0 – 5.0 mg/kg IM (Derin kas içine).
+                    Kılavuz aralığı: 3.0 – 5.0 mg/kg IM (Derin kas içine; &gt;3–5 mL ise 2 bölgeye bölün).
                   </span>
                 </div>
               )}
@@ -1174,7 +1190,8 @@ export const KetamineProtocol: React.FC<Props> = ({ isDark }) => {
                   {rsiIndication === 'procedural_im' ? procImTotalMg : rsiIndication === 'procedural_iv' ? procIvTotalMg : rsiTotalMg} mg
                 </div>
                 <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-tight">
-                  Hasta ağırlığı: {weightKg} kg için net hesaplanan doz miktarıdır.
+                  Hasta ağırlığı: {weightKg} kg için net hesaplanan doz miktarıdır
+                  {rsiIndication === 'procedural_iv' && patientProfile === 'elderly_frail' ? ' (geriatrik 0,7× uygulandı)' : ''}.
                 </p>
               </div>
 
@@ -1192,13 +1209,17 @@ export const KetamineProtocol: React.FC<Props> = ({ isDark }) => {
 
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-1">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                  Uygulama Hızı &amp; Apne Uyarısı
+                  {rsiIndication === 'procedural_im' ? 'IM Uygulama Tekniği & Hacim Sınırı' : 'Uygulama Hızı & Apne Uyarısı'}
                 </span>
                 <div className="text-sm font-bold text-slate-800 dark:text-slate-200">
-                  60 Saniyede Yavaş IV Veriniz
+                  {rsiIndication === 'procedural_im'
+                    ? 'Derin IM (Deltoid/Vastus Lateralis; >3–5 mL ise 2 bölgeye bölün)'
+                    : '60 Saniyede Yavaş IV Veriniz'}
                 </div>
                 <p className="text-[11px] text-slate-500 leading-tight">
-                  Ketamin çok hızlı IV puşe edildiğinde geçici santral apne ve göğüs duvarı rijiditesi görülebilir; yavaş infüzyon şarttır.
+                  {rsiIndication === 'procedural_im'
+                    ? 'Sulandırılmadan 50 mg/mL saf formdan derin kas içine uygulanır; 3–5 dakikada disosiyasyon başlar. Tek enjeksiyon bölgesine >3–5 mL verilmez.'
+                    : 'Ketamin çok hızlı IV puşe edildiğinde geçici santral apne ve göğüs duvarı rijiditesi görülebilir; yavaş infüzyon şarttır.'}
                 </p>
               </div>
             </div>
@@ -1253,8 +1274,8 @@ export const KetamineProtocol: React.FC<Props> = ({ isDark }) => {
                   onChange={(e) => setKetofolSyringeVolumeMl(Number(e.target.value))}
                   className="w-full px-3 py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white"
                 >
-                  <option value={20}>20 mL Enjektör (Standart)</option>
-                  <option value={10}>10 mL Enjektör (Kısa Vaka)</option>
+                  <option value={20}>20 mL Enjektör (Standart — 100 mg Propofol)</option>
+                  <option value={10}>10 mL Enjektör (Kısa Vaka — 50 mg Propofol)</option>
                 </select>
               </div>
 
@@ -1266,18 +1287,18 @@ export const KetamineProtocol: React.FC<Props> = ({ isDark }) => {
                   <input
                     type="range"
                     min={1}
-                    max={10}
+                    max={Math.floor(ketofolTotalVolMl)}
                     step={1}
-                    value={ketofolTargetDoseMl}
+                    value={clampedKetofolDoseMl}
                     onChange={(e) => setKetofolTargetDoseMl(Number(e.target.value))}
                     className="flex-1 accent-indigo-600"
                   />
                   <span className="font-mono font-black text-sm text-indigo-600 dark:text-indigo-400 w-16 text-right">
-                    {ketofolTargetDoseMl} mL
+                    {clampedKetofolDoseMl} mL
                   </span>
                 </div>
                 <span className="text-[10px] text-slate-400 mt-1 block">
-                  İhtiyaca göre her 3–5 dakikada 1–3 mL titre edilir.
+                  İhtiyaca göre her 3–5 dakikada 1–3 mL titre edilir (maks {Math.floor(ketofolTotalVolMl)} mL).
                 </span>
               </div>
             </div>
@@ -1286,19 +1307,19 @@ export const KetamineProtocol: React.FC<Props> = ({ isDark }) => {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="p-4 rounded-xl bg-purple-500/10 border border-purple-500/30 space-y-2 md:col-span-2">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300 block">
-                  Enjektör Hazırlama Formülü ({ketofolSyringeVolumeMl} mL Enjektör)
+                  Enjektör Hazırlama Formülü ({ketofolSyringeVolumeMl} mL Enjektör · Toplam {ketofolTotalVolMl} mL)
                 </span>
                 <p className="text-xs font-mono font-bold text-slate-900 dark:text-white leading-relaxed">
                   {ketofolPrepDescription}
                 </p>
                 <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-tight">
-                  Karışım fiziksel ve kimyasal olarak oda sıcaklığında <strong>en az 3–4 saat</strong> stabildir. Çökelme görülmez.
+                  Seyreltilmemiş Ketofol karışımı (Donnelly 2008) oda sıcaklığında <strong>en az 3 saat</strong> fizikokimyasal olarak stabildir. Propofol emülsiyonunun kırılmasını önlemek için karışıma ASLA %0,9 NaCl eklenmez; gerekirse yalnızca %5 Dekstroz (D5W) kullanılır.
                 </p>
               </div>
 
               <div className="p-4 rounded-xl bg-indigo-500/15 border border-indigo-500/40 space-y-1">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-                  {ketofolTargetDoseMl} mL Bolus ile Verilen İlaç
+                  {clampedKetofolDoseMl} mL Bolus ile Verilen İlaç
                 </span>
                 <div className="text-xl font-black font-mono text-indigo-800 dark:text-indigo-200">
                   {ketofolDeliveredKetaminMg} mg Ketamin
@@ -1485,55 +1506,59 @@ export const KetamineProtocol: React.FC<Props> = ({ isDark }) => {
                 <div className="text-3xl font-black font-mono text-rose-700 dark:text-rose-300">
                   {agitationRoute === 'im_emergency' ? agitationImTotalMg : agitationRoute === 'iv_emergency' ? agitationIvTotalMg : asthmaBolusMg} mg
                 </div>
-                <p className="text-[11px] text-slate-600 dark:text-slate-300">
-                  Ketalar flakondan çekilecek hacim:{' '}
-                  <strong>
-                    {agitationRoute === 'im_emergency' ? agitationImTotalMl : agitationRoute === 'iv_emergency' ? agitationIvTotalMl : (asthmaBolusMg / 50).toFixed(1)} mL
-                  </strong>{' '}
-                  ({agitationRoute === 'im_emergency' ? 'Derin IM vastus lateralis' : 'Yavaş IV puşe'}).
-                </p>
-              </div>
-
-              {agitationRoute === 'status_asthmaticus' ? (
-                <div className="p-4 rounded-xl bg-teal-500/15 border border-teal-500/40 space-y-1">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">
-                    Astım İdame İnfüzyon Hızı
-                  </span>
-                  <div className="text-3xl font-black font-mono text-teal-700 dark:text-teal-300">
-                    {asthmaInfusionMgHr} mg/saat
-                  </div>
                   <p className="text-[11px] text-slate-600 dark:text-slate-300">
-                    1.5 mg/kg/saat sürekli infüzyon. 1 mg/mL solüsyondan <strong>{asthmaInfusionMgHr} mL/saat</strong> pompa hızı.
+                    Ketalar flakondan çekilecek hacim:{' '}
+                    <strong>
+                      {agitationRoute === 'im_emergency' ? agitationImTotalMl : agitationRoute === 'iv_emergency' ? agitationIvTotalMl : (asthmaBolusMg / 50).toFixed(1)} mL
+                    </strong>{' '}
+                    ({agitationRoute === 'im_emergency'
+                      ? agitationImTotalMl > 3
+                        ? 'Derin IM vastus lateralis — >3–5 mL olduğundan 2 ayrı kas bölgesine bölünüz!'
+                        : 'Derin IM vastus lateralis'
+                      : 'Yavaş IV puşe'}).
                   </p>
                 </div>
-              ) : (
-                <div className="p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/30 space-y-1">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-                    Post-Sedasyon Güvenlik Takibi
+
+                {agitationRoute === 'status_asthmaticus' ? (
+                  <div className="p-4 rounded-xl bg-teal-500/15 border border-teal-500/40 space-y-1">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">
+                      Astım İdame İnfüzyon Hızı
+                    </span>
+                    <div className="text-3xl font-black font-mono text-teal-700 dark:text-teal-300">
+                      {asthmaInfusionMgHr} mg/saat
+                    </div>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-300">
+                      1.5 mg/kg/saat sürekli infüzyon. 1 mg/mL solüsyondan <strong>{asthmaInfusionMgHr} mL/saat</strong> pompa hızı.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/30 space-y-1">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                      Post-Sedasyon Güvenlik Takibi
+                    </span>
+                    <div className="text-sm font-bold text-slate-800 dark:text-slate-200">
+                      EtCO₂ &amp; SpO₂ Monitörizasyonu
+                    </div>
+                    <p className="text-[11px] text-slate-500 leading-tight">
+                      Hasta sedasyona girer girmez oksijen desteği, kardiyak ritim ve kapnografi takibi başlatılmalıdır.
+                    </p>
+                  </div>
+                )}
+
+                <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    Uyanma Evresi İçin Hazırlık
                   </span>
                   <div className="text-sm font-bold text-slate-800 dark:text-slate-200">
-                    EtCO₂ &amp; SpO₂ Monitörizasyonu
+                    Midazolam 1 – 2 mg IV Hazır Tutun
                   </div>
                   <p className="text-[11px] text-slate-500 leading-tight">
-                    Hasta sedasyona girer girmez oksijen desteği, kardiyak ritim ve kapnografi takibi başlatılmalıdır.
+                    Uyanma deliryumu veya nistagmuslu ajitasyon nüksederse düşük doz benzodiazepin enjekte edilir.
                   </p>
                 </div>
-              )}
-
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                  Uyanma Evresi İçin Hazırlık
-                </span>
-                <div className="text-sm font-bold text-slate-800 dark:text-slate-200">
-                  Midazolam 1 – 2 mg IV Hazır Tutun
-                </div>
-                <p className="text-[11px] text-slate-500 leading-tight">
-                  Uyanma deliryumu veya nistagmuslu ajitasyon nüksederse düşük doz benzodiazepin enjekte edilir.
-                </p>
               </div>
             </div>
-          </div>
-        )}
+          )}
       </MonographAccordionSection>
 
       {/* TÜRKİYE PREPARAT & KONSANTRASYON REHBERİ (v4.0) */}
@@ -1558,8 +1583,8 @@ export const KetamineProtocol: React.FC<Props> = ({ isDark }) => {
         standardDilutions={[
           'IV Bolus / Subanestezik Analjezi Standardı (10 mg/mL): 2 mL Ketalar (100 mg) + 8 mL %0.9 NaCl → toplam 10 mL (1 mL = 10 mg; yatak başı doz hatasını önler).',
           'YBÜ / Akut Ağrı Sürekli İnfüzyonu (1 mg/mL veya 2 mg/mL): 500 mg (10 mL) + 490 mL SF/D5W → 1 mg/mL; sıvı kısıtlı hastada 200 mg (4 mL) + 96 mL SF → 2 mg/mL.',
-          'Ketofol 1:1 (20 mL Enjektör): 2 mL Ketalar (100 mg) + 10 mL Propofol %1 (100 mg) + 8 mL SF → her 1 mL = 5 mg Ketamin + 5 mg Propofol.',
-          'Acil IM Sedasyon / Excited Delirium: 50 mg/mL saf flakon sulandırılmadan derin IM (vastus lateralis) enjekte edilir (küçük hacim avantajı; maks 500 mg).',
+          'Ketofol 1:1 (Donnelly 2008 — SF EKLENMEZ!): 2 mL Ketalar 50 mg/mL (100 mg) + 10 mL Propofol %1 (100 mg) = 12 mL (seyreltilmemiş: 1 mL = 8,3 mg Ketamin + 8,3 mg Propofol; 10 mL enjektörde yarı hacim: 1 mL + 5 mL = 6 mL). Seyreltme istenirse YALNIZCA %5 Dekstroz (D5W) kullanılır; %0,9 NaCl propofol emülsiyonunu bozar!',
+          'Acil IM Sedasyon / Excited Delirium: 50 mg/mL saf flakon sulandırılmadan derin IM (vastus lateralis) enjekte edilir (maks 500 mg; >3–5 mL ise 2 ayrı kas bölgesine bölün!).',
         ]}
         concentrationTrapWarning="Türkiye’deki tek yaygın IV/IM form olan Ketalar 500 mg/10 mL (50 mg/mL) flakon son derece konsantredir! 0.1–0.3 mg/kg sub-dissosiyatif analjezide sulandırılmadan çekilirse 5 kat aşırı doz ve ani disosiasyon/apne riski doğar. Daima 10 mg/mL’ye sulandırıp etiketleyin."
       />
@@ -1640,7 +1665,7 @@ export const KetamineProtocol: React.FC<Props> = ({ isDark }) => {
         isDark={isDark}
         sectionId="sec-gebelik"
         title="Gebelik ve Laktasyon Kılavuzu"
-        subtitle="FDA / TGA gebelik kategorisi, uterin tonus, plasental geçiş ve emzirme güvenliği"
+        subtitle="FDA PLLR risk özeti, 2016 nörotoksisite uyarısı, uterin tonus, plasental geçiş ve emzirme güvenliği"
         icon={
           <div className="p-2 rounded-lg bg-pink-500/15 text-pink-600 dark:text-pink-400">
             <HeartPulse className="w-5 h-5" />
@@ -1652,11 +1677,11 @@ export const KetamineProtocol: React.FC<Props> = ({ isDark }) => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
           <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2">
             <span className="font-bold text-slate-900 dark:text-white block text-xs">
-              1. FDA / TGA Gebelik Sınıfı &amp; Uterin Etkiler
+              1. FDA PLLR Risk Özeti &amp; 2016 Nörotoksisite Uyarısı
             </span>
             <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-              • <strong>Kategori:</strong> FDA Kategori B (uzamış kullanımda veya terme yakın yüksek dozlarda Kategori D).<br />
-              • <strong>Uterin Tonus ve Kontraktilite:</strong> Düşük analjezik dozlarda (0.2–0.5 mg/kg) uterin tonusu bozmaz ve uterin kan akımını korur. Ancak yüksek indüksiyon dozlarında (&gt;2 mg/kg) uterin bazal tonusunu tetikleyerek fetal distres riski oluşturabilir.
+              • <strong>FDA PLLR (Eski harf kategorileri kaldırıldı):</strong> 2016 FDA Güvenlik Bildirimi uyarınca, gebeliğin 3. trimesterinde veya &lt;3 yaş çocuklarda <strong>&gt;3 saat süren veya tekrarlayan</strong> NMDA antagonisti/genel anestezik maruziyeti hayvan çalışmalarında nöronal apoptoz ile ilişkilendirilmiştir; elektif uzun prosedürlerde yarar-zarar değerlendirmesi yapılmalıdır.<br />
+              • <strong>Uterin Tonus:</strong> Düşük analjezik dozlarda (0.2–0.5 mg/kg) uterin tonusu bozmaz; ancak yüksek indüksiyon dozlarında (&gt;2 mg/kg) uterin bazal tonusu artırabilir.
             </p>
           </div>
 

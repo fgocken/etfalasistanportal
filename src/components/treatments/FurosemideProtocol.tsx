@@ -86,13 +86,13 @@ export const FurosemideProtocol: React.FC<Props> = ({ isDark }) => {
   const getBolusRecommendation = () => {
     if (bolusScenario === 'pediatric_edema') {
       const pedWt = Math.min(weightKg, 60);
-      const doseMg = Math.min(80, Math.round(pedWt * 1.0));
+      const doseMg = Math.min(40, Math.round(pedWt * 1.0));
       const ampCount = doseMg / 20;
       const volMl = doseMg / 10;
       return {
         title: 'Pediatrik Akut Ödem / Volüm Yükü',
         doseMg,
-        rangeText: `${doseMg} mg IV (1 mg/kg; yanıt yetersizse 2 sa sonra +1 mg/kg, maks 6 mg/kg/gün)`,
+        rangeText: `${doseMg} mg IV (1 mg/kg; rutin başlangıç tavanı 40 mg, dirençli ödemde maks 80 mg/doz · yanıt yetersizse 2 sa sonra +1 mg/kg, maks 6 mg/kg/gün)`,
         ampText: `${ampCount.toFixed(1)} ampul (20 mg/2 mL) = ${volMl.toFixed(1)} mL`,
         speedText: 'Yavaş IV puşe: maks 0,5 mg/kg/dk (veya ≤ 4 mg/dk; en az 2–5 dk)',
         monitor: '2 saat içinde idrar çıkışı (hedef > 1–2 mL/kg/sa), K⁺, Mg²⁺ ve kan basıncı takibi.',
@@ -133,8 +133,8 @@ export const FurosemideProtocol: React.FC<Props> = ({ isDark }) => {
     let doseLow = 20;
     let doseHigh = 40;
     if (!isLoopNaive) {
-      // ESC & DOSE: 1x - 2.5x chronic total daily oral furosemide dose as IV
-      doseLow = Math.max(40, Math.round(homeOralDailyMg));
+      // ESC & DOSE: 1x - 2.5x chronic total daily oral furosemide dose as IV (tek doz tavanı 200 mg)
+      doseLow = Math.min(200, Math.max(40, Math.round(homeOralDailyMg)));
       doseHigh = Math.min(200, Math.round(homeOralDailyMg * 2));
     } else if (isCkdThreshold) {
       doseLow = 40;
@@ -148,7 +148,10 @@ export const FurosemideProtocol: React.FC<Props> = ({ isDark }) => {
     return {
       title: 'Akut Pulmoner Ödem / Dekompanse Kalp Yetmezliği (ESC / DOSE)',
       doseMg: suggestedMg,
-      rangeText: `${doseLow}–${doseHigh} mg IV başlangıç (Önerilen ilk doz: ${suggestedMg} mg IV)`,
+      rangeText:
+        doseLow === doseHigh
+          ? `${suggestedMg} mg IV başlangıç (Tek doz üst sınırı: 200 mg)`
+          : `${doseLow}–${doseHigh} mg IV başlangıç (Önerilen ilk doz: ${suggestedMg} mg IV)`,
       ampText: `${ampCount.toFixed(1)} ampul (20 mg/2 mL) = ${volMl.toFixed(1)} mL`,
       speedText:
         suggestedMg > 40
@@ -173,7 +176,9 @@ export const FurosemideProtocol: React.FC<Props> = ({ isDark }) => {
 
   // --- FST HESAPLAMALARI ---
   const fstMgPerKg = fstPriorLoop ? 1.5 : 1.0;
-  const fstDoseMg = Math.round(fstWeightKg * fstMgPerKg);
+  const fstRawDoseMg = Math.round(fstWeightKg * fstMgPerKg);
+  const fstExceedsCeiling = fstRawDoseMg > 200;
+  const fstDoseMg = Math.min(200, fstRawDoseMg); // Morbid obezitede tek doz 200 mg tavan / ototoksisite koruması!
   const fstVolMl = fstDoseMg / 10;
   const fstMinMinutes = fstDoseMg > 40 ? Math.ceil(fstDoseMg / 4) : 2;
   const isFstPassed = fstUrine2hMl >= 200;
@@ -1093,7 +1098,7 @@ export const FurosemideProtocol: React.FC<Props> = ({ isDark }) => {
                   <div className={`p-3 rounded-lg border ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
                     <div className="text-[10.5px] font-sans font-semibold text-slate-500 dark:text-slate-400">Standart FST Dozu</div>
                     <div className="text-base font-bold text-indigo-600 dark:text-indigo-400 mt-0.5">
-                      {fstDoseMg} mg IV ({fstMgPerKg.toFixed(1)} mg/kg)
+                      {fstDoseMg} mg IV ({fstMgPerKg.toFixed(1)} mg/kg{fstExceedsCeiling ? ' · 200 mg tavan!' : ''})
                     </div>
                   </div>
                   <div className={`p-3 rounded-lg border ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
@@ -1103,6 +1108,19 @@ export const FurosemideProtocol: React.FC<Props> = ({ isDark }) => {
                     </div>
                   </div>
                 </div>
+
+                {fstExceedsCeiling && (
+                  <div className={`rounded-xl border p-3 text-xs leading-relaxed flex items-start gap-2 ${
+                    isDark ? 'bg-amber-950/40 border-amber-500/40 text-amber-200' : 'bg-amber-50 border-amber-300 text-amber-900'
+                  }`}>
+                    <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                    <div>
+                      <strong>Morbid Obezite / Ototoksisite Tavan Uyarısı:</strong> Hesaplanan ham FST dozu ({fstRawDoseMg} mg),
+                      güvenli tek bolus üst sınırı olan <strong>200 mg</strong>&apos;ı aştığı için <strong>200 mg IV</strong>&apos;ye
+                      tavanlandı (obezitede IBW/AdjBW değerlendirin ve ototoksisite için mutlaka <strong>≤4 mg/dk [≥50 dk]</strong> uygulayın!).
+                    </div>
+                  </div>
+                )}
 
                 <div className={`rounded-xl border p-3.5 text-xs leading-relaxed ${
                   isFstPassed
@@ -1175,9 +1193,8 @@ export const FurosemideProtocol: React.FC<Props> = ({ isDark }) => {
           '%0,9 Sodyum Klorür (İzotonik SF — ilk tercih)',
           'Ringer Laktat (pH ~6,5 — uyumlu)',
           'Sulandırılmadan saf 10 mg/mL (sıvı kısıtlı YBÜ enjektör pompası)',
-          'DİKKAT: %5 Dekstroz (D5W, pH 4,0–5,5) asidik pH nedeniyle çökelme riski taşır — kaçınılmalıdır!',
         ]}
-        stabilityNote="Işığa duyarlıdır (fotodegradasyon ile sarı renk değişimi)! Sürekli infüzyon enjektörü ve hattı mutlaka ışıktan korunmalı (opak/amber set veya folyo), oda sıcaklığında 24 saatte bir yenilenmelidir. Sararmış veya bulanık çözelti kesinlikle kullanılmaz."
+        stabilityNote="Işığa duyarlıdır (fotodegradasyon ile sarı renk değişimi)! Sürekli infüzyon enjektörü ve hattı mutlaka ışıktan korunmalı (opak/amber set veya folyo), oda sıcaklığında 24 saatte bir yenilenmelidir. %5 Dekstroz (D5W, pH 4,0–5,5) asidik pH nedeniyle serbest furosemid çökelmesi riski taşıdığından dilüent olarak kaçınılmalıdır (%0,9 NaCl tercih edin). Sararmış veya bulanık çözelti kesinlikle kullanılmaz."
         ySiteCompatible={[
           'Potasyum Klorür (KCl)',
           'Heparin',
@@ -1189,6 +1206,7 @@ export const FurosemideProtocol: React.FC<Props> = ({ isDark }) => {
           'Sefazolin',
         ]}
         ySiteIncompatible={[
+          '%5 Dekstroz (D5W — pH < 5,5 asidik çökelme riski!)',
           'Noradrenalin (Çökelme / İnaktivasyon!)',
           'Adrenalin (Epinefrin)',
           'Dopamin / Dobutamin',

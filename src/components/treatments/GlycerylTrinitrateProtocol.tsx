@@ -199,7 +199,7 @@ export const GlycerylTrinitrateProtocol: React.FC<Props> = ({ isDark }) => {
         confusionRiskWith="nitroPRUSSIDE (SNP)"
         criticalAlerts={[
           'ISMP Tall-Man Etiketleme & Karışma Riski: nitroGLYCERIN (GTN) ile nitroPRUSSIDE (SNP) isim benzerliği nedeniyle sık karışır! GTN primer venodilatördür ve mcg/dk skalasında titre edilirken, SNP güçlü arteriyel vazodilatördür, mcg/kg/dk dozlanır ve siyanür toksisitesi taşır.',
-          'PDE-5 İnhibitörü Mutlak Yasak: Sildenafil/Vardenafil (son 24 saat) veya Tadalafil (son 48 saat) ya da Riociguat kullanan hastaya GTN uygulanması cGMP birikimiyle ölümcül, vazopressöre dirençli refrakter hipotansiyona yol açar.',
+          'PDE-5 İnhibitörü Mutlak Yasak: Avanafil (son 12 saat), Sildenafil/Vardenafil (son 24 saat) veya Tadalafil (son 48 saat) ya da Riociguat kullanan hastaya GTN uygulanması cGMP birikimiyle ölümcül, vazopressöre dirençli refrakter hipotansiyona yol açar.',
           'Sağ Ventrikül (RV) İnfarktı Tuzağı: İnferior MI (DII, DIII, aVF ST↑) olan her hastada GTN öncesi mutlaka sağ derivasyon (V4R) çekilmelidir; preload bağımlı RV infarktında tek bir sublingual puf veya düşük doz IV GTN ani kardiyojenik şok yaratır.',
           'PVC Set Adsorpsiyonu (%40–80 Kayıp!): Standart PVC torba ve infüzyon setleri lipofilik GTN’yi yüksek oranda adsorbe ederek dozun yarıdan fazlasını tutar ve öngörülemez dalgalanma yaratır. Mutlaka CAM veya POLİOLEFİN şişe ve POLİETİLEN (PE) / POLİPROPİLEN infüzyon hattı kullanılmalıdır.',
           'Methemoglobinemi Uyarısı (>7 mcg/kg/dk): Uzamış yüksek doz infüzyonda (özellikle bebeklerde veya G6PD eksikliğinde) SpO₂ ~%85’e sabitlenir, oksijenle yükselmez ve kan çikolata kahverengidir.',
@@ -439,7 +439,7 @@ export const GlycerylTrinitrateProtocol: React.FC<Props> = ({ isDark }) => {
       <ContraindicationsGridBlock
         isDark={isDark}
         absoluteItems={[
-          'PDE-5 İnhibitörü Kullanımı (Sildenafil veya Vardenafil son 24 saat; Tadalafil son 48 saat içinde) ve Çözünür Guanilat Siklaz Stimülatörleri (Riociguat): cGMP yıkımı engellendiğinden ölümcül, vazopressöre refrakter hipotansiyon!',
+          'PDE-5 İnhibitörü Kullanımı (Avanafil son 12 saat; Sildenafil veya Vardenafil son 24 saat; Tadalafil son 48 saat içinde) ve Çözünür Guanilat Siklaz Stimülatörleri (Riociguat): cGMP yıkımı engellendiğinden ölümcül, vazopressöre refrakter hipotansiyon!',
           'Sağ Ventrikül (RV) İnfarktı (İnferior MI + V4R ST↑): Preload bağımlı sağ ventrikülde venodilatasyon ani kalp debisi çöküşü ve kardiyojenik şok oluşturur.',
           'İleri Derece Aort Darlığı (AS), Hipertrofik Obstrüktif Kardiyomiyopati (HKMP/LVOT obstrüksiyonu), Kardiyak Tamponad ve Konstriktif Perikardit: Sabit çıkış yolu darlığı veya kısıtlı dolumda preload düşüşü kollapsa yol açar.',
           'KİBAS, Kafa Travması, İntrakraniyal Kanama ve İntrakraniyal Kitle: Serebral venodilatasyon intrakraniyal kan hacmini ve KİB’i (ICP) artırarak serebral perfüzyon basıncını (CPP) düşürür.',
@@ -452,7 +452,7 @@ export const GlycerylTrinitrateProtocol: React.FC<Props> = ({ isDark }) => {
           'G6PD Eksikliği ve Yenidoğan/Süt Çocuğu Dönemi: Yüksek dozda methemoglobinemi gelişirse standart antidot olan Metilen Mavisi hemoliz yapabileceğinden yakın izlem ve doz kısıtlaması gerekir.',
           'Dar Açılı Glokom (eski mutlak kontrendikasyon artık relatif kabul edilir; göz içi basıncında hafif artış yapabilir).',
         ]}
-        clinicalNote="İnferior STEMI/NSTEMI hastasında GTN başlamadan önce mutlaka V4R sağ prekordiyal EKG kaydı alınmalı ve hastanın son 48 saatte erektil disfonksiyon veya pulmoner hipertansiyon ilacı (Sildenafil, Tadalafil, Vardenafil, Riociguat) kullanıp kullanmadığı sorgulanmalıdır."
+        clinicalNote="İnferior STEMI/NSTEMI hastasında GTN başlamadan önce mutlaka V4R sağ prekordiyal EKG kaydı alınmalı ve hastanın son 48 saatte erektil disfonksiyon veya pulmoner hipertansiyon ilacı (Avanafil [12 sa], Sildenafil/Vardenafil [24 sa], Tadalafil [48 sa], Riociguat) kullanıp kullanmadığı sorgulanmalıdır."
       />
 
       {/* ─────────────────────────────────────────────────────────────────── */}
@@ -1639,10 +1639,10 @@ export const GlycerylTrinitrateProtocol: React.FC<Props> = ({ isDark }) => {
         structuredInteractions={[
           {
             severity: 'X',
-            agent: 'PDE-5 İnhibitörleri (Sildenafil · Vardenafil [24 sa] · Tadalafil [48 sa])',
+            agent: 'PDE-5 İnhibitörleri (Avanafil [12 sa] · Sildenafil · Vardenafil [24 sa] · Tadalafil [48 sa])',
             mechanism: 'cGMP Yıkımının (PDE-5) Bloke Edilmesi → Kontrolsüz cGMP Birikimi',
             clinicalEffect: 'Şiddetli, uzamış, vazopressöre dirençli ölümcül hipotansiyon, miyokard infarktüsü ve kardiyak arrest.',
-            management: 'MUTLAK KONTRENDİKE! Sildenafil/Vardenafil sonrası ≥24 saat, Tadalafil sonrası ≥48 saat boyunca GTN uygulanmaz.',
+            management: 'MUTLAK KONTRENDİKE! Avanafil sonrası ≥12 saat, Sildenafil/Vardenafil sonrası ≥24 saat, Tadalafil sonrası ≥48 saat boyunca GTN uygulanmaz.',
           },
           {
             severity: 'X',

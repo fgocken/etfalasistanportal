@@ -39,7 +39,9 @@ type AsaIndication =
   | 'acute_stroke'
   | 'preeclampsia'
   | 'pericarditis'
-  | 'kawasaki';
+  | 'kawasaki'
+  | 'post_tavi_epcat'
+  | 'mpn_pv_et';
 type PeriopReason = 'primary_prev' | 'secondary_cad' | 'recent_stent' | 'cabg';
 type SurgeryBleedRisk = 'low_mod' | 'high_general' | 'closed_space';
 
@@ -111,20 +113,28 @@ export const AcetylsalicylicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isD
   // --- HESAPLAYICI STATE'LERİ ---
   const [activeTab, setActiveTab] = useState<CalcTab>('indications_calc');
 
-  // Tab 1: Endikasyon & Doz (ve Kawasaki pediatrik ağırlık)
+  // Tab 1: Endikasyon & Doz (ve Kawasaki / Pediatrik Kardiyoloji ağırlık)
   const [indication, setIndication] = useState<AsaIndication>('acs_load');
   const [kawasakiWeightKg, setKawasakiWeightKg] = useState<number>(15);
-  const [adultWeightKg, setAdultWeightKg] = useState<number>(75);
+  const [scalerAppliedNote, setScalerAppliedNote] = useState<string | null>(null);
 
-  // Tab 2: Perioperatif & ASRA 2018
+  // Tab 2: Perioperatif & ASRA 5th Ed (2025)
   const [periopReason, setPeriopReason] = useState<PeriopReason>('secondary_cad');
   const [bleedRisk, setBleedRisk] = useState<SurgeryBleedRisk>('low_mod');
   const [neuraxialPlanned, setNeuraxialPlanned] = useState<boolean>(true);
   const [comboAntithrombotic, setComboAntithrombotic] = useState<boolean>(false);
 
   // Tab 3: Salisilat Toksisitesi & EXTRIP
-  const [toxWeightKg, setToxWeightKg] = useState<number>(70);
-  const [ingestedGrams, setIngestedGrams] = useState<number>(15);
+  const [toxWeightInput, setToxWeightInput] = useState<string>('70');
+  const [ingestedGramsInput, setIngestedGramsInput] = useState<string>('15');
+  const parsedToxWeight = parseFloat(toxWeightInput);
+  const toxWeightKg = Number.isFinite(parsedToxWeight)
+    ? Math.max(10, Math.min(160, parsedToxWeight))
+    : 70;
+  const parsedIngestedGrams = parseFloat(ingestedGramsInput);
+  const ingestedGrams = Number.isFinite(parsedIngestedGrams)
+    ? Math.max(0.5, Math.min(100, parsedIngestedGrams))
+    : 15;
   const [hasSalicylateLevel, setHasSalicylateLevel] = useState<boolean>(false);
   const [salicylateMgDl, setSalicylateMgDl] = useState<number>(65);
   const [arterialPh, setArterialPh] = useState<number>(7.38);
@@ -162,9 +172,9 @@ export const AcetylsalicylicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isD
   ];
 
   // --- TAB 1 ENDİKASYON METADATASI ---
-  const kawasakiAcuteDailyMg = Math.round(kawasakiWeightKg * 40); // 30–50 mg/kg/gün (orta-yüksek Avrupa/AHA güncel)
+  const kawasakiAcuteDailyMg = Math.min(4000, Math.round(kawasakiWeightKg * 40)); // AHA: 30–50 mg/kg/gün (maks 4.000 mg/gün)
   const kawasakiAcuteSingleMg = Math.round(kawasakiAcuteDailyMg / 4);
-  const kawasakiMaintMg = Math.round(kawasakiWeightKg * 4); // 3–5 mg/kg/gün
+  const kawasakiMaintMg = Math.min(100, Math.round(kawasakiWeightKg * 4)); // AHA: 3–5 mg/kg/gün (maks 81–100 mg/gün)
 
   const indicationMeta: Record<
     AsaIndication,
@@ -201,11 +211,11 @@ export const AcetylsalicylicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isD
     },
     preeclampsia: {
       label: 'Gebelik Preeklampsi Profilaksisi (ASPRE / ACOG / FIGO)',
-      doseHeadline: '100–150 mg GECE Günde 1 Kez (12–16. hf → 36. hf)',
+      doseHeadline: 'ASPRE: 150 mg Gece (→ 36. hf) | ACOG: 81–100 mg (→ Doğuma Kadar!)',
       trFormNote:
-        'TR’de Ecopirin® 150 mg (ASPRE dozu!) veya Coraspin®/Ecopirin® 100 mg — yatmadan önce alınır.',
+        'TR’de Ecopirin® 150 mg (ASPRE protokolü) veya Ecopirin® 81 mg / Coraspin® 100 mg (ACOG protokolü) — yatmadan önce alınır.',
       guidance:
-        'ASPRE (NEJM 2017) & ACOG/FIGO: Yüksek riskli gebelerde (önceki preeklampsi, kronik HT, DM, çoğul gebelik, SLE/APS, KBY) 12–16. gebelik haftasından 36. haftaya kadar düşük doz ASA preterm preeklampsiyi >%60 azaltır! Fetal duktusu kapatmaz (bu risk yüksek analjezik dozlardadır).',
+        'ASPRE (NEJM 2017) & FIGO yüksek riskli gebelerde 11–14. haftadan 36. haftaya kadar 150 mg/gece (preterm preeklampsiyi >%60 azaltır!) önerirken, ACOG/SMFM 12–16. haftada başlanan düşük doz ASA’nın (81 mg/gün) doğuma kadar kesilmeden sürdürülmesini (düşük doz epidural/kanama engeli oluşturmadığından) önerir. Fetal duktusu kapatmaz!',
     },
     pericarditis: {
       label: 'Akut Perikardit / Post-MI Dressler (ESC 2015)',
@@ -216,16 +226,32 @@ export const AcetylsalicylicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isD
         'Post-MI perikardit (Dressler) veya eşlik eden koroner arter hastalığı varsa İbuprofen yerine yüksek doz ASA 1. tercihtir (hem antiinflamatuar hem koroner antiplatelet koruma sağlar).',
     },
     kawasaki: {
-      label: 'Kawasaki Hastalığı (Pediatrik İstisna · Çocuk Kardiyoloji)',
-      doseHeadline: `Akut: ~${kawasakiAcuteSingleMg} mg q6sa (${kawasakiAcuteDailyMg} mg/gün) → İdame: ${kawasakiMaintMg} mg/gün`,
+      label: 'Pediatrik Kardiyoloji: Kawasaki & Kardiyak Şant / Fontan',
+      doseHeadline: `Kawasaki Akut: ~${kawasakiAcuteSingleMg} mg q6sa (${kawasakiAcuteDailyMg} mg/gün, maks 4.000 mg) → İdame / Fontan-Şant: ${kawasakiMaintMg} mg/gün (maks 81–100 mg)`,
       trFormNote:
-        'Akut ateşli faz: 30–50 mg/kg/gün (4’e bölünmüş) + IVIG 2 g/kg; 48–72 sa ateşsiz kalınca antiplatelet idameye (3–5 mg/kg/gün tek doz × 6–8 hf) geçilir.',
+        'Kawasaki akut ateşli faz: 30–50 mg/kg/gün (4’e bölünmüş, maks 4.000 mg/gün) + IVIG 2 g/kg; ateşsiz 48–72 sa sonra antiplatelet idame (3–5 mg/kg/gün, maks 81–100 mg/gün). Pediatrik sistemik-pulmoner şant (BT şant) / Fontan tromboprofilaksisi: 3–5 mg/kg/gün PO (maks 81–100 mg/gün).',
       guidance:
-        'Pediatride Reye sendromu nedeniyle ASA yasak olmakla birlikte Kawasaki hastalığı nadir ve zorunlu pediatrik istisnadır. Uzun süre ASA alan çocuğa yıllık grip aşısı yapılmalı; influenza/suçiçeği temasında derhal çocuk kardiyoloğuna başvurulmalıdır!',
+        'Pediatride Reye sendromu nedeniyle viral ateşte ASA yasak olmakla birlikte Kawasaki hastalığı ve pediatrik kardiyak şant/Fontan palyasyonu zorunlu pediatrik kardiyoloji istisnalarıdır. Uzun süre ASA alan çocuğa yıllık inaktive grip aşısı yapılmalı; influenza/suçiçeği temasında derhal çocuk kardiyoloğuna başvurulmalıdır!',
+    },
+    post_tavi_epcat: {
+      label: 'Post-TAVI Monoterapi (ESC 2021) & Ortopedik VTE (EPCAT II)',
+      doseHeadline: '75–100 mg/gün Tekli ASA (Post-TAVI SAPT · EPCAT II Uzatılmış VTE)',
+      trFormNote:
+        'Coraspin® / Ecopirin® 81–100 mg/gün. Post-TAVI’de OAC endikasyonu yoksa ömür boyu tekli ASA; total kalça/diz protezinde ilk 5 gün Rivaroksaban 10 mg sonrası 9–30 gün 81–100 mg ASA.',
+      guidance:
+        'POPular TAVI (NEJM 2020) & ESC 2021 VHD Sınıf I: OAC gereksinimi olmayan TAVI hastalarında tek başına düşük doz ASA, DAPT’a göre tromboemboliyi artırmadan kanamayı anlamlı azaltır. EPCAT II (NEJM 2018): Total kalça/diz artroplastisi sonrası 5 gün Rivaroksaban 10 mg ardından düşük doz ASA ile uzatılmış VTE profilaksisi Rivaroksabana non-inferior bulunmuştur.',
+    },
+    mpn_pv_et: {
+      label: 'Polisitemia Vera (ECLAP) & Esansiyel Trombositemi (ET)',
+      doseHeadline: '75–100 mg Günde 1 Kez (Miks/Dirençli Semptomda Hematoloji 2×100 mg)',
+      trFormNote:
+        'Ecopirin® 81/100 mg veya Coraspin® 100 mg/gün (trombosit >1.000.000–1.500.000/µL ise önce edinilmiş von Willebrand hastalığını dışla!).',
+      guidance:
+        'ECLAP Çalışması (NEJM 2004): Polisitemia Vera hastalarında düşük doz ASA (75–100 mg/gün) majör arteriyel/venöz tromboz ve CV ölümü ~%60 azaltır! Esansiyel Trombositemide (ET) JAK2+ veya CV riskli/mikrovasküler semptomlu (eritromelalji) olgularda temel profilaksidir; aşırı trombositozda (>1–1,5 milyon/µL) edinilmiş vWF eksikliği nedeniyle kanama riski kontrol edilmelidir.',
     },
   };
 
-  // --- TAB 2 PERİOPERATİF & ASRA 2018 KARAR MOTORU ---
+  // --- TAB 2 PERİOPERATİF & ASRA 5th Ed (2025) KARAR MOTORU ---
   const getPeriopDecision = () => {
     if (periopReason === 'cabg') {
       return {
@@ -322,8 +348,8 @@ export const AcetylsalicylicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isD
     if (activeTab === 'periop_asra') {
       const neuraxialTxt = neuraxialPlanned
         ? comboAntithrombotic
-          ? 'NÖRAAKSİYEL (ASRA 2018): Kombine antikoagülan/P2Y12 mevcut → diğer antitrombotiğin kesme süresine UYULMALIDIR!'
-          : 'NÖRAAKSİYEL (ASRA 2018): İzole düşük doz ASA (75–100 mg) spinal/epidural blok için KONTRENDİKASYON DEĞİLDİR (kesme gerekmez!).'
+          ? 'NÖRAAKSİYEL (ASRA 5th Ed 2025): Kombine antikoagülan/P2Y12 mevcut → diğer antitrombotiğin kesme süresine UYULMALIDIR!'
+          : 'NÖRAAKSİYEL (ASRA 5th Ed 2025): İzole düşük doz ASA (75–100 mg) spinal/epidural blok için KONTRENDİKASYON DEĞİLDİR (kesme gerekmez!).'
         : '';
       return `PERİOPERATİF ASPİRİN KARARI (ESC 2022): ${periopDecision.headline} ${neuraxialTxt}`;
     }
@@ -349,9 +375,9 @@ export const AcetylsalicylicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isD
         confusionRiskWith="Enterik Kaplı (Coraspin®/Ecopirin®) AKS’de Bütün Yutma Hatası · <18y Reye Sendromu · Salisilat Entübasyon Tuzağı"
         criticalAlerts={[
           'AKS YÜKLEMESİNDE (150–300 mg) ENTERİK KAPLI TABLETİ BÜTÜN YUTMA — ÇİĞNE!: Enterik kaplı Coraspin®/Ecopirin® bütün yutulursa pik antiplatelet etki 3–4+ saat gecikir! STEMI/NSTEMI’de non-enterik Aspirin® 500 mg (½ tb = 250 mg) veya 150–300 mg iyice ÇİĞNENEREK/ezilerek verilmeli (15–30 dk etki!). Akut inmede tPA sonrası 24 SAAT geçmeden ASA BAŞLANMAZ!',
-          'REYE SENDROMU (<16–18 YAŞ VİRAL ATEŞTE MUTLAK YASAK!): Çocuk ve ergenlerde viral enfeksiyon (influenza, suçiçeği vb.) ateşinde Aspirin kullanımı ölümcül akut hepatik ensefalopati ve yağlı karaciğer (Reye Sendromu) tetikler — çocukta tek nadir istisna pediatrik kardiyoloji takibindeki Kawasaki hastalığıdır!',
+          'REYE SENDROMU (<16–18 YAŞ VİRAL ATEŞTE MUTLAK YASAK!): Çocuk ve ergenlerde viral enfeksiyon (influenza, suçiçeği vb.) ateşinde Aspirin kullanımı ölümcül akut hepatik ensefalopati ve yağlı karaciğer (Reye Sendromu) tetikler — çocukta nadir istisnalar pediatrik kardiyoloji takibindeki Kawasaki hastalığı ve kardiyak şant/Fontan palyasyonudur!',
           'SALİSİLAT ZEHİRLENMESİNDE ENTÜBASYON TUZAĞI (ÖLÜMCÜL SSS ASİDOZU!): Salisilat toksisitesinde hasta derin takipneyle (respiratuar alkaloz) salisilatın beyne geçmesini önler. Entübasyon sırasındaki kısa bir apne/PaCO₂ artışı bile kan pH’sını düşürüp iyonize olmayan salisilik asidi BEYNE BOŞALTARAK ani kardiyak arrest yapar! Tedavi: IV NaHCO₃ alkalinizasyonu (idrar pH 7,5–8,0) + EXTRIP Acil Hemodiyaliz!',
-          'İBUPROFEN & METAMİZOL COX-1 YARIŞMASI · STENTTE KESME YASAĞI: Düşük doz ASA’nın koroner korumasını İbuprofen ve Metamizol bloke eder (ASA’dan ≥30–60 dk SONRA verin!). Taze koroner stentli hastada ASA’nın perioperatif kesilmesi ölümcül stent trombozu yapar; izole düşük doz ASA spinal/epidural blok için (ASRA 2018) KONTRENDİKASYON DEĞİLDİR!',
+          'İBUPROFEN & METAMİZOL COX-1 YARIŞMASI · STENTTE KESME YASAĞI: Düşük doz ASA’nın koroner korumasını İbuprofen ve Metamizol bloke eder (ASA’dan ≥30–60 dk SONRA verin!). Taze koroner stentli hastada ASA’nın perioperatif kesilmesi ölümcül stent trombozu yapar; izole düşük doz ASA spinal/epidural blok için (ASRA 5th Ed 2025) KONTRENDİKASYON DEĞİLDİR!',
         ]}
         antidoteOrRescue="Salisilat zehirlenmesinde spesifik kimyasal antidot yoktur — hayat kurtaran 3 temel adım: (1) İlk saatlerde aktif kömür (tekrarlı doz düşünülebilir); (2) IV Sodyum Bikarbonat (%8,4) 1–2 mEq/kg bolus ardından infüzyon ile İDRAR pH 7,5–8,0 ve serum pH 7,45–7,55 hedeflenmesi (iyon tuzağı ile renal atılım 10–20× artar; hipokalemiyi mutlaka düzelt — K⁺ ≥4,0 mEq/L!); (3) EXTRIP kriterlerinde (düzey >100 mg/dL, bilinç değişikliği, pulmoner ödem, pH ≤7,20) ACİL İNTERMİTTAN HEMODİYALİZ! Kanama komplikasyonunda: Trombosit transfüzyonu (taze non-asetillenmiş trombositler)!"
       />
@@ -368,7 +394,7 @@ export const AcetylsalicylicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isD
                 Coraspin® · Ecopirin® 81–300 mg · Aspirin® 500 mg
               </span>
               <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
-                ESC 2022/2023 · ASRA 2018 · ASPRE · EXTRIP
+                ESC 2022/2023 · ASRA 5th Ed (2025) · ASPRE/ACOG · EXTRIP
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
@@ -381,9 +407,10 @@ export const AcetylsalicylicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isD
               Trombosit COX-1 enzimini (<code>Ser529</code>) kovalent ve <strong>geri dönüşsüz asetilleyerek</strong>{' '}
               trombositin tüm ömrü boyunca (<strong>7–10 gün</strong>) Tromboksan A₂ sentezini durduran temel{' '}
               <strong>antitrombotik (antiplatelet)</strong> ajandır. Doz bağımlı spektrumuyla{' '}
-              <strong>75–100 mg/gün</strong> sekonder kardiyovasküler koruma ve preeklampsi profilaksisinde (100–150 mg),{' '}
+              <strong>75–100 mg/gün</strong> sekonder kardiyovasküler koruma, Post-TAVI monoterapisi, Polisitemia Vera/ET ve
+              preeklampsi profilaksisinde (81–150 mg),{' '}
               <strong>150–300 mg çiğnenerek</strong> AKS/akut inmede, <strong>2,25–3 g/gün</strong> ise post-MI/akut
-              perikarditte kullanılır. Perioperatif dönemde <strong>ASRA 2018’e göre izole düşük doz ASA nöraksiyel blok
+              perikarditte kullanılır. Perioperatif dönemde <strong>ASRA 5th Ed (2025)’e göre izole düşük doz ASA nöraksiyel blok
               kontrendikasyonu değildir</strong> ve <strong>KABG dahil</strong> sekonder korumada çoğu cerrahide sürdürülür.
             </p>
           </div>
@@ -414,7 +441,7 @@ export const AcetylsalicylicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isD
           </div>
           <div className="p-3 rounded-xl border bg-teal-500/10 border-teal-500/30">
             <div className="text-[10px] font-black uppercase tracking-wider text-teal-700 dark:text-teal-300">
-              Perioperatif &amp; ASRA 2018
+              Perioperatif &amp; ASRA 5th Ed (2025)
             </div>
             <div className="text-base font-black text-teal-800 dark:text-teal-200 mt-0.5">
               Nöraksiyel &amp; CABG: DEVAM
@@ -544,7 +571,7 @@ export const AcetylsalicylicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isD
         absoluteTitle="Mutlak Kontrendikasyonlar"
         absoluteItems={[
           'Salisilatlara veya NSAİİ’lere aşırı duyarlılık, anafilaksi veya Aspirin Alevlenmeli Solunum Yolu Hastalığı — AERD / Samter Triadı (astım + nazal polip + şiddetli bronkospazm; yalnızca özel kardiyoloji/alerji desensitizasyonu hariç).',
-          '<16–18 yaş çocuk ve ergenlerde viral ateşli hastalıklar (influenza, suçiçeği vb.): REYE SENDROMU (akut hepatik ensefalopati) nedeniyle MUTLAK KONTRENDİKE! (Tek nadir istisna: Kawasaki hastalığı).',
+          '<16–18 yaş çocuk ve ergenlerde viral ateşli hastalıklar (influenza, suçiçeği vb.): REYE SENDROMU (akut hepatik ensefalopati) nedeniyle MUTLAK KONTRENDİKE! (Nadir pediatrik kardiyoloji istisnaları: Kawasaki hastalığı ve kardiyak şant/Fontan palyasyonu).',
           'Aktif gastrointestinal kanama, aktif peptik ülser, aktif intrakraniyal kanama veya ağır hemorajik diyatez (hemofili, ağır trombositopeni).',
           'Akut iskemik inmede IV tromboliz (Alteplaz / Tenekteplaz) uygulandıktan sonraki ilk 24 SAAT (intrakraniyal kanama riski!).',
           'Gebeliğin 3. trimesteri (≥28–30. hafta) için YÜKSEK DOZ (>300–500 mg/gün) ASA (fetal duktus kapanması & kanama — düşük doz 81–150 mg preeklampsi profilaksisi KONTRENDİKE DEĞİLDİR!).',
@@ -558,15 +585,15 @@ export const AcetylsalicylicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isD
           'Kapalı alan yüksek kanama riskli cerrahiler (intrakraniyal nöroşirürji, intramedüller omurga, arka kamara retinal cerrahi): Kardiyoloji + cerrah ortak kararıyla preop 5–7 gün ara değerlendirilir.',
           'G6PD eksikliği (yüksek dozlarda hemoliz riski; düşük 81–100 mg genelde tolere edilir) ve gut hastalığı (düşük doz ASA ürik asit atılımını hafif azaltabilir).',
         ]}
-        clinicalNote="ASRA 2018 & ESAIC 2022 Nöraksiyel Kılavuzu: Tek başına düşük doz Aspirin (75–100 mg/gün) spinal/epidural blok yerleşimi veya kateter çekilmesi için KESME SÜRESİ GEREKTİRMEZ! Ancak eşzamanlı P2Y12 inhibitörü, LMWH veya DOAC varsa o ilacın kesme kuralı geçerlidir."
+        clinicalNote="ASRA 5th Ed (2025) & ESAIC 2022 Nöraksiyel Kılavuzu: Tek başına düşük doz Aspirin (75–100 mg/gün) spinal/epidural blok yerleşimi veya kateter çekilmesi için KESME SÜRESİ GEREKTİRMEZ! Ancak eşzamanlı P2Y12 inhibitörü, LMWH veya DOAC varsa o ilacın kesme kuralı geçerlidir."
       />
 
       {/* 6. KLİNİK ENDİKASYONLAR & DOZ REJİMLERİ */}
       <MonographAccordionSection
         isDark={isDark}
         sectionId="asa-indications"
-        title="Klinik Endikasyonlar & Kanıta Dayalı Doz Rejimleri (ESC · AHA · ACOG · ASPRE)"
-        subtitle="Aynı molekül — doza bağlı tamamen farklı farmakolojik hedefler (81 mg vs 300 mg çiğneme vs 3 g/gün)"
+        title="Klinik Endikasyonlar & Kanıta Dayalı Doz Rejimleri (ESC · AHA · ACOG · ASPRE · ECLAP · EPCAT II)"
+        subtitle="Aynı molekül — doza bağlı tamamen farklı hedefler (81–150 mg vs 300 mg çiğneme vs 3 g/gün)"
         icon={<BookOpen className="w-5 h-5 text-teal-500 shrink-0" />}
         defaultOpen={false}
       >
@@ -608,32 +635,68 @@ export const AcetylsalicylicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isD
             <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
               <div className="flex items-center justify-between gap-2 mb-1.5">
                 <span className="font-black text-teal-700 dark:text-teal-300">
-                  3. Gebelik Preeklampsi Profilaksisi (ASPRE / ACOG)
+                  3. Gebelik Preeklampsi Profilaksisi (ASPRE vs ACOG)
                 </span>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-500/15 text-teal-700 dark:text-teal-300">
-                  100–150 mg Gece
+                  81–150 mg Gece
                 </span>
               </div>
               <p className={mutedText}>
-                Yüksek riskli gebelerde <strong>12–16. haftadan 36. haftaya</strong> kadar gece{' '}
-                <strong>100–150 mg/gün</strong> (ASPRE çalışması: 150 mg/gece) preterm preeklampsiyi &gt;%60 azaltır.
-                Spiral arter remodelingini destekler; bu düşük dozda fetal duktus kapanması veya oligohidramnioz yapmaz!
+                <strong>ASPRE / FIGO:</strong> Yüksek riskli gebelerde <strong>11–14. haftadan 36. haftaya</strong>{' '}
+                kadar <strong>150 mg/gece</strong> (preterm preeklampsiyi &gt;%60 azaltır).{' '}
+                <strong>ACOG / SMFM Nüansı:</strong> 12–16. haftada başlanan düşük doz ASA (81 mg/gün){' '}
+                <strong>doğuma kadar kesilmeden sürdürülür</strong> — düşük doz ASA fetal duktusu kapatmaz ve epidural
+                analjeziye engel değildir!
               </p>
             </div>
 
             <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
               <div className="flex items-center justify-between gap-2 mb-1.5">
                 <span className="font-black text-amber-700 dark:text-amber-300">
-                  4. Akut Perikardit (Post-MI) &amp; Kawasaki (Pediatrik İstisna)
+                  4. Akut Perikardit &amp; Pediatrik Kardiyoloji (Kawasaki · Şant/Fontan)
                 </span>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300">
-                  750–1000 mg q8sa
+                  3–5 mg/kg (Maks 100 mg)
                 </span>
               </div>
               <p className={mutedText}>
-                <strong>Post-MI / Akut Perikardit (ESC 2015):</strong> <strong>750–1000 mg q8sa</strong> + Kolşisin +
-                Pantoprazol (CRP normale dönünce azaltarak kes). <strong>Kawasaki:</strong> Akut faz 30–50 mg/kg/gün
-                (q6sa) + IVIG → ateşsiz 48–72 sa sonra 3–5 mg/kg/gün antiplatelet idame.
+                <strong>Perikardit (ESC 2015):</strong> <strong>750–1000 mg q8sa</strong> + Kolşisin + Pantoprazol.{' '}
+                <strong>Kawasaki (AHA):</strong> Akut faz 30–50 mg/kg/gün (q6sa, <strong>maks 4.000 mg/gün</strong>) +
+                IVIG → ateşsiz 48–72 sa sonra <strong>3–5 mg/kg/gün (maks 81–100 mg/gün)</strong>.{' '}
+                <strong>Pediatrik Kardiyak Şant / Fontan:</strong> <strong>3–5 mg/kg/gün</strong> (maks 81–100 mg/gün)!
+              </p>
+            </div>
+
+            <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <span className="font-black text-teal-700 dark:text-teal-300">
+                  5. Post-TAVI Monoterapi (ESC 2021) &amp; Ortopedik VTE (EPCAT II)
+                </span>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-500/15 text-teal-700 dark:text-teal-300">
+                  75–100 mg/gün
+                </span>
+              </div>
+              <p className={mutedText}>
+                <strong>Post-TAVI SAPT (POPular TAVI / ESC 2021 Sınıf I):</strong> OAC endikasyonu yoksa TAVI sonrası
+                DAPT yerine tek başına <strong>75–100 mg/gün ASA</strong> kanamayı belirgin azaltır.{' '}
+                <strong>Uzatılmış Ortopedik VTE Profilaksisi (EPCAT II, NEJM 2018):</strong> Total kalça/diz protezinde
+                ilk 5 gün Rivaroksaban 10 mg sonrası 9–30 gün düşük doz ASA (81–100 mg/gün) Rivaroksabana non-inferior!
+              </p>
+            </div>
+
+            <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <span className="font-black text-indigo-700 dark:text-indigo-300">
+                  6. Polisitemia Vera (ECLAP) &amp; Esansiyel Trombositemi (ET)
+                </span>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
+                  75–100 mg/gün
+                </span>
+              </div>
+              <p className={mutedText}>
+                <strong>ECLAP (NEJM 2004):</strong> Polisitemia Vera’da <strong>75–100 mg/gün ASA</strong> arteriyel/venöz
+                tromboz ve CV ölümü ~%60 azaltır. Esansiyel Trombositemide (ET) JAK2+ veya mikrovasküler semptomlu
+                (eritromelalji) olgularda standarttır (trombosit &gt;1–1,5 milyon/µL ise önce edinilmiş vWF eksikliği dışlanır!).
               </p>
             </div>
           </div>
@@ -643,8 +706,8 @@ export const AcetylsalicylicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isD
       <MonographAccordionSection
         isDark={isDark}
         sectionId="asa-calc"
-        title="Aspirin Doz, Perioperatif / ASRA 2018 & Salisilat Toksikoloji Hesaplayıcısı"
-        subtitle="AKS çiğneme yüklemesi, ESC 2022 / ASRA 2018 nöraksiyel karar motoru, EXTRIP diyaliz & NaHCO₃ alkalinizasyonu"
+        title="Aspirin Doz, Perioperatif / ASRA 5th Ed (2025) & Salisilat Toksikoloji Hesaplayıcısı"
+        subtitle="AKS çiğneme yüklemesi, ESC 2022 / ASRA 5th Ed (2025) nöraksiyel karar motoru, EXTRIP diyaliz & NaHCO₃ alkalinizasyonu"
         icon={
           <div className="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
             <HeartPulse className="w-5 h-5" />
@@ -759,7 +822,7 @@ export const AcetylsalicylicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isD
             </div>
           )}
 
-          {/* TAB 2: PERİOPERATİF & ASRA 2018 KARAR MOTORU */}
+          {/* TAB 2: PERİOPERATİF & ASRA 5th Ed (2025) KARAR MOTORU */}
           {activeTab === 'periop_asra' && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div className="space-y-3">
@@ -862,11 +925,11 @@ export const AcetylsalicylicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isD
                         : 'bg-teal-500/15 border-teal-500/40 text-teal-900 dark:text-teal-100'
                     }`}
                   >
-                    <div className="font-black mb-1">ASRA 2018 / ESAIC 2022 Nöraksiyel Blok Kararı:</div>
+                    <div className="font-black mb-1">ASRA 5th Ed (2025) / ESAIC 2022 Nöraksiyel Blok Kararı:</div>
                     {comboAntithrombotic ? (
                       <p>
                         <strong>DİKKAT — KOMBİNE ANTİTROMBOTİK!</strong> Tek başına ASA sorun olmasa da eşzamanlı
-                        P2Y12 inhibitörü (Klopidogrel 5–7g, Tikagrelor 5–7g, Prasugrel 7–10g), LMWH (12–24sa) veya DOAC
+                        P2Y12 inhibitörü (Klopidogrel 5–7g, Tikagrelor 5g, Prasugrel 7–10g), LMWH (12–24sa) veya DOAC
                         (48–72sa) varlığında spinal/epidural hematom riski YÜKSEKTİR — diğer ilacın ASRA kesme süresi
                         tamamlanmadan ponksiyon YAPMA!
                       </p>
@@ -897,8 +960,16 @@ export const AcetylsalicylicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isD
                       type="number"
                       min={10}
                       max={160}
-                      value={toxWeightKg}
-                      onChange={(e) => setToxWeightKg(Math.max(10, Math.min(160, Number(e.target.value) || 70)))}
+                      value={toxWeightInput}
+                      onChange={(e) => setToxWeightInput(e.target.value)}
+                      onBlur={() => {
+                        const n = parseFloat(toxWeightInput);
+                        if (!Number.isFinite(n) || n < 10) {
+                          setToxWeightInput('70');
+                        } else if (n > 160) {
+                          setToxWeightInput('160');
+                        }
+                      }}
                       className={`w-full px-3 py-2 rounded-xl border text-sm font-bold ${
                         isDark ? 'bg-slate-950 border-slate-700 text-slate-100' : 'bg-white border-slate-300 text-slate-900'
                       }`}
@@ -911,11 +982,19 @@ export const AcetylsalicylicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isD
                     <input
                       id={`${uniqueId}-toxgr`}
                       type="number"
-                      min={1}
+                      min={0.5}
                       max={100}
                       step={0.5}
-                      value={ingestedGrams}
-                      onChange={(e) => setIngestedGrams(Math.max(1, Math.min(100, Number(e.target.value) || 1)))}
+                      value={ingestedGramsInput}
+                      onChange={(e) => setIngestedGramsInput(e.target.value)}
+                      onBlur={() => {
+                        const n = parseFloat(ingestedGramsInput);
+                        if (!Number.isFinite(n) || n < 0.5) {
+                          setIngestedGramsInput('15');
+                        } else if (n > 100) {
+                          setIngestedGramsInput('100');
+                        }
+                      }}
                       className={`w-full px-3 py-2 rounded-xl border text-sm font-bold ${
                         isDark ? 'bg-slate-950 border-slate-700 text-slate-100' : 'bg-white border-slate-300 text-slate-900'
                       }`}
@@ -1240,29 +1319,35 @@ export const AcetylsalicylicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isD
           'Obezitede Standart Doz: Güncel ESC/AHA kılavuzları obezitede de 75–100 mg/gün önerir; ancak >100–120 kg hastalarda enterik kaplı tabletlerin emilimi azalabildiğinden (psödo-direnç) acil yüklemede çiğnenmiş non-enterik form özellikle önemlidir.',
           'Aşırı Doz Hesabı: Salisilat toksisitesinde mg/kg tahmini yapılırken gerçek ağırlık (TBW) kullanılır; ancak klinik tablo ve seri serum salisilat düzeyleri her zaman esastır.',
         ]}
-        clinicalNote="Toksisite değerlendirmesi ve erişkin ağırlık bağlamı için:"
+        clinicalNote="Salisilat toksisitesi (Sekme 3) mg/kg alım hesabı ve IV NaHCO₃ 1–2 mEq/kg bolusu için ağırlığı doğrudan uygulayabilirsiniz:"
       />
 
       <ObesityDosingScaler
         isDark={isDark}
-        drugName="Asetilsalisilik Asit (Aspirin)"
+        drugName="Asetilsalisilik Asit (Aspirin — Toksisite)"
         recommendedScalar="TBW"
-        secondaryScalar={{ type: 'IBW', context: 'Erişkin Antiplatelet Sabit 81–100 mg/gün' }}
-        rationale="Erişkin antiplatelet doz sabittir (75–100 mg/gün; AKS yükleme 150–300 mg). Salisilat aşırı dozunda mg/kg risk hesabı ve IV NaHCO₃ 1–2 mEq/kg bolusu için ağırlık değerlendirilir."
-        currentWeightKg={activeTab === 'salicylate_tox' ? toxWeightKg : adultWeightKg}
+        rationale="Erişkin antiplatelet doz tüm kilolarda sabittir (75–100 mg/gün; AKS yükleme 150–300 mg). Salisilat aşırı dozunda mg/kg toksisite riski ve IV NaHCO₃ 1–2 mEq/kg bolusu gerçek ağırlık (TBW) ile hesaplanır — uygulandığında doğrudan Sekme 3’e aktarılır."
+        currentWeightKg={toxWeightKg}
         onApplyWeight={(w) => {
-          setAdultWeightKg(Math.max(40, Math.min(180, Math.round(w))));
-          setToxWeightKg(Math.max(20, Math.min(160, Math.round(w))));
+          const clamped = Math.max(10, Math.min(160, Math.round(w)));
+          setToxWeightInput(String(clamped));
+          setActiveTab('salicylate_tox');
+          setScalerAppliedNote(`${clamped} kg Salisilat Toksisitesi (Sekme 3) hesaplayıcısına uygulandı.`);
         }}
       />
+      {scalerAppliedNote && (
+        <p className="text-xs font-semibold text-teal-600 dark:text-teal-400 px-1">
+          ✓ {scalerAppliedNote}
+        </p>
+      )}
 
       {/* 12. GEBELİK & LAKTASYON */}
       <PregnancyLactationBlock
         isDark={isDark}
         sectionId="asa-preg"
-        pregnancySummary="DOZ AYRIMI HAYATİDİR! Düşük doz (81–150 mg/gece, 12–36 hf) yüksek riskli gebelerde preeklampsi profilaksisi için GÜVENLİ ve ÖNERİLİR (ASPRE / ACOG)! Yüksek analjezik/antiinflamatuar dozlar (>300–500 mg/gün) ise ≥20–30. haftada MUTLAK KONTRENDİKEDİR!"
+        pregnancySummary="DOZ AYRIMI HAYATİDİR! Düşük doz (81–150 mg/gece) yüksek riskli gebelerde preeklampsi profilaksisi için GÜVENLİ ve ÖNERİLİR (ASPRE: 150 mg → 36. hf | ACOG: 81 mg → doğuma kadar devam)! Yüksek analjezik/antiinflamatuar dozlar (>300–500 mg/gün) ise ≥20–30. haftada MUTLAK KONTRENDİKEDİR!"
         pregnancyDetails={[
-          'Düşük Doz (81–150 mg/gün): ASPRE (NEJM 2017) & ACOG/FIGO — preterm preeklampsiyi >%60 azaltır; fetal duktus arteriozus kapanmasına veya oligohidramnioza yol açmaz; 36. haftada (bazı merkezlerde doğuma kadar) kesilir.',
+          'Düşük Doz (81–150 mg/gün — ASPRE vs ACOG Nüansı): ASPRE (NEJM 2017) & FIGO 11–14. haftadan 36. haftaya kadar 150 mg/gece (preterm preeklampsiyi >%60 azaltır!) önerirken, ACOG/SMFM 12–16. haftada başlanan düşük doz ASA’nın (81 mg/gün) doğuma kadar kesilmeden sürdürülmesini (düşük doz ASA fetal duktus kapanması, oligohidramnioz veya epidural blok engeli oluşturmadığından) önerir!',
           'Yüksek Doz (>300–500 mg/gün): ≥20. haftada fetal renal hasar/oligohidramnioz, ≥30. haftada fetal duktus erken kapanması, uzamış doğum ve maternal/neonatal intrakraniyal kanama nedeniyle KESİNLİKLE YASAKTIR!',
         ]}
         lactationSummary="Düşük doz (75–100 mg/gün) anne sütüne çok az geçer ve kardiyak endikasyonda dikkatli izlemle (bebekte morarma/kanama) genelde kabul edilir; ancak analjezik/yüksek dozlar Reye sendromu & metabolik asidoz riskiyle EMZİRMEDE KONTRENDİKEDİR!"
@@ -1425,7 +1510,7 @@ export const AcetylsalicylicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isD
         clinicalPearls={[
           'AKS’de Çiğnet, Enterik Bütün Yutturma: 150–300 mg çiğnenmiş ASA 15–30 dk’da etki eder; bütün yutulan enterik tablet 3–4+ saat gecikir!',
           'Tikagrelor + ASA >100 mg YASAK: PLATO çalışmasına göre Tikagrelor ile birlikte Aspirin idame dozu MUTLAKA ≤100 mg/gün (75–100 mg) olmalıdır!',
-          'İzole Düşük Doz ASA ≠ Nöraksiyel Kontrendikasyon: ASRA 2018 ve ESAIC 2022’ye göre tek başına 75–100 mg ASA alan hastada spinal/epidural blok güvenle yapılır!',
+          'İzole Düşük Doz ASA ≠ Nöraksiyel Kontrendikasyon: ASRA 5th Ed (2025) ve ESAIC 2022’ye göre tek başına 75–100 mg ASA alan hastada spinal/epidural blok güvenle yapılır!',
           'Salisilat Zehirlenmesinde Entübe Etme — Alkalinize Et & Diyalizle: İdrar pH 7,5–8,0 + K⁺ ≥4,0 + EXTRIP hemodiyaliz hayat kurtarır!',
         ]}
       />
@@ -1520,7 +1605,21 @@ export const AcetylsalicylicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isD
             title: 'Aspirin versus Placebo in Pregnancies at High Risk for Preterm Preeclampsia',
             journal: 'New England Journal of Medicine',
             year: 2017,
-            note: 'Yüksek riskli gebelerde 150 mg/gece ASA’nın (11–14. hf → 36. hf) preterm preeklampsiyi >%60 azalttığını kanıtlayan RKÇ.',
+            note: 'Yüksek riskli gebelerde 150 mg/gece ASA’nın (11–14. hf → 36. hf) preterm preeklampsiyi >%60 azalttığını kanıtlayan RKÇ (ACOG: 81 mg doğuma kadar devam).',
+          },
+          {
+            authors: 'Brouwer J, Nijenhuis VJ, Delewi R, et al. (POPular TAVI) & Anderson DR, et al. (EPCAT II)',
+            title: 'Aspirin Monotherapy Post-TAVI & Extended VTE Prophylaxis After Hip/Knee Arthroplasty',
+            journal: 'New England Journal of Medicine',
+            year: 2020,
+            note: 'Post-TAVI tekli ASA (ESC 2021 Sınıf I) ve total kalça/diz protezinde 5 gün Rivaroksaban sonrası uzatılmış ASA VTE profilaksisi (EPCAT II, NEJM 2018).',
+          },
+          {
+            authors: 'Landolfi R, Marchioli R, Kutti J, et al. (ECLAP Investigators)',
+            title: 'Efficacy and Safety of Low-Dose Aspirin in Polycythemia Vera',
+            journal: 'New England Journal of Medicine',
+            year: 2004,
+            note: 'Polisitemia Vera’da 75–100 mg/gün düşük doz ASA’nın majör tromboz ve CV ölümünü ~%60 azalttığını kanıtlayan RKÇ.',
           },
           {
             authors: 'Juurlink DN, Gosselin S, Kielstein JT, et al. (EXTRIP Workgroup)',
@@ -1530,11 +1629,11 @@ export const AcetylsalicylicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isD
             note: 'Salisilat zehirlenmesinde acil hemodiyaliz (EXTRIP) eşikleri (>100 mg/dL, bilinç değişikliği, pulmoner ödem, pH ≤7,20).',
           },
           {
-            authors: 'Horlocker TT, Vandermeuelen E, Kopp SL, et al.',
-            title: 'Regional Anesthesia in the Patient Receiving Antithrombotic or Thrombolytic Therapy (ASRA 4th Edition)',
+            authors: 'Kopp SL, Vandermeulen E, McBane RD, Perlas A, Leffert L, Horlocker TT',
+            title: 'Regional anesthesia in the patient receiving antithrombotic or thrombolytic therapy: American Society of Regional Anesthesia and Pain Medicine Evidence-Based Guidelines (5th Edition)',
             journal: 'Regional Anesthesia & Pain Medicine',
-            year: 2018,
-            note: 'İzole düşük doz Aspirinin spinal/epidural blok için kesme süresi gerektirmediğini belirten kılavuz.',
+            year: 2025,
+            note: 'İzole düşük doz Aspirinin spinal/epidural blok için kesme süresi gerektirmediğini doğrulayan ASRA 5. Baskı kılavuzu.',
           },
           {
             authors: 'Jones WS, Mulder H, Wruck LM, et al. (ADAPTABLE Trial)',
@@ -1557,7 +1656,7 @@ export const AcetylsalicylicAcidProtocol: React.FC<{ isDark: boolean }> = ({ isD
       <div className={`flex items-center justify-between text-[11px] px-2 ${mutedText}`}>
         <span className="flex items-center gap-1.5">
           <Clock className="w-3.5 h-3.5" />
-          ESC 2022/2023 · POISE-2 · ASRA 2018 · ASPRE · EXTRIP · ADAPTABLE ile Uyumlu
+          ESC 2022/2023 · POISE-2 · ASRA 5th Ed (2025) · ASPRE/ACOG · ECLAP · EPCAT II · EXTRIP · ADAPTABLE ile Uyumlu
         </span>
         <span className="flex items-center gap-1">
           <Flame className="w-3.5 h-3.5 text-rose-500" />

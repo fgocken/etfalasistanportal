@@ -243,7 +243,7 @@ export const MonographQuickNav: React.FC<MonographQuickNavProps> = ({ isDark, it
         ))}
       </div>
 
-      <div className="flex shrink-0 items-center gap-1.5 border-l pl-2 border-slate-200 dark:border-slate-800">
+      <div className={`flex shrink-0 items-center gap-1.5 border-l pl-2 ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
         <button
           type="button"
           onClick={() => dispatchMonographAccordionControl('open-all')}
@@ -1035,7 +1035,7 @@ export const AdverseEffectsBlock: React.FC<AdverseEffectsBlockProps> = ({
               <div className="flex items-start justify-between gap-2">
                 <p className={`text-xs font-bold leading-snug ${styles.title}`}>{item.title}</p>
                 {item.incidenceOrSeverity && (
-                  <span className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-mono font-semibold bg-black/10 dark:bg-white/10 text-slate-700 dark:text-slate-200">
+                  <span className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-mono font-semibold ${isDark ? 'bg-white/10 text-slate-200' : 'bg-black/10 text-slate-700'}`}>
                     {item.incidenceOrSeverity}
                   </span>
                 )}

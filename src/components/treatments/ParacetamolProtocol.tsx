@@ -131,14 +131,19 @@ export const ParacetamolProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
   const adultDailyCapMg = hasSevereLiver
     ? 0
     : hasHepatotoxRisk
-      ? Math.min(2000, isLowWeightAdult ? Math.round(adultWeightKg * 60) : 2000)
+      ? isLowWeightAdult
+        ? Math.min(2000, Math.round(adultWeightKg * 35))
+        : 2000
       : isLowWeightAdult
         ? Math.min(3000, Math.round(adultWeightKg * 60))
         : hasSevereCkd
           ? 3000
           : 4000;
   const adultIntervalHours = hasSevereCkd || hasHepatotoxRisk ? 8 : 6;
-  const adultMaxDosesPerDay = adultDailyCapMg > 0 ? Math.floor(adultDailyCapMg / Math.max(1, adultSingleDoseMg)) : 0;
+  const adultMaxDosesPerDay =
+    adultDailyCapMg > 0
+      ? Math.min(Math.floor(24 / adultIntervalHours), Math.floor(adultDailyCapMg / Math.max(1, adultSingleDoseMg)))
+      : 0;
 
   // Tab 2: Pediatrik & Yenidoğan
   const pedConfig = (() => {
@@ -198,16 +203,31 @@ export const ParacetamolProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
   const cumRemainingMg = cumMaxAllowedMg - cumTotalMg;
   const cumOverLimit = cumRemainingMg < 0;
 
-  // Tab 4: NAC Antidot Hesaplayıcı (obezitede tavan 100–110 kg kuralı)
+  // Tab 4: NAC Antidot Hesaplayıcı (obezitede TBW tavanı 100–110 kg; <40 kg çocukta FDA/UpToDate kilo bazlı dilüent hacmi!)
   const nacEffectiveKg = Math.min(100, nacWeightKg);
   const nacCapped = nacWeightKg > 100;
-  // 2-Bag (SNAP / Wong & Graudins Modifiye): 200 mg/kg 4 sa (500 mL D5W) -> 100 mg/kg 16 sa (1000 mL D5W)
+  const nacIsPediatric = nacWeightKg < 40;
+  const nacDiluentLabel = nacIsPediatric ? 'D5W + %0,45 NaCl (veya %0,9 NaCl)' : 'D5W (veya %0,9 NaCl)';
+
+  // 2-Torbalı Rejim (Wong & Graudins 2016 — 20 sa): 200 mg/kg 4 sa -> 100 mg/kg 16 sa
   const nac2Bag1Mg = Math.round(nacEffectiveKg * 200);
   const nac2Bag2Mg = Math.round(nacEffectiveKg * 100);
-  // 3-Bag (Klasik Prescott 21 sa): 150 mg/kg 1 sa (200 mL) -> 50 mg/kg 4 sa (500 mL) -> 100 mg/kg 16 sa (1000 mL)
+  const nac2Bag1VolMl = nacWeightKg <= 20 ? Math.round(nacWeightKg * 10) : nacWeightKg < 40 ? 250 : 500;
+  const nac2Bag2VolMl = nacWeightKg <= 20 ? Math.round(nacWeightKg * 14) : nacWeightKg < 40 ? 500 : 1000;
+  const nac2Bag1Rate = Number((nac2Bag1VolMl / 4).toFixed(1)).toString().replace('.', ',');
+  const nac2Bag2Rate = Number((nac2Bag2VolMl / 16).toFixed(1)).toString().replace('.', ',');
+
+  // 3-Torbalı (Klasik Prescott 21 sa): FDA/UpToDate pediatrik dilüsyon (≤20 kg: 3+7+14 mL/kg; 20–40 kg: 100+250+500 mL; ≥40 kg: 200+500+1000 mL)
   const nac3Bag1Mg = Math.round(nacEffectiveKg * 150);
   const nac3Bag2Mg = Math.round(nacEffectiveKg * 50);
   const nac3Bag3Mg = Math.round(nacEffectiveKg * 100);
+  const nac3Bag1VolMl = nacWeightKg <= 20 ? Math.round(nacWeightKg * 3) : nacWeightKg < 40 ? 100 : 200;
+  const nac3Bag2VolMl = nacWeightKg <= 20 ? Math.round(nacWeightKg * 7) : nacWeightKg < 40 ? 250 : 500;
+  const nac3Bag3VolMl = nacWeightKg <= 20 ? Math.round(nacWeightKg * 14) : nacWeightKg < 40 ? 500 : 1000;
+  const nac3Bag1Rate = Number((nac3Bag1VolMl / 1).toFixed(1)).toString().replace('.', ',');
+  const nac3Bag2Rate = Number((nac3Bag2VolMl / 4).toFixed(1)).toString().replace('.', ',');
+  const nac3Bag3Rate = Number((nac3Bag3VolMl / 16).toFixed(1)).toString().replace('.', ',');
+
   const nacTotalMg = nacEffectiveKg * 300;
   const nacAmpules300 = Math.ceil(nacTotalMg / 300); // TR'de Asist® / Mucomyst® 300 mg / 3 mL IV ampul!
 
@@ -248,22 +268,28 @@ export const ParacetamolProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
 
       if (nacRegimen === 'two_bag_snap') {
         return [
-          `• Aktif Antidot Order (N-Asetilsistein [NAC] · 2-Torbalı Modifiye / SNAP 20 Saatlik Rejim · ${nacWeightKg} kg${
-            nacCapped ? ' [100 kg tavanı!]' : ''
+          `• Aktif Antidot Order (N-Asetilsistein [NAC] · 2-Torbalı Rejim [Wong & Graudins 2016 — 20 sa] · ${nacWeightKg} kg${
+            nacCapped ? ' [100 kg tavanı!]' : nacIsPediatric ? ' [PEDİATRİK KİLO BAZLI DİLÜSYON!]' : ''
           }):`,
-          `  1. Torba (4 saat): ${nac2Bag1Mg} mg (200 mg/kg) / 500 mL D5W → 125 mL/sa.`,
-          `  2. Torba (16 saat): ${nac2Bag2Mg} mg (100 mg/kg) / 1000 mL D5W → 62,5 mL/sa.`,
-          `  Toplam NAC: ${nacTotalMg} mg (TR Asist® 300 mg/3 mL ampul ≈ ${nacAmpules300} ampul). Bitişte ALT/AST/INR ve parasetamol düzeyi sıfırlanmadıysa 2. torbayı uzat!`,
+          `  1. Torba (4 saat): ${nac2Bag1Mg} mg (200 mg/kg) / ${nac2Bag1VolMl} mL ${nacDiluentLabel} → ${nac2Bag1Rate} mL/sa.`,
+          `  2. Torba (16 saat): ${nac2Bag2Mg} mg (100 mg/kg) / ${nac2Bag2VolMl} mL ${nacDiluentLabel} → ${nac2Bag2Rate} mL/sa.`,
+          ...(nacIsPediatric
+            ? [`  PEDİATRİK HİPONATREMİ GÜVENLİĞİ (<40 kg): Elektrolitsiz yüksek hacimli D5W (1500 mL) KULLANMA; D5W + %0,45 NaCl veya %0,9 NaCl ile kilo bazlı hacim kullan!`]
+            : []),
+          `  Toplam NAC: ${nacTotalMg} mg (TR Asist® 300 mg/3 mL ampul ≈ ${nacAmpules300} ampul). Bitişte ALT/AST/INR ve parasetamol düzeyi sıfırlanmadıysa 2. torbayı uzat! (Not: Orijinal SNAP çalışması [Bateman Lancet 2014] 12 saatlik protokoldür: 100 mg/kg/2 sa → 200 mg/kg/10 sa).`,
         ].join('\n');
       }
 
       return [
         `• Aktif Antidot Order (N-Asetilsistein [NAC] · Klasik 3-Torbalı 21 Saatlik Prescott Rejimi · ${nacWeightKg} kg${
-          nacCapped ? ' [100 kg tavanı!]' : ''
+          nacCapped ? ' [100 kg tavanı!]' : nacIsPediatric ? ' [PEDİATRİK KİLO BAZLI DİLÜSYON!]' : ''
         }):`,
-        `  1. Torba (1 saat): ${nac3Bag1Mg} mg (150 mg/kg) / 200 mL D5W → 200 mL/sa.`,
-        `  2. Torba (4 saat): ${nac3Bag2Mg} mg (50 mg/kg) / 500 mL D5W → 125 mL/sa.`,
-        `  3. Torba (16 saat): ${nac3Bag3Mg} mg (100 mg/kg) / 1000 mL D5W → 62,5 mL/sa.`,
+        `  1. Torba (1 saat): ${nac3Bag1Mg} mg (150 mg/kg) / ${nac3Bag1VolMl} mL ${nacDiluentLabel} → ${nac3Bag1Rate} mL/sa.`,
+        `  2. Torba (4 saat): ${nac3Bag2Mg} mg (50 mg/kg) / ${nac3Bag2VolMl} mL ${nacDiluentLabel} → ${nac3Bag2Rate} mL/sa.`,
+        `  3. Torba (16 saat): ${nac3Bag3Mg} mg (100 mg/kg) / ${nac3Bag3VolMl} mL ${nacDiluentLabel} → ${nac3Bag3Rate} mL/sa.`,
+        ...(nacIsPediatric
+          ? [`  PEDİATRİK HİPONATREMİ GÜVENLİĞİ (<40 kg): FDA/UpToDate ağırlık bazlı dilüsyon (≤20 kg: 3+7+14 mL/kg; 20–40 kg: 100+250+500 mL) + D5W/%0,45 NaCl veya %0,9 NaCl!`]
+          : []),
         `  Toplam NAC: ${nacTotalMg} mg (TR Asist® 300 mg/3 mL ampul ≈ ${nacAmpules300} ampul).`,
       ].join('\n');
     })();
@@ -318,7 +344,7 @@ export const ParacetamolProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
           'KRİTİK HASTADA (YBÜ / SEPSİS) İV PARASETAMOL HİPOTANSİYONU: İV Parasetamol infüzyonu sırasında ve ilk 30–60 dk’da özellikle septik/hipovolemik/kardiyak hastalarda MAP’ta 10–15 mmHg düşüş sık görülür (%10–50 YBÜ insidansı; Kv7 vazodilatasyon + mannitol taşıyıcısı). Mutlaka ≥15 dakikada infüze edin ve vazopresör altındaki hastada KB’yi yakın izleyin!',
           'YÜKSEK HEPATOTOKSİSİTE RİSKİNDE TAVAN ≤2 g/GÜN & AĞIR KC YETMEZLİĞİNDE KONTRENDİKE: Kronik alkolizm, malnütrisyon/uzamış açlık, Child-Pugh A–B veya CYP2E1 indükleyici kullanımında günlük tavan ≤2000 mg/gün’dür; Child-Pugh C / akut karaciğer yetmezliğinde İV Parasetamol KONTRENDİKEDİR!',
         ]}
-        antidoteOrRescue="SPESİFİK ANTİDOT: N-ASETİLSİSTEİN (NAC — TR: Asist® 300 mg / 3 mL IV ampul). Toksik NAPQI metabolitini nötralize etmek için hepatik glutatyon depolarını yeniler; alımdan sonraki ilk 8 saat içinde başlandığında hepatotoksisiteyi neredeyse %100 önler! 2-Torbalı güncel SNAP/Modifiye rejim (200 mg/kg 4 sa → 100 mg/kg 16 sa; daha az anafilaktoid reaksiyon) veya Klasik 3-Torbalı 21 saatlik Prescott rejimi (150 mg/kg 1 sa → 50 mg/kg 4 sa → 100 mg/kg 16 sa) uygulanır. Alımdan sonraki 4 saatte aktif kömür (1 g/kg PO) emilimi azaltır; masif zehirlenmede (EXTRIP 2014: >900–1000 mg/L + laktik asidoz/koma) acil hemodiyaliz endikedir."
+        antidoteOrRescue="SPESİFİK ANTİDOT: N-ASETİLSİSTEİN (NAC — TR: Asist® 300 mg / 3 mL IV ampul). Toksik NAPQI metabolitini nötralize etmek için hepatik glutatyon depolarını yeniler; alımdan sonraki ilk 8 saat içinde başlandığında hepatotoksisiteyi neredeyse %100 önler! 2-Torbalı Rejim (Wong & Graudins 2016 — 20 sa: 200 mg/kg 4 sa → 100 mg/kg 16 sa; klasik 1 saatlik yüklemeye göre anafilaktoid reaksiyonu dramatik azaltır; not: orijinal SNAP çalışması [Bateman Lancet 2014] 12 saatlik protokoldür: 100 mg/kg/2 sa → 200 mg/kg/10 sa) veya Klasik 3-Torbalı 21 saatlik Prescott rejimi (150 mg/kg 1 sa → 50 mg/kg 4 sa → 100 mg/kg 16 sa) uygulanır. Pediatride (<40 kg) elektrolitsiz yüksek hacimli D5W yerine kilo bazlı hacim ve D5W + %0,45 NaCl / %0,9 NaCl kullanılır! Alımdan sonraki 4 saatte aktif kömür (1 g/kg PO) emilimi azaltır; masif zehirlenmede (EXTRIP 2014: >900–1000 mg/L + laktik asidoz/koma) acil hemodiyaliz endikedir."
       />
 
       {/* ─────────────────────────────────────────────────────────────────── */}
@@ -741,7 +767,7 @@ export const ParacetamolProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
             { id: 'adult' as CalcTab, label: 'Erişkin IV / Risk Tavanı', sub: '≥50 vs <50 kg · KC/Alkol' },
             { id: 'pediatric' as CalcTab, label: 'Pediatri & Yenidoğan', sub: '10× mg/mL Hata Koruması' },
             { id: 'cumulative' as CalcTab, label: '24 Saat Kümülatif Denetim', sub: 'IV + Oral + Kombinasyon' },
-            { id: 'nac_overdose' as CalcTab, label: 'Doz Aşımı & NAC Antidot', sub: '2-Torba SNAP · 3-Torba' },
+            { id: 'nac_overdose' as CalcTab, label: 'Doz Aşımı & NAC Antidot', sub: '2-Torba (20 sa) · 3-Torba' },
           ].map((tab) => {
             const active = activeTab === tab.id;
             return (
@@ -1189,7 +1215,7 @@ export const ParacetamolProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
                           : 'bg-white border-slate-200 text-slate-600'
                     }`}
                   >
-                    <div className="text-xs font-bold">2-Torbalı SNAP / Modifiye (Önerilen)</div>
+                    <div className="text-xs font-bold">2-Torbalı Rejim (Wong &amp; Graudins 2016 — 20 sa)</div>
                     <div className="text-[10px] opacity-80">200 mg/kg (4 sa) → 100 mg/kg (16 sa)</div>
                   </button>
                   <button
@@ -1213,7 +1239,7 @@ export const ParacetamolProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label htmlFor={nacWeightInputId} className="text-xs font-bold text-slate-600 dark:text-slate-300">
-                      Hasta Kilosu (NAC tavanı: 100 kg)
+                      Hasta Kilosu (TBW · NAC tavanı: 100 kg)
                     </label>
                     <div className="flex items-center gap-1.5">
                       <input
@@ -1241,8 +1267,27 @@ export const ParacetamolProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
                   />
                   {nacCapped && (
                     <span className="text-[10px] text-amber-500 font-bold block mt-1">
-                      NAC hesaplaması kılavuz gereği 100 kg üst sınırına tavanlandı!
+                      NAC hesaplaması kılavuz gereği 100 kg üst sınırına tavanlandı (IBW değil, TBW 100–110 kg tavanı kullanılır)!
                     </span>
+                  )}
+                  {nacIsPediatric && (
+                    <div
+                      className={`mt-2 p-2.5 rounded-lg border text-[11px] leading-relaxed flex items-start gap-2 ${
+                        isDark
+                          ? 'bg-rose-500/20 border-rose-500/50 text-rose-200'
+                          : 'bg-rose-50 border-rose-300 text-rose-900'
+                      }`}
+                    >
+                      <AlertTriangle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+                      <div>
+                        <strong>PEDİATRİK HİPONATREMİ &amp; SIVI YÜKÜ GÜVENLİĞİ (&lt;40 kg):</strong> Erişkin{' '}
+                        1.500–1.700 mL elektrolitsiz D5W hacimleri çocukta{' '}
+                        <strong>ölümcül hiponatremik beyin ödemi ve nöbet</strong> yapar! FDA/UpToDate kilo bazlı
+                        hacimlere otomatik geçildi (<strong>≤20 kg:</strong> 3 + 7 + 14 mL/kg;{' '}
+                        <strong>20–40 kg:</strong> 100 + 250 + 500 mL) — taşıyıcı olarak mutlaka{' '}
+                        <strong>D5W + %0,45 NaCl</strong> veya <strong>%0,9 NaCl</strong> tercih edin!
+                      </div>
+                    </div>
                   )}
                 </div>
               </div>
@@ -1262,38 +1307,47 @@ export const ParacetamolProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
                   <ul className="space-y-1.5 list-disc pl-4 leading-relaxed">
                     <li>
                       <strong>1. Torba (4 saat):</strong>{' '}
-                      <strong className="font-mono">{nac2Bag1Mg} mg</strong> (200 mg/kg) / 500 mL D5W →{' '}
-                      <strong>125 mL/sa</strong> (klasik 1 saatlik puşeye göre anafilaktoid reaksiyonu %70+ azaltır!).
+                      <strong className="font-mono">{nac2Bag1Mg} mg</strong> (200 mg/kg) /{' '}
+                      <strong className="font-mono">{nac2Bag1VolMl} mL</strong> {nacDiluentLabel} →{' '}
+                      <strong>{nac2Bag1Rate} mL/sa</strong> (klasik 1 saatlik puşeye göre anafilaktoid reaksiyonu %70+ azaltır!).
                     </li>
                     <li>
                       <strong>2. Torba (16 saat):</strong>{' '}
-                      <strong className="font-mono">{nac2Bag2Mg} mg</strong> (100 mg/kg) / 1000 mL D5W →{' '}
-                      <strong>62,5 mL/sa</strong>.
+                      <strong className="font-mono">{nac2Bag2Mg} mg</strong> (100 mg/kg) /{' '}
+                      <strong className="font-mono">{nac2Bag2VolMl} mL</strong> {nacDiluentLabel} →{' '}
+                      <strong>{nac2Bag2Rate} mL/sa</strong>.
                     </li>
                   </ul>
                 ) : (
                   <ul className="space-y-1.5 list-disc pl-4 leading-relaxed">
                     <li>
                       <strong>1. Torba (1 saat):</strong>{' '}
-                      <strong className="font-mono">{nac3Bag1Mg} mg</strong> (150 mg/kg) / 200 mL D5W →{' '}
-                      <strong>200 mL/sa</strong>.
+                      <strong className="font-mono">{nac3Bag1Mg} mg</strong> (150 mg/kg) /{' '}
+                      <strong className="font-mono">{nac3Bag1VolMl} mL</strong> {nacDiluentLabel} →{' '}
+                      <strong>{nac3Bag1Rate} mL/sa</strong>.
                     </li>
                     <li>
                       <strong>2. Torba (4 saat):</strong>{' '}
-                      <strong className="font-mono">{nac3Bag2Mg} mg</strong> (50 mg/kg) / 500 mL D5W →{' '}
-                      <strong>125 mL/sa</strong>.
+                      <strong className="font-mono">{nac3Bag2Mg} mg</strong> (50 mg/kg) /{' '}
+                      <strong className="font-mono">{nac3Bag2VolMl} mL</strong> {nacDiluentLabel} →{' '}
+                      <strong>{nac3Bag2Rate} mL/sa</strong>.
                     </li>
                     <li>
                       <strong>3. Torba (16 saat):</strong>{' '}
-                      <strong className="font-mono">{nac3Bag3Mg} mg</strong> (100 mg/kg) / 1000 mL D5W →{' '}
-                      <strong>62,5 mL/sa</strong>.
+                      <strong className="font-mono">{nac3Bag3Mg} mg</strong> (100 mg/kg) /{' '}
+                      <strong className="font-mono">{nac3Bag3VolMl} mL</strong> {nacDiluentLabel} →{' '}
+                      <strong>{nac3Bag3Rate} mL/sa</strong>.
                     </li>
                   </ul>
                 )}
                 <p className={`text-[11px] pt-1 border-t ${isDark ? 'border-rose-500/20 text-slate-300' : 'border-rose-200 text-slate-700'}`}>
-                  <strong>Rumack-Matthew Tedavi Eşiği:</strong> Tek akut alımda 4. saat parasetamol düzeyi{' '}
-                  <strong>&gt;150 mcg/mL (mg/L)</strong> [İngiltere/TR bazı merkezlerde &gt;100 mcg/mL]. İnfüzyon bitiminde
-                  ALT/AST yükselmeye devam ediyorsa, INR &gt;1,3 ise veya parasetamol saptanabilirse 2. torbayı uzatın!
+                  <strong>Protokol Ayrımı:</strong> Yukarıdaki 20 saatlik 2-torbalı rejim{' '}
+                  <strong>Wong &amp; Graudins (Clin Toxicol 2016)</strong> protokolüdür; orijinal{' '}
+                  <strong>SNAP çalışması (Bateman, Lancet 2014)</strong> ise <strong>12 saatlik</strong> bir rejimdir
+                  (100 mg/kg / 2 sa → 200 mg/kg / 10 sa). <strong>Rumack-Matthew Tedavi Eşiği:</strong> Tek akut alımda
+                  4. saat parasetamol düzeyi <strong>&gt;150 mcg/mL (mg/L)</strong> [İngiltere/TR bazı merkezlerde
+                  &gt;100 mcg/mL]. İnfüzyon bitiminde ALT/AST yükselmeye devam ediyorsa, INR &gt;1,3 ise veya parasetamol
+                  saptanabilirse 2. torbayı uzatın!
                 </p>
               </div>
             </div>
@@ -1416,12 +1470,11 @@ export const ParacetamolProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
         isDark={isDark}
         drugName="Parasetamol (Asetaminofen)"
         recommendedScalar="IBW"
-        secondaryScalar={{ type: 'AdjBW', context: 'Pediatrik Obezite / NAC (Maks 100 kg)' }}
-        rationale="Erişkin ≥50 kg’da sabit 1000 mg q6sa (maks 4 g/gün) kullanılır ve obezitede TBW’ye göre doz ARTIRILMAZ (MASLD + CYP2E1 artışı nedeniyle hepatotoksisite riski!)."
-        currentWeightKg={activeTab === 'nac_overdose' ? nacWeightKg : adultWeightKg}
+        secondaryScalar={{ type: 'TBW', context: 'NAC Antidotu (maks 100–110 kg tavanı)' }}
+        rationale="Erişkin ≥50 kg’da sabit 1000 mg q6sa (maks 4 g/gün) kullanılır ve obezitede TBW’ye göre doz ARTIRILMAZ (MASLD + CYP2E1 artışı nedeniyle hepatotoksisite riski!). Akut doz aşımında NAC antidotu ise IBW ile DEĞİL, TBW (100–110 kg tavanı) ile hesaplanır!"
+        currentWeightKg={adultWeightKg}
         onApplyWeight={(w) => {
           setAdultWeightKg(Math.max(30, Math.min(180, Math.round(w))));
-          setNacWeightKg(Math.max(10, Math.min(160, Math.round(w))));
         }}
       />
 
@@ -1608,7 +1661,7 @@ export const ParacetamolProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
         clinicalPearls={[
           'Neden Ameliyat Bitiminden 15–30 dk Önce? İV Parasetamolün pik BOS ve analjezik etkisine ulaşması 30–60 dakika sürer; uyanma odasında ağrı patlamadan önce cilt kapama aşamasında 15 dk infüzyonun tamamlanması ideal zamanlamadır!',
           'Erişkin <50 kg Kuralını Unutma: 42 kg kırılgan bir geriatrik veya onkolojik hastaya otomasyonla "Parol 4×1 g" order etmek 95 mg/kg/gün ile iyatrojenik hepatotoksisiteye yol açar → 15 mg/kg (630 mg = 63 mL), maks 60 mg/kg/gün!',
-          '2-Torbalı (SNAP) NAC Rejimi Avantajı: Geleneksel 3-torbalı 21 saatlik Prescott rejiminde ilk 1 saatte 150 mg/kg hızlı yükleme sık non-IgE anafilaktoid reaksiyon (flushing, bronkospazm, hipotansiyon) yapar; 2-torbalı rejimde (200 mg/kg 4 saatte → 100 mg/kg 16 saatte) aynı hepatoproteksiyonla anafilaktoid reaksiyonlar %70’ten fazla azalır!',
+          '2-Torbalı (Wong & Graudins 2016 — 20 sa) NAC Rejimi Avantajı: Geleneksel 3-torbalı 21 saatlik Prescott rejiminde ilk 1 saatte 150 mg/kg hızlı yükleme sık non-IgE anafilaktoid reaksiyon (flushing, bronkospazm, hipotansiyon) yapar; 2-torbalı 20 saatlik rejimde (200 mg/kg 4 saatte → 100 mg/kg 16 saatte) aynı hepatoproteksiyonla anafilaktoid reaksiyonlar %70’ten fazla azalır! (Not: Orijinal SNAP çalışması [Bateman, Lancet 2014] 12 saatlik protokoldür: 100 mg/kg / 2 sa → 200 mg/kg / 10 sa.)',
           'Oral Alabiliyorsa İV Israr Etme: GİS emilimi normal ve kusması olmayan hastada oral 1000 mg parasetamol hem maliyeti 10+ kat düşürür hem de YBÜ’deki IV infüzyon hipotansiyonunu tamamen ortadan kaldırır.',
         ]}
       />
@@ -1694,11 +1747,18 @@ export const ParacetamolProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
             note: 'İV Parasetamol infüzyonunun kritik hastalarda mannitol taşıyıcısı ve Kv7 aracılı vazodilatasyonla MAP’ta 10–15 mmHg düşüşe yol açabileceğini gösteren derleme ve fizyolojik çalışma.',
           },
           {
+            authors: 'Wong A, Graudins A',
+            title: 'Simplification of the standard three-bag intravenous acetylcysteine regimen for paracetamol poisoning results in a lower incidence of adverse drug reactions',
+            journal: 'Clinical Toxicology',
+            year: 2016,
+            note: '20 saatlik 2-torbalı NAC rejiminin (200 mg/kg / 4 sa → 100 mg/kg / 16 sa) klasik 3-torbalı 21 saatlik Prescott rejimine kıyasla anafilaktoid reaksiyonları belirgin azalttığını gösteren temel çalışma.',
+          },
+          {
             authors: 'Bateman DN, Dear JW, Thanacoody HKR, et al. (SNAP Trial)',
             title: 'Reduction of adverse effects from intravenous acetylcysteine treatment for paracetamol poisoning: a randomised controlled trial',
             journal: 'The Lancet',
             year: 2014,
-            note: '2-torbalı modifiye (SNAP) NAC rejiminin klasik 3-torbalı 21 saatlik rejime kıyasla anafilaktoid reaksiyonları ve kusmayı dramatik azalttığını gösteren RKÇ.',
+            note: '12 saatlik 2-torbalı SNAP protokolünün (100 mg/kg / 2 sa → 200 mg/kg / 10 sa) klasik 21 saatlik 3-torbalı rejime kıyasla anafilaktoid reaksiyonları ve kusmayı dramatik azalttığını gösteren RKÇ.',
           },
           {
             authors: 'Gosselin S, Juurlink DN, Kielstein JT, et al. (EXTRIP Workgroup)',

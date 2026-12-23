@@ -21,7 +21,7 @@ import {
   Flame,
   HeartPulse
 } from 'lucide-react';
-import { parseHashRoute, updateHashRoute } from '../../utils/deepLink';
+import { buildHashHref, parseHashRoute, updateHashRoute } from '../../utils/deepLink';
 import { MagnesiumCalculator } from './MagnesiumCalculator';
 import { HypomagnesemiaInfographic } from './HypomagnesemiaInfographic';
 import { PotassiumDisordersInfographic } from '../infographics/PotassiumDisordersInfographic';
@@ -610,7 +610,7 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
       { 
         label: 'Standart Ampul', 
         value: '4 mg / 4 mL (1 mg/mL)', 
-        subtext: 'Norepinefrin baz ampul',
+        subtext: '4 mg BAZ = 8 mg Bitartrat (2:1)',
         tooltip: '1 ampul = 4 mg baz norepinefrin içerir (bitartrat tuzu formu)',
         colorClass: 'text-rose-700 dark:text-rose-300', 
         bgClass: 'bg-rose-500/10', 
@@ -897,7 +897,7 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
   {
     id: 'atropine',
     category: 'medications',
-    categories: ['medications', 'antiarrhythmics'],
+    categories: ['medications', 'antiarrhythmics', 'antidotes'],
     categoryLabel: 'Antikolinerjik · M₁–M₅',
     badge: 'ACLS 1 mg · NMB · Antidot',
     title: 'Atropin Sülfat (ATROPINE)',
@@ -948,7 +948,7 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
   {
     id: 'ephedrine',
     category: 'medications',
-    categories: ['medications'],
+    categories: ['medications', 'vasoactive'],
     categoryLabel: 'Vazopresör · Karma α/β Agonist',
     badge: '5 mg/mL · Taşiflaksi · Obstetrik',
     title: 'Efedrin Hidroklorür (EPHEDRINE)',
@@ -3020,6 +3020,41 @@ export const TreatmentsWorkspace: React.FC<Props> = ({ isDark, initialProtocolId
     return card.category === activeCategory;
   });
   const aliasMap: Record<string, string> = {
+    magnezyum: 'magnesium',
+    mg: 'magnesium',
+    mgso4: 'magnesium',
+    'magnezyum-sulfat': 'magnesium',
+    potasyum: 'potassium',
+    kcl: 'potassium',
+    'potasyum-klorur': 'potassium',
+    sodyum: 'sodium',
+    hiponatremi: 'sodium',
+    hipernatremi: 'sodium',
+    nacl: 'sodium',
+    deksmedetomidin: 'dexmedetomidine',
+    precedex: 'dexmedetomidine',
+    sedodomi: 'dexmedetomidine',
+    deksdor: 'dexmedetomidine',
+    dexdor: 'dexmedetomidine',
+    ultiva: 'remifentanil',
+    rentanil: 'remifentanil',
+    fentanil: 'fentanyl',
+    talinat: 'fentanyl',
+    'fentanyl-citrate': 'fentanyl',
+    diprivan: 'propofol',
+    'propofol-lipuro': 'propofol',
+    pofol: 'propofol',
+    fresofol: 'propofol',
+    dormicum: 'midazolam',
+    demizolam: 'midazolam',
+    sedozolam: 'midazolam',
+    zolamid: 'midazolam',
+    lidokain: 'lidocaine',
+    aritmal: 'lidocaine',
+    jetmonal: 'lidocaine',
+    xylocaine: 'lidocaine',
+    ketamin: 'ketamine',
+    ketalar: 'ketamine',
     noradrenalin: 'norepinephrine',
     adrenalin: 'epinephrine',
     sevofloran: 'sevoflurane',
@@ -3254,7 +3289,7 @@ export const TreatmentsWorkspace: React.FC<Props> = ({ isDark, initialProtocolId
     digifab: 'digoxin',
     ...ANTIMICROBIAL_ALIAS_MAP
   };
-  const normalizedProtocolId = activeProtocolId ? (aliasMap[activeProtocolId.toLowerCase()] || activeProtocolId) : null;
+  const normalizedProtocolId = activeProtocolId ? (aliasMap[activeProtocolId.toLowerCase()] || activeProtocolId.toLowerCase()) : null;
   const selectedProtocol = PROTOCOL_CARDS.find(card => card.id === normalizedProtocolId);
   const activeAntimicrobial = normalizedProtocolId ? ANTIMICROBIAL_MAP[normalizedProtocolId] : undefined;
 
@@ -3288,7 +3323,7 @@ export const TreatmentsWorkspace: React.FC<Props> = ({ isDark, initialProtocolId
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100">
-                  {activeProtocolId ? selectedProtocol?.title : 'Tedaviler ve İlaçlar'}
+                  {activeProtocolId ? (selectedProtocol?.title || activeAntimicrobial?.cardTitle || 'Protokol Bulunamadı') : 'Tedaviler ve İlaçlar'}
                 </h1>
                 {!(activeProtocolId && selectedProtocol?.hasStandaloneHeader) && (
                   <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20 font-mono">
@@ -3576,7 +3611,7 @@ export const TreatmentsWorkspace: React.FC<Props> = ({ isDark, initialProtocolId
               }`}
             >
               <FlaskConical className="w-3.5 h-3.5 text-emerald-500" />
-              <span>Antibiyotikler</span>
+              <span>Antibiyotikler &amp; Antifungaller</span>
               <span className="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-mono font-bold">
                 {antibioticsCount} Ajan
               </span>
@@ -3607,7 +3642,7 @@ export const TreatmentsWorkspace: React.FC<Props> = ({ isDark, initialProtocolId
             <button
               type="button"
               onClick={() => setActiveCategory('hemostasis')}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer opacity-85 hover:opacity-100 ${
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                 activeCategory === 'hemostasis'
                   ? isDark 
                     ? 'bg-rose-500/20 text-rose-300 border border-rose-500/50 shadow-xs' 
@@ -3645,7 +3680,7 @@ export const TreatmentsWorkspace: React.FC<Props> = ({ isDark, initialProtocolId
               return (
                 <a
                   key={card.id}
-                  href={isActive ? `#tedavi=${card.id}` : undefined}
+                  href={isActive ? buildHashHref('tedavi', card.id) : undefined}
                   onClick={(e) => {
                     if (!isActive) {
                       e.preventDefault();
@@ -3746,8 +3781,8 @@ export const TreatmentsWorkspace: React.FC<Props> = ({ isDark, initialProtocolId
         </div>
       )}
 
-      {/* GÖRÜNÜM 2: SEÇİLİ PROTOKOLÜN DETAYI (activeProtocolId === 'magnesium') */}
-      {activeProtocolId === 'magnesium' && (
+      {/* GÖRÜNÜM 2: SEÇİLİ PROTOKOLÜN DETAYI (normalizedProtocolId === 'magnesium') */}
+      {normalizedProtocolId === 'magnesium' && (
         <div className="space-y-6">
           {/* Alt Görünüm Modu Filtresi */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl border bg-slate-50/80 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800">
@@ -3808,133 +3843,133 @@ export const TreatmentsWorkspace: React.FC<Props> = ({ isDark, initialProtocolId
         </div>
       )}
 
-      {/* GÖRÜNÜM 2B: SEÇİLİ PROTOKOLÜN DETAYI (activeProtocolId === 'potassium') — Melez Stüdyo (Hesaplayıcı Sekmesi Öncelikli) */}
-      {activeProtocolId === 'potassium' && (
+      {/* GÖRÜNÜM 2B: SEÇİLİ PROTOKOLÜN DETAYI (normalizedProtocolId === 'potassium') — Melez Stüdyo (Hesaplayıcı Sekmesi Öncelikli) */}
+      {normalizedProtocolId === 'potassium' && (
         <PotassiumDisordersInfographic isDark={isDark} initialTab="calculator" context="treatments" />
       )}
 
-      {/* GÖRÜNÜM 2C: SEÇİLİ PROTOKOLÜN DETAYI (activeProtocolId === 'sodium') — Melez Stüdyo (Hesaplayıcı Sekmesi Öncelikli) */}
-      {activeProtocolId === 'sodium' && (
+      {/* GÖRÜNÜM 2C: SEÇİLİ PROTOKOLÜN DETAYI (normalizedProtocolId === 'sodium') — Melez Stüdyo (Hesaplayıcı Sekmesi Öncelikli) */}
+      {normalizedProtocolId === 'sodium' && (
         <SodiumDisordersInfographic isDark={isDark} initialTab="calculator" context="treatments" />
       )}
 
-      {/* GÖRÜNÜM 5: DEKSMEDETOMİDİN PROTOKOLÜ VE DOZ HESAPLAYICISI (activeProtocolId === 'dexmedetomidine') */}
-      {activeProtocolId === 'dexmedetomidine' && (
+      {/* GÖRÜNÜM 5: DEKSMEDETOMİDİN PROTOKOLÜ VE DOZ HESAPLAYICISI (normalizedProtocolId === 'dexmedetomidine') */}
+      {normalizedProtocolId === 'dexmedetomidine' && (
         <DexmedetomidineProtocol isDark={isDark} />
       )}
 
-      {/* GÖRÜNÜM 6: REMİFENTANİL PROTOKOLÜ VE DOZ HESAPLAYICISI (activeProtocolId === 'remifentanil') */}
-      {activeProtocolId === 'remifentanil' && (
+      {/* GÖRÜNÜM 6: REMİFENTANİL PROTOKOLÜ VE DOZ HESAPLAYICISI (normalizedProtocolId === 'remifentanil') */}
+      {normalizedProtocolId === 'remifentanil' && (
         <RemifentanilProtocol isDark={isDark} />
       )}
 
-      {/* GÖRÜNÜM 7: FENTANİL PROTOKOLÜ VE DOZ HESAPLAYICISI (activeProtocolId === 'fentanyl') */}
-      {activeProtocolId === 'fentanyl' && (
+      {/* GÖRÜNÜM 7: FENTANİL PROTOKOLÜ VE DOZ HESAPLAYICISI (normalizedProtocolId === 'fentanyl') */}
+      {normalizedProtocolId === 'fentanyl' && (
         <FentanylProtocol isDark={isDark} />
       )}
 
-      {/* GÖRÜNÜM 8: PROPOFOL PROTOKOLÜ VE DOZ HESAPLAYICISI (activeProtocolId === 'propofol') */}
-      {activeProtocolId === 'propofol' && (
+      {/* GÖRÜNÜM 8: PROPOFOL PROTOKOLÜ VE DOZ HESAPLAYICISI (normalizedProtocolId === 'propofol') */}
+      {normalizedProtocolId === 'propofol' && (
         <PropofolProtocol isDark={isDark} />
       )}
 
-      {/* GÖRÜNÜM 9: MİDAZOLAM PROTOKOLÜ VE DOZ HESAPLAYICISI (activeProtocolId === 'midazolam') */}
-      {activeProtocolId === 'midazolam' && (
+      {/* GÖRÜNÜM 9: MİDAZOLAM PROTOKOLÜ VE DOZ HESAPLAYICISI (normalizedProtocolId === 'midazolam') */}
+      {normalizedProtocolId === 'midazolam' && (
         <MidazolamProtocol isDark={isDark} />
       )}
 
-      {/* GÖRÜNÜM 10: LİDOKAİN PROTOKOLÜ VE DOZ HESAPLAYICISI (activeProtocolId === 'lidocaine') */}
-      {activeProtocolId === 'lidocaine' && (
+      {/* GÖRÜNÜM 10: LİDOKAİN PROTOKOLÜ VE DOZ HESAPLAYICISI (normalizedProtocolId === 'lidocaine') */}
+      {normalizedProtocolId === 'lidocaine' && (
         <LidocaineProtocol isDark={isDark} />
       )}
 
-      {/* GÖRÜNÜM 11: KETAMİN PROTOKOLÜ VE DOZ HESAPLAYICISI (activeProtocolId === 'ketamine') */}
-      {activeProtocolId === 'ketamine' && (
+      {/* GÖRÜNÜM 11: KETAMİN PROTOKOLÜ VE DOZ HESAPLAYICISI (normalizedProtocolId === 'ketamine') */}
+      {normalizedProtocolId === 'ketamine' && (
         <KetamineProtocol isDark={isDark} />
       )}
 
       {/* GÖRÜNÜM 12: NORADRENALİN (NOREPİNEFRİN) PROTOKOLÜ VE DOZ HESAPLAYICISI */}
-      {(activeProtocolId === 'norepinephrine' || activeProtocolId === 'noradrenalin') && (
+      {normalizedProtocolId === 'norepinephrine' && (
         <NorepinephrineProtocol isDark={isDark} />
       )}
 
       {/* GÖRÜNÜM 13: ADRENALİN (EPİNEFRİN) PROTOKOLÜ VE DOZ HESAPLAYICISI */}
-      {(activeProtocolId === 'epinephrine' || activeProtocolId === 'adrenalin') && (
+      {normalizedProtocolId === 'epinephrine' && (
         <EpinephrineProtocol isDark={isDark} />
       )}
 
       {/* GÖRÜNÜM 14: SEVOFLURAN MONOGRAFİSİ & MAC HESAPLAYICISI */}
-      {(activeProtocolId === 'sevoflurane' || activeProtocolId === 'sevofloran') && (
+      {normalizedProtocolId === 'sevoflurane' && (
         <SevofluraneProtocol isDark={isDark} />
       )}
 
       {/* GÖRÜNÜM 15: DESFLURAN MONOGRAFİSİ & MAC / CO2e HESAPLAYICISI */}
-      {(activeProtocolId === 'desflurane' || activeProtocolId === 'desfloran') && (
+      {normalizedProtocolId === 'desflurane' && (
         <DesfluraneProtocol isDark={isDark} />
       )}
 
       {/* GÖRÜNÜM 16: ASETAZOLAMİD MONOGRAFİSİ & RENAL / DOZ HESAPLAYICISI */}
-      {(activeProtocolId === 'acetazolamide' || activeProtocolId === 'asetazolamid' || activeProtocolId === 'diazomid') && (
+      {normalizedProtocolId === 'acetazolamide' && (
         <AcetazolamideProtocol isDark={isDark} />
       )}
 
       {/* GÖRÜNÜM 17: FUROSEMİD MONOGRAFİSİ & DOSE / İNFÜZYON / FST HESAPLAYICISI */}
-      {(activeProtocolId === 'furosemide' || activeProtocolId === 'furosemid' || activeProtocolId === 'lasix' || activeProtocolId === 'desal') && (
+      {normalizedProtocolId === 'furosemide' && (
         <FurosemideProtocol isDark={isDark} />
       )}
 
       {/* GÖRÜNÜM 18: ATROPİN SÜLFAT MONOGRAFİSİ & ACLS / NMB / ORGANOFOSFAT HESAPLAYICISI */}
-      {(activeProtocolId === 'atropine' || activeProtocolId === 'atropin' || activeProtocolId === 'atropin-sulfat') && (
+      {normalizedProtocolId === 'atropine' && (
         <AtropineProtocol isDark={isDark} />
       )}
 
       {/* GÖRÜNÜM 19: EFEDRİN HİDROKLORÜR MONOGRAFİSİ & BOLUS / TAŞİFLAKSİ / OBSTETRİK HESAPLAYICISI */}
-      {(activeProtocolId === 'ephedrine' || activeProtocolId === 'efedrin' || activeProtocolId === 'efedrin-hcl') && (
+      {normalizedProtocolId === 'ephedrine' && (
         <EphedrineProtocol isDark={isDark} />
       )}
 
       {/* GÖRÜNÜM 20: NALOKSON HİDROKLORÜR MONOGRAFİSİ & PACU / BOYER İNFÜZYON / KAŞINTI HESAPLAYICISI */}
-      {(activeProtocolId === 'naloxone' || activeProtocolId === 'nalokson' || activeProtocolId === 'narcan') && (
+      {normalizedProtocolId === 'naloxone' && (
         <NaloxoneProtocol isDark={isDark} />
       )}
 
       {/* GÖRÜNÜM 21: FLUMAZENİL MONOGRAFİSİ & PROSEDÜREL REVERSAL / PEDİATRİK / ZEHİRLENME / İNFÜZYON HESAPLAYICISI */}
-      {(activeProtocolId === 'flumazenil' || activeProtocolId === 'anexate') && (
+      {normalizedProtocolId === 'flumazenil' && (
         <FlumazenilProtocol isDark={isDark} />
       )}
 
       {/* GÖRÜNÜM 22: DOPAMİN HİDROKLORÜR MONOGRAFİSİ & D1/β1/α1 DOZ-BAĞIMLI İNFÜZYON HESAPLAYICISI */}
-      {(activeProtocolId === 'dopamine' || activeProtocolId === 'dopamin' || activeProtocolId === 'dopmin' || activeProtocolId === 'dopadren') && (
+      {normalizedProtocolId === 'dopamine' && (
         <DopamineProtocol isDark={isDark} />
       )}
 
       {/* GÖRÜNÜM 23: DOBUTAMİN HİDROKLORÜR MONOGRAFİSİ & İNODİLATÖR (β1 >> β2) İNFÜZYON HESAPLAYICISI */}
-      {(activeProtocolId === 'dobutamine' || activeProtocolId === 'dobutamin' || activeProtocolId === 'dobutasel' || activeProtocolId === 'dobuthaver') && (
+      {normalizedProtocolId === 'dobutamine' && (
         <DobutamineProtocol isDark={isDark} />
       )}
 
       {/* GÖRÜNÜM 24: SUGAMMADEKS SODYUM MONOGRAFİSİ & TOF / PTC / CICO FLAKON HESAPLAYICISI */}
-      {(activeProtocolId === 'sugammadex' || activeProtocolId === 'sugammadeks' || activeProtocolId === 'bridion' || activeProtocolId === 'brimadeks') && (
+      {normalizedProtocolId === 'sugammadex' && (
         <SugammadexProtocol isDark={isDark} />
       )}
 
       {/* GÖRÜNÜM 25: HİDROKORTİZON SODYUM SÜKSİNAT MONOGRAFİSİ & SEPTİK ŞOK / ADRENAL KRİZ / STEROİD EŞDEĞERLİK HESAPLAYICISI */}
-      {(activeProtocolId === 'hydrocortisone' || activeProtocolId === 'hidrokortizon' || activeProtocolId === 'hydrocort-liyo' || activeProtocolId === 'hidrozon' || activeProtocolId === 'solu-cortef') && (
+      {normalizedProtocolId === 'hydrocortisone' && (
         <HydrocortisoneProtocol isDark={isDark} />
       )}
 
       {/* GÖRÜNÜM 26: DEKSAMETAZON SODYUM FOSFAT MONOGRAFİSİ & PONV / HAVAYOLU / BEYİN ÖDEMİ / ARDS HESAPLAYICISI */}
-      {(activeProtocolId === 'dexamethasone' || activeProtocolId === 'deksametazon' || activeProtocolId === 'dekort' || activeProtocolId === 'onadron' || activeProtocolId === 'deksamet' || activeProtocolId === 'gadexon') && (
+      {normalizedProtocolId === 'dexamethasone' && (
         <DexamethasoneProtocol isDark={isDark} />
       )}
 
       {/* GÖRÜNÜM 27: METİLPREDNİZOLON SODYUM SÜKSİNAT MONOGRAFİSİ & BRONKOSPAZM / STRİDOR / ARDS / PULSE HESAPLAYICISI */}
-      {(activeProtocolId === 'methylprednisolone' || activeProtocolId === 'metilprednizolon' || activeProtocolId === 'prednol' || activeProtocolId === 'prednol-l' || activeProtocolId === 'precort' || activeProtocolId === 'precort-liyo' || activeProtocolId === 'cortipol' || activeProtocolId === 'solu-medrol') && (
+      {normalizedProtocolId === 'methylprednisolone' && (
         <MethylprednisoloneProtocol isDark={isDark} />
       )}
 
       {/* GÖRÜNÜM 28: TİYOPENTAL SODYUM MONOGRAFİSİ & İNDÜKSİYON / BARBİTÜRAT KOMASI / SRSE / IA ACİL HESAPLAYICISI */}
-      {(activeProtocolId === 'thiopental' || activeProtocolId === 'tiyopental' || activeProtocolId === 'tiyopental-sodyum' || activeProtocolId === 'pental' || activeProtocolId === 'pental-sodyum' || activeProtocolId === 'tyosod') && (
+      {normalizedProtocolId === 'thiopental' && (
         <ThiopentalProtocol isDark={isDark} />
       )}
 
@@ -4086,6 +4121,31 @@ export const TreatmentsWorkspace: React.FC<Props> = ({ isDark, initialProtocolId
       {/* GÖRÜNÜM 58–74: 17 YBÜ & PERİOPERATİF ANTİMİKROBİYAL (ANTİBİYOTİKLER & ANTİFUNGAL) MONOGRAFİLERİ */}
       {activeAntimicrobial && (
         <AntimicrobialMonographView data={activeAntimicrobial} isDark={isDark} />
+      )}
+
+      {/* GEÇERSİZ / BİLİNMEYEN PROTOKOL KİMLİĞİ İÇİN GERİ DÖNÜŞ KARTI */}
+      {activeProtocolId && !selectedProtocol && !activeAntimicrobial && (
+        <div className={`p-8 rounded-xl border text-center space-y-3 ${
+          isDark ? 'bg-slate-900/60 border-slate-800 text-slate-300' : 'bg-white border-slate-200 text-slate-600'
+        }`}>
+          <div className="w-12 h-12 rounded-full mx-auto flex items-center justify-center bg-rose-500/10 text-rose-500">
+            <Pill className="w-6 h-6" />
+          </div>
+          <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+            Protokol Bulunamadı
+          </h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+            Aradığınız <span className="font-mono font-semibold text-slate-700 dark:text-slate-200">{activeProtocolId}</span> kimliğine sahip bir ilaç veya tedavi protokolü bulunamadı. Bağlantı güncel olmayabilir veya yazım hatası içerebilir.
+          </p>
+          <button
+            type="button"
+            onClick={handleCloseProtocol}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-teal-600 hover:bg-teal-700 text-white cursor-pointer transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Tüm İlaç ve Tedavilere Dön</span>
+          </button>
+        </div>
       )}
 
       {/* HENÜZ PROTOKOL EKLENMEMİŞ DİĞER KATEGORİLER İÇİN MODÜLER GÖRÜNÜM */}

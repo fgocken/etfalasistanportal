@@ -43,17 +43,17 @@ export const HypomagnesemiaInfographic: React.FC<Props> = ({ isDark }) => {
       LucideIcon: Heart,
       iconColor: "text-rose-500",
       mild: {
-        badge: "< 1.5 mg/dL • Hafif / Orta Hipomagnezemi",
+        badge: "1,0 – 1,69 mg/dL (< 1,7) • Hafif / Orta Hipomagnezemi",
         findings: [
           "Atriyal Fibrilasyon",
           "Prematür Ventriküler Kontraksiyonlar (PVC)",
           "T Dalgası Düzleşmesi / İnversiyonu"
         ],
-        mechanism: "Magnezyum eksikliği, Na+/K+-ATPaz pompasını inhibe ederek istirahat membran potansiyelini instabil hale getirir ve miyokardiyal eksitabiliteyi artırır.",
-        ecgLab: "EKG: PR aralığı uzaması, T dalgası Düzleşmesi / İnversiyonu, ST segment depresyonu"
+        mechanism: "Magnezyum eksikliği, Na⁺/K⁺-ATPaz pompasını inhibe ederek istirahat membran potansiyelini instabil hale getirir ve miyokardiyal eksitabiliteyi artırır.",
+        ecgLab: "EKG: Normal veya nonspesifik T dalgası düzleşmesi / inversiyonu, hafif ST segment depresyonu"
       },
       severe: {
-        badge: "< 1.0 mg/dL • Şiddetli Hipomagnezemi",
+        badge: "< 1,0 mg/dL • Şiddetli Hipomagnezemi",
         findings: [
           "Torsades de Pointes",
           "Uzamış QT Aralığı",
@@ -70,7 +70,7 @@ export const HypomagnesemiaInfographic: React.FC<Props> = ({ isDark }) => {
       LucideIcon: Zap,
       iconColor: "text-amber-500",
       mild: {
-        badge: "< 1.5 mg/dL • Hafif / Orta Hipomagnezemi",
+        badge: "1,0 – 1,69 mg/dL (< 1,7) • Hafif / Orta Hipomagnezemi",
         findings: [
           "Tremor",
           "Fasikülasyonlar",
@@ -80,14 +80,14 @@ export const HypomagnesemiaInfographic: React.FC<Props> = ({ isDark }) => {
         ecgLab: "Klinik: Kas seğirmeleri, kas zayıflığı ve derin tendon reflekslerinde (DTR) artış"
       },
       severe: {
-        badge: "< 1.0 mg/dL • Şiddetli Hipomagnezemi",
+        badge: "< 1,0 mg/dL • Şiddetli Hipomagnezemi",
         findings: [
           "Tetani",
           "Pozitif Chvostek Belirtisi",
           "Pozitif Trousseau Belirtisi",
           "Laringospazm"
         ],
-        mechanism: "Mg2+, N-tipi kalsiyum kanallarının fizyolojik blokörüdür. Yokluğunda artan presinaptik Ca2+ girişi spontan motor sinir depolarizasyonuna ve sürekli kas kasılmasına (tetani) yol açar.",
+        mechanism: "Mg²⁺, N-tipi kalsiyum kanallarının fizyolojik blokörüdür. Yokluğunda artan presinaptik Ca²⁺ girişi spontan motor sinir depolarizasyonuna ve sürekli kas kasılmasına (tetani) yol açar.",
         ecgLab: "Klinik: Karpopedal spazm, laringeal stridor, belirgin mekanik ve nöral aşırı uyarılabilirlik"
       }
     },
@@ -97,23 +97,23 @@ export const HypomagnesemiaInfographic: React.FC<Props> = ({ isDark }) => {
       LucideIcon: Activity,
       iconColor: "text-purple-500",
       mild: {
-        badge: "< 1.5 mg/dL • Hafif / Orta Hipomagnezemi",
+        badge: "1,0 – 1,69 mg/dL (< 1,7) • Hafif / Orta Hipomagnezemi",
         findings: [
           "Asemptomatik Hipokalemi Eğilimi",
           "Asemptomatik Hipokalsemi Eğilimi"
         ],
         mechanism: "Böbrek distal tübüllerinde ROMK kanallarının magnezyum ile inhibisyonu zayıflar ve hafif idrar potasyum kaybı başlar.",
-        ecgLab: "Laboratuvar: Sınırda serum K+ ve Ca2+ düşüklüğü, klinik olarak hafif düzeyde seyreder."
+        ecgLab: "Laboratuvar: Sınırda serum K⁺ ve Ca²⁺ düşüklüğü, klinik olarak hafif düzeyde seyreder."
       },
       severe: {
-        badge: "< 1.0 mg/dL • Şiddetli Hipomagnezemi",
+        badge: "< 1,0 mg/dL • Şiddetli Hipomagnezemi",
         findings: [
           "Dirençli Hipokalemi",
           "Dirençli Hipokalsemi",
           "PTH Supresyonu & Son-Organ Direnci"
         ],
-        mechanism: "Şiddetli Mg2+ eksikliği ROMK kanallarındaki intrasellüler bloğu tamamen kaldırır, tübüler K+ kaybını kontrolden çıkarır. Ayrıca PTH salınımını ve PTH reseptör duyarlılığını felç eder.",
-        ecgLab: "Laboratuvar: Tedaviye yanıtsız dirençli elektrolit bozukluğu; Mg2+ replasmanı yapılmadan K+ ve Ca2+ düzeltilemez."
+        mechanism: "Şiddetli Mg²⁺ eksikliği ROMK kanallarındaki intrasellüler bloğu tamamen kaldırır, tübüler K⁺ kaybını kontrolden çıkarır. Ayrıca PTH salınımını ve PTH reseptör duyarlılığını felç eder.",
+        ecgLab: "Laboratuvar: Tedaviye yanıtsız dirençli elektrolit bozukluğu; Mg²⁺ replasmanı yapılmadan K⁺ ve Ca²⁺ düzeltilemez."
       }
     },
     cns: {
@@ -122,7 +122,7 @@ export const HypomagnesemiaInfographic: React.FC<Props> = ({ isDark }) => {
       LucideIcon: Brain,
       iconColor: "text-sky-500",
       mild: {
-        badge: "< 1.5 mg/dL • Hafif / Orta Hipomagnezemi",
+        badge: "1,0 – 1,69 mg/dL (< 1,7) • Hafif / Orta Hipomagnezemi",
         findings: [
           "Apati",
           "Ajitasyon",
@@ -133,7 +133,7 @@ export const HypomagnesemiaInfographic: React.FC<Props> = ({ isDark }) => {
         ecgLab: "Klinik / EEG: Yaygın non-spesifik EEG yavaşlaması veya nöropsikiyatrik belirtiler"
       },
       severe: {
-        badge: "< 1.0 mg/dL • Şiddetli Hipomagnezemi",
+        badge: "< 1,0 mg/dL • Şiddetli Hipomagnezemi",
         findings: [
           "Konfüzyon",
           "Deliryum",
@@ -167,7 +167,7 @@ export const HypomagnesemiaInfographic: React.FC<Props> = ({ isDark }) => {
         <div className={`px-3 py-1.5 rounded-lg border text-xs font-mono font-bold self-start sm:self-auto ${
           isDark ? 'bg-slate-800/80 border-slate-700 text-slate-300' : 'bg-slate-50 border-slate-200 text-slate-700'
         }`}>
-          Normal Referans: 1.7 – 2.4 mg/dL
+          Normal Referans: 1,7 – 2,4 mg/dL
         </div>
       </div>
 
@@ -212,7 +212,7 @@ export const HypomagnesemiaInfographic: React.FC<Props> = ({ isDark }) => {
               : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
           }`}
         >
-          🟡 &lt; 1.5 mg/dL • Hafif / Orta Hipomagnezemi
+          🟡 1,0 – 1,69 mg/dL (&lt; 1,7) • Hafif / Orta Hipomagnezemi
         </button>
         <button
           type="button"
@@ -225,7 +225,7 @@ export const HypomagnesemiaInfographic: React.FC<Props> = ({ isDark }) => {
               : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
           }`}
         >
-          🔴 &lt; 1.0 mg/dL • Şiddetli Hipomagnezemi
+          🔴 &lt; 1,0 mg/dL • Şiddetli Hipomagnezemi
         </button>
       </div>
 

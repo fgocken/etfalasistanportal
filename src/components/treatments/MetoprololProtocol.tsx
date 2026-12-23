@@ -464,7 +464,8 @@ export const MetoprololProtocol: React.FC<Props> = ({ isDark }) => {
               </span>
             </div>
             <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-              <strong>Kronik HFrEF:</strong> Yalnızca <strong>Metoprolol Süksinat (Beloc® ZOK)</strong> mortalite kanıtlıdır (12,5–25 mg/gün başla → hedef 200 mg/gün — MERIT-HF!). <strong>Aort diseksiyonu / tiroid fırtınasında</strong> ilk IV seçenek genelde Esmolol/Propranolol olsa da stabil geçişte Metoprolol etkilidir.
+              <strong>Kronik HFrEF:</strong> Yalnızca <strong>Metoprolol Süksinat (Beloc® ZOK)</strong> mortalite kanıtlıdır (12,5–25 mg/gün başla → hedef 200 mg/gün — MERIT-HF!).{' '}
+              <strong>Tiroid Fırtınası:</strong> <strong>50–100 mg PO q6h</strong> veya selektif β₁ blokaj gerektiğinde (ör. reaktif hava yolu) <strong>2,5–5 mg IV</strong> titre edilir; ancak periferik <strong>T4→T3 dönüşüm blokajı</strong> sağladığı için Propranolol (60–80 mg PO q4–6h) 1. tercihtir. Aort diseksiyonunda ilk IV seçenek Esmolol/Labetalol sonrası stabil geçişte etkilidir.
             </p>
           </div>
         </div>
@@ -616,7 +617,12 @@ export const MetoprololProtocol: React.FC<Props> = ({ isDark }) => {
                 <button
                   key={p.id}
                   type="button"
-                  onClick={() => setProfile(p.id)}
+                  onClick={() => {
+                    setProfile(p.id);
+                    if (p.id === 'standard_adult' && dosesGiven > 3) {
+                      setDosesGiven(3);
+                    }
+                  }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer transition-all ${
                     profile === p.id
                       ? 'bg-indigo-600 text-white border-indigo-600'
@@ -647,8 +653,8 @@ export const MetoprololProtocol: React.FC<Props> = ({ isDark }) => {
                 <div className="text-[11px] font-bold uppercase text-amber-600 dark:text-amber-400">
                   Uygulanan Doz Sayacı (Aralık: {profileCfg.interval})
                 </div>
-                <div className="flex items-center gap-2 mt-2">
-                  {[1, 2, 3].map((n) => (
+                <div className="flex flex-wrap items-center gap-2 mt-2">
+                  {(profile === 'standard_adult' ? [1, 2, 3] : [1, 2, 3, 4]).map((n) => (
                     <button
                       key={n}
                       type="button"

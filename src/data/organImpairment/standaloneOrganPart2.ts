@@ -500,7 +500,7 @@ export const STANDALONE_ORGAN_PART2: Record<StandaloneOrganPart2Id, OrganImpairm
         stage: 'eGFR ≥ 50 mL/dk (Normal / Hafif)',
         doseBadge: '%100 (45,5 mg IV/IM)',
         tone: 'emerald',
-        note: 'Hepatik N-demetilasyon + belirgin renal atılım (IV t½ 8–17 sa!). Akut alerjik reaksiyonlarda standart 45,5 mg yavaş IV/IM (maks 2–3×/gün).',
+        note: 'Hepatik N-demetilasyon + belirgin renal atılım (IV t½ 8–17 sa!). Akut alerjik reaksiyonlarda standart 45,5 mg yavaş IV/IM (maks 2 ampul/gün = 91 mg).',
       },
       {
         stage: 'Orta KBY (eGFR 10–50 mL/dk)',
@@ -710,7 +710,7 @@ export const STANDALONE_ORGAN_PART2: Record<StandaloneOrganPart2Id, OrganImpairm
         stage: 'Ağır KBY / ESRD (eGFR < 30 mL/dk)',
         doseBadge: '2–4 mg/kg Etkin · Uzamış TOF İzlemi',
         tone: 'amber',
-        note: 'Eski FDA etiketi önermese de EMA güncellemesi, modern RCT’ler ve ASA 2023 kılavuzu 2–4 mg/kg ile hızlı ve etkin reversal sağlandığını doğrulamıştır. Kompleks t½ 48 sa–günlere uzar; nadir teorik rekürarizasyon için kantitatif TOF ≥0,9 doğrulaması ve uzamış PACU izlemi gerekir.',
+        note: 'FDA/EMA prospektüsü önermese de modern RKÇ’ler ve ASA/ESAIC 2023 kılavuzları 2–4 mg/kg ile hızlı ve etkin reversal sağlandığını doğrulamıştır. Kompleks t½ 48 sa–günlere uzar; nadir teorik rekürarizasyon için kantitatif TOF ≥0,9 doğrulaması ve uzamış PACU izlemi gerekir.',
       },
       {
         stage: 'İntermittan Hemodiyaliz (IHD)',
@@ -842,13 +842,13 @@ export const STANDALONE_ORGAN_PART2: Record<StandaloneOrganPart2Id, OrganImpairm
         stage: 'Ağır KBY (eGFR 10–19 · Cr 2,83–5,66)',
         doseBadge: '10 mg/kg q24sa (İnf. −%75 / Tek Bolus)',
         tone: 'rose',
-        note: 'Yüksek plazma/BOS birikimi doza bağımlı GABA_A ve glisin reseptör antagonizması ile nöbet riskini dramatik artırır! 10 mg/kg q24sa uygulayın veya infüzyonu %75 azaltın (tercihen tek yükleme bolusu).',
+        note: 'Yüksek plazma/BOS birikimi doza bağımlı GABA-A ve glisin reseptör antagonizması ile nöbet riskini dramatik artırır! 10 mg/kg q24sa uygulayın veya infüzyonu %75 azaltın (tercihen tek yükleme bolusu).',
       },
       {
         stage: 'ESRD / Anüri (eGFR < 10 · Cr > 5,66)',
         doseBadge: '5 mg/kg q24sa veya 10 mg/kg q48sa (İnf. YOK!)',
         tone: 'rose',
-        note: 'KRİTİK GABA_A NÖBET RİSKİ! Sürekli infüzyon KULLANMAYIN! Akut hayat kurtarıcı kanamada tek bolus (10 mg/kg veya 1 g) sonrası idameyi 5 mg/kg q24sa ya da 10 mg/kg q48sa ile kısıtlayın.',
+        note: 'KRİTİK GABA-A NÖBET RİSKİ! Sürekli infüzyon KULLANMAYIN! Akut hayat kurtarıcı kanamada tek bolus (10 mg/kg veya 1 g) sonrası idameyi 5 mg/kg q24sa ya da 10 mg/kg q48sa ile kısıtlayın.',
       },
       {
         stage: 'İntermittan Hemodiyaliz (IHD)',
@@ -893,7 +893,7 @@ export const STANDALONE_ORGAN_PART2: Record<StandaloneOrganPart2Id, OrganImpairm
       },
     ],
     dualOrganNote:
-      'Sirozlu hastalarda sarkopeni nedeniyle serum kreatinin gerçek GFR’yi maskeler; hepatorenal sendromda normal görünen kreatininle tam doz TXA verilmesi hızla BOS birikimi ve refrakter GABA_A antagonizmasına bağlı nöbetlere yol açar (üst üriner sistem hematürisinde üreter pıhtı obstrüksiyonu nedeniyle ayrıca kontrendikedir).',
+      'Sirozlu hastalarda sarkopeni nedeniyle serum kreatinin gerçek GFR’yi maskeler; hepatorenal sendromda normal görünen kreatininle tam doz TXA verilmesi hızla BOS birikimi ve refrakter GABA-A antagonizmasına bağlı nöbetlere yol açar (üst üriner sistem hematürisinde üreter pıhtı obstrüksiyonu nedeniyle ayrıca kontrendikedir).',
   },
 
   'sodium-bicarbonate': {

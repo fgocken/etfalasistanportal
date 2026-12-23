@@ -31,10 +31,16 @@ import {
   useMonographAccordion,
 } from './shared/DrugMonographBlocks';
 import { STANDALONE_ORGAN_PART2 } from '../../data/organImpairment/standaloneOrganPart2';
-import { ObesityDosingScaler } from './shared/ObesityDosingScaler';
 
 type CalcTab = 'loading_calc' | 'periop_asra' | 'cyp_ppi_audit' | 'p2y12_compare';
-type ClopIndication = 'acs_pci' | 'stemi_fibrinolysis' | 'minor_stroke_tia' | 'chronic_af_pci' | 'p2y12_switch';
+type ClopIndication =
+  | 'acs_pci'
+  | 'stemi_fibrinolysis'
+  | 'minor_stroke_tia'
+  | 'icas_sammpris'
+  | 'chronic_af_pci'
+  | 'p2y12_switch'
+  | 'pediatric_chd';
 type StentWindow = 'no_stent_or_6m' | 'des_1_6m' | 'fresh_stent_lt1m';
 type SurgeryUrgency = 'elective' | 'urgent_bleed';
 type PpiChoice = 'none' | 'pantoprazole' | 'rabeprazole' | 'lansoprazole' | 'omeprazole' | 'esomeprazole';
@@ -92,9 +98,10 @@ export const ClopidogrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
   // Tab 1: Endikasyon & Yükleme Dozu
   const [indication, setIndication] = useState<ClopIndication>('acs_pci');
   const [patientAge, setPatientAge] = useState<number>(68);
-  const [adultWeightKg, setAdultWeightKg] = useState<number>(75);
+  const [pedUnder2Yr, setPedUnder2Yr] = useState<boolean>(true);
+  const [pedWeightKg, setPedWeightKg] = useState<number>(10);
 
-  // Tab 2: Perioperatif, ASRA 2018 & Acil Kanama
+  // Tab 2: Perioperatif, ASRA 5th Ed (2025) & Acil Kanama
   const [stentWindow, setStentWindow] = useState<StentWindow>('no_stent_or_6m');
   const [urgency, setUrgency] = useState<SurgeryUrgency>('elective');
   const [neuraxialPlanned, setNeuraxialPlanned] = useState<boolean>(true);
@@ -132,6 +139,9 @@ export const ClopidogrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
 
   // --- TAB 1 ENDİKASYON METADATASI ---
   const fibrinolysisOver75 = patientAge > 75;
+  const pedDoseLowMg = Number((pedWeightKg * 0.2).toFixed(1));
+  const pedDoseHighMg = Math.min(75, Math.round(pedWeightKg * 1.0));
+
   const indMeta: Record<
     ClopIndication,
     { label: string; loadText: string; maintText: string; guidance: string }
@@ -159,6 +169,13 @@ export const ClopidogrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
       guidance:
         'CHANCE (NEJM 2013) & POINT (NEJM 2018): İlk 21 gün kısa süreli DAPT erken tekrarlayan inme riskini belirgin azaltır; 21. günden sonra DAPT sürdürülmesi kanamayı artırıp ek yarar sağlamaz → tekli Klopidogrel 75 mg/gün (veya ASA) monoterapisine geçilir!',
     },
+    icas_sammpris: {
+      label: 'Semptomatik Ağır İntrakraniyal Stenoz — ICAS (SAMMPRIS)',
+      loadText: 'Yükleme Opsiyonel (300 mg) · Akut İnme/TIA Sonrası Hızlı Başlangıç',
+      maintText: '75 mg/gün + ASA 75–325 mg/gün × 90 GÜN DAPT → Sonra Monoterapi!',
+      guidance:
+        'SAMMPRIS (NEJM 2011) & AHA/ASA İnme Kılavuzu: %70–99 ağır semptomatik intrakraniyal arteriyel stenoz (ICAS) kaynaklı yakın tarihli inme/TIA’da intrakraniyal stentleme yerine 90 gün Klopidogrel 75 mg/gün + ASA + yüksek yoğunluklu statin + agresif risk faktörü kontrolü 1. basamak standarttır!',
+    },
     chronic_af_pci: {
       label: 'Sekonder Koruma · PAH · AF + PCI (OAC ile Kombine)',
       loadText: 'Yükleme Gerekmez (Kararlı etki 3–7 günde)',
@@ -167,15 +184,25 @@ export const ClopidogrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
         'AUGUSTUS & ESC 2023: Atriyal fibrilasyon nedeniyle DOAC (Apiksaban/Rivaroksaban vb.) alan PCI hastalarında kanama riski nedeniyle Prasugrel/Tikagrelor yerine Klopidogrel 75 mg/gün seçilir; ayrıca semptomatik PAH’da (CAPRIE) Aspirine üstün monoterapidir.',
     },
     p2y12_switch: {
-      label: 'P2Y₁₂ İlaç Değişimi (De-eskalasyon / Eskalasyon · ESC)',
-      loadText: 'Tikagrelor → Klopidogrel: 24 sa sonra 600 mg Yükle! | Prasugrel → Klopidogrel: 24 sa sonra 75 mg!',
+      label: 'P2Y₁₂ İlaç Değişimi (De-eskalasyon / Eskalasyon · ESC 2023)',
+      loadText:
+        'Tikagrelor → Klopidogrel: 24 sa sonra 600 mg Yükle! | Prasugrel → Klopidogrel: Akut (kanamasız) 24 sa sonra 600 mg LD opsiyonu · Kronik/Kanama: 24 sa sonra 75 mg!',
       maintText: 'Klopidogrel → Tikagrelor: Herhangi bir saatte 180 mg yükle!',
       guidance:
-        'Tikagrelor geri dönüşlü ve kısa yarı ömürlü olduğu için Klopidogrele geçerken reseptör boşluğunu kapatmak adına son Tikagrelor dozundan ~24 saat sonra 600 mg Klopidogrel yüklemesi yapılır; Prasugrel zaten geri dönüşsüz olduğundan 24 sa sonra doğrudan 75 mg Klopidogrel ile devam edilir.',
+        'ESC 2023 & Angiolillo 2017 Switching Uzlaşısı: Tikagrelor geri dönüşlü ve kısa yarı ömürlü olduğu için Klopidogrele geçerken reseptör boşluğunu kapatmak adına son Tikagrelor dozundan ~24 saat sonra 600 mg Klopidogrel yüklemesi yapılır. Prasugrel → Klopidogrel geçişinde ise akut fazda (<30 gün) aktif kanama yoksa ve trombotik risk yüksekse 24 sa sonra 600 mg yükleme seçeneği uygulanabilir; kronik/stabil fazda veya kanama/HBR nedeniyle de-eskalasyonda Prasugrel zaten geri dönüşsüz olduğundan 24 sa sonra doğrudan 75 mg/gün ile devam edilir.',
+    },
+    pediatric_chd: {
+      label: 'Pediatrik Kardiyoloji: Şant / Fontan / CHD (PICOLO · AHA)',
+      loadText: 'Pediatride Rutin Yükleme YAPILMAZ (Yavaş başlangıç · Çocuk Kardiyoloji!)',
+      maintText: pedUnder2Yr
+        ? `<2 Yaş (${pedWeightKg} kg): ${pedDoseLowMg.toString().replace('.', ',')} mg/gün (0,2 mg/kg/gün PO q24sa)`
+        : `>2 Yaş (${pedWeightKg} kg): ${pedDoseLowMg.toString().replace('.', ',')}–${pedDoseHighMg} mg/gün (0,2–1 mg/kg/gün · Maks 75 mg/gün)`,
+      guidance:
+        'PICOLO Çalışması & AHA Konjenital Kalp Hastalığı (CHD) Kılavuzu: <2 yaş (≤24 ay) bebeklerde 0,2 mg/kg/gün PO, erişkin 75 mg’a eşdeğer trombosit inhibisyonu sağlar (daha yüksek doz ağır kanama yapar!). >2 yaş çocuk ve ergenlerde 0,2–1 mg/kg/gün (maksimum 75 mg/gün) oral süspansiyon/majistral olarak uygulanır.',
     },
   };
 
-  // --- TAB 2 PERİOPERATİF & ASRA 2018 KARAR MOTORU ---
+  // --- TAB 2 PERİOPERATİF & ASRA 5th Ed (2025) KARAR MOTORU ---
   const plateletTransfusionEffective = hoursSinceLastDose >= 6;
   const getPeriopVerdict = () => {
     if (urgency === 'urgent_bleed') {
@@ -236,14 +263,14 @@ export const ClopidogrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
     }
     if (activeTab === 'periop_asra') {
       const asraTxt = neuraxialPlanned
-        ? 'ASRA 2018 / ESAIC 2022 NÖRAAKSİYEL: Klopidogrel son dozdan EN AZ 5–7 GÜN geçmeden spinal/epidural ponksiyon YAPILMAZ! Kateter aktif Klopidogrel altında çekilmez.'
+        ? 'ASRA 5th Ed (2025) / ESAIC 2022 NÖRAAKSİYEL: Klopidogrel son dozdan EN AZ 5–7 GÜN geçmeden spinal/epidural ponksiyon YAPILMAZ! Kateter aktif Klopidogrel altında çekilmez.'
         : '';
       return `PERİOPERATİF KLOPİDOGREL (ESC 2022): ${periopVerdict.headline} ${asraTxt}`;
     }
     if (activeTab === 'cyp_ppi_audit') {
       return `KLOPİDOGREL CYP2C19 & PPI DENETİMİ: Seçili PPI: ${ppiChoice.toUpperCase()} (${ppiBad ? 'UYGUNSUZ — PANTOPRAZOL 40 mg/gün İLE DEĞİŞTİR!' : 'UYGUN'}). ${hasContraInt ? 'MAJÖR KONTRENDİKE ETKİLEŞİM MEVCUT (CYP2C19 PM veya Repaglinid)!' : ''}`;
     }
-    return `P2Y₁₂ ÖZETİ: Klopidogrel (Ön-ilaç/CYP2C19 · Cerrahi 5g / ASRA 5–7g · >6sa sonra trombosit transfüzyonu ETKİLİ · AF+OAC 1. tercih) | Tikagrelor (Aktif/Geri dönüşlü · Cerrahi 3–5g / ASRA 5–7g · Trombosit transfüzyonu etkisiz) | Prasugrel (Cerrahi 7g / ASRA 7–10g · İnme/TIA’da KONTRENDİKE).`;
+    return `P2Y₁₂ ÖZETİ: Klopidogrel (Ön-ilaç/CYP2C19 · Cerrahi 5g / ASRA 5–7g · >6sa sonra trombosit transfüzyonu ETKİLİ · AF+OAC 1. tercih) | Tikagrelor (Aktif/Geri dönüşlü · Cerrahi 3–5g / ASRA 5g · Trombosit transfüzyonu etkisiz) | Prasugrel (Cerrahi 7g / ESAIC ≥7g · ASRA 7–10g · İnme/TIA’da KONTRENDİKE).`;
   };
 
   return (
@@ -257,11 +284,11 @@ export const ClopidogrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
         sectionId="clp-high-alert"
         defaultOpen={false}
         tallManName="KLOPIDOGREL (ÖN-İLAÇ · CYP2C19 · ASRA 5–7 GÜN KES · OMEPRAZOL YASAK!)"
-        confusionRiskWith="Omeprazol/Esomeprazol (CYP2C19 Blokajı!) · STEMI Fibrinoliz >75y Yükleme Hatası · Repaglinid (CYP2C8 Hipoglisemi)"
+        confusionRiskWith="Omeprazol/Esomeprazol (CYP2C19 Blokajı!) · STEMI Fibrinoliz >75y Yükleme Hatası · Repaglinid/Seleksipag (CYP2C8)"
         criticalAlerts={[
-          'ASRA 2018 / ESAIC 2022 NÖRAAKSİYEL BLOK YASAĞI (5–7 GÜN KESME!): Aspirinden farklı olarak Klopidogrel alan hastada spinal/epidural ponksiyon veya derin sinir bloku KESİNLİKLE YAPILMAZ — en az 5–7 gün önceden kesilmiş olmalıdır! Epidural kateter aktif Klopidogrel altında çekilemez (spinal epidural hematom riski!).',
+          'ASRA 5th Ed (2025) / ESAIC 2022 NÖRAAKSİYEL BLOK YASAĞI (5–7 GÜN KESME!): Aspirinden farklı olarak Klopidogrel alan hastada spinal/epidural ponksiyon veya derin sinir bloku KESİNLİKLE YAPILMAZ — en az 5–7 gün önceden kesilmiş olmalıdır! Epidural kateter aktif Klopidogrel altında çekilemez (spinal epidural hematom riski!).',
           'FDA KUTU UYARISI — CYP2C19 ÖN-İLAÇ AKTİVASYONU & OMEPRAZOL/ESOMEPRAZOL YASAĞI!: Klopidogrel etkisiz bir ön-ilaçtır; aktif tiyol metabolite dönüşmek için iki basamakta CYP2C19’a muhtaçtır! Omeprazol ve Esomeprazol CYP2C19’u bloke ederek stent trombozunu tetikler → GİS koruma için DAİMA Pantoprazol 40 mg/gün (veya Rabeprazol) seçin! CYP2C19 yavaş metabolizörlerde Prasugrel/Tikagrelora geçin!',
-          'STEMI FİBRİNOLİZİNDE YAŞ >75 = YÜKLEME YOK · MİNÖR İNMEDE 21 GÜN KURALI: Trombolitik alan >75 yaş STEMI hastasına 300 mg yükleme YAPILMAZ (doğrudan 75 mg/gün)! Minör inme/yüksek riskli TIA’da (CHANCE/POINT) Klopidogrel + Aspirin yalnızca 21 gün verilir, sonra monoterapiye geçilir!',
+          'STEMI FİBRİNOLİZİNDE YAŞ >75 = YÜKLEME YOK · MİNÖR İNMEDE 21 GÜN (ICAS 90 GÜN) KURALI: Trombolitik alan >75 yaş STEMI hastasına 300 mg yükleme YAPILMAZ (doğrudan 75 mg/gün)! Minör inme/yüksek riskli TIA’da (CHANCE/POINT) 21 gün, ağır semptomatik ICAS’ta (SAMMPRIS) 90 gün DAPT uygulanır!',
           'ACİL KANAMADA TROMBOSİT TRANSFÜZYONU ETKİNDİR (>4–6 SAAT) & TTP UYARISI!: Aktif metabolit kandan ~4–6 saatte temizlendiği için son dozdan ≥6 saat sonra verilen 2 ünite aferez trombosit hemostazı düzeltir (Tikagrelordan farkı!). İlk 2 haftada anemi + şistosit + trombositopeni + bilinç/böbrek bozukluğu çıkarsa TTP düşün — ilacı kes, trombosit VERME, acil plazmaferez başlat!',
         ]}
         antidoteOrRescue="Spesifik kimyasal antidotu yoktur. (1) Hayatı tehdit eden cerrahi/GİS kanamada: Klopidogrelin dolaşımdaki aktif metabolit yarı ömrü çok kısadır (~30 dk — 4–6 saatte kandan silinir). Son dozdan ≥4–6 saat geçmişse 2 ünite aferez trombosit transfüzyonu (yeni bloke olmamış P2Y₁₂ reseptörleri!) hemostazı etkin biçimde geri kazandırır; Traneksamik asit (1 g IV) ve Desmopressin (0,3 mcg/kg) destek olarak eklenebilir. (2) Hemodiyaliz Klopidogreli temizlemez!"
@@ -279,7 +306,7 @@ export const ClopidogrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
                 Plavix® · Pingel® · Karum® · Planor® 75 mg Tablet
               </span>
               <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
-                ESC 2022/2023 · ASRA 2018 · CHANCE/POINT · AUGUSTUS
+                ESC 2022/2023 · ASRA 5th Ed (2025) · CHANCE/POINT · AUGUSTUS
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
@@ -293,9 +320,9 @@ export const ClopidogrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
               trombosit <strong>P2Y₁₂ ADP reseptörünü</strong> trombosit ömrü boyunca (<strong>7–10 gün</strong>)
               geri dönüşsüz bloke eden 2. kuşak tiyenopiridin antiplatelet ajandır. Yüksek kanama riskli AKS,{' '}
               <strong>STEMI fibrinolizi</strong>, <strong>AF + PCI (DOAC ile kombine 1. tercih P2Y₁₂)</strong>,{' '}
-              <strong>minör iskemik inme/TIA (21 gün DAPT)</strong> ve <strong>periferik arter hastalığında</strong>{' '}
-              temel tedavidir. Anestezi pratiğinde <strong>elektif cerrahiden 5 gün</strong>,{' '}
-              <strong>spinal/epidural nöraksiyel bloktan 5–7 gün önce kesilmesi</strong> zorunludur.
+              <strong>minör iskemik inme/TIA (21 gün DAPT)</strong>, <strong>ICAS (90 gün DAPT)</strong> ve{' '}
+              <strong>periferik arter hastalığında</strong> temel tedavidir. Anestezi pratiğinde{' '}
+              <strong>elektif cerrahiden 5 gün</strong>, <strong>spinal/epidural nöraksiyel bloktan 5–7 gün önce kesilmesi</strong> zorunludur.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-2 shrink-0">
@@ -325,7 +352,7 @@ export const ClopidogrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
           </div>
           <div className="p-3 rounded-xl border bg-rose-500/10 border-rose-500/30">
             <div className="text-[10px] font-black uppercase tracking-wider text-rose-700 dark:text-rose-300">
-              Cerrahi &amp; ASRA 2018
+              Cerrahi &amp; ASRA 5th Ed (2025)
             </div>
             <div className="text-base font-black text-rose-800 dark:text-rose-200 mt-0.5">
               Cerrahi 5g · Nöraksiyel 5–7g
@@ -467,15 +494,15 @@ export const ClopidogrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
           'Diğer tiyenopiridinlerle (Tiklopidin, Prasugrel) geçmiş çapraz hematolojik/alerjik reaksiyon öyküsü.',
           'Gebelik ve emzirme (yeterli insan verisi yok — doğum/epidural öncesi 5–7 gün kesilmeli; emzirmede kaçınılır).',
         ]}
-        clinicalNote="ASRA 2018 & ESAIC 2022 Kesin Kuralı: Klopidogrel, Aspirinden farklı olarak spinal/epidural ponksiyon, derin periferik blok ve epidural kateter çekilmesi için KESİNLİKLE 5–7 GÜN ÖNCE KESİLMELİDİR!"
+        clinicalNote="ASRA 5th Ed (2025) & ESAIC 2022 Kesin Kuralı: Klopidogrel, Aspirinden farklı olarak spinal/epidural ponksiyon, derin periferik blok ve epidural kateter çekilmesi için KESİNLİKLE 5–7 GÜN ÖNCE KESİLMELİDİR!"
       />
 
       {/* 6. KLİNİK ENDİKASYONLAR & DOZ REJİMLERİ */}
       <MonographAccordionSection
         isDark={isDark}
         sectionId="clp-indications"
-        title="Klinik Endikasyonlar & Kanıta Dayalı Doz Rejimleri (ESC 2023 · AHA/ASA · AUGUSTUS · CAPRIE)"
-        subtitle="Yüksek kanama riskli AKS, STEMI fibrinolizi, AF + PCI ve 21 günlük kısa DAPT inme protokollerinin temel P2Y₁₂ ajanı"
+        title="Klinik Endikasyonlar & Kanıta Dayalı Doz Rejimleri (ESC 2023 · AHA/ASA · AUGUSTUS · SAMMPRIS · PICOLO)"
+        subtitle="Yüksek kanama riskli AKS, STEMI fibrinolizi, AF + PCI, 21g/90g inme-ICAS ve pediatrik CHD protokolleri"
         icon={<BookOpen className="w-5 h-5 text-teal-500 shrink-0" />}
         defaultOpen={false}
       >
@@ -545,6 +572,38 @@ export const ClopidogrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
                 sekonder CV korumanın 1. tercih alternatifidir.
               </p>
             </div>
+
+            <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <span className="font-black text-indigo-700 dark:text-indigo-300">
+                  5. Semptomatik Ağır İntrakraniyal Stenoz — ICAS (SAMMPRIS)
+                </span>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
+                  90 Gün DAPT!
+                </span>
+              </div>
+              <p className={mutedText}>
+                <strong>SAMMPRIS (NEJM 2011) &amp; AHA/ASA:</strong> Ağır (%70–99) semptomatik intrakraniyal arter
+                darlığına bağlı yakın tarihli inme/TIA’da intrakraniyal stentleme yerine <strong>90 gün boyunca
+                Klopidogrel 75 mg/gün + Aspirin</strong> DAPT + agresif statin/tansiyon kontrolü 1. basamaktır!
+              </p>
+            </div>
+
+            <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <span className="font-black text-teal-700 dark:text-teal-300">
+                  6. Pediatrik Kardiyoloji Dozu (PICOLO · AHA CHD)
+                </span>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-500/15 text-teal-700 dark:text-teal-300">
+                  0,2–1 mg/kg (Maks 75 mg)
+                </span>
+              </div>
+              <p className={mutedText}>
+                Sistemik-pulmoner şant (BT şant), Fontan veya koroner anevrizmalı Kawasaki hastalarında:{' '}
+                <strong>&lt;2 yaş: 0,2 mg/kg/gün</strong> PO q24sa (bebeklerde 0,2 mg/kg erişkin 75 mg’a eşdeğerdir!);{' '}
+                <strong>&gt;2 yaş: 0,2–1 mg/kg/gün</strong> PO q24sa (maksimum <strong>75 mg/gün</strong>).
+              </p>
+            </div>
           </div>
       </MonographAccordionSection>
 
@@ -552,7 +611,7 @@ export const ClopidogrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
       <MonographAccordionSection
         isDark={isDark}
         sectionId="clp-calc"
-        title="Klopidogrel Yükleme, ASRA 2018 Perioperatif & CYP2C19/PPI Karar Hesaplayıcısı"
+        title="Klopidogrel Yükleme, ASRA 5th Ed (2025) Perioperatif & CYP2C19/PPI Karar Hesaplayıcısı"
         subtitle="ESC 2022/2023 yükleme/switch, ASRA 5–7g kesme & acil trombosit transfüzyonu, CYP2C19/PPI ve P2Y₁₂ kıyaslama"
         icon={
           <div className="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
@@ -643,6 +702,55 @@ export const ClopidogrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
                     />
                   </div>
                 )}
+
+                {indication === 'pediatric_chd' && (
+                  <div className={`p-3 rounded-xl border space-y-2.5 ${isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setPedUnder2Yr(true)}
+                        className={`py-1.5 rounded-lg border text-xs font-bold ${
+                          pedUnder2Yr
+                            ? 'bg-indigo-600 text-white border-indigo-600'
+                            : isDark
+                              ? 'bg-slate-900 border-slate-700 text-slate-300'
+                              : 'bg-white border-slate-200 text-slate-700'
+                        }`}
+                      >
+                        &lt;2 Yaş (0,2 mg/kg/gün)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPedUnder2Yr(false)}
+                        className={`py-1.5 rounded-lg border text-xs font-bold ${
+                          !pedUnder2Yr
+                            ? 'bg-indigo-600 text-white border-indigo-600'
+                            : isDark
+                              ? 'bg-slate-900 border-slate-700 text-slate-300'
+                              : 'bg-white border-slate-200 text-slate-700'
+                        }`}
+                      >
+                        &gt;2 Yaş (0,2–1 mg/kg · Maks 75 mg)
+                      </button>
+                    </div>
+                    <div>
+                      <label htmlFor={`${uniqueId}-pedwt`} className="block text-xs font-bold mb-1">
+                        Çocuk Ağırlığı (PICOLO / AHA CHD):{' '}
+                        <span className="text-indigo-600 dark:text-indigo-400">{pedWeightKg} kg</span>
+                      </label>
+                      <input
+                        id={`${uniqueId}-pedwt`}
+                        type="range"
+                        min={3}
+                        max={60}
+                        step={1}
+                        value={pedWeightKg}
+                        onChange={(e) => setPedWeightKg(Number(e.target.value))}
+                        className="w-full accent-indigo-600"
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className={`p-4 rounded-2xl border space-y-3 ${isDark ? 'bg-slate-950/70 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
@@ -669,7 +777,7 @@ export const ClopidogrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
             </div>
           )}
 
-          {/* TAB 2: PERİOPERATİF, ASRA 2018 & ACİL KANAMA */}
+          {/* TAB 2: PERİOPERATİF, ASRA 5th Ed (2025) & ACİL KANAMA */}
           {activeTab === 'periop_asra' && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div className="space-y-3">
@@ -773,7 +881,7 @@ export const ClopidogrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
 
                 {neuraxialPlanned && (
                   <div className="p-3.5 rounded-xl border bg-rose-500/15 border-rose-500/40 text-xs leading-relaxed text-rose-900 dark:text-rose-100 space-y-1">
-                    <div className="font-black">ASRA 2018 / ESAIC 2022 Nöraksiyel Blok Kuralı:</div>
+                    <div className="font-black">ASRA 5th Ed (2025) / ESAIC 2022 Nöraksiyel Blok Kuralı:</div>
                     <p>
                       • <strong>Ponksiyon Öncesi:</strong> Son Klopidogrel dozundan <strong>EN AZ 5–7 GÜN</strong>{' '}
                       geçmeden spinal/epidural blok veya derin pleksus bloku <strong>KESİNLİKLE YAPILMAZ!</strong>
@@ -941,14 +1049,14 @@ export const ClopidogrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
                   <tr>
                     <td className="p-2.5 font-bold">Cerrahi / ASRA Kesme</td>
                     <td className="p-2.5 font-bold">Cerrahi: 5g · ASRA: 5–7g</td>
-                    <td className="p-2.5">Cerrahi: 3–5g · ASRA: 5–7g</td>
-                    <td className="p-2.5">Cerrahi: 7g · ASRA: 7–10g</td>
+                    <td className="p-2.5">Cerrahi: 3–5g · ASRA: 5g (ESAIC ≥5g)</td>
+                    <td className="p-2.5">Cerrahi: 7g · ESAIC ≥7g / ASRA 7–10g</td>
                   </tr>
                   <tr>
                     <td className="p-2.5 font-bold">Acil Plt Transfüzyonu</td>
                     <td className="p-2.5 text-emerald-600 dark:text-emerald-400 font-bold">ETKİLİ (son dozdan &gt;4–6 sa sonra!)</td>
                     <td className="p-2.5 text-rose-600 dark:text-rose-400 font-semibold">ZAYIF/ETKİSİZ (dolaşan ilaç Plt’yi bağlar!)</td>
-                    <td className="p-2.5 text-emerald-600 dark:text-emerald-400">Etkili (son dozdan &gt;4–6 sa sonra)</td>
+                    <td className="p-2.5 text-emerald-600 dark:text-emerald-400">Etkili (60 mg LD sonrası ≥6 sa)</td>
                   </tr>
                   <tr>
                     <td className="p-2.5 font-bold">Özel Klinik Rol / Yasak</td>
@@ -1009,7 +1117,7 @@ export const ClopidogrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
         ]}
         ySiteIncompatible={[
           'Omeprazol & Esomeprazol (CYP2C19 inhibisyonu → saatleri ayırmak etkileşimi ÖNLEMEZ!)',
-          'Repaglinid (CYP2C8 inhibisyonu → şiddetli hipoglisemi!)',
+          'Repaglinid & Seleksipag (CYP2C8 inhibisyonu → şiddetli hipoglisemi / PAH toksisitesi!)',
         ]}
         extravasationProtocol="Oral ajandır. Majör kanama durumunda son dozdan ≥4–6 saat geçmişse 2 ünite aferez trombosit transfüzyonu (+ TXA / endoskopik hemostaz) ile etki klinik olarak geri çevrilir."
       />
@@ -1046,17 +1154,7 @@ export const ClopidogrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
           'Standart İdame Sabittir (75 mg/gün): Obezitede rutin olarak 150 mg/gün’e çıkılmaz (CURRENT-OASIS 7); ancak BMI ≥35–40 kg/m² hastalarda klopidogrel aktif metabolit düzeyi daha düşük olabileceğinden yüksek trombotik riskli PCI’da Prasugrel/Tikagrelor düşünülebilir.',
           'Düşük Vücut Ağırlığı (<60 kg): Prasugrelden farklı olarak Klopidogrel <60 kg erişkinlerde doz azaltımı gerektirmez (75 mg/gün), ancak kanama izlemi önemlidir.',
         ]}
-        clinicalNote="Erişkin idame dozu sabit 75 mg/gün’dür; ağırlık bağlamı için:"
-      />
-
-      <ObesityDosingScaler
-        isDark={isDark}
-        drugName="Klopidogrel"
-        recommendedScalar="IBW"
-        secondaryScalar={{ type: 'TBW', context: 'Erişkin Sabit 75 mg/gün (BMI ≥35 HTPR İzlemi)' }}
-        rationale="Klopidogrel tüm erişkinlerde sabit 75 mg/gün (yükleme 300–600 mg) kullanılır. Morbid obezitede aktif metabolit düzeyi hafif azalabilir; yüksek riskli AKS/stentte CYP2C19 bağımsız alternatif değerlendirilir."
-        currentWeightKg={adultWeightKg}
-        onApplyWeight={(w) => setAdultWeightKg(Math.max(40, Math.min(180, Math.round(w))))}
+        clinicalNote="Erişkin idame dozu tüm vücut ağırlıklarında sabit 75 mg/gün’dür; morbid obezitede (BMI ≥35–40 kg/m²) aktif metabolit maruziyeti azalabileceğinden yüksek trombotik riskli AKS/stentte CYP2C19 bağımsız P2Y₁₂ (Prasugrel/Tikagrelor) değerlendirilir."
       />
 
       {/* 12. GEBELİK & LAKTASYON */}
@@ -1226,7 +1324,7 @@ export const ClopidogrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
         }}
         clinicalPearls={[
           'Omeprazol / Esomeprazol = YASAK · Pantoprazol = 1. TERCİH: Saatleri ayırmak CYP2C19 inhibisyonunu engellemez — PPI’yı mutlaka Pantoprazol 40 mg/gün ile değiştir!',
-          'ASRA 2018 (5–7 Gün) vs ESC Cerrahi (5 Gün): Aspirinin aksine Klopidogrel altında spinal/epidural blok ASLA yapılmaz — 5–7 gün kes!',
+          'ASRA 5th Ed (2025) (5–7 Gün) vs ESC Cerrahi (5 Gün): Aspirinin aksine Klopidogrel altında spinal/epidural blok ASLA yapılmaz — 5–7 gün kes!',
           'STEMI Fibrinoliz >75 Yaş = Yükleme Yok: 75 yaş üstü trombolitik hastasına 300 mg yükleme verme, doğrudan 75 mg/gün başla!',
           'Acil Kanamada >4–6 Saat Sonra Trombosit İşe Yarar: Tikagrelordan farklı olarak Klopidogrelin aktif metaboliti ~30 dk’da kaybolduğu için 2 ünite aferez trombosit kanamayı hızla kontrol eder!',
         ]}
@@ -1248,6 +1346,15 @@ export const ClopidogrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
               'Repaglinid plazma AUC’sinde 4–5 kat artış → şiddetli, uzamış ve hayatı tehdit eden HİPOGLİSEMİ!',
             management:
               'KESİNLİKLE birlikte kullanmayın — Repaglinidi başka bir antidiyabetikle değiştirin.',
+          },
+          {
+            severity: 'X',
+            agent: 'Seleksipag (Uptravi® — PAH Tedavisi · CYP2C8 Substratı · Kategori X!)',
+            mechanism: 'Klopidogrel Açil-β-D-Glukuronidinin CYP2C8 İnhibisyonu',
+            clinicalEffect:
+              'Seleksipag aktif metaboliti maruziyetinde ~2,7× artış → şiddetli hipotansiyon, baş ağrısı, senkop ve PAH toksisitesi!',
+            management:
+              'Birlikte kullanımdan kaçının (Kategori X / kontrendike düzey etkileşim; zorunluysa Seleksipag günde tek doza indirilir veya P2Y₁₂ değiştirilir).',
           },
           {
             severity: 'D',
@@ -1287,10 +1394,10 @@ export const ClopidogrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
           },
           {
             severity: 'C',
-            agent: 'Paklitaksel · Cerivastatin / Dasabuvir (CYP2C8 Substratları) & Rifampisin (CYP2C19 İndükleyici)',
-            mechanism: 'CYP2C8 İnhibisyonu (Paklitaksel nöropati/miyelosüpresyon ↑) · CYP2C19 İndüksiyonu (Rifampisin kanama ↑)',
+            agent: 'Paklitaksel · Pioglitazon · Montelukast (CYP2C8 Substratları) & Rifampisin (CYP2C19 İndükleyici)',
+            mechanism: 'CYP2C8 İnhibisyonu (Paklitaksel nöropati/miyelosüpresyon ↑ · Pioglitazon/Montelukast AUC ↑) · CYP2C19 İndüksiyonu (Rifampisin kanama ↑)',
             clinicalEffect:
-              'Paklitaksel toksisitesinde artış; Rifampisinle aşırı aktif metabolit oluşumu ve kanama riski.',
+              'Paklitaksel toksisitesinde artış, Pioglitazon ile ödem/hipoglisemi ve Montelukast maruziyetinde yükselme; Rifampisinle aşırı aktif metabolit ve kanama riski.',
             management:
               'Yakın toksisite/kanama izlemi veya alternatif ajan seçimi.',
           },
@@ -1311,10 +1418,10 @@ export const ClopidogrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
             note: 'Elektif cerrahi öncesi Klopidogrelin 5 gün kesilmesi, taze stent bekleme süreleri ve Aspirin omurgasının sürdürülmesi.',
           },
           {
-            authors: 'Horlocker TT, Vandermeuelen E, Kopp SL, et al.',
-            title: 'Regional Anesthesia in the Patient Receiving Antithrombotic or Thrombolytic Therapy (ASRA 4th Edition)',
+            authors: 'Kopp SL, Vandermeulen E, McBane RD, Perlas A, Leffert L, Horlocker TT',
+            title: 'Regional anesthesia in the patient receiving antithrombotic or thrombolytic therapy: American Society of Regional Anesthesia and Pain Medicine Evidence-Based Guidelines (5th Edition)',
             journal: 'Regional Anesthesia & Pain Medicine',
-            year: 2018,
+            year: 2025,
             note: 'Spinal/epidural ponksiyon ve derin blok öncesi Klopidogrelin 5–7 gün kesilmesi ve kateter çekim kuralları.',
           },
           {
@@ -1325,11 +1432,18 @@ export const ClopidogrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
             note: '≥70 yaş NSTE-ACS hastalarında Klopidogrelin kanamayı azaltıp iskemik etkinlikte non-inferior olduğunu gösteren RKÇ.',
           },
           {
-            authors: 'Johnston SC, Easton JD, Farrant M, et al. (POINT Trial) & Wang Y, et al. (CHANCE Trial)',
-            title: 'Clopidogrel and Aspirin in Acute Ischemic Stroke and High-Risk TIA',
+            authors: 'Johnston SC, Easton JD, Farrant M, et al. (POINT) · Chimowitz MI, et al. (SAMMPRIS)',
+            title: 'Dual Antiplatelet Therapy in Minor Stroke/TIA (21d) and Symptomatic Intracranial Stenosis (90d)',
             journal: 'New England Journal of Medicine',
             year: 2018,
-            note: 'Minör iskemik inme (NIHSS ≤3) ve yüksek riskli TIA’da 21 günlük kısa süreli DAPT protokolünün kanıtı.',
+            note: 'Minör inme/TIA’da 21 gün (CHANCE/POINT) ve ağır %70–99 semptomatik ICAS’ta 90 gün (SAMMPRIS) DAPT kanıtı.',
+          },
+          {
+            authors: 'Li JS, Yow E, Berezny KY, et al. (PICOLO Investigators)',
+            title: 'Dosing of clopidogrel for platelet inhibition in infants and young children: primary results of the PICOLO trial',
+            journal: 'Circulation',
+            year: 2008,
+            note: '<2 yaş infantlarda 0,2 mg/kg/gün (>2 yaşta 0,2–1 mg/kg/gün, maks 75 mg) pediatrik CHD dozlama kanıtı.',
           },
           {
             authors: 'Lopes RD, Heizer G, Aronson R, et al. (AUGUSTUS Trial)',
@@ -1352,7 +1466,7 @@ export const ClopidogrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
       <div className={`flex items-center justify-between text-[11px] px-2 ${mutedText}`}>
         <span className="flex items-center gap-1.5">
           <Clock className="w-3.5 h-3.5" />
-          ESC 2022/2023 · ASRA 2018 · POPular AGE · CHANCE/POINT · AUGUSTUS ile Uyumlu
+          ESC 2022/2023 · ASRA 5th Ed (2025) · POPular AGE · CHANCE/POINT · SAMMPRIS · AUGUSTUS ile Uyumlu
         </span>
         <span className="flex items-center gap-1">
           <Flame className="w-3.5 h-3.5 text-rose-500" />

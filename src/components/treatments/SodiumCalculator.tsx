@@ -75,13 +75,13 @@ const INFUSATE_OPTIONS: InfusateOption[] = [
     k: 4, 
     osm: 273, 
     desc: 'Hafif hipotonik dengeli kristaloid (130 Na + 4 K)',
-    indication: 'hyponatremia'
+    indication: 'both'
   },
 
   // 2. Hipernatremi İçin Sıvılar (Hipotonikler ve Serbest Su)
   { 
     id: 'd5w', 
-    label: '%5 Dextroz (D5W - Saf Serbest Su)', 
+    label: '%5 Dekstroz (D5W - Saf Serbest Su)', 
     na: 0, 
     k: 0, 
     osm: 252, 
@@ -90,7 +90,7 @@ const INFUSATE_OPTIONS: InfusateOption[] = [
   },
   { 
     id: 'nacl_02_d5', 
-    label: '%0.2 NaCl + %5 Dextroz (1/5 SF)', 
+    label: '%0,2 NaCl + %5 Dekstroz (1/5 SF)', 
     na: 34, 
     k: 0, 
     osm: 321, 
@@ -99,7 +99,7 @@ const INFUSATE_OPTIONS: InfusateOption[] = [
   },
   { 
     id: 'nacl_045', 
-    label: '%0.45 NaCl (Yarım SF)', 
+    label: '%0,45 NaCl (Yarım SF)', 
     na: 77, 
     k: 0, 
     osm: 154, 
@@ -139,14 +139,14 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
   const [showWaterDeficit, setShowWaterDeficit] = useState<boolean>(false);
   const [showCalculationSteps, setShowCalculationSteps] = useState<boolean>(false);
 
-  // Parse Girdiler
-  const rawCurNa = parseFloat(currentNa);
-  const rawTarNa = parseFloat(targetNa);
+  // Parse Girdiler (Türkçe ondalık virgül destekli)
+  const rawCurNa = parseFloat(currentNa.replace(',', '.'));
+  const rawTarNa = parseFloat(targetNa.replace(',', '.'));
   const hasValidNa = !isNaN(rawCurNa) && !isNaN(rawTarNa) && rawCurNa > 0 && rawTarNa > 0;
   const curNa = hasValidNa ? rawCurNa : 120;
   const tarNa = hasValidNa ? rawTarNa : 128;
-  const ptWeight = Math.max(1, parseFloat(weight) || 70);
-  const hours = Math.max(1, parseFloat(targetHours) || 24);
+  const ptWeight = Math.max(1, parseFloat(weight.replace(',', '.')) || 70);
+  const hours = Math.max(1, parseFloat(targetHours.replace(',', '.')) || 24);
 
   // Otomatik Bozukluk Modu Kararı (Kullanıcının girdiği sodyum değerine göre otomatik karar verilir)
   const isNormonatremia = hasValidNa && curNa > 135 && curNa < 145;
@@ -156,15 +156,15 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
   // Sodyum Girdisi Değişimi: Yalnızca geçerli fizyolojik aralıkta (80–220 mEq/L) otomatik adapte olur (yazarken basamak bozulmasını önler)
   const handleCurrentNaChange = (val: string) => {
     setCurrentNa(val);
-    const parsed = parseFloat(val);
+    const parsed = parseFloat(val.replace(',', '.'));
     if (!isNaN(parsed) && parsed >= 80 && parsed <= 220) {
       if (parsed >= 145) {
         // Hipernatremi: daha önce hiponatremi sıvısı seçiliyse otomatik D5W'ye al
-        if (selectedInfusate === 'nacl_3' || selectedInfusate === 'ringer') {
+        if (selectedInfusate === 'nacl_3') {
           setSelectedInfusate('d5w');
         }
         // Hedef sodyum mevcut değerden büyükse veya tanımsızsa mantıklı hedef ata
-        const targetParsed = parseFloat(targetNa);
+        const targetParsed = parseFloat(targetNa.replace(',', '.'));
         if (isNaN(targetParsed) || targetParsed >= parsed) {
           setTargetNa(Math.max(140, parsed - 10).toString());
         }
@@ -174,7 +174,7 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
           setSelectedInfusate('nacl_3');
         }
         // Hedef sodyum mevcut değerden küçükse mantıklı hedef ata
-        const targetParsed = parseFloat(targetNa);
+        const targetParsed = parseFloat(targetNa.replace(',', '.'));
         const autoStep = parsed <= 105 ? 6 : 8;
         if (isNaN(targetParsed) || targetParsed <= parsed) {
           setTargetNa(Math.min(135, parsed + autoStep).toString());
@@ -191,10 +191,11 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
 
   const tbwLitres = ptWeight * tbwFactor;
 
-  // İnfüzat Na & K
+  // İnfüzat Na & K (0 mEq/L özel infüzat desteği!)
   const chosenInfusate = INFUSATE_OPTIONS.find(o => o.id === selectedInfusate) || INFUSATE_OPTIONS[0];
-  const infusateNa = selectedInfusate === 'custom' 
-    ? (parseFloat(customInfusateNa) || 154) 
+  const parsedCustomNa = parseFloat(customInfusateNa.replace(',', '.'));
+  const infusateNa = selectedInfusate === 'custom'
+    ? (Number.isNaN(parsedCustomNa) ? 154 : Math.max(0, parsedCustomNa))
     : chosenInfusate.na;
   const infusateK = chosenInfusate.k + addedKcl;
   const totalInfusateCations = infusateNa + infusateK;
@@ -258,8 +259,8 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
   const isCerebralEdemaRisk = hasValidPrescription && isHypernatremiaCorrection && Math.abs(deltaNaPer24Hours) > 12.0;
 
   // Glukoz Düzeltmeli Sodyum
-  const parsedGlucose = parseFloat(measuredGlucose) || 100;
-  const parsedGlucoseRawNa = parseFloat(glucoseRawNa) || 130;
+  const parsedGlucose = parseFloat(measuredGlucose.replace(',', '.')) || 100;
+  const parsedGlucoseRawNa = parseFloat(glucoseRawNa.replace(',', '.')) || 130;
   const glucoseExcess = Math.max(0, parsedGlucose - 100);
   const correctedNaKatz = parsedGlucoseRawNa + (0.016 * glucoseExcess);
   const correctedNaHillier = parsedGlucoseRawNa + (0.024 * glucoseExcess);
@@ -752,7 +753,7 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
               <span className={`text-xs px-2 py-0.5 rounded font-mono font-bold ${
                 isDark ? 'bg-teal-500/15 text-teal-300' : 'bg-teal-50 text-teal-800'
               }`}>
-                {chosenInfusate.label.split(' ')[0]}
+                {chosenInfusate.label.split(' (')[0]}
               </span>
             </div>
 
@@ -916,6 +917,36 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
             <Info className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
             <div>
               <strong>Kapalı Sistem &amp; Akuarez Uyarısı:</strong> Adrogué-Madias ve kütle dengesi denklemi <strong>devam eden idrar/insensible sıvı kayıplarını hesaba katmaz</strong>. Özellikle hipovolemik hiponatremide ADH baskılanmasıyla gelişen spontan su diürezi (akuarez) veya hipernatremide diyabetes insipidus (DI) sodyumu beklenenden çok daha hızlı değiştirebilir — ilk 24 saatte <strong>2–4 saatte bir serum Na⁺</strong> ve <strong>saatlik idrar çıkışı (&gt;100 mL/saat → dDAVP düşün)</strong> mutlaka takip edilmelidir.
+            </div>
+          </div>
+
+          {/* Akut Semptomatik Hiponatremi (%3 NaCl Bolus), Aşırı Düzeltme Kurtarma (DDAVP + D5W) & Akut/Kronik Hipernatremi Protokolü */}
+          <div className={`p-3.5 rounded-xl border text-[11px] leading-relaxed space-y-2 ${
+            isDark ? 'bg-rose-950/20 border-rose-800/50 text-rose-100' : 'bg-rose-50/70 border-rose-200 text-rose-950'
+          }`}>
+            <div className="font-bold text-xs text-rose-700 dark:text-rose-300 flex items-center gap-1.5">
+              <ShieldAlert className="w-4 h-4 shrink-0" />
+              <span>Akut Semptomatik Hiponatremi (%3 NaCl Bolus) &amp; Aşırı Düzeltme Kurtarma (DDAVP + D5W)</span>
+            </div>
+            <div>
+              <strong>1. Acil %3 NaCl Bolus (Nöbet / Koma / Solunum Durması / Herniasyon):</strong>{' '}
+              <strong>ESE 2014:</strong> 150 mL %3 NaCl / 20 dk (gerekirse 2 kez tekrar) ·{' '}
+              <strong>US / SALSA (2021):</strong> 100 mL %3 NaCl / 10 dk (veya 2 mL/kg / 20 dk, maks 3 doz).{' '}
+              <strong>İlk 1–6 saat hedefi:</strong> +4–6 mEq/L artış (24 saatlik toplam tavanı aşma!).
+            </div>
+            <div>
+              <strong>2. Aşırı Düzeltme (Overcorrection) Kurtarma Protokolü:</strong> 24 saatlik hedef (6–8 mEq/L)
+              aşıldıysa veya idrar çıkışı &gt;100 mL/saat akuarez geliştiyse hipertonik sıvıyı derhal kes +{' '}
+              <strong>DDAVP (Desmopressin) 1–2 mcg IV/SC q6–8h</strong> +{' '}
+              <strong>%5 Dekstroz (D5W: 3 mL/kg/saat veya saatlik idrar çıkışı kadar)</strong> ile serum Na⁺&apos;yı
+              güvenli sınıra geri indir!
+            </div>
+            <div>
+              <strong>3. Akut (&lt;48 sa) vs Kronik Hipernatremi &amp; Hipovolemik Resüsitasyon:</strong> Akut hipernatremide
+              (&lt;48 sa) ilk saatlerde <strong>1–2 mEq/L/saat</strong> düşüş güvenlidir; kronik (&gt;48 sa / bilinmeyen
+              süre) hipernatremide ≤10 mEq/L/24 sa (~0,4 mEq/L/sa) uygulanır. <strong>Hipovolemik şok/hipotansiyonda</strong>{' '}
+              serbest su açığından önce mutlaka <strong>izotonik kristaloid (%0,9 NaCl / dengeli kristaloid)</strong> ile
+              hemodinamik resüsitasyon yapılır!
             </div>
           </div>
         </div>

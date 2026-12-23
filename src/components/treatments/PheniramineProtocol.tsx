@@ -2,6 +2,7 @@ import React, { useId, useState } from 'react';
 import {
   Activity,
   AlertOctagon,
+  AlertTriangle,
   Baby,
   BookOpen,
   ChevronDown,
@@ -77,7 +78,6 @@ export const PheniramineProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
   const adultSingleStockMl = adultSingleMg / STOCK_MG_ML;
   const adultSingleDilutedMl = adultSingleMg / DILUTED_10ML_MG_ML;
   const adultDailyTotalMg = adultSingleMg * adultDailyFreq;
-  const adultDailyCapExceeded = adultDailyTotalMg > 91.0;
 
   // Tab 2: Pediatrik
   const isPedContraindicated = pedAgeYears < 2;
@@ -87,10 +87,12 @@ export const PheniramineProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
   const pedStockMl = pedCappedMg / STOCK_MG_ML;
   const pedDiluted10Ml = pedCappedMg / DILUTED_10ML_MG_ML;
   const pedSyrupMl = pedCappedMg / SYRUP_MG_ML;
+  const pedKubAgeCapMg = pedAgeYears <= 5 ? 11.4 : pedAgeYears <= 12 ? 22.75 : AMP_MG;
+  const pedExceedsKubAgeCap = !isPedContraindicated && pedAgeYears <= 12 && pedCappedMg > pedKubAgeCapMg;
 
   const pedKubReference = (() => {
     if (pedAgeYears < 2) return 'KONTRENDİKE (<2 yaş bebek ve yenidoğanlarda kullanılmaz!)';
-    if (pedAgeYears <= 5) return 'Avil® KÜB (2–5 yaş): 0,25–0,5 mL (5,7–11,4 mg) yavaş IV/IM';
+    if (pedAgeYears <= 5) return 'Avil® KÜB (1–5 yaş / 2–5 yaş): 0,25–0,5 mL (5,7–11,4 mg) yavaş IV/IM';
     if (pedAgeYears <= 12) return 'Avil® KÜB (6–12 yaş): 0,5–1,0 mL (11,4–22,75 mg) yavaş IV/IM';
     return 'Avil® KÜB (>12 yaş / Adölesan): 1,0–2,0 mL (22,75–45,5 mg) yavaş IV/IM';
   })();
@@ -442,9 +444,9 @@ export const PheniramineProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
             </div>
             <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
               <strong className="font-mono text-slate-900 dark:text-white">45,5 mg (2 mL = 1 ampul)</strong> tercihen{' '}
-              <strong>10 mL %0,9 NaCl ile seyreltilerek</strong> en az <strong>1–2 dakikada yavaş IV</strong> (veya
-              derin IM). Gerekirse 8–12 saat sonra 1 ampul daha tekrarlanabilir;{' '}
-              <strong>günlük maksimum 91 mg (2 ampul)</strong>.
+              <strong>+ 8 mL %0,9 NaCl = toplam 10 mL (4,55 mg/mL)</strong> ile seyreltilerek en az{' '}
+              <strong>1–2 dakikada yavaş IV</strong> (veya derin IM). Gerekirse 8–12 saat sonra 1 ampul daha
+              tekrarlanabilir; <strong>günlük maksimum 91 mg (2 ampul)</strong>.
             </p>
           </div>
 
@@ -752,7 +754,7 @@ export const PheniramineProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
                     Erişkin Maks: 91 mg/gün (2 ampul)
                   </span>
                   <span className="text-[10px] text-slate-500 block mt-0.5">
-                    {adultDailyCapExceeded ? 'Tavan aşıldı!' : 'Güvenli günlük sınır içinde'}
+                    Güvenli günlük sınır içinde (≤ 91 mg/gün)
                   </span>
                 </div>
 
@@ -947,9 +949,30 @@ export const PheniramineProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
                     </span>
                   </div>
 
+                  {pedExceedsKubAgeCap && (
+                    <div
+                      className={`p-3 rounded-xl border col-span-2 text-xs leading-relaxed flex items-start gap-2 ${
+                        isDark
+                          ? 'bg-amber-500/20 border-amber-500/50 text-amber-200'
+                          : 'bg-amber-50 border-amber-400 text-amber-950'
+                      }`}
+                    >
+                      <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                      <div>
+                        <strong>AVİL® KÜB YAŞ BANDI TAVAN UYARISI:</strong> Kilo bazlı hesaplanan doz (
+                        <strong>{pedCappedMg.toFixed(1)} mg</strong>), seçili yaş grubu için Avil® KÜB üst sınırını (
+                        <strong>
+                          {pedAgeYears <= 5 ? '1–5 yaş: maks 11,4 mg [0,5 mL]' : '6–12 yaş: maks 22,75 mg [1,0 mL]'}
+                        </strong>
+                        ) aşmaktadır! Paradoksal SSS eksitasyonu ve antikolinerjik toksisite riski nedeniyle yaş bandı KÜB
+                        tavanını ({pedKubAgeCapMg.toString().replace('.', ',')} mg) aşmayın!
+                      </div>
+                    </div>
+                  )}
+
                   <div className={`p-3 rounded-xl border col-span-2 text-xs leading-relaxed ${isDark ? 'bg-slate-900/80 border-slate-800 text-slate-300' : 'bg-white border-amber-100 text-slate-700'}`}>
                     <strong>{pedKubReference}</strong>. Küçük hacimli direkt ampul çekiminde 10 kat doz hatasını
-                    önlemek için 1 ampul (2 mL) + 8 mL SF ile <strong>4,55 mg/mL</strong> hazırlayıp{' '}
+                    önlemek için 1 ampul (2 mL) + 8 mL %0,9 NaCl = toplam 10 mL (<strong>4,55 mg/mL</strong>) hazırlayıp{' '}
                     <strong>{pedDiluted10Ml.toFixed(1)} mL</strong>&apos;yi en az <strong>2 dakikada yavaş IV</strong>{' '}
                     uygulayın.
                   </div>
@@ -1059,9 +1082,9 @@ export const PheniramineProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
                   </p>
                   <p>
                     <strong>2. Adım (İzole Ürtiker / Kaşıntı):</strong>{' '}
-                    <strong className="font-mono">Avil® 45,5 mg (1 ampul = 2 mL)</strong> + 8 mL SF (10 mL, 4,55 mg/mL)
-                    → en az <strong>2 dakikada yavaş IV</strong>. Semptomlar 30 dk içinde tamamen düzelirse ve vital
-                    bulgular normalse transfüzyon hekim kararıyla yavaşça sürdürülebilir.
+                    <strong className="font-mono">Avil® 45,5 mg (1 ampul = 2 mL)</strong> + 8 mL %0,9 NaCl = toplam 10 mL
+                    (4,55 mg/mL) → en az <strong>2 dakikada yavaş IV</strong>. Semptomlar 30 dk içinde tamamen düzelirse
+                    ve vital bulgular normalse transfüzyon hekim kararıyla yavaşça sürdürülebilir.
                   </p>
                 </div>
               )}
@@ -1082,10 +1105,10 @@ export const PheniramineProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
                     hız-bağımlı MRGPRX2 aracılı histamin salınımıdır).
                   </p>
                   <p>
-                    <strong>2. Adım:</strong> <strong className="font-mono">Avil® 45,5 mg (1 ampul)</strong> 10 mL SF ile
-                    ≥2 dk&apos;da yavaş IV (ağır flushing/hipotansiyonda IV sıvı + H₂ bloker [Famotidin 20 mg IV]
-                    ekleyin). Kızarıklık ve kaşıntı gerileyince vankomisini daha seyreltik ve{' '}
-                    <strong>≥2 saate (≤10 mg/dk)</strong> yayarak yeniden başlatın.
+                    <strong>2. Adım:</strong> <strong className="font-mono">Avil® 45,5 mg (1 ampul = 2 mL)</strong> + 8 mL
+                    %0,9 NaCl = toplam 10 mL (4,55 mg/mL) ile ≥2 dk&apos;da yavaş IV (ağır flushing/hipotansiyonda IV sıvı +
+                    H₂ bloker [Famotidin 20 mg IV] ekleyin). Kızarıklık ve kaşıntı gerileyince vankomisini daha seyreltik
+                    ve <strong>≥2 saate (≤10 mg/dk)</strong> yayarak yeniden başlatın.
                   </p>
                 </div>
               )}

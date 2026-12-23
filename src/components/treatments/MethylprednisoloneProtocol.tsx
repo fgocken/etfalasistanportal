@@ -97,20 +97,20 @@ export const MethylprednisoloneProtocol: React.FC<Props> = ({ isDark }) => {
   const bronchoCalc = (() => {
     if (bronchoMode === 'adult_moderate') {
       return {
-        label: 'Yetişkin Astım / KOAH Alevlenmesi (Standart)',
+        label: 'Yetişkin Astım / KOAH Alevlenmesi (Standart — GOLD/GINA 2024)',
         loadingMg: 40,
-        maintenanceText: '40 mg IV q6–8h (veya günlük 40–80 mg)',
-        ampouleText: '1 × Prednol-L® 40 mg ampul (veya 2 × 20 mg)',
-        note: 'GOLD/GINA kılavuzlarında çoğu akut KOAH/astım alevlenmesinde 40 mg/gün IV/PO (5–7 gün) etkilidir; ağır yoğun bakım bronkospazmında q6–8h bölünebilir.',
+        maintenanceText: '32–40 mg/gün IV/PO × 5 gün (tek doz veya 20 mg q12h)',
+        ampouleText: '1 × Prednol-L® 40 mg/gün (veya 1 × 20 mg q12h)',
+        note: 'GOLD/GINA 2024: Standart akut astım/KOAH alevlenmesinde 32–40 mg/gün × 5 gün (tek doz veya 20 mg q12h) yeterlidir; 40–60 mg q6–8h yalnızca ağır YBÜ status asthmaticus için ayrılır!',
       };
     }
     if (bronchoMode === 'adult_severe') {
       return {
-        label: 'Ağır Status Astmatikus / Perioperatif Bronkospazm',
+        label: 'Ağır Status Astmatikus / YBÜ & Perioperatif Bronkospazm',
         loadingMg: 125,
-        maintenanceText: '40–80 mg IV q6–8h (ilk yükleme 80–125 mg IV)',
+        maintenanceText: '40–60 mg IV q6–8h (ilk yükleme 80–125 mg IV; yalnızca ağır YBÜ/status)',
         ampouleText: '3 × Prednol-L® 40 mg (120 mg) veya 1 × Solu-Medrol® 125 mg',
-        note: 'Etkisi 4–6 saatte başlar; inhale β₂-agonist, ipratropium, IV magnezyum ve gerekirse adrenalin tedavisinin yerini ASLA almaz.',
+        note: '40–60 mg q6–8h rejimi yalnızca ağır status asthmaticus / YBÜ olgularına saklanır. Etkisi 4–6 saatte başlar; inhale β₂-agonist, ipratropium, IV magnezyum ve gerekirse adrenalin tedavisinin yerini ASLA almaz.',
       };
     }
     if (bronchoMode === 'pediatric_asthma') {
@@ -124,9 +124,9 @@ export const MethylprednisoloneProtocol: React.FC<Props> = ({ isDark }) => {
         label: `Pediatrik Akut Astım (${bronchoWeightKg} kg)`,
         loadingMg: loadMax,
         loadingRange: `${loadMin}–${loadMax} mg`,
-        maintenanceText: `${maintMin}–${maintMax} mg IV q6h (0,5–1 mg/kg q6h)`,
+        maintenanceText: `${maintMin}–${maintMax} mg IV q6–12h (rutin günlük maks 60–80 mg/gün)`,
         ampouleText: `${amps40} × Prednol-L® 40 mg (veya ${amps20} × 20 mg) ampulden çekilir`,
-        note: 'Pediatrik yükleme 1–2 mg/kg IV (maksimum 60 mg/doz), ardından 0,5–1 mg/kg IV q6h (maks 60 mg/doz).',
+        note: 'Pediatrik yükleme 1–2 mg/kg IV (maks 60 mg/doz), idame 0,5–1 mg/kg q6–12h. Rutin günlük tavan 60–80 mg/gün’dür; 120–240 mg/gün yalnızca refrakter PICU status asthmaticus olgularında kullanılır!',
       };
     }
     // anaphylaxis_adjuvant
@@ -144,21 +144,26 @@ export const MethylprednisoloneProtocol: React.FC<Props> = ({ isDark }) => {
   })();
 
   // 3. Meduri ARDS Sürekli İnfüzyon Hesaplamaları
-  // Standart pompa konsantrasyonu: 250 mg Prednol-L / 50 mL SF = 5 mg/mL
+  // 24 saatlik stabilite kuralı: 1–14. gün (yüksek doz) 2 mg/mL veya 5 mg/mL; 15–21. gün (taper) ultra-düşük pompa hızını (<0,5 mL/sa) ve >24 saat enjektör beklemesini önlemek için 1 mg/mL (50 mg/50 mL SF) veya günlük 24 saatlik enjektör (günlük doz / 48 mL = 2,0 mL/sa) önerilir!
   const ARDS_PUMP_CONC_MG_ML = 5.0;
+  const ARDS_TAPER_CONC_MG_ML = 1.0; // 50 mg / 50 mL SF = 1 mg/mL (veya günlük doz / 48 mL = 2,0 mL/sa)
   const ardsLoadingMg = ardsWeightKg * 1.0; // 1 mg/kg IV 30 dk bolus
   const ardsDailyDay1to14Mg = ardsWeightKg * 1.0; // 1 mg/kg/gün
   const ardsHourlyDay1to14Mg = ardsDailyDay1to14Mg / 24;
   const ardsHourlyDay1to14Ml = ardsHourlyDay1to14Mg / ARDS_PUMP_CONC_MG_ML;
   const ardsDailyDay15to21Mg = ardsWeightKg * 0.5; // 0,5 mg/kg/gün
   const ardsHourlyDay15to21Mg = ardsDailyDay15to21Mg / 24;
-  const ardsHourlyDay15to21Ml = ardsHourlyDay15to21Mg / ARDS_PUMP_CONC_MG_ML;
+  const ardsHourlyDay15to21Ml = ardsHourlyDay15to21Mg / ARDS_TAPER_CONC_MG_ML;
 
-  // 4. Yüksek Doz Pulse Tedavi Hesaplamaları
+  // 4. Yüksek Doz Pulse Tedavi Hesaplamaları (Pediatride kilo bazlı dilüsyon: ≤5–10 mg/mL ve 5 kg bebekte 100 mL sıvı yükünü önler!)
   const pulseDoseMg = pulseIsPediatric
     ? Math.min(Math.round(pulsePedWeightKg * pulsePedMgPerKg), 1000)
     : pulsePresetMg;
-  const pulseDilutionMl = pulseDoseMg <= 250 ? 100 : 250;
+  const pulseDilutionMl = pulseIsPediatric
+    ? Math.min(250, Math.max(25, Math.max(Math.round(pulsePedWeightKg * 4), Math.ceil(pulseDoseMg / 10))))
+    : pulseDoseMg <= 250
+      ? 100
+      : 250;
   const effectivePulseDurationMin = pulseDoseMg >= 500 && pulseDurationMin < 60 ? 60 : pulseDurationMin;
   const pulseRateMlHr = (pulseDilutionMl / effectivePulseDurationMin) * 60;
   const pulseAmp250Count = Math.ceil(pulseDoseMg / 250);
@@ -186,9 +191,9 @@ export const MethylprednisoloneProtocol: React.FC<Props> = ({ isDark }) => {
           0
         )} mg IV yükleme (30 dk) → 1.–14. gün ${ardsDailyDay1to14Mg.toFixed(0)} mg/gün (${ardsHourlyDay1to14Mg.toFixed(
           2
-        )} mg/sa = ${ardsHourlyDay1to14Ml.toFixed(2)} mL/sa [250 mg / 50 mL SF = 5 mg/mL]) → 15.–21. gün ${ardsDailyDay15to21Mg.toFixed(
+        )} mg/sa = ${ardsHourlyDay1to14Ml.toFixed(2)} mL/sa [250 mg / 50 mL SF = 5 mg/mL veya günlük doz/48 mL = 2 mL/sa]) → 15.–21. gün ${ardsDailyDay15to21Mg.toFixed(
           1
-        )} mg/gün (${ardsHourlyDay15to21Ml.toFixed(2)} mL/sa) + kademeli azaltma`;
+        )} mg/gün (${ardsHourlyDay15to21Ml.toFixed(2)} mL/sa [1 mg/mL: 50 mg/50 mL SF] veya günlük doz/48 mL = 2,0 mL/sa; 24 sa stabilite!) + kademeli azaltma`;
       }
       if (scenario === 'pulse_therapy') {
         return `• Aktif Hesaplama (Yüksek Doz IV Pulse): ${pulseDoseMg} mg IV / ${pulseDilutionMl} mL SF veya D5W içinde ${effectivePulseDurationMin} dk infüzyon (${pulseRateMlHr.toFixed(
@@ -701,15 +706,16 @@ export const MethylprednisoloneProtocol: React.FC<Props> = ({ isDark }) => {
                 </span>
               </div>
               <div className="text-lg font-bold font-mono text-slate-900 dark:text-white mt-1">
-                40 – 125 <span className="text-xs font-sans font-normal text-slate-500">mg IV</span>
+                32 – 40 <span className="text-xs font-sans font-normal text-slate-500">mg/gün (Ağır: 40–60 q6–8h)</span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
-                Standart alevlenme <strong>40 mg IV q6–8h</strong>; ağır status astmatikus veya perioperatif
-                bronkospazm <strong>80–125 mg IV</strong> yükleme. Anafilakside 1–2 mg/kg (maks 125 mg) adjuvan.
+                <strong>GOLD/GINA 2024 Standart Alevlenme:</strong> <strong>32–40 mg/gün × 5 gün</strong> (tek doz veya
+                20 mg q12h). <strong>Ağır Status Astmatikus / YBÜ:</strong> 80–125 mg IV yükleme →{' '}
+                <strong>40–60 mg IV q6–8h</strong>. Anafilakside 1–2 mg/kg (maks 125 mg) adjuvan.
               </p>
             </div>
             <div className="mt-3 pt-2 border-t border-slate-200 dark:border-slate-700/60 text-[10px] text-teal-600 dark:text-teal-400 font-medium">
-              ✓ Pediatrik: 1–2 mg/kg (maks 60 mg) → 0,5–1 mg/kg q6h
+              ✓ Pediatrik: 1–2 mg/kg (maks 60 mg) → rutin maks 60–80 mg/gün (120–240 mg/gün yalnızca refrakter PICU)
             </div>
           </div>
 
@@ -769,11 +775,12 @@ export const MethylprednisoloneProtocol: React.FC<Props> = ({ isDark }) => {
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
                 <strong>Yükleme:</strong> 1 mg/kg IV (30 dk). <strong>1–14. Gün:</strong> 1 mg/kg/gün sürekli infüzyon
-                (250 mg / 50 mL SF = 5 mg/mL). <strong>15–21. Gün:</strong> 0,5 mg/kg/gün → kademeli azaltma.
+                (5 mg/mL veya günlük doz / 48 mL = 2 mL/sa). <strong>15–21. Gün:</strong> 0,5 mg/kg/gün (<strong>1 mg/mL</strong>{' '}
+                [50 mg/50 mL SF] veya günlük 24 sa enjektör) → kademeli azaltma.
               </p>
             </div>
             <div className="mt-3 pt-2 border-t border-slate-200 dark:border-slate-700/60 text-[10px] text-amber-600 dark:text-amber-400 font-medium">
-              ⚠ Ani kesilmez (rebound ARDS riski!) · IBW/AdjBW kullanın
+              ⚠ Ani kesilmez (rebound ARDS riski!) · 24 saatlik enjektör stabilitesini aşmayın
             </div>
           </div>
 
@@ -818,7 +825,7 @@ export const MethylprednisoloneProtocol: React.FC<Props> = ({ isDark }) => {
         isDark={isDark}
         sectionId="sec-hesaplayici"
         title="İnteraktif Klinik Doz, ARDS İnfüzyon, Pulse & Steroid Eşdeğerlik Hesaplayıcı"
-        subtitle="TR Prednol-L® / Precort-Liyo® 20 mg · 40 mg · 250 mg liyofilize ampuller ve 5 mg/mL pompa şeması"
+        subtitle="TR Prednol-L® / Precort-Liyo® 20 mg · 40 mg · 250 mg liyofilize ampuller ve 24 sa stabil pompa şeması"
         icon={
           <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-teal-500/15 text-teal-600 dark:text-teal-400">
             <Syringe className="w-5 h-5" />
@@ -938,9 +945,9 @@ export const MethylprednisoloneProtocol: React.FC<Props> = ({ isDark }) => {
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {[
-                      { id: 'adult_moderate', title: 'Yetişkin Astım / KOAH', sub: '40 mg IV q6–8h' },
-                      { id: 'adult_severe', title: 'Ağır Status Astmatikus', sub: '80–125 mg IV yükleme' },
-                      { id: 'pediatric_asthma', title: 'Pediatrik Astım', sub: '1–2 mg/kg (maks 60 mg)' },
+                      { id: 'adult_moderate', title: 'Yetişkin Astım / KOAH (GOLD/GINA)', sub: '32–40 mg/gün × 5 gün (veya 20 mg q12h)' },
+                      { id: 'adult_severe', title: 'Ağır Status Astmatikus / YBÜ', sub: '80–125 mg yükleme → 40–60 mg q6–8h' },
+                      { id: 'pediatric_asthma', title: 'Pediatrik Astım', sub: '1–2 mg/kg (maks 60 · rutin ≤80 mg/g)' },
                       { id: 'anaphylaxis_adjuvant', title: 'Anafilaksi Adjuvanı', sub: '1–2 mg/kg (maks 125 mg)' },
                     ].map((opt) => (
                       <button
@@ -1157,9 +1164,11 @@ export const MethylprednisoloneProtocol: React.FC<Props> = ({ isDark }) => {
                   className="w-full accent-amber-500 cursor-pointer"
                 />
                 <div className="p-3 rounded-lg border border-amber-500/30 bg-amber-500/10 text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
-                  <strong>Standart Pompa Hazırlığı (5 mg/mL):</strong> 1 × Prednol-L® <strong>250 mg</strong> ampul
-                  sulandırılıp <strong>50 mL SF</strong>&apos;ye tamamlanır (<strong>5 mg/mL</strong>). Obez hastalarda
-                  doz hesabında gerçek ağırlık (TBW) yerine <strong>IBW / AdjBW</strong> kullanılır.
+                  <strong>24 Saatlik Stabilite &amp; Pompa Hazırlığı:</strong> <strong>1.–14. Gün:</strong> 250 mg / 50 mL
+                  SF (<strong>5 mg/mL</strong>) veya günlük doz / 48 mL = <strong>2,0 mL/sa</strong>.{' '}
+                  <strong>15.–21. Gün (Azaltma Fazı):</strong> 5 mg/mL konsantrasyonda hız &lt;0,3 mL/sa olacağından
+                  (&gt;7 gün enjektör bekleme hatası!) <strong>1 mg/mL (50 mg / 50 mL SF)</strong> veya{' '}
+                  <strong>günlük doz / 48 mL = 2,0 mL/sa</strong> günlük 24 saatlik enjektör hazırlayın!
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
                   <strong>SCCM 2024 Koşullu Öneri:</strong> Orta-ağır ARDS&apos;de (PaO₂/FiO₂ &lt;200) erken dönemde
@@ -1179,7 +1188,7 @@ export const MethylprednisoloneProtocol: React.FC<Props> = ({ isDark }) => {
                   </div>
 
                   <div className={`p-3 rounded-xl border ${isDark ? 'bg-slate-900/80 border-slate-800' : 'bg-white border-amber-100'}`}>
-                    <span className="text-[10px] font-bold uppercase text-teal-600 dark:text-teal-400">1.–14. Gün (1 mg/kg/g)</span>
+                    <span className="text-[10px] font-bold uppercase text-teal-600 dark:text-teal-400">1.–14. Gün (5 mg/mL)</span>
                     <div className="text-xl font-black font-mono text-teal-600 dark:text-teal-400 mt-1 tabular-nums">
                       {ardsHourlyDay1to14Ml.toFixed(2)} mL/sa
                     </div>
@@ -1189,12 +1198,12 @@ export const MethylprednisoloneProtocol: React.FC<Props> = ({ isDark }) => {
                   </div>
 
                   <div className={`p-3 rounded-xl border ${isDark ? 'bg-slate-900/80 border-slate-800' : 'bg-white border-amber-100'}`}>
-                    <span className="text-[10px] font-bold uppercase text-indigo-600 dark:text-indigo-400">15.–21. Gün (0,5 mg/kg/g)</span>
+                    <span className="text-[10px] font-bold uppercase text-indigo-600 dark:text-indigo-400">15.–21. Gün (1 mg/mL)</span>
                     <div className="text-xl font-black font-mono text-indigo-600 dark:text-indigo-400 mt-1 tabular-nums">
                       {ardsHourlyDay15to21Ml.toFixed(2)} mL/sa
                     </div>
                     <span className="text-[11px] font-mono text-slate-500">
-                      {ardsHourlyDay15to21Mg.toFixed(2)} mg/sa ({ardsDailyDay15to21Mg.toFixed(1)} mg/gün)
+                      {ardsHourlyDay15to21Mg.toFixed(2)} mg/sa ({ardsDailyDay15to21Mg.toFixed(1)} mg/gün · 50 mg/50 mL veya 2 mL/sa günlük)
                     </span>
                   </div>
                 </div>
@@ -1568,8 +1577,8 @@ export const MethylprednisoloneProtocol: React.FC<Props> = ({ isDark }) => {
         ]}
         standardDilutions={[
           'Standart IV Doz (20–125 mg): Kendi çözücüsüyle sulandırıldıktan sonra 50–100 mL %0,9 NaCl (SF) veya %5 Dekstroz içine alınarak 10–15 dakikada yavaş IV infüzyonla verilir.',
-          'ARDS Sürekli İnfüzyon Pompası (Meduri): 250 mg (1 × Prednol-L® 250 mg) sulandırılıp toplam 50 mL SF’ye tamamlanır → 5 mg/mL standart pompa konsantrasyonu (oda sıcaklığında 24 saat stabil).',
-          'Yüksek Doz IV Pulse (250–1000 mg): 250 mg en az 100 mL SF/D5W içinde ≥30 dk; 500–1000 mg en az 250 mL SF/D5W içinde ≥60 dk sürekli EKG monitörizasyonu altında infüze edilir.',
+          'ARDS Sürekli İnfüzyon Pompası (Meduri): 1.–14. gün 250 mg / 50 mL SF (5 mg/mL) veya günlük doz / 48 mL = 2 mL/sa; 15.–21. gün taper fazında ultra-düşük hızı (<0,3 mL/sa) ve >24 sa enjektör beklemesini önlemek için 1 mg/mL (50 mg / 50 mL SF) veya günlük doz / 48 mL = 2 mL/sa günlük 24 sa enjektör hazırlayın.',
+          'Yüksek Doz IV Pulse (250–1000 mg): Erişkinde 250 mg ≥100 mL SF/D5W (≥30 dk), 500–1000 mg ≥250 mL SF/D5W (≥60 dk); pediatride kilo bazlı dilüsyon (maks 5–10 mg/mL; ≥4 mL/kg, min 25 mL — 5 kg bebekte 100 mL sıvı yükünden kaçının) sürekli EKG eşliğinde infüze edilir.',
         ]}
         concentrationTrapWarning="20 mg / 40 mg / 250 mg Ampul Karışma & Laktoz Tuzağı: Aynı kutu tasarımına sahip 40 mg ile 250 mg liyofilize ampuller arasında 6,25 kat doz farkı vardır! Ayrıca 40 mg formlar laktoz içerdiğinden süt proteini alerjili hastalarda anafilaksi yapabilir; yenidoğanlarda ise benzil alkollü çözücülerden (gasping sendromu) kesinlikle kaçınılmalıdır."
       />
@@ -1589,7 +1598,7 @@ export const MethylprednisoloneProtocol: React.FC<Props> = ({ isDark }) => {
           '%5 Dekstroz (D5W)',
           '%5 Dekstroz + %0,9 NaCl (veya %0,45 NaCl)',
         ]}
-        stabilityNote="Sulandırılmış liyofilize çözeltiler ve SF/D5W içindeki 5 mg/mL pompa dilüsyonları oda sıcaklığında 24 saat (2–8 °C’de 48 saate kadar, ancak mikrobiyolojik açıdan 24 saat içinde tüketilmeli) stabildir."
+        stabilityNote="Sulandırılmış liyofilize çözeltiler ve SF/D5W içindeki pompa dilüsyonları oda sıcaklığında 24 saat stabildir (enjektör her 24 saatte bir yenilenmelidir! Meduri ARDS 15.–21. gün taper fazında 5 mg/mL yerine 1 mg/mL [50 mg / 50 mL SF] veya günlük doz / 48 mL = 2 mL/sa hazırlayarak >24 sa beklemeyi ve ultra-düşük pompa hızını önleyin)."
         ySiteCompatible={[
           'SF (%0,9 NaCl)',
           '%5 Dekstroz (D5W)',

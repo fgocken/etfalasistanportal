@@ -129,8 +129,7 @@ export const MidazolamProtocol: React.FC<Props> = ({ isDark }) => {
   const [patientProfile, setPatientProfile] = useState<'healthy_adult' | 'elderly_frail' | 'pediatric' | 'morbid_obese'>('healthy_adult');
 
   // 1. Sürekli İnfüzyon Parametreleri (Yalnızca mg/saat veya mg/kg/saat)
-  const [prepType, setPrepType] = useState<'standard_1' | 'concentrated_2' | 'undiluted_5' | 'custom'>('standard_1');
-  const [customConcMgMl, setCustomConcMgMl] = useState<number>(1.0);
+  const [prepType, setPrepType] = useState<'standard_1' | 'concentrated_2' | 'undiluted_5'>('standard_1');
   const [infusionIndication, setInfusionIndication] = useState<
     | 'icu_light_sedation'
     | 'icu_deep_sedation'
@@ -143,7 +142,6 @@ export const MidazolamProtocol: React.FC<Props> = ({ isDark }) => {
   const [infusionUnit, setInfusionUnit] = useState<'mg_hr' | 'mg_kg_hr'>('mg_hr');
   const [targetDoseMgHr, setTargetDoseMgHr] = useState<number>(3.0); // mg/saat
   const [targetDoseMgKgHr, setTargetDoseMgKgHr] = useState<number>(0.04); // mg/kg/saat
-  const [infusionDurationHours, setInfusionDurationHours] = useState<number>(24);
 
   // 2. Akut Nöbet / Status Parametreleri
   const [seizureRoute, setSeizureRoute] = useState<'im' | 'intranasal' | 'buccal' | 'iv_bolus'>('im');
@@ -167,9 +165,6 @@ export const MidazolamProtocol: React.FC<Props> = ({ isDark }) => {
   const [hasHepaticImpairment, setHasHepaticImpairment] = useState<boolean>(false);
   const [isCoAdministeredCyp3a4Inhibitor, setIsCoAdministeredCyp3a4Inhibitor] = useState<boolean>(false);
 
-  // 6. Flumazenil Parametreleri
-  const [flumazenilInitialDoseMg, setFlumazenilInitialDoseMg] = useState<number>(0.2); // mg
-
   // UI Durumları
   const [pkOpen, setPkOpen] = useMonographAccordion('sec-pkpd', false);
 
@@ -179,7 +174,6 @@ export const MidazolamProtocol: React.FC<Props> = ({ isDark }) => {
   const prepSelectId = useId();
   const indicationSelectId = useId();
   const doseInputId = useId();
-  const durationInputId = useId();
   const seizureRouteId = useId();
   const psaGoalId = useId();
   const specialScenarioId = useId();
@@ -194,8 +188,6 @@ export const MidazolamProtocol: React.FC<Props> = ({ isDark }) => {
     concentrationMgMl = 2.0; // 100 mg / 50 mL SF
   } else if (prepType === 'undiluted_5') {
     concentrationMgMl = 5.0; // Saf 5 mg/mL ampul
-  } else {
-    concentrationMgMl = customConcMgMl > 0 ? customConcMgMl : 1.0;
   }
 
   // --- DÖNÜŞÜMLER: SADECE mg/saat ve mg/kg/saat ---
@@ -227,9 +219,15 @@ export const MidazolamProtocol: React.FC<Props> = ({ isDark }) => {
         const inMg = Math.min(10, weightKg * 0.2);
         const inMl = inMg / 5;
         return { mg: inMg, ml: inMl, notes: `5 mg/mL ampul kullanılır. MAD (Mukozal Atomizer) ile her iki burun deliğine eşit paylaştırılır (Her buruna ${(inMl / 2).toFixed(2)} mL).` };
-      case 'buccal':
-        const bucMg = Math.min(10, weightKg * 0.25);
-        return { mg: bucMg, ml: bucMg / 5, notes: `Yanak mukozası ile alt diş eti arasına yavaşça verilir. Yutulması gerekmez, mukozadan emilir.` };
+      case 'buccal': {
+        const bucLowMg = Math.min(10, weightKg * 0.3);
+        const bucHighMg = Math.min(10, weightKg * 0.5);
+        return {
+          mg: bucLowMg,
+          ml: bucLowMg / 5,
+          notes: `NICE/AES pediatrik bukkal SE standardı 0,3–0,5 mg/kg (maks 10 mg; ${weightKg} kg için ${bucLowMg.toFixed(1)}–${bucHighMg.toFixed(1)} mg). Yanak mukozası ile alt diş eti arasına yavaşça damlatılır; yutulması gerekmez.`,
+        };
+      }
       case 'iv_bolus':
         const ivMg = Math.min(10, weightKg * 0.15);
         return { mg: ivMg, ml: ivMg / 1.0, notes: `1 mg/mL solüsyondan ${ivMg.toFixed(1)} mL 2 dakikada yavaşça titre edilerek uygulanır.` };
@@ -318,8 +316,8 @@ export const MidazolamProtocol: React.FC<Props> = ({ isDark }) => {
     setInfusionIndication(ind);
     if (ind !== 'custom') {
       const preset = INFUSION_PRESETS[ind];
-      setTargetDoseMgHr(preset.defaultMgHr);
       setTargetDoseMgKgHr(preset.defaultMgKgHr);
+      setTargetDoseMgHr(Number((preset.defaultMgKgHr * weightKg).toFixed(1)));
     }
   };
 

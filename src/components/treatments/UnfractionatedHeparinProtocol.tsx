@@ -37,7 +37,7 @@ type UfhIndication = 'vte_raschke' | 'acs_nstemi' | 'primary_pci' | 'cpb_cardiac
 type InfBagConc = '100_iu_ml' | '500_iu_ml';
 type ProtamineMode = 'iv_bolus' | 'iv_infusion' | 'cpb_reversal';
 type BolusElapsed = 'lt30' | '30_60' | '60_120' | 'gt120';
-type AsraRegimen = 'sc_proph' | 'sc_high' | 'iv_therapeutic' | 'intraop_vascular';
+type AsraRegimen = 'sc_proph' | 'sc_intermediate' | 'sc_high' | 'iv_therapeutic' | 'intraop_vascular';
 
 export const UnfractionatedHeparinProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => {
   // --- HESAPLAYICI STATE'LERİ ---
@@ -61,7 +61,7 @@ export const UnfractionatedHeparinProtocol: React.FC<{ isDark: boolean }> = ({ i
   const [tThrombosis, setTThrombosis] = useState<number>(0);
   const [tOther, setTOther] = useState<number>(0);
 
-  // Tab 4: ASRA 2018 & Heparin Direnci
+  // Tab 4: ASRA 5th Ed (2025) & Heparin Direnci
   const [asraRegimen, setAsraRegimen] = useState<AsraRegimen>('iv_therapeutic');
 
   // Akordeon
@@ -103,7 +103,7 @@ export const UnfractionatedHeparinProtocol: React.FC<{ isDark: boolean }> = ({ i
         bolusVialMl: Number((bolus / 5000).toFixed(2)),
         infIuHr,
         infRateMlHr: Number((infIuHr / concIuPerMl).toFixed(1)),
-        target: 'aPTT 1,5–2,5× (~60–85 sn) veya Anti-Xa 0,3–0,7 IU/mL (6 saatte bir kontrol!)',
+        target: 'aPTT 1,5–2,5× kontrol oranı (kurum referansına göre) veya Anti-Xa 0,3–0,7 IU/mL (6 saatte bir kontrol!)',
         note: 'Obezitede (BMI ≥40) gerçek ağırlık kullanılır ancak bazı merkezler ilk bolusu 10.000 IU ve başlangıç infüzyonunu 2.000–2.500 IU/sa ile sınırlandırıp 6. saatte anti-Xa ile titre eder.',
       };
     }
@@ -155,14 +155,14 @@ export const UnfractionatedHeparinProtocol: React.FC<{ isDark: boolean }> = ({ i
       const high = Math.round((weightKg * 100) / 100) * 100;
       return {
         title: 'Vasküler Cerrahi (Aort / Karotis / Periferik Klemp)',
-        bolusIu: Math.min(5000, high),
-        bolusRange: `${low.toLocaleString('tr-TR')}–${high.toLocaleString('tr-TR')} IU (Rutin 5.000 IU)`,
-        bolusVialMl: Number((Math.min(5000, high) / 5000).toFixed(2)),
+        bolusIu: low,
+        bolusRange: `${low.toLocaleString('tr-TR')}–${high.toLocaleString('tr-TR')} IU${weightKg <= 100 ? ' (Tipik 5.000 IU)' : ''}`,
+        bolusVialMl: Number((low / 5000).toFixed(2)),
         bolusVialRange: `${(low / 5000).toFixed(2)}–${(high / 5000).toFixed(2)} mL`,
         infIuHr: 0,
         infRateMlHr: 0,
         target: 'Hedef ACT: 200–250 sn (Klempten 3–5 dk önce IV · Gerekirse q1–2sa 1.000–2.500 IU)',
-        note: 'Nöraksiyel blok yapıldıysa IV heparini ponksiyondan EN AZ ≥1 SAAT SONRA verin (ASRA 2018)!',
+        note: 'Nöraksiyel blok yapıldıysa IV heparini ponksiyondan EN AZ ≥1 SAAT SONRA verin (ASRA 5th Ed 2025)!',
       };
     }
     return {
@@ -225,8 +225,8 @@ export const UnfractionatedHeparinProtocol: React.FC<{ isDark: boolean }> = ({ i
       capped: false,
       ml: Number((highMg / 10).toFixed(1)),
       rangeMl: `${(lowMg / 10).toFixed(1)}–${(highMg / 10).toFixed(1)} mL`,
-      minMinutes: Math.max(10, Math.ceil(highMg / 20)), // KPB'de 10–15 dk yavaş kontrollü infüzyon
-      rationale: `KPB sonrası 0,8–1,0 mg / 100 IU (veya Hepcon HMS titrasyonu) → 10–15 dk yavaş IV verip 5 dk sonra ACT’nin bazale döndüğünü doğrula! (1–4 sa sonra "heparin rebound" için ek 25–50 mg gerekebilir).`,
+      minMinutes: 10, // KPB'de 10–15 dk yavaş kontrollü infüzyon
+      rationale: `KPB sonrası 0,8–1,0 mg / 100 IU (veya Hepcon HMS titrasyonu) → 10–15 dk kontrollü yavaş IV infüzyonla verip 5 dk sonra ACT’nin bazale döndüğünü doğrula! (1–4 sa sonra "heparin rebound" için ek 25–50 mg gerekebilir).`,
     };
   };
   const protRes = getProtamineResult();
@@ -255,34 +255,41 @@ export const UnfractionatedHeparinProtocol: React.FC<{ isDark: boolean }> = ({ i
               'HIT olasılığı çok düşüktür (%99 negatif prediktif değer!). Diğer trombositopeni nedenlerini (sepsis, dilüsyon, KPB, ilaçlar) araştır; rutin Anti-PF4 testi gerekmez.',
           };
 
-  // --- TAB 4 ASRA 2018 ---
+  // --- TAB 4 ASRA 5th Ed (2025) ---
   const asraMeta: Record<
     AsraRegimen,
     { label: string; preHold: string; labCheck: string; postResume: string; catheterNote: string }
   > = {
     sc_proph: {
-      label: 'Profilaktik SC UFH (5.000 IU q8–12sa · ≤15.000 IU/gün)',
+      label: '1. Düşük Doz SC UFH (≤15.000 IU/gün · 5.000 IU q8–12sa)',
       preHold: 'Son SC dozdan EN AZ 4–6 SAAT sonra (veya normal aPTT doğrulanarak)',
       labCheck: '>4 gün kullanım varsa Trombosit (HIT taraması!) kontrol et',
       postResume: 'Ponksiyon / kateter çekiminden ≥1 SAAT sonra',
       catheterNote: 'Kateter çekimi son SC dozdan ≥4–6 saat sonra yapılır; çekimden ≥1 saat sonra yeni doz verilir.',
     },
-    sc_high: {
-      label: 'Yüksek Doz SC UFH (>20.000 IU/gün veya >7.500–10.000 IU BID)',
-      preHold: 'Son SC dozdan EN AZ 12–24 SAAT sonra',
+    sc_intermediate: {
+      label: '2. Orta Doz SC UFH (15.001–20.000 IU/gün veya 7.500–10.000 IU BID)',
+      preHold: 'Son SC dozdan EN AZ 12 SAAT sonra (ASRA 5th Ed 2025!)',
       labCheck: 'Normal aPTT MUTLAKA belgelenmelidir (+ >4 günde Trombosit)',
       postResume: 'Ponksiyon / kateter çekiminden ≥1 SAAT sonra',
-      catheterNote: 'Yüksek doz SC UFH altında kateter çekilmeden önce 12–24 sa beklenip normal aPTT teyit edilmelidir!',
+      catheterNote: 'ASRA 5th Ed (2025): 7.500–10.000 IU BID (15.001–20.000 IU/gün) rejiminde kateter çekimi/ponksiyon öncesi ≥12 SAAT bekleme + normal aPTT şarttır!',
+    },
+    sc_high: {
+      label: '3. Yüksek / Terapötik Doz SC UFH (>20.000 IU/gün veya >10.000 IU/doz)',
+      preHold: 'Son SC dozdan EN AZ 24 SAAT sonra (ASRA 5th Ed 2025!)',
+      labCheck: 'Normal aPTT MUTLAKA belgelenmelidir (+ >4 günde Trombosit)',
+      postResume: 'Ponksiyon / kateter çekiminden ≥1 SAAT sonra',
+      catheterNote: 'ASRA 5th Ed (2025): >20.000 IU/gün veya tek doz >10.000 IU SC UFH altında ponksiyon/kateter çekimi öncesi EN AZ 24 SAAT bekle + normal aPTT doğrula!',
     },
     iv_therapeutic: {
-      label: 'Terapötik IV UFH İnfüzyonu (DVT / PE / AKS)',
+      label: '4. Terapötik IV UFH İnfüzyonu (DVT / PE / AKS)',
       preHold: 'İnfüzyon durdurulduktan EN AZ 4–6 SAAT sonra',
       labCheck: 'Normal aPTT (bazal değere dönüş) KESİNLİKLE doğrulanmalıdır!',
       postResume: 'Ponksiyon / kateter çekiminden ≥1 SAAT sonra',
       catheterNote: 'Kateter çekilmeden önce IV UFH 4–6 sa durdurulup normal aPTT doğrulanır; çekimden ≥1 sa sonra yeniden başlanır.',
     },
     intraop_vascular: {
-      label: 'Nöraksiyel Blok Sonrası İntraoperatif IV Heparin (Vasküler Cerrahi)',
+      label: '5. Nöraksiyel Blok Sonrası İntraoperatif IV Heparin (Vasküler Cerrahi)',
       preHold: 'İntraop IV Heparin, nöraksiyel ponksiyondan EN AZ ≥1 SAAT SONRA verilir!',
       labCheck: 'Kanlı ponksiyon ("bloody tap") gelişirse cerrahla olguyu 24 sa erteleme vs yakın nörolojik izlem bireyselleştirilir!',
       postResume: 'Postop epidural kateter çekimi: Son IV heparinden ≥4–6 sa + normal aPTT (veya Protamin sonrası normal ACT/aPTT)!',
@@ -296,13 +303,17 @@ export const UnfractionatedHeparinProtocol: React.FC<{ isDark: boolean }> = ({ i
       return `STANDART HEPARİN (UFH) ORDER (${doseRes.title} · ${weightKg} kg): Bolus: ${doseRes.bolusRange || `${doseRes.bolusIu.toLocaleString('tr-TR')} IU`} (${doseRes.bolusVialRange || `${doseRes.bolusVialMl} mL`}, 5.000 IU/mL flakon). ${doseRes.infIuHr > 0 ? `İnfüzyon: ${doseRes.infIuHr.toLocaleString('tr-TR')} IU/sa (${bagConc === '100_iu_ml' ? '25.000 IU / 250 mL = 100 IU/mL' : '25.000 IU / 50 mL = 500 IU/mL'} → ${doseRes.infRateMlHr} mL/sa). ` : ''}Hedef: ${doseRes.target}.`;
     }
     if (activeTab === 'protamine_calc') {
-      return `PROTAMİN SÜLFAT ANTİDOT ORDER: ${protRes.rangeMg || `${protRes.mg} mg`} (${protRes.rangeMl || `${protRes.ml} mL`} [10 mg/mL ampul]) YAVAŞ IV (≤5 mg/dk · en az ${protRes.minMinutes} dk’da!). ${protRes.rationale} Hızlı IV YAPMA (pulmoner vazokonstriksiyon/anafilaksi riski!) — 5–15 dk sonra ACT/aPTT kontrol et!`;
+      const rateInstruction =
+        protMode === 'cpb_reversal'
+          ? `10–15 dk kontrollü yavaş IV infüzyonla (KPB çıkışı — hızlı puşe YAPMA!)`
+          : `YAVAŞ IV (≤5 mg/dk · maks tek doz 50 mg/10 dk · en az ${protRes.minMinutes} dk’da!)`;
+      return `PROTAMİN SÜLFAT ANTİDOT ORDER: ${protRes.rangeMg || `${protRes.mg} mg`} (${protRes.rangeMl || `${protRes.ml} mL`} [10 mg/mL ampul]) ${rateInstruction}. ${protRes.rationale} Pulmoner vazokonstriksiyon/anafilaksi riski — 5–15 dk sonra ACT/aPTT kontrol et!`;
     }
     if (activeTab === 'hit_4t') {
       return `HIT 4T SKORU = ${fourTTotal}/8 (${fourTVdict.label}): ${fourTVdict.action}`;
     }
     const a = asraMeta[asraRegimen];
-    return `ASRA 2018 UFH NÖRAAKSİYEL (${a.label}): Öncesi: ${a.preHold} | Lab: ${a.labCheck} | Sonrası: ${a.postResume}.`;
+    return `ASRA 5th Ed (2025) UFH NÖRAAKSİYEL (${a.label}): Öncesi: ${a.preHold} | Lab: ${a.labCheck} | Sonrası: ${a.postResume}.`;
   };
 
   return (
@@ -320,10 +331,10 @@ export const UnfractionatedHeparinProtocol: React.FC<{ isDark: boolean }> = ({ i
         criticalAlerts={[
           'ISMP YÜKSEK RİSKLİ İLAÇ — 5.000 IU/mL FLAKON & 10×/100× DOZ HATASI!: Türkiye’deki Nevparin®/Vasparin® flakonları 25.000 IU / 5 mL (5.000 IU/mL) yüksek konsantrasyondadır! ASLA doğrudan yıkama (flush) olarak kullanma ve "U" kısaltmasını YAZMA (5000U → 50000 okunabilir; her zaman "IU" veya "Ünite" yaz)! İnfüzyonda standart 25.000 IU / 250 mL (100 IU/mL) hazırla ve akıllı pompa kullan!',
           'HIT (HEPARİN İLİŞKİLİ TROMBOSİTOPENİ TİP II — 5–10. GÜN!): Trombosit >%50 düşerse (4T ≥4) TÜM heparini (kateter yıkamaları dahil!) DERHAL kes ve non-heparin antikoagülan başla! HIT’te DMAH (Enoksaparin) YASAK, trombosit <150.000 iken Varfarin YASAK (venöz ekstremite gangreni!), profilaktik trombosit transfüzyonu YASAK!',
-          'PROTAMİN SÜLFAT HIZLI IV PUŞE FELAKETİ!: 1 mg Protamin ≈ 100 IU aktif heparini nötralize eder (non-KPB tek maks 50 mg); ancak MUTLAKA YAVAŞ IV (≤5 mg/dk · ≥10–15 dk) verilmelidir! Hızlı puşe ani hipotansiyon (Tip I), anafilaksi (Tip II) ve katastrofik pulmoner hipertansiyon / sağ kalp yetmezliği (Tip III) tetikler!',
-          'ASRA 2018 NÖRAAKSİYEL BLOK KURALLARI: Terapötik IV UFH ponksiyon ve epidural kateter çekiminden 4–6 saat önce kesilip NORMAL aPTT doğrulanmalıdır! İntraoperatif IV heparin (vasküler cerrahi) nöraksiyel bloktan en az ≥1 SAAT sonra verilebilir; profilaktik SC 5.000 IU için 4–6 saat bekle!',
+          'PROTAMİN SÜLFAT HIZLI IV PUŞE FELAKETİ!: 1 mg Protamin ≈ 100 IU aktif heparini nötralize eder (non-KPB tek maks 50 mg/10 dk, ≤5 mg/dk; KPB’de 10–15 dk kontrollü infüzyon)! Hızlı puşe ani hipotansiyon (Tip I), anafilaksi (Tip II) ve katastrofik pulmoner hipertansiyon / sağ kalp yetmezliği (Tip III) tetikler!',
+          'ASRA 5th Ed (2025) NÖRAAKSİYEL BLOK KURALLARI: Terapötik IV UFH 4–6 sa + NORMAL aPTT; SC ≤15.000 IU/gün → 4–6 sa; SC 15.001–20.000 IU/gün (7.500–10.000 BID) → 12 sa + normal aPTT; SC >20.000 IU/gün (>10.000/doz) → 24 sa + normal aPTT! İntraoperatif IV heparin ponksiyondan en az ≥1 SAAT sonra verilir!',
         ]}
-        antidoteOrRescue="SPESİFİK %100 ANTİDOT: Protamin Sülfat (TR: 50 mg / 5 mL = 10 mg/mL ampul)! 1 mg Protamin ≈ 100 IU aktif UFH’yi anında nötralize eder (bolustan <30 dk: 1 mg/100 IU; 30–60 dk: 0,5–0,75 mg/100 IU; 60–120 dk: 0,375–0,5 mg/100 IU; sürekli IV infüzyonda son 2–2,5 saatin yükü; non-KPB maks tek doz 50 mg!). DAİMA ≤5 mg/dk (≥10–15 dk) yavaş IV uygula, 5–15 dk sonra aPTT/ACT kontrol et ve KPB sonrası 1–4 saatte gelişebilen 'heparin rebound'u izle!"
+        antidoteOrRescue="SPESİFİK %100 ANTİDOT: Protamin Sülfat (TR: 50 mg / 5 mL = 10 mg/mL ampul)! 1 mg Protamin ≈ 100 IU aktif UFH’yi anında nötralize eder (bolustan <30 dk: 1 mg/100 IU; 30–60 dk: 0,5–0,75 mg/100 IU; 60–120 dk: 0,375–0,5 mg/100 IU; sürekli IV infüzyonda son 2–2,5 saatin yükü; non-KPB maks tek doz 50 mg/10 dk ≤5 mg/dk; KPB çıkışı 10–15 dk kontrollü yavaş infüzyon!). 5–15 dk sonra aPTT/ACT kontrol et ve KPB sonrası 1–4 saatte gelişebilen 'heparin rebound'u izle!"
       />
 
       {/* 3. KİMLİK, ÖZET & ORDER KOPYALA KARTI */}
@@ -405,10 +416,10 @@ export const UnfractionatedHeparinProtocol: React.FC<{ isDark: boolean }> = ({ i
           </div>
           <div className="p-3 rounded-xl border bg-amber-500/10 border-amber-500/30">
             <div className="text-[10px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300">
-              ASRA 2018 · HIT · KBY
+              ASRA 5th Ed (2025) · HIT · KBY
             </div>
             <div className="text-base font-black text-amber-800 dark:text-amber-200 mt-0.5">
-              4–6 sa + Normal aPTT
+              4–6 / 12 / 24 sa + aPTT
             </div>
             <div className={`text-[11px] mt-0.5 ${mutedText}`}>
               eGFR &lt;30 1. seçim · HIT (4T ≥4) → KES!
@@ -523,15 +534,15 @@ export const UnfractionatedHeparinProtocol: React.FC<{ isDark: boolean }> = ({ i
           'Eşzamanlı DAPT / trombolitik / NSAİİ kullanımı (kanama riski katlanır).',
           'Kronik (>1 ay) yüksek doz kullanımda osteoporoz ve hipoaldosteronizme bağlı HİPERKALEMİ (KBY/DM/ACEİ hastalarında K⁺ izle!).',
         ]}
-        clinicalNote="ASRA 2018 & ESAIC 2022 Altın Kuralı: Terapötik IV UFH ponksiyon ve kateter çekiminden 4–6 saat önce durdurulup NORMAL aPTT teyit edilmelidir; profilaktik SC 5.000 IU (≤15.000 IU/gün) için 4–6 saat bekleme yeterlidir; ponksiyon sonrası IV heparin en erken ≥1 SAAT sonra verilir!"
+        clinicalNote="ASRA 5th Ed (2025) & ESAIC 2022 Altın Kuralı: Terapötik IV UFH 4–6 sa + NORMAL aPTT; SC ≤15.000 IU/gün → 4–6 sa; SC 15.001–20.000 IU/gün (7.500–10.000 BID) → 12 sa + normal aPTT; SC >20.000 IU/gün (>10.000/doz) → 24 sa + normal aPTT! Ponksiyon sonrası IV heparin en erken ≥1 SAAT sonra verilir!"
       />
 
       {/* 6. KLİNİK ENDİKASYONLAR & DOZ REJİMLERİ */}
       <MonographAccordionSection
         isDark={isDark}
         sectionId="ufh-indications"
-        title="Klinik Endikasyonlar & Kanıta Dayalı Doz Protokolleri (CHEST · ESC · EACTS · KDIGO)"
-        subtitle="Anestezi, kalp-damar cerrahisi, yoğun bakım, acil ve diyalizde standart IV/SC rejimler"
+        title="Klinik Endikasyonlar & Kanıta Dayalı Doz Protokolleri (CHEST · ESC · EACTS · KDIGO · ACOG)"
+        subtitle="Anestezi, kalp-damar cerrahisi, yoğun bakım, pediatri, obstetrik, acil ve diyalizde standart IV/SC rejimler"
         icon={<BookOpen className="w-5 h-5 text-teal-500 shrink-0" />}
         defaultOpen={false}
       >
@@ -540,17 +551,17 @@ export const UnfractionatedHeparinProtocol: React.FC<{ isDark: boolean }> = ({ i
             <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
               <div className="flex items-center justify-between gap-2 mb-1.5">
                 <span className="font-black text-teal-700 dark:text-teal-300">
-                  1. DVT / Masif Pulmoner Emboli (Raschke Nomogramı)
+                  1. DVT / Masif PE &amp; Akut Ekstremite İskemisi (ALI)
                 </span>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-500/15 text-teal-700 dark:text-teal-300">
                   80 IU/kg → 18 IU/kg/sa
                 </span>
               </div>
               <p className={mutedText}>
-                Özellikle <strong>eGFR &lt;30 mL/dk</strong>, tromboliz/trombektomi adayı masif PE veya yüksek kanama
-                riskli YBÜ hastasında 1. tercih: <strong>80 IU/kg IV bolus</strong> →{' '}
-                <strong>18 IU/kg/sa IV infüzyon</strong>; 6 saatte bir aPTT (1,5–2,5×) veya Anti-Xa (0,3–0,7 IU/mL) ile
-                titre edilir.
+                <strong>VTE / Akut Ekstremite İskemisi (ALI):</strong> Tanı anında <strong>80 IU/kg IV bolus</strong> →{' '}
+                <strong>18 IU/kg/sa IV infüzyon</strong>; 6 saatte bir aPTT (1,5–2,5× kontrol) veya Anti-Xa (0,3–0,7 IU/mL)
+                ile titre edilir. <strong>Kateter-Yönelimli Tromboliz (CDT) Eşliğinde:</strong> Düşük sabit doz{' '}
+                <strong>500 IU/sa IV</strong> (veya 5–10 IU/kg/sa; kanama riskini azaltmak için sub-terapötik tutulur!).
               </p>
             </div>
 
@@ -582,9 +593,9 @@ export const UnfractionatedHeparinProtocol: React.FC<{ isDark: boolean }> = ({ i
               </div>
               <p className={mutedText}>
                 <strong>KPB:</strong> <strong>300–400 IU/kg</strong> santral IV → <strong>ACT ≥400–480 sn</strong>;
-                çıkışta Protamin 0,8–1,0 mg/100 IU! <strong>Vasküler Klemp:</strong> <strong>50–100 IU/kg</strong>{' '}
-                (~5.000 IU) IV → ACT 200–250 sn. <strong>ECMO:</strong> 50–100 IU/kg kanülasyon → 10–20 IU/kg/sa (hedef
-                ACT 180–200 sn veya Anti-Xa 0,3–0,5).
+                çıkışta Protamin 0,8–1,0 mg/100 IU! <strong>Vasküler Klemp:</strong> <strong>50–100 IU/kg</strong> IV →
+                ACT 200–250 sn. <strong>ECMO:</strong> 50–100 IU/kg kanülasyon → 10–20 IU/kg/sa (hedef ACT 180–200 sn
+                veya Anti-Xa 0,3–0,5).
               </p>
             </div>
 
@@ -603,6 +614,39 @@ export const UnfractionatedHeparinProtocol: React.FC<{ isDark: boolean }> = ({ i
                 IU/sa (diyaliz bitiminden 30–60 dk önce durdur).
               </p>
             </div>
+
+            <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <span className="font-black text-sky-700 dark:text-sky-300">
+                  5. Pediatrik Terapötik IV UFH (CHEST)
+                </span>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300">
+                  75 IU/kg → 28 / 20 IU/kg/sa
+                </span>
+              </div>
+              <p className={mutedText}>
+                <strong>Yükleme:</strong> <strong>75 IU/kg IV</strong> (10 dk&apos;da · maks 5.000 IU; yenidoğanda kanama
+                riski varsa bolus atlanabilir). <strong>Başlangıç İdame:</strong> <strong>&lt;1 yaş: 28 IU/kg/sa</strong>{' '}
+                · <strong>≥1 yaş: 20 IU/kg/sa</strong> (hedef Anti-Xa 0,35–0,7 IU/mL; koruyucusuz/benzil alkolsüz flakon!).
+              </p>
+            </div>
+
+            <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <span className="font-black text-emerald-700 dark:text-emerald-300">
+                  6. Gebelik Trimester Bazlı Profilaktik SC UFH (ACOG)
+                </span>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                  5.000 → 7.500 → 10.000 q12sa
+                </span>
+              </div>
+              <p className={mutedText}>
+                <strong>1. Trimester:</strong> <strong>5.000–7.500 IU SC q12sa</strong> ·{' '}
+                <strong>2. Trimester:</strong> <strong>7.500–10.000 IU SC q12sa</strong> ·{' '}
+                <strong>3. Trimester (veya 36. hf DMAH geçişi):</strong> <strong>10.000 IU SC q12sa</strong> (aPTT
+                terapötik düzeye uzarsa doz azaltılır — nöraksiyel öncesi ASRA 2025 12–24 sa + normal aPTT kuralına dikkat!).
+              </p>
+            </div>
           </div>
       </MonographAccordionSection>
 
@@ -610,7 +654,7 @@ export const UnfractionatedHeparinProtocol: React.FC<{ isDark: boolean }> = ({ i
       <MonographAccordionSection
         isDark={isDark}
         sectionId="ufh-calc"
-        title="UFH Doz/Pompa, Protamin Antidot, HIT 4T Skoru & ASRA 2018 Hesaplayıcısı"
+        title="UFH Doz/Pompa, Protamin Antidot, HIT 4T Skoru & ASRA 5th Ed (2025) Hesaplayıcısı"
         subtitle="TR 25.000 IU / 5 mL (5.000 IU/mL) flakon hacmi, zaman bazlı Protamin, 4T skoru ve nöraksiyel rehber"
         icon={
           <div className="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
@@ -782,44 +826,49 @@ export const UnfractionatedHeparinProtocol: React.FC<{ isDark: boolean }> = ({ i
               {indication === 'vte_raschke' && (
                 <div className={`p-3.5 rounded-xl border text-xs overflow-x-auto ${isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
                   <div className="font-black mb-2 text-teal-600 dark:text-teal-400">
-                    Klasik Raschke VTE aPTT Titrasyon Rehberi (6 Saatte Bir Kontrol · Kurum aPTT Referansına Göre Uyarla!):
+                    Raschke VTE Titrasyon Rehberi — aPTT Kontrol Oranı &amp; Anti-Xa Odaklı (6 Saatte Bir Kontrol):
                   </div>
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="border-b border-slate-300 dark:border-slate-700">
-                        <th className="py-1.5 pr-3">aPTT (veya Kontrol Oranı)</th>
+                        <th className="py-1.5 pr-3">aPTT Kontrol Oranı (Anti-Xa IU/mL)</th>
                         <th className="py-1.5 pr-3">Ek Bolus / Ara</th>
                         <th className="py-1.5">İnfüzyon Hızı Değişikliği</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                       <tr>
-                        <td className="py-1.5 pr-3 font-bold">&lt;35 sn (&lt;1,2×)</td>
+                        <td className="py-1.5 pr-3 font-bold">&lt;1,2× (&lt;0,20 IU/mL)</td>
                         <td className="py-1.5 pr-3">80 IU/kg yeniden bolus ({Math.round((weightKg * 80) / 100) * 100} IU)</td>
                         <td className="py-1.5">+4 IU/kg/sa artır (+{Math.round(weightKg * 4)} IU/sa)</td>
                       </tr>
                       <tr>
-                        <td className="py-1.5 pr-3 font-bold">35–45 sn (1,2–1,5×)</td>
+                        <td className="py-1.5 pr-3 font-bold">1,2–1,5× (0,20–0,29 IU/mL)</td>
                         <td className="py-1.5 pr-3">40 IU/kg yeniden bolus ({Math.round((weightKg * 40) / 100) * 100} IU)</td>
                         <td className="py-1.5">+2 IU/kg/sa artır (+{Math.round(weightKg * 2)} IU/sa)</td>
                       </tr>
                       <tr className="bg-emerald-500/10">
-                        <td className="py-1.5 pr-3 font-black text-emerald-700 dark:text-emerald-300">46–70 / 60–85 sn (1,5–2,5×)</td>
+                        <td className="py-1.5 pr-3 font-black text-emerald-700 dark:text-emerald-300">1,5–2,5× (0,30–0,70 IU/mL · Hedef!)</td>
                         <td className="py-1.5 pr-3 font-bold">DEĞİŞİKLİK YOK (Terapötik!)</td>
                         <td className="py-1.5 font-bold">Aynı hızda devam (2 ardışık terapötik sonrası q24sa)</td>
                       </tr>
                       <tr>
-                        <td className="py-1.5 pr-3 font-bold">71–90 sn (2,5–3,0×)</td>
+                        <td className="py-1.5 pr-3 font-bold">2,5–3,0× (0,71–0,90 IU/mL)</td>
                         <td className="py-1.5 pr-3">Bolus yok</td>
                         <td className="py-1.5">−2 IU/kg/sa azalt (−{Math.round(weightKg * 2)} IU/sa)</td>
                       </tr>
                       <tr className="bg-rose-500/10">
-                        <td className="py-1.5 pr-3 font-black text-rose-700 dark:text-rose-300">&gt;90 sn (&gt;3,0×)</td>
+                        <td className="py-1.5 pr-3 font-black text-rose-700 dark:text-rose-300">&gt;3,0× (&gt;0,90 IU/mL)</td>
                         <td className="py-1.5 pr-3 font-bold">İnfüzyonu 1 SAAT DURDUR!</td>
                         <td className="py-1.5 font-bold">−3 IU/kg/sa azalt (−{Math.round(weightKg * 3)} IU/sa · Kanama kontrolü!)</td>
                       </tr>
                     </tbody>
                   </table>
+                  <p className={`mt-2 text-[11px] ${mutedText}`}>
+                    Not: aPTT saniye karşılığı her laboratuvarın reaktifine göre değişir (orijinal 1993 Raschke reaktifinde
+                    &lt;35 / 35–45 / 46–70 / 71–90 / &gt;90 sn; modern reaktiflerde hedef genellikle ~60–85 sn’dir). Daima
+                    hastanenizin Anti-Xa kalibreli aPTT tablosunu veya doğrudan Anti-Xa (0,3–0,7 IU/mL) düzeyini esas alın!
+                  </p>
                 </div>
               )}
             </div>
@@ -952,11 +1001,17 @@ export const UnfractionatedHeparinProtocol: React.FC<{ isDark: boolean }> = ({ i
                     </div>
                   </div>
                   <div className={`p-3 rounded-xl border ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
-                    <div className="text-[10px] font-bold uppercase opacity-70">Min. Yavaş IV Süre</div>
-                    <div className="text-lg font-black text-teal-600 dark:text-teal-400">
-                      ≥{protRes.minMinutes} dakika
+                    <div className="text-[10px] font-bold uppercase opacity-70">
+                      {protMode === 'cpb_reversal' ? 'Kontrollü IV İnfüzyon' : 'Min. Yavaş IV Süre'}
                     </div>
-                    <div className="text-[11px] opacity-75">Non-KPB hız sınırı ≤5 mg/dk!</div>
+                    <div className="text-lg font-black text-teal-600 dark:text-teal-400">
+                      {protMode === 'cpb_reversal' ? '10–15 dakika' : `≥${protRes.minMinutes} dakika`}
+                    </div>
+                    <div className="text-[11px] opacity-75">
+                      {protMode === 'cpb_reversal'
+                        ? 'KPB çıkışı yavaş kontrollü infüzyon!'
+                        : 'Non-KPB hız sınırı ≤5 mg/dk (maks 50 mg/10 dk)!'}
+                    </div>
                   </div>
                 </div>
 
@@ -1074,11 +1129,11 @@ export const UnfractionatedHeparinProtocol: React.FC<{ isDark: boolean }> = ({ i
             </div>
           )}
 
-          {/* TAB 4: ASRA 2018 & HEPARİN DİRENCİ */}
+          {/* TAB 4: ASRA 5th Ed (2025) & HEPARİN DİRENCİ */}
           {activeTab === 'asra_resistance' && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div className="space-y-2.5">
-                <div className="text-xs font-bold">ASRA 2018 / ESAIC 2022 Nöraksiyel Rejim Seçin:</div>
+                <div className="text-xs font-bold">ASRA 5th Ed (2025) / ESAIC 2022 Nöraksiyel Rejim Seçin:</div>
                 {(Object.keys(asraMeta) as AsraRegimen[]).map((key) => (
                   <button
                     key={key}
@@ -1447,11 +1502,11 @@ export const UnfractionatedHeparinProtocol: React.FC<{ isDark: boolean }> = ({ i
             note: 'VTE tedavisinde 80 IU/kg bolus ve 18 IU/kg/sa ağırlık bazlı UFH nomogramını altın standart haline getiren landmark çalışma.',
           },
           {
-            authors: 'Horlocker TT, Vandermeuelen E, Kopp SL, et al.',
-            title: 'Regional Anesthesia in the Patient Receiving Antithrombotic or Thrombolytic Therapy (ASRA 4th Edition)',
+            authors: 'Kopp SL, Vandermeulen E, McBane RD, Perlas A, Leffert L, Horlocker TT',
+            title: 'Regional anesthesia in the patient receiving antithrombotic or thrombolytic therapy: American Society of Regional Anesthesia and Pain Medicine Evidence-Based Guidelines (5th Edition)',
             journal: 'Regional Anesthesia & Pain Medicine',
-            year: 2018,
-            note: 'Profilaktik SC (4–6 sa), yüksek doz SC (12–24 sa + aPTT), terapötik IV (4–6 sa + normal aPTT) ve intraop vasküler heparin (≥1 sa) nöraksiyel kuralları.',
+            year: 2025,
+            note: '3 kademeli SC UFH (≤15.000 IU/gün: 4–6 sa; 15.001–20.000 veya 7.500–10.000 BID: 12 sa + normal aPTT; >20.000 veya >10.000/doz: 24 sa + normal aPTT), terapötik IV (4–6 sa + normal aPTT) ve intraop vasküler heparin (≥1 sa) kuralları.',
           },
           {
             authors: 'Cuker A, Arepally GM, Chong BH, et al. (ASH Guidelines)',
@@ -1479,7 +1534,7 @@ export const UnfractionatedHeparinProtocol: React.FC<{ isDark: boolean }> = ({ i
             title: 'Parenteral Anticoagulants: Antithrombotic Therapy and Prevention of Thrombosis, 9th ed',
             journal: 'CHEST',
             year: 2012,
-            note: 'UFH farmakokinetiği, KBY’de güvenliği, aPTT vs Anti-Xa izlemi, zaman bazlı Protamin nötralizasyonu ve gebelik yönetimi.',
+            note: 'UFH farmakokinetiği, KBY’de güvenliği, pediatrik dozlar, aPTT vs Anti-Xa izlemi, zaman bazlı Protamin nötralizasyonu ve gebelik yönetimi.',
           },
         ]}
       />
@@ -1488,7 +1543,7 @@ export const UnfractionatedHeparinProtocol: React.FC<{ isDark: boolean }> = ({ i
       <div className={`flex items-center justify-between text-[11px] px-2 ${mutedText}`}>
         <span className="flex items-center gap-1.5">
           <Clock className="w-3.5 h-3.5" />
-          ISMP High-Alert · Raschke · ASH HIT · ASRA 2018 · STS/SCA KPB · ESC 2023 ile Uyumlu
+          ISMP High-Alert · Raschke · ASH HIT · ASRA 5th Ed (2025) · STS/SCA KPB · ESC 2023 ile Uyumlu
         </span>
         <span className="flex items-center gap-1">
           <Flame className="w-3.5 h-3.5 text-rose-500" />

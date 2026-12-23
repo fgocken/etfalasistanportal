@@ -63,7 +63,8 @@ export const DexamethasoneProtocol: React.FC<Props> = ({ isDark }) => {
 
   // 3. Vazojenik Beyin Ödemi & Bakteriyel Menenjit State'leri
   const [neuroMode, setNeuroMode] = useState<NeuroMode>('tumor_edema');
-  const [meningitisWeightKg, setMeningitisWeightKg] = useState<number>(70);
+  const [meningitisIsPediatric, setMeningitisIsPediatric] = useState<boolean>(false);
+  const [meningitisWeightKg, setMeningitisWeightKg] = useState<number>(20);
 
   // 4. COVID-19 (RECOVERY) & ARDS (DEXA-ARDS) State'leri
   const [respMode, setRespMode] = useState<RespMode>('covid_recovery');
@@ -98,8 +99,10 @@ export const DexamethasoneProtocol: React.FC<Props> = ({ isDark }) => {
   const croupDoseMg = Math.min(Number((croupWeightKg * 0.6).toFixed(1)), 16);
   const croupVolumeMl = croupDoseMg / AMP_CONC_MG_ML;
 
-  // 3. Bakteriyel Menenjit (0,15 mg/kg q6h, maks 10 mg q6h × 4 gün)
-  const meningitisSingleDoseMg = Math.min(Number((meningitisWeightKg * 0.15).toFixed(1)), 10);
+  // 3. Bakteriyel Menenjit: Yetişkin sabit 10 mg IV q6h × 4 gün (IDSA/ESCMID & de Gans NEJM 2002); Pediatrik 0,15 mg/kg (maks 10 mg) q6h × 4 gün
+  const meningitisSingleDoseMg = meningitisIsPediatric
+    ? Math.min(Number((meningitisWeightKg * 0.15).toFixed(1)), 10)
+    : 10;
   const meningitisSingleMl = meningitisSingleDoseMg / AMP_CONC_MG_ML;
   const meningitisDailyMg = meningitisSingleDoseMg * 4;
 
@@ -133,11 +136,13 @@ export const DexamethasoneProtocol: React.FC<Props> = ({ isDark }) => {
       if (scenario === 'neuro_meningitis') {
         return neuroMode === 'tumor_edema'
           ? `• Aktif Rejim (Vazojenik Beyin Tümörü Ödemi): 10 mg IV yükleme (2,5 mL), ardından 4 mg IV q6h (1,0 mL) — DİKKAT: Travmatik Beyin Hasarında (TBH) KONTRENDİKEDİR (CRASH)!`
-          : `• Aktif Hesaplama (Bakteriyel Menenjit, ${meningitisWeightKg} kg): 0,15 mg/kg = ${meningitisSingleDoseMg.toFixed(
-              1
-            )} mg IV q6h (${meningitisSingleMl.toFixed(2)} mL, günlük ${meningitisDailyMg.toFixed(
-              1
-            )} mg) × 4 gün — İlk antibiyotik dozundan 15–20 dk önce!`;
+          : meningitisIsPediatric
+            ? `• Aktif Hesaplama (Pediatrik Bakteriyel Menenjit, ${meningitisWeightKg} kg): 0,15 mg/kg = ${meningitisSingleDoseMg.toFixed(
+                1
+              )} mg IV q6h (${meningitisSingleMl.toFixed(2)} mL, günlük ${meningitisDailyMg.toFixed(
+                1
+              )} mg) × 4 gün — İlk antibiyotik dozundan 15–20 dk önce!`
+            : `• Aktif Rejim (Erişkin Akut Bakteriyel Menenjit — IDSA/ESCMID & de Gans NEJM 2002): Sabit 10 mg IV q6h (2,5 mL [4 mg/mL], günlük 40 mg) × 4 gün — İlk antibiyotik dozundan 15–20 dk önce!`;
       }
       if (scenario === 'ards_covid') {
         return respMode === 'covid_recovery'
@@ -510,10 +515,11 @@ export const DexamethasoneProtocol: React.FC<Props> = ({ isDark }) => {
               <strong>Kranial Tümör / Metastaz Ödemi:</strong>{' '}
               <strong className="font-mono text-slate-900 dark:text-white">10 mg IV</strong> yükleme, ardından{' '}
               <strong className="font-mono text-slate-900 dark:text-white">4 mg IV q6h</strong> (dikkat: TBH&apos;de
-              KULLANILMAZ!). <strong>Akut Bakteriyel Menenjit (Pnömokok):</strong> İlk antibiyotik dozundan{' '}
-              <strong>15–20 dk önce</strong> veya eşzamanlı{' '}
-              <strong className="font-mono text-slate-900 dark:text-white">0,15 mg/kg</strong> (yetişkin{' '}
-              <strong className="font-mono">10 mg</strong>) <strong className="font-mono">IV q6h × 4 gün</strong>.
+              KULLANILMAZ!). <strong>Akut Bakteriyel Menenjit (Pnömokok — IDSA/ESCMID &amp; de Gans NEJM 2002):</strong>{' '}
+              İlk antibiyotikten <strong>15–20 dk önce</strong> veya eşzamanlı —{' '}
+              <strong>Yetişkin:</strong> sabit{' '}
+              <strong className="font-mono text-slate-900 dark:text-white">10 mg IV q6h × 4 gün</strong>;{' '}
+              <strong>Pediatri:</strong> <strong className="font-mono">0,15 mg/kg</strong> (maks 10 mg) IV q6h × 4 gün.
             </p>
           </div>
 
@@ -563,6 +569,55 @@ export const DexamethasoneProtocol: React.FC<Props> = ({ isDark }) => {
               gerektirmeyen hastada ZARARLI olabilir!). Orta-ağır ARDS (<strong className="font-mono">PaO₂/FiO₂ &lt; 200</strong>):{' '}
               <strong className="font-mono text-slate-900 dark:text-white">20 mg/gün IV × 5 gün</strong> →{' '}
               <strong className="font-mono text-slate-900 dark:text-white">10 mg/gün IV × 5 gün</strong>.
+            </p>
+          </div>
+
+          {/* 5. Malign Spinal Kord Basısı & Kemoterapi Bulantısı (CINV) */}
+          <div
+            className={`p-4 rounded-xl border ${
+              isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <Brain className="w-4 h-4 text-purple-500 shrink-0" />
+                <span>5. Malign Spinal Kord Basısı &amp; Kemoterapi Bulantısı (CINV)</span>
+              </span>
+              <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-purple-500/20 text-purple-700 dark:text-purple-300 shrink-0">
+                10→4 mg q6h · 8–12 mg
+              </span>
+            </div>
+            <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+              <strong>Malign Spinal Kord Basısı (MSCC):</strong> Acil nörolojik koruma için{' '}
+              <strong className="font-mono text-slate-900 dark:text-white">10 mg IV yükleme → 4 mg IV/PO q6h</strong>{' '}
+              (dekompresyon/RT planı süresince). <strong>Kemoterapiye Bağlı Bulantı-Kusma (CINV — MASCC/ASCO):</strong>{' '}
+              Yüksek/orta emetojenik kemoterapide{' '}
+              <strong className="font-mono text-slate-900 dark:text-white">8–12 mg IV/PO</strong> (5-HT₃ ± NK1
+              antagonisti ile kombine).
+            </p>
+          </div>
+
+          {/* 6. Yüksek İrtifa Beyin Ödemi (HACE) & Antenatal Fetal Akciğer Matürasyonu */}
+          <div
+            className={`p-4 rounded-xl border ${
+              isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-sky-500 shrink-0" />
+                <span>6. Yüksek İrtifa Beyin Ödemi (HACE) &amp; Antenatal Matürasyon</span>
+              </span>
+              <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-sky-500/20 text-sky-700 dark:text-sky-300 shrink-0">
+                8→4 mg q6h · 6 mg IM × 4
+              </span>
+            </div>
+            <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+              <strong>HACE (WMS Kılavuzu):</strong> Acil irtifa inişine ek olarak{' '}
+              <strong className="font-mono text-slate-900 dark:text-white">8 mg IV/IM/PO → 4 mg q6h</strong>.{' '}
+              <strong>Antenatal Fetal Akciğer Matürasyonu (ACOG / WHO, 24–34. hf preterm doğum riski):</strong>{' '}
+              Plasental 11β-HSD2 direnci sayesinde fetüse geçerek sürfaktan sentezini uyarır:{' '}
+              <strong className="font-mono text-slate-900 dark:text-white">6 mg IM q12h × 4 doz</strong> (toplam 48 sa).
             </p>
           </div>
         </div>
@@ -1118,7 +1173,7 @@ export const DexamethasoneProtocol: React.FC<Props> = ({ isDark }) => {
                     : 'border-slate-200 bg-slate-50 text-slate-700'
                 }`}
               >
-                Akut Bakteriyel Menenjit (0,15 mg/kg q6h)
+                Akut Bakteriyel Menenjit (Erişkin 10 mg · Pediatri 0,15 mg/kg)
               </button>
             </div>
 
@@ -1157,38 +1212,77 @@ export const DexamethasoneProtocol: React.FC<Props> = ({ isDark }) => {
             ) : (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div className={`p-4 rounded-xl border space-y-3 ${isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
-                  <div className="flex items-center justify-between">
-                    <label htmlFor={meningitisWeightSliderId} className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-                      Hasta Ağırlığı (Menenjit — 0,15 mg/kg q6h)
-                    </label>
-                    <div className="flex items-center gap-1.5">
-                      <input
-                        id={meningitisWeightInputId}
-                        type="number"
-                        min={5}
-                        max={120}
-                        value={meningitisWeightKg}
-                        onChange={(e) => {
-                          const val = Number(e.target.value);
-                          if (!Number.isNaN(val)) setMeningitisWeightKg(Math.max(5, Math.min(120, val)));
-                        }}
-                        className={`w-16 px-2 py-1 rounded-lg border font-mono text-sm font-bold text-right ${
-                          isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-900'
-                        }`}
-                      />
-                      <span className="text-xs font-mono text-slate-500">kg</span>
-                    </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setMeningitisIsPediatric(false)}
+                      className={`p-2 rounded-lg border text-xs font-bold cursor-pointer ${
+                        !meningitisIsPediatric
+                          ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                          : isDark
+                          ? 'border-slate-700 bg-slate-900 text-slate-300'
+                          : 'border-slate-200 bg-white text-slate-700'
+                      }`}
+                    >
+                      Erişkin (Sabit 10 mg q6h)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMeningitisIsPediatric(true)}
+                      className={`p-2 rounded-lg border text-xs font-bold cursor-pointer ${
+                        meningitisIsPediatric
+                          ? 'border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                          : isDark
+                          ? 'border-slate-700 bg-slate-900 text-slate-300'
+                          : 'border-slate-200 bg-white text-slate-700'
+                      }`}
+                    >
+                      Pediatrik (0,15 mg/kg q6h)
+                    </button>
                   </div>
-                  <input
-                    id={meningitisWeightSliderId}
-                    type="range"
-                    min={5}
-                    max={120}
-                    step={1}
-                    value={meningitisWeightKg}
-                    onChange={(e) => setMeningitisWeightKg(Number(e.target.value))}
-                    className="w-full accent-amber-500 cursor-pointer"
-                  />
+
+                  {meningitisIsPediatric ? (
+                    <>
+                      <div className="flex items-center justify-between">
+                        <label htmlFor={meningitisWeightSliderId} className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                          Pediatrik Ağırlık (0,15 mg/kg · maks 10 mg)
+                        </label>
+                        <div className="flex items-center gap-1.5">
+                          <input
+                            id={meningitisWeightInputId}
+                            type="number"
+                            min={5}
+                            max={70}
+                            value={meningitisWeightKg}
+                            onChange={(e) => {
+                              const val = Number(e.target.value);
+                              if (!Number.isNaN(val)) setMeningitisWeightKg(Math.max(5, Math.min(70, val)));
+                            }}
+                            className={`w-16 px-2 py-1 rounded-lg border font-mono text-sm font-bold text-right ${
+                              isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-white border-slate-300 text-slate-900'
+                            }`}
+                          />
+                          <span className="text-xs font-mono text-slate-500">kg</span>
+                        </div>
+                      </div>
+                      <input
+                        id={meningitisWeightSliderId}
+                        type="range"
+                        min={5}
+                        max={70}
+                        step={1}
+                        value={meningitisWeightKg}
+                        onChange={(e) => setMeningitisWeightKg(Number(e.target.value))}
+                        className="w-full accent-amber-500 cursor-pointer"
+                      />
+                    </>
+                  ) : (
+                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                      <strong>IDSA / ESCMID &amp; de Gans (NEJM 2002):</strong> Erişkin akut bakteriyel menenjitte kilo
+                      hesabı yapılmaksızın sabit <strong>10 mg IV q6h × 4 gün</strong> (toplam 40 mg/gün) uygulanır!
+                    </p>
+                  )}
+
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     İlk IV antibiyotik dozundan <strong>15–20 dakika önce</strong> (veya en geç eşzamanlı) başlanır ve
                     <strong> 4 gün</strong> sürdürülür (maksimum tek doz: <strong>10 mg q6h</strong>).
@@ -1819,6 +1913,33 @@ export const DexamethasoneProtocol: React.FC<Props> = ({ isDark }) => {
             pmid: '32043986',
             doi: '10.1016/S2213-2600(19)30417-5',
             note: 'n=277 RCT: Orta-ağır ARDS’de (PaO₂/FiO₂ < 200) 20 mg/gün × 5 gün → 10 mg/gün × 5 gün IV Deksametazon ventilatörsüz günleri +4,8 gün artırmış ve 60 günlük mortaliteyi düşürmüştür (%21 vs %36; p=0,0047).',
+          },
+          {
+            authors: 'de Gans J, van de Beek D (European Dexamethasone in Adulthood Bacterial Meningitis Study Investigators)',
+            title: 'Dexamethasone in adults with bacterial meningitis.',
+            journal: 'N Engl J Med',
+            year: 2002,
+            pmid: '12432041',
+            doi: '10.1056/NEJMoa021334',
+            note: 'n=301 RCT: Erişkin akut bakteriyel menenjitte ilk antibiyotikten 15–20 dk önce sabit 10 mg IV q6h × 4 gün Deksametazon, özellikle pnömokok menenjitinde mortaliteyi (%7 vs %15) ve olumsuz nörolojik sonucu anlamlı azaltmıştır.',
+          },
+          {
+            authors: 'Corcoran TB, Myles PS, Forbes AB, et al. (PADDI Trial Investigators)',
+            title: 'Dexamethasone and Surgical-Site Infection.',
+            journal: 'N Engl J Med',
+            year: 2021,
+            pmid: '33951362',
+            doi: '10.1056/NEJMoa2028982',
+            note: 'n=8725 uluslararası RKÇ: Majör non-kardiyak cerrahide indüksiyonda 8 mg IV Deksametazonun cerrahi alan enfeksiyonunu (SSI) artırmadığını (non-inferior) ve PONV’u belirgin azalttığını kanıtlayan çalışma.',
+          },
+          {
+            authors: 'Roberts I, Yates D, Sandercock P, et al. (MRC CRASH Trial Collaborators)',
+            title: 'Effect of intravenous corticosteroids on death within 14 days in 10008 adults with clinically significant head injury (MRC CRASH trial): randomised placebo-controlled trial.',
+            journal: 'The Lancet',
+            year: 2004,
+            pmid: '15474134',
+            doi: '10.1016/S0140-6736(04)17188-2',
+            note: 'n=10.008 RKÇ: Akut travmatik beyin hasarında (TBH) sistemik kortikosteroidlerin 14 günlük mortaliteyi artırdığını (%21,1 vs %17,9; p=0,0001) göstererek TBH’de kesin kontrendikasyon oluşturmuştur.',
           },
         ]}
         drugsComUrl="https://www.drugs.com/drug-interactions/dexamethasone.html"

@@ -546,6 +546,32 @@ export const DopamineProtocol: React.FC<Props> = ({ isDark }) => {
             </p>
           </div>
         </div>
+
+        {/* Pediatrik Şok Dozajı & SSC Pediatri 2020 Kritik Uyarısı */}
+        <div
+          className={`mt-4 p-4 rounded-xl border ${
+            isDark ? 'bg-rose-950/25 border-rose-500/40 text-rose-100' : 'bg-rose-50 border-rose-300 text-rose-950'
+          }`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <span className="font-bold text-xs sm:text-sm text-rose-700 dark:text-rose-300 flex items-center gap-1.5">
+              <ShieldAlert className="w-4 h-4 shrink-0" />
+              <span>Pediatrik Şok (5–20 mcg/kg/dk) — SSC Pediatri 2020 Uyarısı: Adrenalin / Noradrenalin Tercih Edilir!</span>
+            </span>
+            <span className="font-mono text-[10.5px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-800 dark:text-rose-200">
+              Ventura 2015 · Ramaswamy 2016
+            </span>
+          </div>
+          <p className="text-xs leading-relaxed">
+            Pediatrik şok/hipotansiyonda yalnızca <strong>Adrenalin veya Noradrenalin’e erişim yoksa</strong>{' '}
+            <strong className="font-mono">5–20 mcg/kg/dk</strong> IV infüzyon olarak kullanılabilir.{' '}
+            <strong>Surviving Sepsis Campaign (SSC) Pediatri 2020 Kılavuzu</strong>, pediatrik septik şokta Dopamin yerine{' '}
+            <strong>Adrenalin (soğuk şok) veya Noradrenalin (sıcak şok)</strong> kullanılmasını açıkça önerir;{' '}
+            <strong>Ventura et al. (Crit Care Med 2015)</strong> ve <strong>Ramaswamy et al. (Crit Care Med 2016)</strong>{' '}
+            randomize çalışmalarında Dopamin kolunda Adrenaline kıyasla anlamlı <strong>mortalite artışı</strong> ve daha yavaş
+            şok çözülmesi gösterilmiştir.
+          </p>
+        </div>
       </MonographAccordionSection>
 
       {/* ─────────────────────────────────────────────────────────────────── */}

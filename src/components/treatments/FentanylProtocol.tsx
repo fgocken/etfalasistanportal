@@ -425,10 +425,6 @@ export const FentanylProtocol: React.FC<Props> = ({ isDark }) => {
                 <strong>Akut Paralitik İleus veya Mekanik GIS Obstrüksiyonu:</strong> Peristaltizmi durdurarak perforasyona yol açabilir.
               </li>
               <li>
-                <strong>MAO İnhibitörleri ile Eşzamanlı veya Son 14 Gün İçinde Kullanım:</strong> Ölümcül <em>Serotonin Sendromu</em>,
-                koma, hiperpireksi ve şiddetli otonomik instabilite riski.
-              </li>
-              <li>
                 <strong>Opioid-Naif Hastalarda Transdermal (TTS) Flaster Kullanımı:</strong> TTS flasterleri KESİNLİKLE sadece
                 kronik opioid toleran hastalar içindir; opioid-naif olguda ölümcül apneye yol açar.
               </li>
@@ -447,6 +443,14 @@ export const FentanylProtocol: React.FC<Props> = ({ isDark }) => {
             </div>
             <ul className="space-y-1.5 list-disc list-inside leading-relaxed text-xs">
               <li>
+                <strong>MAO İnhibitörleri / Linezolid / Metilen Mavisi (Grade C — Dikkat / İzlem):</strong> Mutlak
+                kontrendikasyon <em>değildir</em>. Gillman (2005), Baldo &amp; Rose (2020) ve Miller&apos;s Anesthesia (10.
+                Baskı) kanıtlarına göre fentanil klinik olarak anlamlı bir SERT inhibitörü değildir ve Serotonin Sendromu
+                riski çok düşüktür (gerçek <strong>Grade X / mutlak kontrendike</strong> opioidler <strong>Meperidin
+                [Petidin]</strong> ve <strong>Tramadol</strong>&apos;dür). MAOİ kullanan hastalarda fentanil yakın
+                Hunter toksisite izlemiyle kullanılabilir.
+              </li>
+              <li>
                 <strong>Kafa Travması ve Artmış İntrakraniyal Basınç (KİBAS):</strong> Solunum depresyonuna bağlı CO₂ retansiyonu,
                 serebral vazodilatasyon yaparak intrakraniyal basıncı hızla yükseltir.
               </li>
@@ -454,7 +458,7 @@ export const FentanylProtocol: React.FC<Props> = ({ isDark }) => {
                 <strong>Ağır KOAH, Amfizem ve Kor Pulmonale:</strong> Solunum dürtüsünü baskılayarak akut hiperkapnik solunum durmasına yol açabilir.
               </li>
               <li>
-                <strong>Şiddetli Bradikardi ve İleti Blokları:</strong> Santral vagal stimülasyon ile KTA'yı daha da düşürebilir (Atropin hazır tutulmalıdır).
+                <strong>Şiddetli Bradikardi ve İleti Blokları:</strong> Santral vagal stimülasyon ile KTA&apos;yı daha da düşürebilir (Atropin hazır tutulmalıdır).
               </li>
               <li>
                 <strong>Ağır Karaciğer Yetmezliği (Child-Pugh C):</strong> CYP3A4 klerensi çöker, eliminasyon saatlerce uzar.
@@ -817,7 +821,15 @@ export const FentanylProtocol: React.FC<Props> = ({ isDark }) => {
                   </span>
                   <div className="space-y-1 mt-1 font-mono text-xs">
                     <div className="text-slate-700 dark:text-slate-200">
-                      • <strong>Epidural:</strong> <span className="font-bold text-emerald-600 dark:text-emerald-400">Kurumsal protokollere göre</span> (genellikle 1-2 mcg/mL derişimde lokal anestezikle kombine)
+                      • <strong>Epidural:</strong>
+                      <div className="pl-3 space-y-0.5 mt-0.5">
+                        <div>
+                          - Bolus: <span className="font-bold text-emerald-600 dark:text-emerald-400">50 – 100 mcg (1 – 2 mcg/kg)</span> (lokal anestezikle kombine veya tek başına)
+                        </div>
+                        <div>
+                          - Sürekli İnfüzyon: <span className="font-bold text-emerald-600 dark:text-emerald-400">1 – 2 mcg/mL @ 6 – 14 mL/sa (10 – 25 mcg/sa)</span> (bupivakain/ropivakain karışımı içinde)
+                        </div>
+                      </div>
                     </div>
                     <div className="text-slate-700 dark:text-slate-200">
                       • <strong>İntratekal (Spinal):</strong>
@@ -842,7 +854,21 @@ export const FentanylProtocol: React.FC<Props> = ({ isDark }) => {
               </span>
 
               <div className="space-y-2.5 text-slate-700 dark:text-slate-300">
-                {/* a) Pediatrik IV-PCA */}
+                {/* a) Pediatrik İntranazal (IN) Fentanil */}
+                <div className="p-2.5 rounded-lg bg-white dark:bg-slate-800/80 border border-purple-300 dark:border-purple-800/60">
+                  <span className="font-semibold block text-slate-900 dark:text-slate-100">
+                    Pediatrik İntranazal (IN) Analjezi (MAD — Off-Label / Acil Standart):
+                  </span>
+                  <div className="font-mono text-xs text-purple-600 dark:text-purple-400 font-bold space-y-0.5 mt-0.5">
+                    <div>Doz: 1,5 – 2,0 mcg/kg IN (Tek doz maks 100 mcg)</div>
+                    <div>Hacim Sınırı: Maks 1 mL / burun deliği (iki burun deliğine bölerek, 50 mcg/mL saf ampul)</div>
+                  </div>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">
+                    Damar yolu bulunmayan akut kırık, yanık ve travmada Mukozal Atomizasyon Cihazı (MAD) ile uygulanır (onset 5–10 dk, biyoyararlanım ~%70–80). Yanıt yetersizse 10–15 dk sonra 0,5–1 mcg/kg tek ek doz verilebilir; &gt;1 mL/burun deliği nazofarenkse akarak emilimi düşürür.
+                  </p>
+                </div>
+
+                {/* b) Pediatrik IV-PCA */}
                 <div className="p-2.5 rounded-lg bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
                   <span className="font-semibold block text-slate-900 dark:text-slate-100">
                     Pediatrik IV-PCA (Hasta Kontrollü Analjezi):
@@ -856,7 +882,7 @@ export const FentanylProtocol: React.FC<Props> = ({ isDark }) => {
                   </p>
                 </div>
 
-                {/* b) RSI Öncesi Premedikasyon */}
+                {/* c) RSI Öncesi Premedikasyon */}
                 <div className="p-2.5 rounded-lg bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
                   <span className="font-semibold block text-slate-900 dark:text-slate-100">
                     Hızlı Seri Entübasyon (RSI) Premedikasyonu:
@@ -869,7 +895,7 @@ export const FentanylProtocol: React.FC<Props> = ({ isDark }) => {
                   </p>
                 </div>
 
-                {/* e) Pediatrik Genel Anestezi */}
+                {/* d) Pediatrik Genel Anestezi */}
                 <div className="p-2.5 rounded-lg bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
                   <span className="font-semibold block text-slate-900 dark:text-slate-100">
                     Pediatrik Genel Anestezi (İndüksiyon &amp; İdame):
@@ -1049,8 +1075,13 @@ export const FentanylProtocol: React.FC<Props> = ({ isDark }) => {
                     <input
                       id={customVialInputId}
                       type="number"
+                      min={1}
+                      step={50}
                       value={customVialMcg}
-                      onChange={(e) => setCustomVialMcg(parseFloat(e.target.value) || 0)}
+                      onChange={(e) => {
+                        const v = parseFloat(e.target.value);
+                        setCustomVialMcg(Number.isFinite(v) ? Math.max(1, v) : 1);
+                      }}
                       className="w-full px-2 py-1 text-xs rounded border border-slate-300 dark:border-slate-700 bg-transparent"
                     />
                   </div>
@@ -1061,8 +1092,13 @@ export const FentanylProtocol: React.FC<Props> = ({ isDark }) => {
                     <input
                       id={customVolumeInputId}
                       type="number"
+                      min={1}
+                      step={1}
                       value={customDiluentVolume}
-                      onChange={(e) => setCustomDiluentVolume(parseFloat(e.target.value) || 1)}
+                      onChange={(e) => {
+                        const v = parseFloat(e.target.value);
+                        setCustomDiluentVolume(Number.isFinite(v) ? Math.max(1, v) : 1);
+                      }}
                       className="w-full px-2 py-1 text-xs rounded border border-slate-300 dark:border-slate-700 bg-transparent"
                     />
                   </div>
@@ -1125,11 +1161,15 @@ export const FentanylProtocol: React.FC<Props> = ({ isDark }) => {
               <input
                 id={doseInputId}
                 type="number"
-                min="0.01"
-                max="5000"
-                step={doseUnit === 'mcg_kg_min' ? '0.005' : '0.1'}
+                min={doseUnit === 'mcg_kg_min' ? '0.005' : doseUnit === 'mcg_hr' ? '5' : '0.1'}
+                max={doseUnit === 'mcg_kg_min' ? '0.5' : doseUnit === 'mcg_hr' ? '5000' : '20'}
+                step={doseUnit === 'mcg_kg_min' ? '0.005' : doseUnit === 'mcg_hr' ? '5' : '0.1'}
                 value={customDoseValue}
-                onChange={(e) => setCustomDoseValue(Math.max(0, parseFloat(e.target.value) || 0))}
+                onChange={(e) => {
+                  const maxAllowed = doseUnit === 'mcg_kg_min' ? 0.5 : doseUnit === 'mcg_hr' ? 5000 : 20;
+                  const v = parseFloat(e.target.value);
+                  setCustomDoseValue(Number.isFinite(v) ? Math.max(0, Math.min(maxAllowed, v)) : 0);
+                }}
                 className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent text-sm font-semibold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500"
               />
 
@@ -1483,13 +1523,13 @@ export const FentanylProtocol: React.FC<Props> = ({ isDark }) => {
       />
 
       {/* ─────────────────────────────────────────────────────────────────── */}
-      {/* BÖLÜM 7: BÖBREK YETMEZLİĞİNDE DOZ REVİZYONU KILAVUZU */}
+      {/* BÖLÜM 7 & 8: BÖBREK & KARACİĞER YETMEZLİĞİNDE DOZ REVİZYONU (SEC-ORGAN) */}
       {/* ─────────────────────────────────────────────────────────────────── */}
       <MonographAccordionSection
         isDark={isDark}
         sectionId="sec-organ"
-        title="Böbrek Yetmezliğinde Doz Revizyonu Kılavuzu"
-        subtitle="GFR kademeleri, Hemodiyaliz, Periton Diyalizi ve Sürekli Renal Replasman (CRRT) kuralları"
+        title="Böbrek ve Karaciğer Yetmezliğinde Doz Revizyonu (Renal & Hepatik Profil)"
+        subtitle="GFR kademeleri, HD/PD/CRRT, Child-Pugh sınıflaması ve kombine organ yetmezliği / hipoalbüminemi yönetimi"
         icon={
           <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-cyan-500/10 text-cyan-500">
             <Activity className="w-5 h-5" />
@@ -1497,154 +1537,171 @@ export const FentanylProtocol: React.FC<Props> = ({ isDark }) => {
         }
         defaultOpen={false}
       >
+        <div className="space-y-6 text-xs sm:text-sm">
+          {/* Renal Profil */}
+          <div className="space-y-3">
+            <h4 className="text-xs sm:text-sm font-bold text-cyan-700 dark:text-cyan-300 flex items-center gap-1.5">
+              <Droplet className="w-4 h-4 text-cyan-500" />
+              <span>Böbrek Yetmezliğinde Doz Revizyonu &amp; Diyaliz Modaliteleri</span>
+            </h4>
+            <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
+              <p className="text-slate-600 dark:text-slate-300 text-xs leading-relaxed">
+                Fentanil esas olarak karaciğerde inaktif metaboliti olan norfentanile dönüştürülür ve metabolitler idrarla atılır.
+                Morfin (M6G metaboliti) gibi böbrek yetmezliğinde aktif toksik metabolit birikimi yapmaz; bu nedenle böbrek
+                yetmezliği olan kritik hastalarda morfine kıyasla <strong>daha güvenli bir tercihtir</strong>. Tek IV bolus
+                dozunun etki sonlanması redistribüsyonla gerçekleştiğinden <strong>tek bolus için doz azaltımı gerekmez</strong>;
+                ancak tekrarlayan dozlar ve sürekli infüzyonlarda üremik SSS duyarlılığı ve protein bağlanmasındaki düşüş nedeniyle
+                titrasyon ve doz azaltımı gerekir.
+              </p>
+            </div>
 
-        <div className="space-y-4 text-xs sm:text-sm">
-          <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
-            <p className="text-slate-600 dark:text-slate-300 text-xs leading-relaxed">
-              Fentanil esas olarak karaciğerde inaktif metaboliti olan norfentanile dönüştürülür ve metabolitler idrarla atılır.
-              Morfin (M6G metaboliti) gibi böbrek yetmezliğinde aktif toksik metabolit birikimi yapmaz; bu nedenle böbrek
-              yetmezliği olan kritik hastalarda morfine kıyasla <strong>daha güvenli bir tercihtir</strong>. Ancak şiddetli
-              üremi hastalarında kan-beyin bariyeri geçirgenliği artar ve protein bağlanması düşebilir; bu nedenle doz titrasyonu
-              gereklidir.
+            <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className={isDark ? 'bg-slate-800/80 text-slate-200' : 'bg-slate-100 text-slate-700'}>
+                    <th className="p-3 font-semibold text-xs">Böbrek Fonksiyon Düzeyi</th>
+                    <th className="p-3 font-semibold text-xs">Önerilen Doz Yüzdesi</th>
+                    <th className="p-3 font-semibold text-xs">Klinik Yönetim &amp; Titrasyon Kılavuzu</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800 text-xs">
+                  <tr>
+                    <td className="p-3 font-bold text-slate-900 dark:text-slate-100">
+                      Normal / Hafif KBY (GFR &ge; 50 mL/dk)
+                    </td>
+                    <td className="p-3 text-emerald-600 dark:text-emerald-400 font-mono font-bold">%100 Doz</td>
+                    <td className="p-3 text-slate-600 dark:text-slate-400">
+                      Doz ayarlaması gerekmez; standart analjezi protokolü ve sedasyon skoru izlenir.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="p-3 font-bold text-slate-900 dark:text-slate-100">
+                      Orta Düzey KBY (GFR 10 – 50 mL/dk)
+                    </td>
+                    <td className="p-3 text-amber-600 dark:text-amber-400 font-mono font-bold">Tek bolus %100 · İdame %75</td>
+                    <td className="p-3 text-slate-600 dark:text-slate-400">
+                      Tek IV başlangıç bolusu normal verilebilir; tekrarlayan dozlar ve idame infüzyon hızı %25 azaltılarak klinik yanıta göre titre edilir.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="p-3 font-bold text-slate-900 dark:text-slate-100">
+                      Ağır KBY / Son Dönem (GFR &lt; 10 mL/dk)
+                    </td>
+                    <td className="p-3 text-rose-600 dark:text-rose-400 font-mono font-bold">Tek bolus %100 · Tekrarlayan/İnfüzyon %50</td>
+                    <td className="p-3 text-slate-600 dark:text-slate-400">
+                      <strong>Tek IV bolus dozunda %50 azaltım gerekmez</strong> (etki sonlanması redistribüsyona bağlıdır).
+                      <strong> Yalnızca tekrarlayan dozlar ve sürekli infüzyonlarda</strong> %50 doz azaltımı ve aralık uzatımı
+                      uygulanır; inaktif norfentanil birikir ancak aktif değildir, santral sedasyon derinliği sık izlenir.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="p-3 font-bold text-slate-900 dark:text-slate-100">
+                      Kronik Hemodiyaliz (Haftada 3 Gün)
+                    </td>
+                    <td className="p-3 text-rose-600 dark:text-rose-400 font-mono font-bold">Tek bolus %100 · İdame %50 (Diyalizden bağımsız)</td>
+                    <td className="p-3 text-slate-600 dark:text-slate-400">
+                      <strong>Diyaliz ile klerensi yoktur:</strong> Yüksek lipid çözünürlüğü, geniş Vd (4 L/kg) ve yüksek protein
+                      bağlanması (%85) sebebiyle hemodiyaliz ile kandan uzaklaştırılamaz. Diyaliz sonrası ek doza gerek yoktur.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="p-3 font-bold text-slate-900 dark:text-slate-100">Periton Diyalizi (CAPD / APD)</td>
+                    <td className="p-3 text-rose-600 dark:text-rose-400 font-mono font-bold">Tek bolus %100 · İdame %50</td>
+                    <td className="p-3 text-slate-600 dark:text-slate-400">
+                      Periton diyaliz membranı ile temizlenmez. Tekrarlayan/infüzyon dozu %50 azaltılarak titre edilir; ek doza ihtiyaç duyulmaz.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="p-3 font-bold text-slate-900 dark:text-slate-100">
+                      CRRT (CVVH / CVVHD / CVVHDF)
+                    </td>
+                    <td className="p-3 text-indigo-600 dark:text-indigo-400 font-mono font-bold">%75 – %100 Doz</td>
+                    <td className="p-3 text-slate-600 dark:text-slate-400">
+                      Filtre klerensi düşüktür; hastanın kritik katabolik durumu ve sedasyon derinliğine göre (%75-100) titre edilir.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Hepatik Profil */}
+          <div className="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+            <h4 className="text-xs sm:text-sm font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+              <Activity className="w-4 h-4 text-amber-500" />
+              <span>Karaciğer Yetmezliğinde Doz Revizyonu (Child-Pugh Sınıflaması)</span>
+            </h4>
+            <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
+              <p className="text-slate-600 dark:text-slate-300 text-xs leading-relaxed">
+                Fentanil karaciğerde <strong>yüksek ekstraksiyon oranına</strong> sahip bir ilaçtır. Eliminasyonu doğrudan
+                karaciğer kan akımına ve mikrozomal CYP3A4 enzim aktivitesine bağlıdır. Siroz ve karaciğer yetmezliğinde
+                klerens belirgin düşer, biyoyararlanım artar ve eliminasyon yarı ömrü saatlerce uzar.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+              {/* Child-Pugh A */}
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-slate-900 dark:text-slate-100">Child-Pugh Sınıf A (Hafif)</span>
+                  <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                    %75 – %100 Doz
+                  </span>
+                </div>
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Klerenste hafif azalma olabilir. Başlangıçta normal doz verilebilir, ancak tekrarlayan dozlar veya infüzyon
+                  sırasında sedasyon skoru yakından takip edilerek doz ihtiyaca göre titre edilir.
+                </p>
+              </div>
+
+              {/* Child-Pugh B */}
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-slate-900 dark:text-slate-100">Child-Pugh Sınıf B (Orta)</span>
+                  <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                    %50 Doz Azaltımı
+                  </span>
+                </div>
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Hepatik CYP3A4 kapasitesi ve karaciğer perfüzyonu belirgin azalmıştır. Başlangıç dozu ve infüzyon hızı %50
+                  oranında azaltılmalı, titrasyon aralıkları genişletilmelidir.
+                </p>
+              </div>
+
+              {/* Child-Pugh C */}
+              <div className="p-4 rounded-xl border border-rose-200 dark:border-rose-900/40 bg-rose-50/30 dark:bg-rose-950/20 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-rose-900 dark:text-rose-100">Child-Pugh Sınıf C (Şiddetli)</span>
+                  <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400">
+                    %25 Doz / İnfüzyondan Kaçının
+                  </span>
+                </div>
+                <p className="text-xs text-rose-800 dark:text-rose-200 leading-relaxed">
+                  <strong>Hepatik Ensefalopati Riski:</strong> Klerens çökmüştür. Sürekli infüzyondan kesinlikle kaçınılmalıdır.
+                  Yalnızca çok zorunlu durumlarda düşük aralıklı boluslar (%25 doz) tercih edilmeli veya Remifentanil seçilmelidir.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Kombine Organ Yetmezliği / Hipoalbüminemi Notu (dualOrganNote) */}
+          <div
+            className={`p-4 rounded-xl border text-xs ${
+              isDark ? 'bg-rose-500/10 border-rose-500/30 text-rose-200' : 'bg-rose-50 border-rose-200 text-rose-900'
+            }`}
+          >
+            <span className="font-bold text-rose-700 dark:text-rose-300 flex items-center gap-1.5 mb-1">
+              <AlertTriangle className="w-4 h-4 text-rose-500 shrink-0" />
+              <span>Kombine Organ Yetmezliği / Hipoalbüminemi Notu</span>
+            </span>
+            <p className="leading-relaxed text-slate-700 dark:text-slate-300">
+              Fentanil plazma proteinlerine (albümin ve α₁-asit glikoprotein) <strong>%80–85 oranında</strong> bağlanır ve
+              yüksek hepatik ekstraksiyonla CYP3A4 üzerinden metabolize edilir. Eşzamanlı hepatorenal yetmezlik, kritik
+              hastalık hipoalbüminemisi (serum albümin &lt;2,5 g/dL) veya üremide serbest aktif fraksiyon yükselirken hepatik
+              klirens ve redistribüsyon rezervi düşer; CSHT ve uzamış solunum depresyonu riski katlanır. Bu hastalarda sürekli
+              fentanil infüzyonu yerine organ-bağımsız <strong>Remifentanil</strong> veya küçük fraksiyone aralıklı boluslar
+              tercih edilmelidir.
             </p>
-          </div>
-
-          <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className={isDark ? 'bg-slate-800/80 text-slate-200' : 'bg-slate-100 text-slate-700'}>
-                  <th className="p-3 font-semibold text-xs">Böbrek Fonksiyon Düzeyi</th>
-                  <th className="p-3 font-semibold text-xs">Önerilen Doz Yüzdesi</th>
-                  <th className="p-3 font-semibold text-xs">Klinik Yönetim &amp; Titrasyon Kılavuzu</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800 text-xs">
-                <tr>
-                  <td className="p-3 font-bold text-slate-900 dark:text-slate-100">
-                    Normal / Hafif KBY (GFR &ge; 50 mL/dk)
-                  </td>
-                  <td className="p-3 text-emerald-600 dark:text-emerald-400 font-mono font-bold">%100 Doz</td>
-                  <td className="p-3 text-slate-600 dark:text-slate-400">
-                    Doz ayarlaması gerekmez; standart analjezi protokolü ve sedasyon skoru izlenir.
-                  </td>
-                </tr>
-                <tr>
-                  <td className="p-3 font-bold text-slate-900 dark:text-slate-100">
-                    Orta Düzey KBY (GFR 10 – 50 mL/dk)
-                  </td>
-                  <td className="p-3 text-amber-600 dark:text-amber-400 font-mono font-bold">%75 Doz</td>
-                  <td className="p-3 text-slate-600 dark:text-slate-400">
-                    Başlangıç dozu normal verilebilir, idame infüzyon hızı %25 azaltılarak klinik yanıta göre titre edilir.
-                  </td>
-                </tr>
-                <tr>
-                  <td className="p-3 font-bold text-slate-900 dark:text-slate-100">
-                    Ağır KBY / Son Dönem (GFR &lt; 10 mL/dk)
-                  </td>
-                  <td className="p-3 text-rose-600 dark:text-rose-400 font-mono font-bold">%50 Doz</td>
-                  <td className="p-3 text-slate-600 dark:text-slate-400">
-                    Doz %50 oranında azaltılmalı, aralıklar uzatılmalıdır. İnaktif norfentanil birikir ancak toksik değildir;
-                    santral sedasyon derinliği sık değerlendirilmelidir.
-                  </td>
-                </tr>
-                <tr>
-                  <td className="p-3 font-bold text-slate-900 dark:text-slate-100">
-                    Kronik Hemodiyaliz (Haftada 3 Gün)
-                  </td>
-                  <td className="p-3 text-rose-600 dark:text-rose-400 font-mono font-bold">%50 Doz (Diyalizden bağımsız)</td>
-                  <td className="p-3 text-slate-600 dark:text-slate-400">
-                    <strong>Diyaliz ile klerensi yoktur:</strong> Yüksek lipid çözünürlüğü, geniş Vd (4 L/kg) ve yüksek protein
-                    bağlanması (%85) sebebiyle hemodiyaliz ile kandan uzaklaştırılamaz. Diyaliz sonrası ek doza gerek yoktur.
-                  </td>
-                </tr>
-                <tr>
-                  <td className="p-3 font-bold text-slate-900 dark:text-slate-100">Periton Diyalizi (CAPD / APD)</td>
-                  <td className="p-3 text-rose-600 dark:text-rose-400 font-mono font-bold">%50 Doz</td>
-                  <td className="p-3 text-slate-600 dark:text-slate-400">
-                    Periton diyaliz membranı ile temizlenmez. Doz %50 azaltılarak titre edilir; ek doza ihtiyaç duyulmaz.
-                  </td>
-                </tr>
-                <tr>
-                  <td className="p-3 font-bold text-slate-900 dark:text-slate-100">
-                    CRRT (CVVH / CVVHD / CVVHDF)
-                  </td>
-                  <td className="p-3 text-indigo-600 dark:text-indigo-400 font-mono font-bold">%75 – %100 Doz</td>
-                  <td className="p-3 text-slate-600 dark:text-slate-400">
-                    Filtre klerensi düşüktür; hastanın kritik katabolik durumu ve sedasyon derinliğine göre (%75-100) titre edilir.
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </MonographAccordionSection>
-
-      {/* ─────────────────────────────────────────────────────────────────── */}
-      {/* BÖLÜM 8: KARACİĞER YETMEZLİĞİNDE DOZ REVİZYONU */}
-      {/* ─────────────────────────────────────────────────────────────────── */}
-      <MonographAccordionSection
-        isDark={isDark}
-        title="Karaciğer Yetmezliğinde Doz Revizyonu (Child-Pugh Sınıflaması)"
-        subtitle="CYP3A4 metabolizması bozulması, uzamış yarı ömür ve hepatik ensefalopati risk yönetimi"
-        icon={
-          <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-amber-500/10 text-amber-500">
-            <Activity className="w-5 h-5" />
-          </div>
-        }
-        defaultOpen={false}
-      >
-
-        <div className="space-y-4 text-xs sm:text-sm">
-          <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
-            <p className="text-slate-600 dark:text-slate-300 text-xs leading-relaxed">
-              Fentanil karaciğerde <strong>yüksek ekstraksiyon oranına</strong> sahip bir ilaçtır. Eliminasyonu doğrudan
-              karaciğer kan akımına ve mikrozomal CYP3A4 enzim aktivitesine bağlıdır. Siroz ve karaciğer yetmezliğinde
-              klerens belirgin düşer, biyoyararlanım artar ve eliminasyon yarı ömrü saatlerce uzar.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-            {/* Child-Pugh A */}
-            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-slate-900 dark:text-slate-100">Child-Pugh Sınıf A (Hafif)</span>
-                <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                  %75 – %100 Doz
-                </span>
-              </div>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Klerenste hafif azalma olabilir. Başlangıçta normal doz verilebilir, ancak tekrarlayan dozlar veya infüzyon
-                sırasında sedasyon skoru yakından takip edilerek doz ihtiyaca göre titre edilir.
-              </p>
-            </div>
-
-            {/* Child-Pugh B */}
-            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-slate-900 dark:text-slate-100">Child-Pugh Sınıf B (Orta)</span>
-                <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400">
-                  %50 Doz Azaltımı
-                </span>
-              </div>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Hepatik CYP3A4 kapasitesi ve karaciğer perfüzyonu belirgin azalmıştır. Başlangıç dozu ve infüzyon hızı %50
-                oranında azaltılmalı, titrasyon aralıkları genişletilmelidir.
-              </p>
-            </div>
-
-            {/* Child-Pugh C */}
-            <div className="p-4 rounded-xl border border-rose-200 dark:border-rose-900/40 bg-rose-50/30 dark:bg-rose-950/20 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-rose-900 dark:text-rose-100">Child-Pugh Sınıf C (Şiddetli)</span>
-                <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400">
-                  %25 Doz / İnfüzyondan Kaçının
-                </span>
-              </div>
-              <p className="text-xs text-rose-800 dark:text-rose-200 leading-relaxed">
-                <strong>Hepatik Ensefalopati Riski:</strong> Klerens çökmüştür. Sürekli infüzyondan kesinlikle kaçınılmalıdır.
-                Yalnızca çok zorunlu durumlarda düşük aralıklı boluslar (%25 doz) tercih edilmeli veya Remifentanil seçilmelidir.
-              </p>
-            </div>
           </div>
         </div>
       </MonographAccordionSection>
@@ -1922,7 +1979,7 @@ export const FentanylProtocol: React.FC<Props> = ({ isDark }) => {
           'Remifentanil vs Fentanil CSHT Uçurumu: 8 saatlik bir ameliyat veya YBÜ sedasyonu sonunda Remifentanil kapatıldığında plazma düzeyi 3–4 dakikada yarıya inerken, Fentanil kapatıldığında yağ dokusu depolarından geri salınım nedeniyle plazma düzeyinin yarıya inmesi (CSHT) 240–300 dakika (4–5 saat!) sürer.',
           'Böbrek Yetmezliğinde Morfine Göre Moleküler Üstünlük: Morfin karaciğerde çok güçlü aktif bir μ-agonisti olan Morfin-6-Glukuronid (M6G) ve nörotoksik M3G’ye dönüşüp böbrek yetmezliğinde birikerek günler süren narkoz yaparken; Fentanil CYP3A4 ile tamamen İNAKTİF norfentanile yıkıldığından eGFR <30 mL/dk hastada tercih edilen opioiddir.',
           'Transdermal Flaster (Durogesic TTS) & Isı/Subkutan Depo Tuzağı: TTS flaster takıldıktan sonra cilt altında bir lipofilik depo oluşması ve sistemik etkinin başlaması 12–24 saat sürer, flaster çıkarıldıktan sonra da cilt altı depodan emilim 17–24 saat devam eder! Yüksek ateş (>39°C) veya flaster üzerine sıcak battaniye temas etmesi kutanöz perfüzyonu artırarak salımı 2–3 katına çıkarır ve ölümcül apne yapar.',
-          'CYP3A4 İnhibitörleri ve Serotonerjik İlaç Etkileşimi: Klaritromisin, vorikonazol/flukonazol, diltiazem veya ritonavir alan hastada fentanil hepatik klirensi bloke olarak beklenen sürenin 2–3 katı solunum depresyonu yapar; Linezolid, metilen mavisi veya MAOİ kullanan hastada ise fenilpiperidin SERT blokajı nedeniyle Serotonin Sendromu tetikler.',
+          'CYP3A4 İnhibitörleri ve Serotonerjik İlaç Etkileşimi: Klaritromisin, vorikonazol/flukonazol, diltiazem veya ritonavir alan hastada fentanil hepatik klirensi bloke olarak beklenen sürenin 2–3 katı solunum depresyonu yapar. MAOİ/Linezolid/Metilen mavisi ile fentanil kullanımı mutlak kontrendike değildir (Grade C — Dikkat/İzlem; gerçek Grade X olan Meperidin ve Tramadol’den farklı olarak fentanil güçlü SERT inhibitörü değildir), ancak Hunter serotonin toksisitesi bulguları izlenmelidir.',
         ]}
       />
 
@@ -1934,11 +1991,11 @@ export const FentanylProtocol: React.FC<Props> = ({ isDark }) => {
         drugName="Fentanil"
         structuredInteractions={[
           {
-            severity: 'X',
-            agent: 'MAO İnhibitörleri (Son 14 Gün) · Linezolid · Metilen Mavisi',
-            mechanism: 'Serotonerjik Aşırı Aktivasyon (Fenilpiperidin SRI Etkisi + MAO İnhibisyonu)',
-            clinicalEffect: 'Hayatı tehdit eden Serotonin Sendromu (hiperpireksi, klonus, rijidite, otonomik fırtına, koma).',
-            management: 'MAOİ ile eşzamanlı veya son 14 gün içinde kontrendikedir; linezolid/metilen mavisi zorunluysa morfin/hidromorfon gibi non-fenilpiperidin opioid seçin.',
+            severity: 'C',
+            agent: 'MAO İnhibitörleri · Linezolid · Metilen Mavisi (Gerçek Grade X: Meperidin & Tramadol!)',
+            mechanism: 'Minimal 5-HT1A Etkileşimi — Klinik Olarak Anlamlı SERT İnhibisyonu Yoktur (Gillman 2005 · Baldo & Rose 2020 · Miller’s 10th Ed)',
+            clinicalEffect: 'Meperidin (Petidin) ve Tramadol’ün aksine (gerçek Grade X / mutlak kontrendike güçlü SERT blokajı), fentanil ile Serotonin Sendromu riski çok düşüktür; bildirilen nadir olgular çoğunlukla çoklu serotonerjik ajan/yüksek doz maruziyetinde görülmüştür.',
+            management: 'Mutlak kontrendikasyon değildir (Grade C — Dikkat / İzlem). MAOİ kullanan hastalarda perioperatif fentanil güvenle tercih edilebilir; ancak Meperidin ve Tramadol KESİNLİKLE yasaktır. Postoperatif Hunter kriterleri (klonus, ajitasyon, hipertermi, otonomik bulgular) izlenmelidir.',
           },
           {
             severity: 'D',

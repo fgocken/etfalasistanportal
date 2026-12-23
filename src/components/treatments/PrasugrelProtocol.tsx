@@ -49,7 +49,7 @@ export const PrasugrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
   const [patientAge, setPatientAge] = useState<number>(62);
   const [patientWeightKg, setPatientWeightKg] = useState<number>(75);
 
-  // Tab 2: Perioperatif, ASRA 2018 (7–10 Gün!) & Acil Kanama
+  // Tab 2: Perioperatif, ASRA 5th Ed (2025) (7–10g) / ESAIC (≥7g) & Acil Kanama
   const [stentWindow, setStentWindow] = useState<StentWindow>('no_stent_or_6m');
   const [surgeryMode, setSurgeryMode] = useState<SurgeryMode>('elective_noncardiac');
   const [neuraxialPlanned, setNeuraxialPlanned] = useState<boolean>(true);
@@ -117,6 +117,15 @@ export const PrasugrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
           'Prasugrel konservatif (PCI yapılmayan) AKS’de Klopidogrele üstün değildir (TRILOGY ACS), STEMI fibrinolizinde endike değildir ve AF + DOAC/Varfarin kombinasyonunda aşırı kanama yapar!',
       };
     }
+    if (isOver75Yr && isUnder60Kg) {
+      return {
+        tone: 'rose' as const,
+        headline: 'ÇİFT YÜKSEK KANAMA RİSKİ (YAŞ ≥75 VE AĞIRLIK <60 kg): PRASUGREL KULLANMA / ŞİDDETLE KAÇIN!',
+        dose: 'KLOPİDOGREL 75 mg/gün (POPular AGE) veya TİKAGRELOR TERCİH EDİN! (Son çare zorunluysa maks 5 mg/gün)',
+        detail:
+          'Hasta hem ≥75 yaş (TRITON-TIMI 38 fatal/intrakraniyal kanama artışı) hem de <60 kg (aktif metabolit R-138727 AUC ~%30–40 ↑) kriterlerinin İKİSİNİ BİRDEN taşıyor! Bu çift kırılgan profilde kanama riski aşırı yüksektir — rutin kullanmayın; yalnızca çok yüksek stent trombozu riskinde konsey kararıyla 5 mg/gün + Pantoprazol 40 mg/gün değerlendirilebilir.',
+      };
+    }
     if (isOver75Yr) {
       return {
         tone: 'amber' as const,
@@ -148,7 +157,7 @@ export const PrasugrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
   };
   const elig = getEligibilityResult();
 
-  // --- TAB 2 PERİOPERATİF & ASRA 2018 KARAR MOTORU ---
+  // --- TAB 2 PERİOPERATİF & ASRA 5th Ed (2025) / ESAIC 2022 KARAR MOTORU ---
   const pltEffective = hoursSinceLastDose >= 6;
   const getPeriopVerdict = () => {
     if (surgeryMode === 'urgent_bleed') {
@@ -156,8 +165,8 @@ export const PrasugrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
         tone: 'rose' as const,
         headline: 'ACİL CERRAHİ / KANAMA — PRASUGRELİ KES · TROMBOSİT TRANSFÜZYONU PLANLA!',
         detail: pltEffective
-          ? `Son dozdan ${hoursSinceLastDose} saat geçmiş (≥6 sa): Aktif metabolit (R-138727) dolaşımdan büyük ölçüde temizlenmiştir → 2 ünite aferez trombosit transfüzyonu yeni trombositlerle hemostazı ETKİN DÜZELTİR! (+ TXA 1 g IV / Desmopressin 0,3 mcg/kg).`
-          : `Son dozdan yalnızca ${hoursSinceLastDose} saat geçmiş (<6 sa): Dolaşımda hâlâ aktif R-138727 bulunabileceğinden transfüze trombositler kısmen bloke olabilir — mümkünse 6. saati bekleyin veya yüksek doz (2+ ünite) aferez trombosit + TXA planlayın!`,
+          ? `Son dozdan ${hoursSinceLastDose} saat geçmiş (≥6 sa): R-138727 terminal t½ ~7 sa olmakla birlikte 60 mg yükleme sonrası serbest aktif fraksiyon ≥6 saatte klinik olarak temizlenir (10 mg idamede ≥4 sa) → 2 ünite aferez trombosit transfüzyonu yeni trombositlerle hemostazı ETKİN DÜZELTİR! (+ TXA 1 g IV / Desmopressin 0,3 mcg/kg).`
+          : `Son dozdan yalnızca ${hoursSinceLastDose} saat geçmiş (<6 sa): Özellikle 60 mg yükleme (LD) sonrası kanda serbest R-138727 fraksiyonu ≥6 saate kadar kalabileceğinden transfüze trombositler kısmen bloke olabilir — mümkünse 6. saati bekleyin veya yüksek doz (2+ ünite) aferez trombosit + TXA planlayın!`,
       };
     }
     if (stentWindow === 'fresh_stent_lt1m') {
@@ -194,7 +203,7 @@ export const PrasugrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
       return isAcutePhase
         ? {
             title: 'Klopidogrel → Prasugrel (Akut AKS / PCI · Eskalasyon)',
-            regimen: 'Son Klopidogrel saatine bakılmaksızın HEMEN 60 mg Prasugrel Yükleme → 10 mg (veya 5 mg) q24sa!',
+            regimen: 'Son Klopidogrel saatine bakılmaksızın HEMEN 60 mg Prasugrel Yükleme → 10 mg (veya <60 kg: 5 mg) q24sa!',
             note: 'İnme/TIA öyküsü mutlaka dışlanmalıdır; koroner anatomi biliniyor ve PCI planlanıyorsa doğrudan 60 mg yüklenir.',
           }
         : {
@@ -207,21 +216,22 @@ export const PrasugrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
       return isAcutePhase
         ? {
             title: 'Tikagrelor → Prasugrel (Akut Faz)',
-            regimen: 'Son Tikagrelor dozundan ~24 saat sonra 60 mg Prasugrel Yükleme → 10 mg (veya 5 mg) q24sa!',
+            regimen: 'Son Tikagrelor dozundan ~24 saat sonra 60 mg Prasugrel Yükleme → 10 mg (veya <60 kg: 5 mg) q24sa!',
             note: 'Tikagrelor geri dönüşlü olduğundan reseptör boşluğunu önlemek için akut fazda 60 mg yükleme tercih edilir (SWAP-4).',
           }
         : {
             title: 'Tikagrelor → Prasugrel (Kronik / Dispne Nedeniyle Geçiş)',
-            regimen: 'Son Tikagrelor dozundan 24 saat sonra 60 mg yükleme (veya yüksek kanama riskinde 10 mg idame) → 10 mg/gün.',
-            note: 'Tikagrelora bağlı şiddetli dispne/bradikardi gelişen ve inme öyküsü olmayan PCI hastalarında Prasugrel mükemmel alternatiftir!',
+            regimen:
+              'Son Tikagrelor dozundan 24 saat sonra 60 mg yükleme (veya yüksek kanama riskinde yüklemesiz 10 mg / <60 kg: 5 mg) → idame 10 mg/gün (<60 kg veya seçilmiş ≥75 yaş: 5 mg/gün!).',
+            note: 'Tikagrelora bağlı şiddetli dispne/bradikardi gelişen ve inme öyküsü olmayan PCI hastalarında Prasugrel mükemmel alternatiftir; <60 kg’da idame kesinlikle 5 mg/gün olmalıdır!',
           };
     }
     if (switchDir === 'pras_to_clop') {
       return {
         title: 'Prasugrel → Klopidogrel (De-eskalasyon · Kanama / AF+DOAC / Maliyet)',
         regimen: isAcutePhase
-          ? 'Son Prasugrel dozundan 24 saat sonra 75 mg/gün Klopidogrel (yüksek trombotik riskte 600 mg yükleme tartışılabilir; genelde 75 mg yeterlidir!).'
-          : 'Son Prasugrel dozundan 24 saat sonra doğrudan 75 mg/gün Klopidogrel (Yükleme GEREKMEZ — Prasugrel zaten geri dönüşsüzdür!).',
+          ? 'Akut fazda (<30 gün) aktif kanama yoksa ve trombotik risk yüksekse son Prasugrel dozundan 24 saat sonra 600 mg Klopidogrel yükleme opsiyonu (ESC 2023 / Angiolillo 2017); kanama nedeniyle de-eskalasyonda ise 24 saat sonra doğrudan 75 mg/gün!'
+          : 'Kronik/stabil fazda (>30 gün) veya kanama nedeniyle geçişte son Prasugrel dozundan 24 saat sonra doğrudan 75 mg/gün Klopidogrel (Yükleme GEREKMEZ — Prasugrel zaten geri dönüşsüzdür!).',
         note: 'Klopidogrele geçerken hastanın Omeprazol/Esomeprazol almadığını teyit edip Pantoprazol 40 mg/gün kullanın!',
       };
     }
@@ -242,14 +252,14 @@ export const PrasugrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
     }
     if (activeTab === 'periop_asra') {
       const asraTxt = neuraxialPlanned
-        ? 'ASRA 2018 / ESAIC 2022 NÖRAAKSİYEL: Prasugrel son dozdan EN AZ 7–10 GÜN geçmeden spinal/epidural ponksiyon YAPILMAZ! (En uzun kesme süresi!).'
+        ? 'NÖRAAKSİYEL (ESAIC 2022 vs ASRA 5th Ed 2025): Son Prasugrel dozundan ESAIC/ESRA 2022’ye göre ≥7 GÜN, ASRA 5th Ed (2025)’e göre 7–10 GÜN geçmeden spinal/epidural ponksiyon YAPILMAZ! (En uzun kesme süresi!).'
         : '';
       return `PERİOPERATİF PRASUGREL (ESC 2022): ${periopVerdict.headline} ${asraTxt}`;
     }
     if (activeTab === 'switch_safety') {
       return `P2Y₁₂ GEÇİŞ PROTOKOLÜ (${switchInfo.title}): ${switchInfo.regimen}`;
     }
-    return `P2Y₁₂ KIYASLAMA: Prasugrel (Cerrahi 7g · ASRA 7–10g · İnme/TIA YASAK · NSTE-ACS anjiyo öncesi YASAK · <60kg/≥75y 5 mg · ISAR-REACT 5 PCI lideri) vs Tikagrelor (Cerrahi 3–5g · ASRA 5–7g · Plt transfüzyonu etkisiz) vs Klopidogrel (Cerrahi 5g · ASRA 5–7g · CYP2C19/Omeprazol).`;
+    return `P2Y₁₂ KIYASLAMA: Prasugrel (Cerrahi 7g · ESAIC ≥7g / ASRA 7–10g · İnme/TIA YASAK · NSTE-ACS anjiyo öncesi YASAK · <60kg/≥75y 5 mg · ISAR-REACT 5 PCI lideri) vs Tikagrelor (Cerrahi 3–5g · ASRA 5g / ESAIC ≥5g · Plt transfüzyonu etkisiz) vs Klopidogrel (Cerrahi 5g · ASRA 5–7g · CYP2C19/Omeprazol).`;
   };
 
   return (
@@ -262,15 +272,15 @@ export const PrasugrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
         isDark={isDark}
         sectionId="prs-high-alert"
         defaultOpen={false}
-        tallManName="PRASUGREL (İNME/TIA YASAK · ANJİYO ÖNCESİ YASAK · ASRA 7–10 GÜN KES!)"
+        tallManName="PRASUGREL (İNME/TIA YASAK · ANJİYO ÖNCESİ YASAK · ESAIC ≥7g / ASRA 7–10g KES!)"
         confusionRiskWith="≥75 Yaş / <60 kg (5 mg Kuralı!) · NSTE-ACS Ön-Tedavi Hatası (ACCOAST) · KABG 7 Gün Kuralı"
         criticalAlerts={[
           'FDA KUTU UYARISI — GEÇİRİLMİŞ İNME veya TIA ÖYKÜSÜNDE MUTLAK KONTRENDİKE!: TRITON-TIMI 38 çalışmasında herhangi bir iskemik/hemorajik inme veya TIA öyküsü olan hastalarda Prasugrel intrakraniyal/fatal kanamayı dramatik artırarak NET ZARAR vermiştir — İNME/TIA öyküsü varsa ASLA VERME!',
           'ESC 2023 SINIF III (ACCOAST) — NSTE-ACS’DE KORONER ANATOMİ BİLİNMEDEN ÖN-TEDAVİ YASAK!: Anjiyografi öncesi Prasugrel yüklemesi iskemik yarar sağlamazken majör ve KABG kanamasını 2× artırır! Yalnızca anjiyoda PCI kararı verildikten sonra 60 mg yükle!',
-          'EN UZUN KESME SÜRESİ — CERRAHİ/KABG ≥7 GÜN · NÖRAAKSİYEL (ASRA 2018) 7–10 GÜN!: Oral P2Y₁₂ ajanları içinde en güçlü ve en uzun geri dönüşsüz blokajı yapar! KABG öncesi <7 gün kesilirse majör kanama 4× artar; spinal/epidural blok için EN AZ 7–10 GÜN kesilmelidir!',
-          'YAŞ ≥75 (RUTİN ÖNERİLMEZ) & KİLO <60 kg (5 mg/gün KURALI)!: <60 kg hastalarda idame dozu 10 mg yerine KESİNLİKLE 5 mg/gün’e düşürülür! ≥75 yaşta fatal kanama riski nedeniyle rutin kullanılmaz (çok yüksek iskemik riskte zorunluysa 5 mg/gün)!',
+          'EN UZUN KESME SÜRESİ — CERRAHİ/KABG ≥7 GÜN · NÖRAAKSİYEL: ESAIC 2022 ≥7 GÜN / ASRA 5th Ed (2025) 7–10 GÜN!: Oral P2Y₁₂ ajanları içinde en güçlü ve en uzun geri dönüşsüz blokajı yapar! KABG öncesi <7 gün kesilirse majör kanama 4× artar; spinal/epidural blok için ESAIC ≥7 gün, ASRA 5th Ed (2025) 7–10 gün kesme önerir!',
+          'YAŞ ≥75 (RUTİN ÖNERİLMEZ) & KİLO <60 kg (5 mg/gün KURALI)!: <60 kg hastalarda idame dozu 10 mg yerine KESİNLİKLE 5 mg/gün’e düşürülür! ≥75 yaşta fatal kanama riski nedeniyle rutin kullanılmaz (ikisi birlikteyse şiddetle kaçının; çok yüksek iskemik riskte zorunluysa maks 5 mg/gün)!',
         ]}
-        antidoteOrRescue="Spesifik kimyasal antidotu yoktur. (1) Hayatı tehdit eden cerrahi/GİS kanamada: Aktif metabolit R-138727’nin plazmadan büyük ölçüde temizlendiği ≥4–6 saat sonrasında verilen 2 ünite aferez trombosit transfüzyonu yeni bloke olmamış trombositlerle hemostazı ETKİN DÜZELTİR (Tikagrelordan avantajı!). Yardımcı olarak Traneksamik asit 1 g IV / Desmopressin 0,3 mcg/kg düşünülebilir. (2) Hemodiyaliz Prasugreli temizlemez (~%98 albumin + kovalent trombosit bağlanması)!"
+        antidoteOrRescue="Spesifik kimyasal antidotu yoktur. (1) Hayatı tehdit eden cerrahi/GİS kanamada: Aktif metabolit R-138727 terminal t½ ~7 sa olsa da serbest aktif fraksiyon 10 mg idame sonrası ~4 saatte, 60 mg yükleme (LD) sonrası ise ≥6 saatte klinik olarak temizlenir → 60 mg LD sonrası ≥6 saat geçmişse verilen 2 ünite aferez trombosit transfüzyonu yeni bloke olmamış trombositlerle hemostazı ETKİN DÜZELTİR (Tikagrelordan avantajı!). Yardımcı olarak Traneksamik asit 1 g IV / Desmopressin 0,3 mcg/kg düşünülebilir. (2) Hemodiyaliz Prasugreli temizlemez (~%98 albumin + kovalent trombosit bağlanması)!"
       />
 
       {/* 3. KİMLİK, ÖZET & ORDER KOPYALA KARTI */}
@@ -443,10 +453,12 @@ export const PrasugrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
               </div>
               <div className={`p-3.5 rounded-xl border ${isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
                 <div className="font-bold text-rose-600 dark:text-rose-400 mb-1">
-                  E — Eliminasyon (R-138727 t½ ~7 sa · Trombosit 7–10 Gün)
+                  E — Eliminasyon (R-138727 t½ ~7 sa · 60 mg LD Serbest Temizlik ≥6 sa)
                 </div>
-                İnaktif metabolitlerin ~%68’i idrar, ~%27’si feçesle atılır. Dolaşımdaki serbest aktif metabolit
-                ~4–6 saat içinde klinik olarak temizlendiğinden acil kanamada ≥6 saat sonra verilen taze trombositler
+                İnaktif metabolitlerin ~%68’i idrar, ~%27’si feçesle atılır. Aktif metabolit R-138727’nin terminal
+                eliminasyon yarı ömrü <strong>~7 saat</strong> (2–15 sa) olup, 10 mg idame sonrası serbest aktif fraksiyon
+                ~4 saatte, <strong>60 mg yükleme (LD) sonrası ise serbest fraksiyonun klinik temizlenmesi ≥6 saat</strong>{' '}
+                sürer — bu nedenle acil kanamada özellikle 60 mg LD sonrası ≥6 saat geçtiğinde verilen taze trombositler
                 etkindir!
               </div>
             </div>
@@ -469,11 +481,11 @@ export const PrasugrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
         relativeItems={[
           'NSTE-ACS’de koroner anatomi bilinmeden (anjiyografi öncesi) ön-tedavi — ESC 2023 Sınıf III ZARAR (ACCOAST: 2× majör/KABG kanaması!).',
           'Yaş ≥75: TRITON-TIMI 38’de fatal/ICH kanama artışı nedeniyle rutin ÖNERİLMEZ (yalnızca çok yüksek iskemik riskte 5 mg/gün!).',
-          'Vücut ağırlığı <60 kg: 10 mg/gün KULLANILMAZ — mutlaka 5 mg/gün idameye inilir!',
+          'Vücut ağırlığı <60 kg: 10 mg/gün KULLANILMAZ — mutlaka 5 mg/gün idameye inilir! (≥75 yaş + <60 kg birlikteliğinde şiddetle kaçının!).',
           'Konservatif (PCI yapılmayan) AKS (TRILOGY ACS), STEMI fibrinolizi ve AF + Oral Antikoagülan (DOAC/Varfarin) kombinasyonu → Klopidogrel seçin!',
-          'Planlanan elektif cerrahi/KABG (<7 gün içinde) veya planlanan spinal/epidural nöraksiyel blok (<7–10 gün içinde)!',
+          'Planlanan elektif cerrahi/KABG (<7 gün içinde) veya planlanan spinal/epidural nöraksiyel blok (ESAIC 2022: ≥7 gün · ASRA 5th Ed 2025: 7–10 gün)!',
         ]}
-        clinicalNote="ASRA 2018 & ESAIC 2022 Kesin Kuralı: Prasugrel, tüm oral P2Y₁₂ inhibitörleri içinde EN UZUN nöraksiyel kesme süresine sahiptir — spinal/epidural ponksiyon ve derin blok için EN AZ 7–10 GÜN önceden kesilmelidir!"
+        clinicalNote="ASRA 5th Ed (2025) vs ESAIC/ESRA 2022 Kesin Kuralı: Prasugrel, tüm oral P2Y₁₂ inhibitörleri içinde EN UZUN nöraksiyel kesme süresine sahiptir — spinal/epidural ponksiyon ve derin blok öncesi ESAIC/ESRA 2022 ≥7 GÜN, ASRA 5th Ed (2025) ise 7–10 GÜN kesme önerir!"
       />
 
       {/* 6. KLİNİK ENDİKASYONLAR & DOZ REJİMLERİ */}
@@ -558,7 +570,7 @@ export const PrasugrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
       <MonographAccordionSection
         isDark={isDark}
         sectionId="prs-calc"
-        title="Prasugrel Uygunluk, ASRA 2018 (7–10g) & P2Y₁₂ Geçiş Hesaplayıcısı"
+        title="Prasugrel Uygunluk, ASRA 5th Ed (2025) (7–10g) / ESAIC (≥7g) & P2Y₁₂ Geçiş Hesaplayıcısı"
         subtitle="TRITON-TIMI 38 / ACCOAST / ISAR-REACT 5 kırmızı çizgi kilidi, KABG 7 gün kuralı & P2Y₁₂ switching"
         icon={
           <div className="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
@@ -687,7 +699,7 @@ export const PrasugrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
                       id={`${uniqueId}-prswt`}
                       type="range"
                       min={40}
-                      max={135}
+                      max={220}
                       step={1}
                       value={patientWeightKg}
                       onChange={(e) => setPatientWeightKg(Number(e.target.value))}
@@ -723,7 +735,7 @@ export const PrasugrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
             </div>
           )}
 
-          {/* TAB 2: PERİOPERATİF & ASRA 2018 (7–10 GÜN!) */}
+          {/* TAB 2: PERİOPERATİF & ASRA 5th Ed (2025) (7–10g) / ESAIC (≥7g) */}
           {activeTab === 'periop_asra' && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div className="space-y-3">
@@ -828,10 +840,12 @@ export const PrasugrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
 
                 {neuraxialPlanned && (
                   <div className="p-3.5 rounded-xl border bg-rose-500/15 border-rose-500/40 text-xs leading-relaxed text-rose-900 dark:text-rose-100 space-y-1">
-                    <div className="font-black">ASRA 2018 / ESAIC 2022 Nöraksiyel Blok Kuralı (EN UZUN BEKLEME!):</div>
+                    <div className="font-black">ASRA 5th Ed (2025) vs ESAIC/ESRA 2022 Nöraksiyel Blok Kuralı (EN UZUN BEKLEME!):</div>
                     <p>
-                      • <strong>Ponksiyon Öncesi:</strong> Son Prasugrel dozundan <strong>EN AZ 7–10 GÜN</strong>{' '}
-                      geçmeden spinal/epidural ponksiyon veya derin sinir bloku <strong>KESİNLİKLE YAPILMAZ!</strong>
+                      • <strong>Ponksiyon Öncesi:</strong> Son Prasugrel dozundan{' '}
+                      <strong>ESAIC/ESRA 2022’ye göre ≥7 GÜN</strong>,{' '}
+                      <strong>ASRA 5th Ed (2025)’e göre 7–10 GÜN</strong> geçmeden spinal/epidural ponksiyon veya derin
+                      sinir bloku <strong>KESİNLİKLE YAPILMAZ!</strong>
                     </p>
                     <p>
                       • <strong>Kateter Çekilimi &amp; Yeniden Başlama:</strong> Aktif Prasugrel altında epidural kateter
@@ -940,8 +954,8 @@ export const PrasugrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
                   </tr>
                   <tr>
                     <td className="p-2.5 font-bold">Cerrahi / ASRA Kesme</td>
-                    <td className="p-2.5 font-black text-rose-600 dark:text-rose-400">Cerrahi 7g · ASRA 7–10g!</td>
-                    <td className="p-2.5">Cerrahi 3–5g · ASRA 5–7g</td>
+                    <td className="p-2.5 font-black text-rose-600 dark:text-rose-400">Cerrahi 7g · ESAIC ≥7g / ASRA 7–10g!</td>
+                    <td className="p-2.5">Cerrahi 3–5g · ASRA 5g (ESAIC ≥5g)</td>
                     <td className="p-2.5">Cerrahi 5g · ASRA 5–7g</td>
                   </tr>
                   <tr>
@@ -958,7 +972,7 @@ export const PrasugrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
                   </tr>
                   <tr>
                     <td className="p-2.5 font-bold">Acil Plt Transfüzyonu</td>
-                    <td className="p-2.5 text-emerald-600 dark:text-emerald-400 font-bold">ETKİLİ (&gt;4–6 sa sonra!)</td>
+                    <td className="p-2.5 text-emerald-600 dark:text-emerald-400 font-bold">ETKİLİ (60 mg LD sonrası ≥6 sa!)</td>
                     <td className="p-2.5 text-rose-600 dark:text-rose-400">Zayıf/etkisiz (serbest ilaç bağlar!)</td>
                     <td className="p-2.5 text-emerald-600 dark:text-emerald-400 font-bold">ETKİLİ (&gt;4–6 sa sonra!)</td>
                   </tr>
@@ -1066,14 +1080,14 @@ export const PrasugrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
         secondaryScalar={{ type: 'IBW', context: '<60 kg: 5 mg/gün · ≥60 kg: 10 mg/gün' }}
         rationale="Prasugrelde vücut ağırlığı kritik eşiktir: <60 kg erişkinlerde 5 mg/gün, ≥60 kg (<75 yaş) erişkinlerde 10 mg/gün idame uygulanır; obezitede 10 mg üzerine çıkılmaz."
         currentWeightKg={patientWeightKg}
-        onApplyWeight={(w) => setPatientWeightKg(Math.max(40, Math.min(135, Math.round(w))))}
+        onApplyWeight={(w) => setPatientWeightKg(Math.max(40, Math.min(220, Math.round(w))))}
       />
 
       {/* 12. GEBELİK & LAKTASYON */}
       <PregnancyLactationBlock
         isDark={isDark}
         sectionId="prs-preg"
-        pregnancySummary="İnsan gebelik verisi yok denecek kadar azdır; yalnızca anne yararı potansiyel fetal riski açıkça aşıyorsa değerlendirilir. Doğum ve epidural anestezi güvenliği için planlı doğumdan EN AZ 7–10 GÜN ÖNCE kesilmelidir!"
+        pregnancySummary="İnsan gebelik verisi yok denecek kadar azdır; yalnızca anne yararı potansiyel fetal riski açıkça aşıyorsa değerlendirilir. Doğum ve epidural anestezi güvenliği için planlı doğumdan EN AZ 7–10 GÜN (ESAIC ≥7 gün · ASRA 5th Ed 7–10 gün) ÖNCE kesilmelidir!"
         pregnancyDetails={[
           'Gebelikte nadir AKS/stent durumunda daha fazla klinik deneyime sahip Klopidogrel tercih edilir; Prasugrel kullanılıyorsa doğum öncesi 7–10 gün kesme planı şarttır.',
         ]}
@@ -1137,7 +1151,7 @@ export const PrasugrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
           {
             title: 'Acil Ameliyatta Trombosit Transfüzyonu Ne Zaman Etkilidir?',
             detail:
-              'Prasugrelin aktif metaboliti R-138727 son dozdan ~4–6 saat sonra dolaşımdan temizlendiğinden, ≥6 saat sonrasında verilen 2 ünite aferez trombosit transfüzyonu hemostazı belirgin düzeltir (Tikagrelordan önemli perioperatif üstünlük!).',
+              'Prasugrelin aktif metaboliti R-138727 terminal t½ ~7 sa olmakla birlikte serbest aktif fraksiyonu 10 mg idame sonrası ~4 saatte, 60 mg yükleme (LD) sonrası ise ≥6 saatte klinik olarak temizlenir — 60 mg LD sonrası ≥6 saat geçtiğinde verilen 2 ünite aferez trombosit transfüzyonu hemostazı belirgin düzeltir (Tikagrelordan önemli perioperatif üstünlük!).',
           },
           {
             title: 'Prasugrel vs Tikagrelor: Aspirin Dozu & Dispne Farkı',
@@ -1169,7 +1183,7 @@ export const PrasugrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
           points: [
             'Tam ADP Amplifikasyon Kesintisi: İntraselüler cAMP’yi yüksek ve VASP’ı fosforile tutarak trombosit agregasyonunu ve pıhtı stabilizasyonunu Klopidogrelden çok daha derin bastırır.',
             'Serebrovasküler Kırılganlık (İnme/TIA Kontrendikasyonu): Geçirilmiş inme/TIA hastalarının frajil serebral mikrovaskülatüründe bu derin geri dönüşsüz trombosit inhibisyonu intrakraniyal kanamayı tetikler.',
-            'Kısa Serbest Metabolit Penceresi: Kovalent bağlanma nedeniyle serbest R-138727 kandan ~4–6 saatte ayrılır — acil kanamada taze trombosit transfüzyonunun önünü açar.',
+            'Serbest Metabolit Temizliği: R-138727 terminal t½ ~7 sa olup, 60 mg LD sonrası serbest aktif fraksiyonun klinik temizlenmesi ≥6 saat sürer — bu sürenin ardından taze trombosit transfüzyonu etkindir!',
           ],
         }}
         tissueOrganSystems={[
@@ -1187,7 +1201,7 @@ export const PrasugrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
             tissueTarget: 'Epidural Venöz Pleksus · Sternotomi / Cerrahi Yatak',
             accent: 'rose',
             points: [
-              'Oral P2Y₁₂’ler arasında EN UZUN kesme süresi gerekir: Cerrahi/KABG ≥7 gün, ASRA nöraksiyel blok 7–10 gün!',
+              'Oral P2Y₁₂’ler arasında EN UZUN kesme süresi gerekir: Cerrahi/KABG ≥7 gün, ESAIC 2022 ≥7 gün, ASRA 5th Ed (2025) 7–10 gün!',
               '<7 gün kesilen KABG’de majör kanama Klopidogrelin ~4 katına çıkar.',
             ],
           },
@@ -1220,9 +1234,9 @@ export const PrasugrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
         }}
         clinicalPearls={[
           '3 Saniyelik Güvenlik Kontrolü: Prasugrel yazmadan önce 3 şeyi sor → (1) İnme/TIA var mı? (2) Anjiyo yapıldı mı? (3) Yaş ≥75 veya kilo <60 kg mı?',
-          'ASRA 7–10 Gün & KABG 7 Gün: Klopidogrelin 5 günüyle KARIŞTIRMA — Prasugrelde en az 7 gün (nöraksiyel 7–10 gün) beklenir!',
+          'ESAIC ≥7g / ASRA 7–10g & KABG 7g: Klopidogrelin 5 günüyle KARIŞTIRMA — Prasugrelde cerrahi/ESAIC en az 7 gün, ASRA 5th Ed (2025) 7–10 gün beklenir!',
           'Tikagrelor Dispnesinde Altın Alternatif: Tikagrelorda nefes darlığı yaşayan (inme öyküsü olmayan) PCI hastasını günde 1× Prasugrele geçirmek uyumu kurtarır!',
-          'Acil Kanamada >6 Saat Sonra 2 Ünite Aferez Trombosit Etkin: Aktif metabolit kandan temizlendiği için taze trombositler hemostazı geri getirir!',
+          'Acil Kanamada 60 mg LD Sonrası ≥6 Saat Sonra 2 Ünite Aferez Trombosit Etkin: Serbest R-138727 fraksiyonu temizlendiği için taze trombositler hemostazı geri getirir!',
         ]}
       />
 
@@ -1308,11 +1322,11 @@ export const PrasugrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
             note: 'Elektif non-kardiyak cerrahi ve KABG öncesi Prasugrelin en az 7 gün kesilmesi kılavuzu.',
           },
           {
-            authors: 'Horlocker TT, Vandermeuelen E, Kopp SL, et al.',
-            title: 'Regional Anesthesia in the Patient Receiving Antithrombotic or Thrombolytic Therapy (ASRA 4th Edition)',
+            authors: 'Kopp SL, Vandermeulen E, McBane RD, Perlas A, Leffert L, Horlocker TT',
+            title: 'Regional anesthesia in the patient receiving antithrombotic or thrombolytic therapy: American Society of Regional Anesthesia and Pain Medicine Evidence-Based Guidelines (5th Edition)',
             journal: 'Regional Anesthesia & Pain Medicine',
-            year: 2018,
-            note: 'Spinal/epidural blok ve derin pleksus bloku öncesi Prasugrelin 7–10 gün kesilmesi kuralı.',
+            year: 2025,
+            note: 'Spinal/epidural blok ve derin pleksus bloku öncesi Prasugrelin 7–10 gün kesilmesi (ESAIC/ESRA 2022: ≥7 gün) kuralı.',
           },
           {
             authors: 'Roe MT, Armstrong PW, Fox KAA, et al. (TRILOGY ACS Investigators)',
@@ -1328,7 +1342,7 @@ export const PrasugrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) => 
       <div className={`flex items-center justify-between text-[11px] px-2 ${mutedText}`}>
         <span className="flex items-center gap-1.5">
           <Clock className="w-3.5 h-3.5" />
-          ESC 2022/2023 · ISAR-REACT 5 · TRITON-TIMI 38 · ACCOAST · ASRA 2018 ile Uyumlu
+          ESC 2022/2023 · ISAR-REACT 5 · TRITON-TIMI 38 · ACCOAST · ASRA 5th Ed (2025) ile Uyumlu
         </span>
         <span className="flex items-center gap-1">
           <Flame className="w-3.5 h-3.5 text-rose-500" />

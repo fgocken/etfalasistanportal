@@ -74,7 +74,7 @@ export const GRAM_POSITIVE_MACROLIDE_ANTIMICROBIALS: AntimicrobialMonographData[
       'cerrahi profilaksi',
     ],
     highAlert: {
-      tallManName: 'VANKOmi̇si̇n (vancoMYCIN)',
+      tallManName: 'VANKOmisin (vancoMYCIN)',
       confusionRiskWith:
         'Vekuronyum (vecuronium), Vankomisin oral vs IV solüsyon yolu hatası (IV flakon oral C. difficile için içirilebilir ancak oral kapsül/solüsyon ASLA IV verilmez!).',
       criticalAlerts: [
@@ -264,6 +264,15 @@ export const GRAM_POSITIVE_MACROLIDE_ANTIMICROBIALS: AntimicrobialMonographData[
         interval: 'Sürekli (hedef kararlı durum Css 20–25 mg/L → AUC₂₄ 480–600)',
         note: 'Yüksek dağılım hacimli veya ARC (artmış renal klirens) YBÜ hastalarında dalgalanmayı ve nefrotoksisiteyi azaltabilir; ancak Y-site geçimsizliği nedeniyle ayrı santral lümen gerektirir.',
       },
+      {
+        title: 'Pediatrik İnvaziv MRSA / Sepsis / Menenjit (≥1 ay)',
+        setting: 'special',
+        badge: 'ASHP/IDSA/PIDS 2020 · Pediatrik',
+        dose: '15 mg/kg IV q6sa (= 60 mg/kg/gün; ağır/SSS: 60–80 mg/kg/gün, maks 3,6 g/gün)',
+        infusionDuration: '≥60 dk yavaş IV infüzyon (≤10 mg/dk; periferik ≤5 mg/mL)',
+        interval: 'q6sa (hedef AUC₂₄/MIC 400–600 — Bayesian TDM ile bireyselleştir!)',
+        note: 'Çocuklarda renal klirens yüksek olduğundan başlangıç idame 15 mg/kg q6sa (60 mg/kg/gün) önerilir; ilk 24–48 saat içinde Bayesian AUC izlemi (400–600) ile nefrotoksisite önlenir.',
+      },
     ],
     calculator: {
       defaultWeightKg: 80,
@@ -273,15 +282,13 @@ export const GRAM_POSITIVE_MACROLIDE_ANTIMICROBIALS: AntimicrobialMonographData[
         context: 'Morbid obezitede (BMI ≥40) yükleme 20–25 mg/kg TBW (maks 3 g), idame dozu Bayesian AUC₂₄/MIC TDM ile bireyselleştirilir',
       },
       obesityRationale:
-        'Vankomisin hidrofilik olmasına rağmen obezitede hem dağılım hacmi (Vd) hem de glomerüler klirens arttığından yükleme ve başlangıç idame dozları Gerçek Vücut Ağırlığı (TBW) üzerinden hesaplanır; tek doz üst sınırları (yükleme ≤3 g, idame ≤2 g/doz) aşılmalıdır.',
+        'Vankomisin hidrofilik olmasına rağmen obezitede hem dağılım hacmi (Vd) hem de glomerüler klirens arttığından yükleme ve başlangıç idame dozları Gerçek Vücut Ağırlığı (TBW) üzerinden hesaplanır; tek doz üst sınırları (yükleme ≤3 g, idame ≤2 g/doz) aşılmamalıdır.',
       perioperative: {
         applicable: true,
         summaryTitle: 'Perioperatif Profilaksi (Yüksek MRSA Riski / Protez / Ciddi β-Laktam Alerjisi)',
         timingWindow: 'İnsizyondan 60–120 dk ÖNCE infüzyon başlanmalı',
         standardDoseLabel: '15 mg/kg IV (TBW; maks 2000 mg)',
         adultStandardDoseMg: 1000,
-        highWeightThresholdKg: 80,
-        highWeightDoseMg: 1500,
         weightBasedMgKg: 15,
         weightBasedMaxMg: 2000,
         pediatricMgKg: 15,
@@ -311,7 +318,7 @@ export const GRAM_POSITIVE_MACROLIDE_ANTIMICROBIALS: AntimicrobialMonographData[
             intervalHours: 12,
             infusionHours: 1.5,
             diluentVolumeMl: 250,
-            note: 'Normal böbrek fonksiyonunda (eGFR 60–110) başlangıç idame; 4. doz öncesi veya ilk 24–48 saatte AUC TDM ile uyarla.',
+            note: 'Normal böbrek fonksiyonunda (eGFR 60–110) başlangıç idame; >1250 mg dozlarda ≤5 mg/mL için 500 mL ve ≤10 mg/dk için 2–3,5 sa infüzyon otomatik ölçeklenir. İlk 24–48 saatte AUC TDM ile uyarla.',
           },
           {
             id: 'vanc-arc-q8',
@@ -321,7 +328,7 @@ export const GRAM_POSITIVE_MACROLIDE_ANTIMICROBIALS: AntimicrobialMonographData[
             intervalHours: 8,
             infusionHours: 1.5,
             diluentVolumeMl: 250,
-            note: 'Artmış renal klirens (CrCl >130 mL/dk), yanık veya ağır travmada subterapötik AUC riskini önlemek için q8sa sıklık.',
+            note: 'Artmış renal klirens (CrCl >130 mL/dk), yanık veya ağır travmada subterapötik AUC riskini önlemek için q8sa sıklık (>1250 mg: 500 mL, ≤10 mg/dk).',
           },
           {
             id: 'vanc-high-q12',
@@ -329,9 +336,9 @@ export const GRAM_POSITIVE_MACROLIDE_ANTIMICROBIALS: AntimicrobialMonographData[
             mgPerKg: 20,
             maxSingleMg: 2000,
             intervalHours: 12,
-            infusionHours: 2,
+            infusionHours: 2.5,
             diluentVolumeMl: 500,
-            note: 'SSS veya derin odaklı MRSA enfeksiyonlarında; nefrotoksisite riski nedeniyle erken Bayesian AUC izlemi zorunludur.',
+            note: 'SSS veya derin odaklı MRSA enfeksiyonlarında; 500 mL içinde ≤10 mg/dk hızla (2–3,5 sa) uygulanır ve erken Bayesian AUC izlemi zorunludur.',
           },
         ],
         tdmNote:
@@ -623,9 +630,9 @@ export const GRAM_POSITIVE_MACROLIDE_ANTIMICROBIALS: AntimicrobialMonographData[
           'Genel anestezi indüksiyonu (propofol + nöromüsküler bloker) ile aynı anda vankomisin infüzyonu yapılması histamin salınımı ve vazodilatasyon sinerjisiyle ağır refrakter hipotansiyona yol açar; ayırıcı tanıda anafilaksi ile karışır.',
       },
       {
-        title: 'Vankomisin + Piperasilin-Tazobaktam (ABH Riski)',
+        title: 'Vankomisin + Piperasilin-Tazobaktam (ABH vs ACORN JAMA 2023 Nüansı)',
         detail:
-          'Geniş meta-analizler bu kombinasyonun vankomisin + sefepim/meropeneme kıyasla ABH riskini 2–3 kat artırdığını göstermiştir (kısmen OAT1/3 kreatinin sekresyon bloğu + gerçek tübüler hasar). Mümkünse β-laktam partnerini değiştirin.',
+          'Gözlemsel meta-analizler kreatinin bazlı ABH oranını 2–3 kat yüksek bildirmiş olsa da randomize ACORN (JAMA 2023) çalışmasında 14. gün ABH/ölüm açısından Pip-Tazo ile Sefepim arasında anlamlı fark çıkmamıştır (kreatinin artışı kısmen OAT1/3 tübüler sekresyon bloğuna bağlı psödo-ABH olabilir!). Gerçek tübüler hasarı ayırt etmek için idrar çıkışı ve mümkünse sistatin C izlenmeli; Sefepime geçişte ise Sefepim nörotoksisitesi (deliryum/NCSE) dengesi gözetilmelidir.',
       },
       {
         title: 'İmmün Trombositopeni Şüphesi',
@@ -716,9 +723,9 @@ export const GRAM_POSITIVE_MACROLIDE_ANTIMICROBIALS: AntimicrobialMonographData[
         {
           severity: 'D',
           agent: 'Piperasilin-Tazobaktam',
-          mechanism: 'Additif/sinerjik proksimal tübüler toksisite ve renal kreatinin transportu (OAT1/3) etkileşimi.',
-          clinicalEffect: 'Vankomisin + Sefepim/Meropenem kombinasyonuna kıyasla akut böbrek hasarı (ABH) insidansında 2–3 kat artış.',
-          management: 'Ampirik anti-psödomonal eşlikçi olarak mümkünse Sefepim veya Meropenem tercih et; zorunlu birlikte kullanımda günlük kreatinin/idrar çıkışı ve AUC TDM uygula.',
+          mechanism: 'OAT1/3 tübüler kreatinin sekresyon bloğu (psödo-ABH) ve/veya gerçek proksimal tübüler hasar tartışması + Y-site fiziksel çökelti.',
+          clinicalEffect: 'Gözlemsel serilerde kreatinin bazlı ABH 2–3 kat yüksek görünse de randomize ACORN (JAMA 2023) çalışmasında 14. gün ABH/ölüm farkı çıkmamış; buna karşılık Sefepim kolunda nörolojik disfonksiyon/deliryum artmıştır.',
+          management: 'Kesinlikle ayrı IV lümen kullan! Birlikte kullanımda kreatinin yanında idrar çıkışı ve sistatin C ile gerçek tübüler hasarı doğrula; AUC 400–600 hedefle. Sefepim/Meropenem seçerken Sefepim nörotoksisitesi (CIN) riskini dengele.',
         },
         {
           severity: 'D',
@@ -1026,6 +1033,15 @@ export const GRAM_POSITIVE_MACROLIDE_ANTIMICROBIALS: AntimicrobialMonographData[
         interval: 'İlk 3 doz q12sa → ardından q24sa',
         note: 'Hedef dip düzeyi >15 mg/L. YBÜ kritik hastasında pnömoni/bakteriyemi şüphesi varsa standart yerine 12 mg/kg yüksek yükleme rejimi seçilmelidir.',
       },
+      {
+        title: 'Pediatrik Sistemik Gram-Pozitif / MRSA Tedavisi (EMA/TİTCK)',
+        setting: 'special',
+        badge: 'Pediatrik · Yaş Tabakalı',
+        dose: '≥2 ay–12 yaş: 10 mg/kg q12sa × 3 → 6–10 mg/kg q24sa | <2 ay: 16 mg/kg × 1 → 8 mg/kg q24sa',
+        infusionDuration: '30 dk IV infüzyon',
+        interval: 'Yükleme sonrası q24sa (ağır/nötropenide 10 mg/kg idame)',
+        note: '≥2 ay çocuklarda ilk 3 yükleme 10 mg/kg q12sa, ardından ağır/nötropenik enfeksiyonda 10 mg/kg (orta enfeksiyonda 6 mg/kg) q24sa uygulanır; <2 ay yenidoğan/infantlarda 16 mg/kg tek yükleme → 8 mg/kg q24sa (30 dk infüzyon) kullanılır.',
+      },
     ],
     calculator: {
       defaultWeightKg: 75,
@@ -1040,12 +1056,10 @@ export const GRAM_POSITIVE_MACROLIDE_ANTIMICROBIALS: AntimicrobialMonographData[
         applicable: true,
         summaryTitle: 'Perioperatif Protez / MRSA / β-Laktam Alerjili Cerrahi Profilaksi',
         timingWindow: 'İnsizyondan 30–60 dk ÖNCE (indüksiyon öncesi hızlı uygulanabilir)',
-        standardDoseLabel: '400 mg (≥70 kg veya yüksek risk protezde 600–800 mg; 6–12 mg/kg)',
+        standardDoseLabel: '<70 kg: 400 mg IV · ≥70 kg: 800 mg IV tek doz',
         adultStandardDoseMg: 400,
         highWeightThresholdKg: 70,
         highWeightDoseMg: 800,
-        weightBasedMgKg: 6,
-        weightBasedMaxMg: 800,
         pediatricMgKg: 10,
         pediatricMaxMg: 400,
         infusionTimeText: '3–5 dk yavaş IV bolus veya 30 dk IV infüzyon (50–100 mL SF/D5W)',
@@ -1056,7 +1070,7 @@ export const GRAM_POSITIVE_MACROLIDE_ANTIMICROBIALS: AntimicrobialMonographData[
       icu: {
         pkPdTarget: 'Trough >20–30 mg/L (Ağır YBÜ/MRSA) • AUC₂₄/MIC ≥750–900',
         pkPdBadge: 'Yükleme Bağımlı Glikopeptid',
-        loadingDoseLabel: 'KRİTİK Yükleme: 12 mg/kg q12sa × 3–5 Doz (Ağır YBÜ)',
+        loadingDoseLabel: 'KRİTİK Yükleme: 12 mg/kg q12sa × 3–5 Doz (Ağır YBÜ) veya 6 mg/kg q12sa × 3 Doz (Standart)',
         loadingWeightBasedMgKg: 12,
         loadingMaxMg: 1200,
         loadingUnit: 'mg',
@@ -1072,6 +1086,10 @@ export const GRAM_POSITIVE_MACROLIDE_ANTIMICROBIALS: AntimicrobialMonographData[
             intervalHours: 24,
             infusionHours: 0.5,
             diluentVolumeMl: 100,
+            loadingOverrideMgPerKg: 12,
+            loadingOverrideMaxMg: 1200,
+            loadingOverrideLabel: '12 mg/kg q12sa × 3–5 yükleme',
+            loadingInfusionOverrideText: '30 dk IV infüzyon — HER 12 SAATTE BİR (toplam 3–5 yükleme dozu!)',
             note: '12 mg/kg q12sa × 3–5 yükleme sonrası başlanır. Hedef dip >20–30 mg/L (endokarditte 30–40 mg/L).',
           },
           {
@@ -1082,6 +1100,10 @@ export const GRAM_POSITIVE_MACROLIDE_ANTIMICROBIALS: AntimicrobialMonographData[
             intervalHours: 24,
             infusionHours: 0.5,
             diluentVolumeMl: 100,
+            loadingOverrideMgPerKg: 6,
+            loadingOverrideMaxMg: 800,
+            loadingOverrideLabel: '6 mg/kg q12sa × 3 yükleme',
+            loadingInfusionOverrideText: '30 dk IV infüzyon — HER 12 SAATTE BİR (toplam 3 yükleme dozu)',
             note: '6 mg/kg q12sa × 3 yükleme sonrası başlanır. Hedef dip >15 mg/L.',
           },
         ],
@@ -1553,7 +1575,7 @@ export const GRAM_POSITIVE_MACROLIDE_ANTIMICROBIALS: AntimicrobialMonographData[
       'dekstroz geçimsiz',
     ],
     highAlert: {
-      tallManName: 'DAPTOmi̇si̇n (DAPTOmycin)',
+      tallManName: 'DAPTOmisin (DAPTOmycin)',
       confusionRiskWith:
         'Daktinomisin (dactinomycin — sitotoksik kemoterapötik! ÖLÜMCÜL karışıklık riski!), Doksisiklin.',
       criticalAlerts: [
@@ -1716,6 +1738,15 @@ export const GRAM_POSITIVE_MACROLIDE_ANTIMICROBIALS: AntimicrobialMonographData[
         interval: 'q24sa (kateter çekilemeyen seçilmiş tünelli/port hastalarda; sistemik 6–10 mg/kg IV ile birlikte)',
         note: 'Daptomisinin kalsiyum-bağımlı biyofilm aktivitesi için kateter kilidinde Ca²⁺ içeren Laktatlı Ringer kullanılır (ASLA D5W değil!). Primer akciğer/pnömoni odağında pulmoner sürfaktan inaktivasyonu nedeniyle daptomisin kontrendikedir.',
       },
+      {
+        title: 'Pediatrik Yaş-Tabakalı Dozaj (1–17 yaş — cSSTI & S. aureus Bakteriyemisi)',
+        setting: 'special',
+        badge: 'FDA/EMA Pediatrik · 5–12 mg/kg',
+        dose: '1–6 yaş: 10 (cSSTI) / 12 mg/kg (bakteriyemi) | 7–11 yaş: 7 / 9 mg/kg | 12–17 yaş: 5 / 7 mg/kg',
+        infusionDuration: '1–6 yaş: 60 dk IV | 7–17 yaş: 30 dk IV (%0,9 NaCl)',
+        interval: 'q24sa (<1 yaş infantlarda nöromüsküler toksisite nedeniyle KULLANILMAZ!)',
+        note: 'Küçük çocuklarda klirens çok daha hızlı olduğundan yaş küçüldükçe mg/kg dozu yükselir (5–12 mg/kg/gün); haftalık CPK izlenir ve pulmoner enfeksiyonda kullanılmaz.',
+      },
     ],
     calculator: {
       defaultWeightKg: 80,
@@ -1741,8 +1772,8 @@ export const GRAM_POSITIVE_MACROLIDE_ANTIMICROBIALS: AntimicrobialMonographData[
       icu: {
         pkPdTarget: 'Cmax/MIC > 50–100 • AUC₂₄/MIC > 666 (MRSA)',
         pkPdBadge: 'Konsantrasyon Bağımlı',
-        loadingDoseLabel: 'Özel yükleme gerekmez — İlk doz tam 8–10 mg/kg (VRE: 10–12 mg/kg)',
-        loadingWeightBasedMgKg: 10,
+        loadingDoseLabel: 'Özel yükleme gerekmez — Seçili idame dozuyla doğrudan q24sa başlanır',
+        loadingWeightBasedMgKg: 8,
         loadingMaxMg: 1200,
         loadingUnit: 'mg',
         loadingInfusionText: '30 dk IV infüzyon (YALNIZCA 50 mL %0,9 NaCl içinde!)',
@@ -1757,6 +1788,9 @@ export const GRAM_POSITIVE_MACROLIDE_ANTIMICROBIALS: AntimicrobialMonographData[
             intervalHours: 24,
             infusionHours: 0.5,
             diluentVolumeMl: 50,
+            loadingOverrideMgPerKg: 8,
+            loadingOverrideMaxMg: 1000,
+            loadingOverrideLabel: 'Özel yükleme yok — İlk doz 8 mg/kg q24sa',
             note: 'IDSA önerisi yüksek doz MRSA bakteriyemi/endokardit rejimi; haftalık CPK izlemi + statin kesimi şart.',
           },
           {
@@ -1767,6 +1801,9 @@ export const GRAM_POSITIVE_MACROLIDE_ANTIMICROBIALS: AntimicrobialMonographData[
             intervalHours: 24,
             infusionHours: 0.5,
             diluentVolumeMl: 50,
+            loadingOverrideMgPerKg: 10,
+            loadingOverrideMaxMg: 1200,
+            loadingOverrideLabel: 'Özel yükleme yok — İlk doz 10 mg/kg q24sa',
             note: 'Yüksek vankomisin MİK’li MRSA, persistan bakteriyemi veya VRE (VRE’de 10–12 mg/kg ± β-laktam).',
           },
           {
@@ -1777,6 +1814,8 @@ export const GRAM_POSITIVE_MACROLIDE_ANTIMICROBIALS: AntimicrobialMonographData[
             intervalHours: 24,
             infusionHours: 0.5,
             diluentVolumeMl: 50,
+            loadingOverrideMg: null,
+            loadingOverrideLabel: 'Özel yükleme gerekmez (4 mg/kg q24sa)',
             note: 'Bakteriyemisi olmayan komplike yumuşak doku enfeksiyonu.',
           },
         ],
@@ -2234,7 +2273,7 @@ export const GRAM_POSITIVE_MACROLIDE_ANTIMICROBIALS: AntimicrobialMonographData[
       'flebit',
     ],
     highAlert: {
-      tallManName: 'KLARİTROmi̇si̇n (clarithroMYCIN)',
+      tallManName: 'KLARİTROmisin (clarithroMYCIN)',
       confusionRiskWith:
         'Klindamisin (clindamycin), Eritromisin, Azitromisin (CYP3A4 profili tamamen farklıdır!).',
       criticalAlerts: [
@@ -2322,7 +2361,7 @@ export const GRAM_POSITIVE_MACROLIDE_ANTIMICROBIALS: AntimicrobialMonographData[
     contraindications: {
       absoluteItems: [
         'Makrolidlere karşı belgelenmiş aşırı duyarlılık.',
-        'Eşzamanlı Kolşisin (özellikle böbrek veya karaciğer yetmezliğinde — ÖLÜMCÜL toksisite!), Simvastatin, Lovastatin, Tikagrelor (etkinlik/kanama riski — çoğu kılavuzda kaçın), Lomitapid, Ergot türevleri, Pimozid veya Sisaprid kullanımı.',
+        'Eşzamanlı Kolşisin (özellikle böbrek veya karaciğer yetmezliğinde — ÖLÜMCÜL toksisite!), Simvastatin, Lovastatin, Tikagrelor (CYP3A4 inhibisyonu → ~7× maruziyet ve majör kanama riski!), Lomitapid, Ergot türevleri, Pimozid veya Sisaprid kullanımı.',
         'Konjenital uzun QT sendromu, belgelenmiş Torsades de Pointes öyküsü, düzeltilmemiş hipokalemi veya hipomagnezemi.',
         'Klaritromisine bağlı kolestatik sarılık / hepatik disfonksiyon öyküsü.',
         'IV bolus veya IM uygulama.',
@@ -2399,6 +2438,15 @@ export const GRAM_POSITIVE_MACROLIDE_ANTIMICROBIALS: AntimicrobialMonographData[
         infusionDuration: 'En az 60 dakika (≤2 mg/mL)',
         interval: 'q12sa (250 mg) veya q24sa (500 mg)',
         note: 'Hem ana ilaç hem aktif 14-OH metaboliti birikir; doz %50 azaltılmazsa QTc uzaması ve GİS/SSS toksisitesi keskin biçimde artar.',
+      },
+      {
+        title: 'Pediatrik Kullanım & IV Yaş Sınırı Uyarısı (<12 Yaş IV Onaylı Değil!)',
+        setting: 'special',
+        badge: 'Pediatrik · IV <12 yaş YOK',
+        dose: 'IV: <12 yaş onaylı DEĞİL! | Oral (≥6 ay): 7,5 mg/kg PO q12sa (maks 500 mg/doz)',
+        infusionDuration: 'Oral süspansiyon/tablet (IV yalnızca ≥12 yaş ve erişkin)',
+        interval: 'PO q12sa × 5–10 gün (<1 ay yenidoğanda pilor stenozu riski — kullanma!)',
+        note: 'Klaritromisin IV flakon 12 yaş altındaki çocuklarda onaylı DEĞİLDİR (yeterli pediatrik IV güvenlik verisi yoktur ve ciddi flebit riski taşır); IV makrolid gereken <12 yaş çocuklarda Azitromisin IV (10 mg/kg q24sa) tercih edilir.',
       },
     ],
     calculator: {
@@ -2911,7 +2959,7 @@ export const GRAM_POSITIVE_MACROLIDE_ANTIMICROBIALS: AntimicrobialMonographData[
       'minimal cyp3a4',
     ],
     highAlert: {
-      tallManName: 'AZİTROmi̇si̇n (azithroMYCIN)',
+      tallManName: 'AZİTROmisin (azithroMYCIN)',
       confusionRiskWith:
         'Aztreonam, Klaritromisin, Eritromisin (doz sıklığı ve CYP3A4 etkileşim profili tamamen farklıdır!).',
       criticalAlerts: [

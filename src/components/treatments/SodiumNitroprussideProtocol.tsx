@@ -141,11 +141,10 @@ export const SodiumNitroprussideProtocol: React.FC<Props> = ({ isDark }) => {
     return 'low';
   })();
 
-  // Antidot Dozları (toxWeightKg bazlı)
-  const isPediatricTox = toxWeightKg < 40;
-  const hydroxocobalaminMg = isPediatricTox ? Math.min(5000, Math.round(toxWeightKg * 70)) : 5000;
+  // Antidot Dozları (toxWeightKg bazlı — kesintisiz ağırlık bazlı tavanlı hesap; 39→40 kg ani sıçrama yok)
+  const hydroxocobalaminMg = Math.min(5000, Math.round(toxWeightKg * 70)); // 70 mg/kg, ≥71 kg tavan 5 g
   const hydroxocobalaminG = hydroxocobalaminMg / 1000;
-  const sodiumThiosulfateMg = isPediatricTox ? Math.min(12500, Math.round(toxWeightKg * 250)) : 12500;
+  const sodiumThiosulfateMg = Math.min(12500, Math.round(toxWeightKg * 250)); // 250 mg/kg, ≥50 kg tavan 12,5 g
   const sodiumThiosulfateG = sodiumThiosulfateMg / 1000;
   const sodiumThiosulfate25Ml = sodiumThiosulfateMg / 250; // %25 = 250 mg/mL
 
@@ -1142,7 +1141,7 @@ export const SodiumNitroprussideProtocol: React.FC<Props> = ({ isDark }) => {
                 <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                   <label htmlFor={toxWeightSliderId}>Hasta Ağırlığı (Antidot Dozu İçin):</label>
                   <span className="font-mono text-sm text-rose-600 dark:text-rose-400 font-bold">
-                    {toxWeightKg} kg {isPediatricTox ? '· Pediatrik' : '· Erişkin'}
+                    {toxWeightKg} kg {toxWeightKg < 40 ? '· Pediatrik' : '· Erişkin'}
                   </span>
                 </div>
                 <input
@@ -1347,9 +1346,9 @@ export const SodiumNitroprussideProtocol: React.FC<Props> = ({ isDark }) => {
                     </span>
                   </div>
                   <p className="text-[11.5px] text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
-                    {isPediatricTox
-                      ? `Pediatrik 70 mg/kg (${hydroxocobalaminMg} mg, maks 5 g) 15 dakikada IV infüzyon.`
-                      : 'Erişkin 5 g IV (15 dakikada infüzyon; ağır şok/asidoz sürerse 1 kez 5 g tekrarlanabilir).'}
+                    {toxWeightKg < 72
+                      ? `70 mg/kg (${hydroxocobalaminMg} mg · maks 5 g tavanı ≥71 kg’da) 15 dakikada IV infüzyon.`
+                      : 'Erişkin tavan doz: 5 g IV (70 mg/kg, maks 5 g; 15 dakikada infüzyon — ağır şok/asidoz sürerse 1 kez 5 g tekrarlanabilir).'}
                     {' '}Methemoglobinemi yapmaz, hipotansiyonu derinleştirmez; geçici kırmızı idrar/cilt rengi ve
                     kolorimetrik lab interferansı oluşturur.
                   </p>
@@ -1365,9 +1364,9 @@ export const SodiumNitroprussideProtocol: React.FC<Props> = ({ isDark }) => {
                     </span>
                   </div>
                   <p className="text-[11.5px] text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
-                    {isPediatricTox
-                      ? `Pediatrik 250 mg/kg (${sodiumThiosulfateMg} mg, maks 12,5 g / 50 mL) 10–20 dk’da ayrı lümenden IV.`
-                      : 'Erişkin 12,5 g (50 mL %25 çözelti) 10–20 dakikada ayrı hattan IV (Hidroksokobalamin ile aynı lümenden verilmez!).'}
+                    {toxWeightKg < 50
+                      ? `250 mg/kg (${sodiumThiosulfateMg} mg · maks 12,5 g / 50 mL tavanı ≥50 kg’da) 10–20 dk’da ayrı lümenden IV.`
+                      : 'Erişkin tavan doz: 12,5 g (50 mL %25 çözelti; 250 mg/kg, maks 12,5 g) 10–20 dakikada ayrı hattan IV (Hidroksokobalamin ile aynı lümenden verilmez!).'}
                   </p>
                 </div>
 

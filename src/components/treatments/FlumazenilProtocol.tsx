@@ -590,14 +590,23 @@ export const FlumazenilProtocol: React.FC<Props> = ({ isDark }) => {
                 </td>
               </tr>
               <tr className="align-top">
-                <td className="py-3 pr-4 font-bold text-sky-600 dark:text-sky-400">Pediatrik Sedasyon Reversalı (&gt; 1 yaş)</td>
+                <td className="py-3 pr-4 font-bold text-sky-600 dark:text-sky-400">
+                  Pediatrik Sedasyon Reversalı (&gt; 1 yaş · &lt; 1 yaş / Yenidoğan Off-Label)
+                </td>
                 <td className="py-3 pr-4 font-mono font-bold tabular-nums">
                   0,01 mg/kg IV (maks 0,2 mg) 15 sn’de
                   <br />
-                  <span className="text-[11px] font-normal text-slate-500">q60 sn ≤ 4 tekrar · Σ 0,05 mg/kg veya 1 mg (düşük olan)</span>
+                  <span className="text-[11px] font-normal text-slate-500">
+                    q60 sn ≤ 4 tekrar · Σ 0,05 mg/kg veya 1 mg (düşük olan)
+                    <br />
+                    IN / Rektal kurtarma (off-label): 0,02 – 0,04 mg/kg
+                  </span>
                 </td>
                 <td className="py-3 text-xs leading-relaxed">
-                  &lt; 1 yaşta veri sınırlıdır. Resedasyon riski erişkinle benzerdir; taburculuk öncesi uzatılmış gözlem gerekir.
+                  <strong>&lt; 1 yaş / Yenidoğan (Off-Label):</strong> 0,01 mg/kg IV (15 sn’de; kümülatif maks 0,05 mg/kg)
+                  sınırlı veriyle yalnızca seçilmiş iyatrojenik BZD toksisitesinde uzman gözetiminde uygulanır. Damar yolu
+                  yoksa pediatrik kurtarmada <strong>off-label intranazal (MAD) veya rektal 0,02–0,04 mg/kg</strong>{' '}
+                  bildirilmiştir. Resedasyon riski erişkinle benzerdir; taburculuk öncesi uzatılmış gözlem gerekir.
                 </td>
               </tr>
               <tr className="align-top">
@@ -633,13 +642,20 @@ export const FlumazenilProtocol: React.FC<Props> = ({ isDark }) => {
         </div>
 
         <div
-          className={`rounded-xl border p-3.5 text-xs leading-relaxed ${
+          className={`rounded-xl border p-3.5 text-xs leading-relaxed space-y-1.5 ${
             isDark ? 'bg-amber-950/30 border-amber-500/40 text-amber-200' : 'bg-amber-50 border-amber-200 text-amber-900'
           }`}
         >
-          <strong>Kapsam Sınırı:</strong> Flumazenil opioid, propofol, barbitürat, volatil anestezik ve etanol etkisini çevirmez. BZD kaynaklı{' '}
-          <strong>sedasyonu</strong>, solunum depresyonu ve amneziden daha güvenilir şekilde geri döndürür — uyanık görünen hastada
-          hipoventilasyon ve anterograd amnezi sürebilir.
+          <p>
+            <strong>Kapsam Sınırı:</strong> Flumazenil opioid, propofol, barbitürat, volatil anestezik ve etanol etkisini çevirmez. BZD kaynaklı{' '}
+            <strong>sedasyonu</strong>, solunum depresyonu ve amneziden daha güvenilir şekilde geri döndürür — uyanık görünen hastada
+            hipoventilasyon ve anterograd amnezi sürebilir.
+          </p>
+          <p>
+            <strong>Hepatik Ensefalopatide Rutin Önerilmez:</strong> Endojen benzodiyazepin ligand hipoteziyle araştırılmış
+            olsa da (Cochrane derlemeleri) mortaliteyi azaltmaz, etkisi geçicidir ve nöbet/resedasyon riski taşır — hepatik
+            ensefalopatide rutin kullanımı önerilmez.
+          </p>
         </div>
       </MonographAccordionSection>
 
@@ -793,6 +809,9 @@ export const FlumazenilProtocol: React.FC<Props> = ({ isDark }) => {
                   onChange={(e) => setOdWeightKg(Math.max(30, Math.min(250, Number(e.target.value) || 30)))}
                   className={inputCls}
                 />
+                <p className="mt-1 text-[11px] text-slate-500">
+                  Erişkinde doz kilo bazlı değildir; sabit kademeli (0,2 → 0,3 → 0,5 mg) alikuotlarla titre edilir.
+                </p>
               </div>
               {flagCheckboxes}
               <p className="text-[11px] text-slate-500 leading-relaxed">

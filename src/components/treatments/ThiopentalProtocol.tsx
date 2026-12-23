@@ -85,18 +85,18 @@ const INDUCTION_PROFILES: Record<
     shortLabel: 'Obstetrik RSI',
     defaultMgKg: 4.0,
     minMgKg: 3.5,
-    maxMgKg: 4.5,
-    rangeText: '4 mg/kg IV (≤ 7 mg/kg)',
-    note: '4 mg/kg dozu maternal hızlı hipnoz sağlarken neonatal depresyonu minimal tutar (>7–8 mg/kg fetal depresyon riskini artırır).',
+    maxMgKg: 5.0,
+    rangeText: '4–5 mg/kg IV (tavan ~500 mg)',
+    note: 'NAP5 uyarısı: < 4 mg/kg dozları obstetrik RSI’da intraoperatif farkındalık (awareness) riskini belirgin artırır! 4–5 mg/kg (tipik tavan 500 mg; >7–8 mg/kg fetal depresyon riskini artırır) hızlı maternal hipnoz ve düşük neonatal depresyon dengesi sağlar.',
   },
   pediatric: {
-    label: 'Pediatrik İndüksiyon (Çocuk / Süt Çocuğu)',
+    label: 'Pediatrik İndüksiyon (Yenidoğan vs Çocuk)',
     shortLabel: 'Pediatrik',
     defaultMgKg: 5.5,
-    minMgKg: 5.0,
+    minMgKg: 3.0,
     maxMgKg: 7.0,
-    rangeText: '5 – 6 mg/kg (maks 7 mg/kg)',
-    note: 'Çocuklarda daha geniş santral kompartman ve yüksek kardiyak debi nedeniyle kg başına erişkinden yüksek doz gerekir.',
+    rangeText: 'Yenidoğan 3–4 · Çocuk 5–6 mg/kg',
+    note: 'Yenidoğanda (<1 ay) hepatik/protein bağlanma immatüritesi nedeniyle daha düşük doz (3–4 mg/kg) gerekir; süt çocuğu ve çocuklarda geniş santral kompartman ve yüksek kardiyak debi nedeniyle 5–6 mg/kg (maks 7 mg/kg) kullanılır.',
   },
   ect: {
     label: 'Elektrokonvülsif Tedavi (EKT)',
@@ -160,7 +160,7 @@ export const ThiopentalProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
   // Tab 2: Refrakter İKB Barbitürat Koması (BTF 2017)
   const [icpWeightKg, setIcpWeightKg] = useState<number>(70);
   const [icpLoadMode, setIcpLoadMode] = useState<'standard_3_5' | 'high_5_10'>('standard_3_5');
-  const [icpLoadMgKg, setIcpLoadMgKg] = useState<number>(5.0);
+  const [icpLoadMgKg, setIcpLoadMgKg] = useState<number>(4.0);
   const [icpMaintMgKgHr, setIcpMaintMgKgHr] = useState<number>(2.5);
   const [icpConc, setIcpConc] = useState<InfusionConc>('conc_25');
 
@@ -168,7 +168,7 @@ export const ThiopentalProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
   const [srseWeightKg, setSrseWeightKg] = useState<number>(70);
   const [srseBolusMode, setSrseBolusMode] = useState<'weight_based' | 'acute_fixed'>('weight_based');
   const [srseBolusMgKg, setSrseBolusMgKg] = useState<number>(4.0);
-  const [srseMaintMgKgHr, setSrseMaintMgKgHr] = useState<number>(3.0);
+  const [srseMaintMgKgHr, setSrseMaintMgKgHr] = useState<number>(2.0);
   const [srseConc, setSrseConc] = useState<InfusionConc>('conc_25');
 
   // Tab 4: İntra-Arteriyel Acil Kurtarma Kontrol Listesi

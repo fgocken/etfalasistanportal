@@ -89,6 +89,11 @@ export interface AntimicrobialCalcConfig {
       infusionHours: number;
       diluentVolumeMl: number;
       note: string;
+      loadingOverrideMg?: number | null;
+      loadingOverrideLabel?: string;
+      loadingInfusionOverrideText?: string;
+      doseUnitSuffix?: string;
+      dailyDoseSuffix?: string;
     }[];
     /** Kilo bazlı seçenekler (örn. Vankomisin, Teikoplanin, Daptomisin, Amikasin) */
     weightOptions?: {
@@ -100,6 +105,13 @@ export interface AntimicrobialCalcConfig {
       infusionHours: number;
       diluentVolumeMl: number;
       note: string;
+      loadingOverrideMg?: number | null;
+      loadingOverrideMgPerKg?: number | null;
+      loadingOverrideMaxMg?: number;
+      loadingOverrideLabel?: string;
+      loadingInfusionOverrideText?: string;
+      doseUnitSuffix?: string;
+      dailyDoseSuffix?: string;
     }[];
     tdmNote?: string;
     specialConversionNote?: string;

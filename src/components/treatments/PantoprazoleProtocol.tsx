@@ -572,7 +572,10 @@ export const PantoprazoleProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) 
               <strong>VEYA</strong> yüksek doz aralıklı{' '}
               <strong className={`font-mono ${isDark ? 'text-white' : 'text-slate-900'}`}>40 mg IV q12sa × 72 saat</strong>{' '}
               (Sachar et al. <em>JAMA Intern Med 2014</em> meta-analizinde tekrar kanama açısından sürekli infüzyona
-              non-inferior!). 72 saat sonrası oral PPI’ye (40 mg PO 1–2×1) geçilir.
+              non-inferior!). 72 saat sonrası oral PPI&apos;ye (40 mg PO 1–2×1) geçilir.{' '}
+              <strong className={isDark ? 'text-amber-300' : 'text-amber-800'}>Varis Kanaması Uyarısı:</strong> Akut
+              varis kanamasında PPI birincil tedavi DEĞİLDİR (birincil: Terlipressin/Oktreotid + Seftriakson + acil EVL);
+              yalnızca endoskopik bant ligasyonu (EVL) sonrası post-bant ülser iyileşmesi için kısa süreli düşünülür!
             </p>
           </div>
 
@@ -658,6 +661,60 @@ export const PantoprazoleProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) 
               <strong>q12–24sa</strong> (<strong>maksimum tek doz 40 mg</strong>). 10 mL SF dilüsyon (4 mg/mL) ile
               ≥2 dk yavaş IV veya 0,4 mg/mL dilüsyonla 15 dk infüzyon olarak verilir. (Not: Bebek ve küçük çocuklarda
               IV kullanım pediatrik gastroenteroloji/YBÜ off-label konsensüs dozlarına dayanır.)
+            </p>
+          </div>
+
+          {/* E. Zollinger-Ellison Sendromu (Hipersekretuar Durumlar) */}
+          <div
+            className={`p-4 rounded-xl border ${
+              isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <span className={`font-bold flex items-center gap-1.5 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                <Activity className="w-4 h-4 text-purple-500 shrink-0" />
+                <span>E. Zollinger-Ellison Sendromu (Patolojik Hipersekresyon)</span>
+              </span>
+              <span
+                className={`px-2 py-0.5 rounded text-[10px] font-bold font-mono shrink-0 ${
+                  isDark ? 'bg-purple-500/20 text-purple-300' : 'bg-purple-100 text-purple-800'
+                }`}
+              >
+                80 mg IV q8–12h · ≤240 mg/g
+              </span>
+            </div>
+            <p className={`leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+              Gastrinoma / Zollinger-Ellison sendromunda oral alım mümkün değilse{' '}
+              <strong className={`font-mono ${isDark ? 'text-white' : 'text-slate-900'}`}>80 mg IV q12h</strong> (gerektiğinde{' '}
+              <strong className="font-mono">80 mg IV q8h</strong>; maksimum <strong>240 mg/gün</strong>) ile bazal asit
+              çıkışı &lt;10 mEq/saat altında tutulur.
+            </p>
+          </div>
+
+          {/* F. Helicobacter pylori Eradikasyonu */}
+          <div
+            className={`p-4 rounded-xl border ${
+              isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <span className={`font-bold flex items-center gap-1.5 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                <Syringe className="w-4 h-4 text-emerald-500 shrink-0" />
+                <span>F. Helicobacter pylori Eradikasyonu (Kombinasyon Rejimi)</span>
+              </span>
+              <span
+                className={`px-2 py-0.5 rounded text-[10px] font-bold font-mono shrink-0 ${
+                  isDark ? 'bg-emerald-500/20 text-emerald-300' : 'bg-emerald-100 text-emerald-800'
+                }`}
+              >
+                40 mg PO q12h × 14 gün
+              </span>
+            </div>
+            <p className={`leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+              Bizmutlu dörtlü tedavi (veya seçilmiş üçlü/ardışık rejimler) içinde mide pH&apos;sını yükselterek
+              antibiyotik stabilitesini artırmak için{' '}
+              <strong className={`font-mono ${isDark ? 'text-white' : 'text-slate-900'}`}>40 mg PO q12h × 14 gün</strong>{' '}
+              (yemeklerden 30–60 dk önce) uygulanır.
             </p>
           </div>
         </div>
@@ -1507,8 +1564,8 @@ export const PantoprazoleProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) 
       <CompatibilityAndLineBlock
         isDark={isDark}
         sectionId="sec-uyumluluk"
-        accessRequirement="central-preferred"
-        accessSummary="Periferik geniş ven veya santral venöz kateterden uygulanabilir. Ancak sulandırılmış çözeltinin yüksek alkali yapısı (pH 9–10,5) ve çok sayıda kritik YBÜ ilacıyla anında fiziksel çökelti oluşturması nedeniyle, sürekli infüzyonda (8 mg/sa) MÜSTAKİL (AYRI) LÜMEN kullanılması; aralıklı dozlarda ise uygulama öncesi ve sonrası hattın 10–20 mL %0,9 NaCl ile yıkanması zorunludur."
+        accessRequirement="peripheral-ok"
+        accessSummary="Aralıklı IV bolus ve kısa infüzyonlar (40 mg / 15 dk) periferik venöz hattan güvenle uygulanabilir. Ancak sulandırılmış çözeltinin yüksek alkali yapısı (pH 9–10,5) ve çok sayıda kritik YBÜ ilacıyla anında fiziksel çökelti oluşturması nedeniyle, sürekli 8 mg/sa YBÜ infüzyonunda santral ven veya MÜSTAKİL (AYRI) LÜMEN tercih edilmeli; aralıklı dozlarda ise uygulama öncesi ve sonrası hat 10–20 mL %0,9 NaCl ile yıkanmalıdır."
         phRange="9,0 – 10,5 (Güçlü Alkali Çözelti!)"
         osmolalityNote="40 mg / 10 mL %0,9 NaCl çözeltisi yaklaşık izotonik-hafif hipertoniktir (~310–350 mOsm/kg), ancak yüksek alkali pH nedeniyle küçük kırılgan periferik venlerde kimyasal flebit ve ekstravazasyonda doku irritasyonu yapabilir."
         compatibleDiluents={[
@@ -1521,13 +1578,14 @@ export const PantoprazoleProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) 
           '%0,9 NaCl (SF)',
           '%5 Dekstroz (D5W)',
           'Potasyum Klorür (standart seyreltik)',
-          'Sefazolin / Ampisilin (yine de ayrı SF flush önerilir)',
+          'Ampisilin (ayrı SF flush önerilir)',
         ]}
         ySiteIncompatible={[
           'Midazolam (anında yoğun çökelti!)',
           'Noradrenalin / Norepinefrin (alkali degradasyon & çökelti!)',
           'Dobutamin / Dopamin / Adrenalin (katekolamin inaktivasyonu!)',
           'Vankomisin (bulanıklık & çökelti!)',
+          'Sefazolin (çelişkili/değişken Y-site uyumluluğu — ayrı hat veya öncesi/sonrası SF flush zorunlu!)',
           'Esomeprazol / Asidik Çözeltiler',
           'Amiodaron · Haloperidol · Kalsiyum Glukonat',
           'Propofol · TPN / Lipid Emülsiyonları · Kan Ürünleri',

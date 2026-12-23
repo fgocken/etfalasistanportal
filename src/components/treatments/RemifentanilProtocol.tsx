@@ -46,13 +46,16 @@ export const RemifentanilProtocol: React.FC<Props> = ({ isDark }) => {
   // --- HESAPLAYICI STATE'LERİ ---
   const [weightKg, setWeightKg] = useState<number>(70);
   
-  // Çözelti Hazırlama Modu (Türkiye'de Sadece 5 mg Flakon Mevcuttur)
-  const [prepType, setPrepType] = useState<'vial_5mg_100' | 'vial_5mg_250' | 'vial_5mg_50' | 'custom_prep'>('vial_5mg_100');
-  const [customDiluentVolume, setCustomDiluentVolume] = useState<number>(100); // mL (5 mg flakon + x mL)
+  // Çözelti Hazırlama Modu (Türkiye: 1 mg, 2 mg ve 5 mg Flakonlar Mevcuttur)
+  const [prepType, setPrepType] = useState<
+    'vial_5mg_100' | 'vial_5mg_250' | 'vial_5mg_50' | 'vial_2mg_40' | 'vial_2mg_50' | 'vial_1mg_50' | 'custom_prep'
+  >('vial_5mg_100');
+  const [customVialMg, setCustomVialMg] = useState<1 | 2 | 5>(5);
+  const [customDiluentVolume, setCustomDiluentVolume] = useState<number>(100); // mL (seçilen flakon + x mL)
   
   // Yükleme Dozu (Bolus) - Opsiyonel
   const [enableBolus, setEnableBolus] = useState<boolean>(false);
-  const [bolusDoseMcgKg, setBolusDoseMcgKg] = useState<number>(0.5); // 0.2 - 2.0 mcg/kg
+  const [bolusDoseMcgKg, setBolusDoseMcgKg] = useState<number>(0.5); // 0.2 - 3.0 mcg/kg
   const [bolusDurationSec, setBolusDurationSec] = useState<number>(60); // 30 - 180 sn
   
   // İdame Dozu (mcg/kg/dakika)
@@ -70,7 +73,7 @@ export const RemifentanilProtocol: React.FC<Props> = ({ isDark }) => {
   const customVolInputId = useId();
   const maintDoseRangeId = useId();
 
-  // --- KONSANTRASYON HESABI (mcg/mL) (Türkiye: 5 mg = 5000 mcg Flakon) ---
+  // --- KONSANTRASYON HESABI (mcg/mL) (Türkiye: 1 mg, 2 mg, 5 mg Flakon) ---
   const concentrationMcgMl: number = (() => {
     switch (prepType) {
       case 'vial_5mg_100':
@@ -82,9 +85,18 @@ export const RemifentanilProtocol: React.FC<Props> = ({ isDark }) => {
       case 'vial_5mg_50':
         // 5 mg (5000 mcg) / 50 mL = 100 mcg/mL (Konsantre / YBÜ)
         return 100.0;
+      case 'vial_2mg_40':
+        // 2 mg (2000 mcg) / 40 mL = 50 mcg/mL (Standart 2 mg)
+        return 50.0;
+      case 'vial_2mg_50':
+        // 2 mg (2000 mcg) / 50 mL = 40 mcg/mL (50 mL Enjektör)
+        return 40.0;
+      case 'vial_1mg_50':
+        // 1 mg (1000 mcg) / 50 mL = 20 mcg/mL (Pediatrik / Seyreltik)
+        return 20.0;
       case 'custom_prep':
         if (customDiluentVolume > 0) {
-          return 5000 / customDiluentVolume;
+          return (customVialMg * 1000) / customDiluentVolume;
         }
         return 50.0;
       default:
@@ -101,7 +113,7 @@ export const RemifentanilProtocol: React.FC<Props> = ({ isDark }) => {
   const hourlyDoseMcg = minuteDoseMcg * 60;
   // İnfüzyon debisi (mL/saat) = Saatlik doz (mcg/saat) / Konsantrasyon (mcg/mL)
   const infusionRateMlHr = concentrationMcgMl > 0 ? hourlyDoseMcg / concentrationMcgMl : 0;
-  // 4 saatlik cerrahi ve 24 saatlik YBÜ tüketimi (5 mg flakon cinsinden)
+  // 4 saatlik cerrahi ve 24 saatlik YBÜ tüketimi
   const surgery4HrTotalMg = (hourlyDoseMcg * 4) / 1000;
   const dailyTotalMg = (hourlyDoseMcg * 24) / 1000;
   const dailyTotalMl = infusionRateMlHr * 24;
@@ -424,7 +436,7 @@ export const RemifentanilProtocol: React.FC<Props> = ({ isDark }) => {
             <div className="space-y-2 text-slate-700 dark:text-slate-300">
               <p>
                 <strong>1. Genel Anestezi İndüksiyonu ve İdamesi:</strong> TIVA (Total İntravenöz Anestezi) veya dengeli
-                inhalasyon anestezisinde analjezik omurga olarak (erişkin ve 3 ay üzeri çocuklarda).
+                inhalasyon anestezisinde analjezik omurga olarak (erişkin ve ≥1 yaş çocuklarda ruhsatlı; &lt;1 yaş off-label).
               </p>
               <p>
                 <strong>2. Kardiyak Cerrahi Anestezisi:</strong> Koroner bypass ve kapak cerrahisinde endotrakeal entübasyon,
@@ -455,14 +467,14 @@ export const RemifentanilProtocol: React.FC<Props> = ({ isDark }) => {
                 işlem biter bitmez solunum hızla geri döner.
               </li>
               <li>
-                <strong>Doğum Analjezisi (Remifentanil PCA):</strong> Epidural anestezi kontrendike olan (trombositopeni, omurga deformitesi)
-                gebe kadınlarda hasta kontrollü IV analjezi (fetusta hızla metabolize olur).
+                <strong>Doğum Analjezisi (Remifentanil IV-PCA):</strong> Epidural anestezi kontrendike olan (trombositopeni, omurga deformitesi)
+                gebe kadınlarda hasta kontrollü IV analjezi (fetusta hızla metabolize olur; 1:1 gözlem ve kapnografi şarttır).
+              </li>
+              <li>
+                <strong>NMB&apos;siz (Kas Gevşeticisiz) Endotrakeal Entübasyon:</strong> Nöromüsküler blokerin kontrendike olduğu veya çok kısa işlemlerde Propofol ile kombine yüksek doz yavaş remifentanil bolusu (2–3 mcg/kg 60–90 sn).
               </li>
               <li>
                 <strong>Elektrokonvülsif Terapi (EKT):</strong> Nöbet süresini kısaltmadan hemodinamik fırtınayı baskılamak için.
-              </li>
-              <li>
-                <strong>Postoperatif Titreme (Shivering):</strong> Düşük doz bolusla titremeyi dakikalar içinde sonlandırır.
               </li>
             </ul>
           </div>
@@ -507,13 +519,15 @@ export const RemifentanilProtocol: React.FC<Props> = ({ isDark }) => {
             <div className="space-y-2.5 text-slate-700 dark:text-slate-300">
               <div className="p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                 <span className="font-semibold block text-slate-900 dark:text-slate-100">
-                  Genel Anestezi İndüksiyon:
+                  Genel Anestezi İndüksiyon &amp; NMB&apos;siz Entübasyon:
                 </span>
                 <span className="font-mono font-bold text-rose-600 dark:text-rose-400">
-                  0.5 – 1.0 mcg/kg/dk
+                  Standart: 0.5 – 1.0 mcg/kg/dk (veya 0.5–1.0 mcg/kg bolus ≥ 30–60 sn)
                 </span>
                 <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-1">
-                  Eğer entübasyon 8 dk içinde gerçekleşecekse <strong>0.5 – 1.0 mcg/kg IV Yavaş Bolus (≥ 30-60 saniye)</strong> uygulanabilir.
+                  <strong>NMB&apos;siz (Kas Gevşeticisiz) Entübasyon:</strong>{' '}
+                  <span className="font-mono font-semibold text-indigo-600 dark:text-indigo-400">2 – 3 mcg/kg (60 – 90 sn) + Propofol 2 – 2,5 mg/kg</span>{' '}
+                  (hipotansiyon/bradikardi için vazopresör ve atropin hazırda; yaşlı/hipovolemik hastada önerilmez).
                 </p>
                 <p className="text-[10px] text-slate-500 mt-0.5">
                   Toraks rijiditesi ve bradikardiyi önlemek amacıyla bolus asla 30 saniyeden hızlı verilmemelidir.
@@ -522,27 +536,32 @@ export const RemifentanilProtocol: React.FC<Props> = ({ isDark }) => {
 
               <div className="p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                 <span className="font-semibold block text-slate-900 dark:text-slate-100">
-                  Genel Anestezi İdamesi:
+                  Genel Anestezi İdamesi &amp; TCI (Minto Ce Hedefleri):
                 </span>
                 <span className="font-mono font-bold text-rose-600 dark:text-rose-400">
-                  0.05 – 2 mcg/kg/dk
+                  0.05 – 2.0 mcg/kg/dk (TİVA Propofol ile: 0.2 – 0.5 mcg/kg/dk)
                 </span>
                 <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-1">
-                  Her 2-5 dk'da bir titre edilir; eğer <strong>1 mcg/kg/dk dozu aşılıyorsa</strong> eşlik eden anestezik infüzyonu hızı artırılması önerilir.
+                  Her 2-5 dk&apos;da bir titre edilir; eğer <strong>1 mcg/kg/dk dozu aşılıyorsa</strong> eşlik eden anestezik infüzyonu hızının artırılması önerilir.
                 </p>
-                <div className="mt-1.5 pt-1.5 border-t border-slate-100 dark:border-slate-700/60 text-[11px] space-y-1">
-                  <div>
-                    • <strong>Koroner bypass cerrahisi genel anestezisi idamesi:</strong> <span className="font-mono font-semibold text-rose-600 dark:text-rose-400">1 mcg/kg/dk</span>
+                <div className="mt-1.5 pt-1.5 border-t border-slate-100 dark:border-slate-700/60 text-[11px] space-y-0.5">
+                  <div className="font-semibold text-indigo-700 dark:text-indigo-300">
+                    TCI Minto Efekt-Bölge Hedefleri (Ce, ng/mL):
                   </div>
                   <div>
-                    • <strong>TİVA'da (Propofol ile):</strong> <span className="font-mono font-semibold text-teal-600 dark:text-teal-400">0.2 – 0.5 mcg/kg/dk</span> arasında.
+                    • <strong>MAC / Sedasyon:</strong> <span className="font-mono font-semibold">1 – 2 ng/mL</span> ·{' '}
+                    <strong>Genel Anestezi / İnsizyon:</strong> <span className="font-mono font-semibold">3 – 6 ng/mL</span>
+                  </div>
+                  <div>
+                    • <strong>Entübasyon / Yüksek Stres:</strong> <span className="font-mono font-semibold">6 – 8 ng/mL</span> ·{' '}
+                    <strong>Kardiyak / Sternotomi:</strong> <span className="font-mono font-semibold">8 – 12 ng/mL</span>
                   </div>
                 </div>
               </div>
 
               <div className="p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                 <span className="font-semibold block text-slate-900 dark:text-slate-100">
-                  PACU'da Post-Operatif Derlenme:
+                  PACU&apos;da Post-Operatif Derlenme:
                 </span>
                 <span className="font-mono font-bold text-rose-600 dark:text-rose-400">
                   Sürekli IV infüzyon 0.1 mcg/kg/dk (0.025 – 0.2 mcg/kg/dk arasında)
@@ -551,19 +570,31 @@ export const RemifentanilProtocol: React.FC<Props> = ({ isDark }) => {
                   * 0.2 mcg/kg/dk üzeri dozlar belirgin solunum depresyonu ile ilişkilidir.
                 </p>
                 <p className="text-[10px] text-slate-500 mt-0.5">
-                  PACU'da yakın solunum sayısı ve SpO₂ monitörizasyonu ile titre edilmelidir.
+                  PACU&apos;da yakın solunum sayısı ve SpO₂ monitörizasyonu ile titre edilmelidir.
                 </p>
               </div>
 
               <div className="p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                 <span className="font-semibold block text-slate-900 dark:text-slate-100">
-                  Koroner Bypass Cerrahisi:
+                  Koroner Bypass Cerrahisi (CABG):
                 </span>
                 <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">
-                  1 mcg/kg/dk (0.05 ile 1 mcg/kg/dk arasında)
+                  1 mcg/kg/dk (0.05 – 1.0 mcg/kg/dk arası)
                 </span>
                 <p className="text-[11px] text-slate-500 mt-0.5">
                   Sternotomi, aort kanülasyonu ve bypass stres yanıtını güçlü şekilde bloke eder.
+                </p>
+              </div>
+
+              <div className="p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-purple-300 dark:border-purple-800/60">
+                <span className="font-semibold block text-slate-900 dark:text-slate-100">
+                  Doğum Analjezisi — Obstetrik IV-PCA (Off-Label):
+                </span>
+                <span className="font-mono font-bold text-purple-600 dark:text-purple-400">
+                  Bolus: 20 – 40 mcg (0,25 – 0,5 mcg/kg) · Kilit (Lockout): 2 – 3 dk · Bazal İnfüzyon: YOK!
+                </span>
+                <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-1">
+                  Epidural kontrendikasyonunda uygulanır. Maternal apne/desatürasyon riski (%25–30) nedeniyle <strong>kesintisiz 1:1 ebe/anestezi gözlemi, sürekli SpO₂, nazal O₂ desteği ve EtCO₂ kapnografi</strong> zorunludur; ayrı IV hat ve tek yönlü valf kullanılmalıdır.
                 </p>
               </div>
 
@@ -575,7 +606,7 @@ export const RemifentanilProtocol: React.FC<Props> = ({ isDark }) => {
                   0.025 – 0.2 mcg/kg/dakika
                 </span>
                 <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-1">
-                  <strong>İşlem öncesinden oksijen desteği verilmesi önerilir.</strong> Lokal anestezi veya blok sonrası her 5 dk'da bir titre edilerek <strong>0.05 mcg/kg/dk olarak doz düşülmesi gerekir</strong>.
+                  <strong>İşlem öncesinden oksijen desteği verilmesi önerilir.</strong> Lokal anestezi veya blok sonrası her 5 dk&apos;da bir titre edilerek <strong>0.05 mcg/kg/dk olarak doz düşülmesi gerekir</strong>.
                 </p>
               </div>
 
@@ -601,7 +632,7 @@ export const RemifentanilProtocol: React.FC<Props> = ({ isDark }) => {
             <div className="space-y-2.5 text-slate-700 dark:text-slate-300">
               <div className="p-3 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                 <span className="font-semibold block text-slate-900 dark:text-slate-100">
-                  Pediatrik Anestezi İdamesi (3 ay ve üzeri):
+                  Pediatrik Anestezi İdamesi (≥ 1 Yaş Ruhsatlı):
                 </span>
                 <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">
                   0.25 mcg/kg/dk (0.05 – 1.3 mcg/kg/dk) aralığında
@@ -611,6 +642,15 @@ export const RemifentanilProtocol: React.FC<Props> = ({ isDark }) => {
                 </p>
                 <p className="text-[10px] text-slate-500 mt-0.5">
                   Pediatrik olgularda esteraz klirensi yüksektir; titrasyon adımları dikkatle izlenmelidir.
+                </p>
+              </div>
+
+              <div className="p-3 rounded-lg bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-300 dark:border-indigo-800">
+                <span className="font-bold text-indigo-900 dark:text-indigo-200 block text-xs">
+                  &lt; 1 Yaş Yenidoğan &amp; İnfant Kullanımı (Off-Label):
+                </span>
+                <p className="text-[11px] text-indigo-800 dark:text-indigo-300 mt-1 leading-relaxed">
+                  FDA/EMA pediatrik genel anestezi ruhsatı tipik olarak <strong>≥ 1 yaş</strong> içindir; <strong>&lt; 1 yaş</strong> yenidoğan ve infantlarda kullanım <strong>off-label</strong>&apos;dır (non-spesifik esteraz aktivitesi doğumdan itibaren matürdür ancak dağılım hacmi geniştir). Piloromiyotomi/NICU gibi seçilmiş olgularda <strong>0,05–0,4 mcg/kg/dk</strong> yavaş infüzyonla, bolussuz ve Atropin (0,02 mg/kg) hazırda tutularak deneyimli pediatrik anestezi ekiplerince uygulanır.
                 </p>
               </div>
 
@@ -634,7 +674,7 @@ export const RemifentanilProtocol: React.FC<Props> = ({ isDark }) => {
         isDark={isDark}
         sectionId="sec-hesaplayici"
         title="Remifentanil İnfüzyon Pompası & Doz Hesaplayıcısı"
-        subtitle="Türkiye formu (5 mg flakon), mcg/kg/dk idame hesabı ve tahmini bolus infüzyon hızı (kronometreli geçiş)"
+        subtitle="Türkiye formları (1 mg, 2 mg ve 5 mg flakon), mcg/kg/dk idame hesabı ve tahmini bolus infüzyon hızı (kronometreli geçiş)"
         icon={
           <span className="inline-flex p-2 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400">
             <Sparkles className="w-5 h-5" />
@@ -772,42 +812,65 @@ export const RemifentanilProtocol: React.FC<Props> = ({ isDark }) => {
 
               <div>
                 <label htmlFor={prepSelectId} className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                  Çözelti Hazırlama (Türkiye: 5 mg Flakon)
+                  Çözelti Hazırlama (Türkiye: 1 mg, 2 mg &amp; 5 mg Flakon)
                 </label>
                 <select
                   id={prepSelectId}
                   value={prepType}
-                  onChange={(e) => setPrepType(e.target.value as any)}
+                  onChange={(e) => setPrepType(e.target.value as typeof prepType)}
                   className={`w-full px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition-all focus:outline-hidden focus:ring-2 focus:ring-rose-500 cursor-pointer ${
                     isDark
                       ? 'bg-slate-800/80 border-slate-700 text-white'
                       : 'bg-slate-50 border-slate-300 text-slate-900'
                   }`}
                 >
-                  <option value="vial_5mg_100">Standart: 5 mg Flakon / 100 mL SF (50 mcg/mL)</option>
-                  <option value="vial_5mg_250">Seyreltik: 5 mg Flakon / 250 mL SF (20 mcg/mL)</option>
-                  <option value="vial_5mg_50">Konsantre: 5 mg Flakon / 50 mL SF (100 mcg/mL)</option>
-                  <option value="custom_prep">Özel Seyreltme: 5 mg Flakon + İstenen mL</option>
+                  <option value="vial_5mg_100">Standart (5 mg): 5 mg Flakon / 100 mL SF (50 mcg/mL)</option>
+                  <option value="vial_5mg_250">Seyreltik (5 mg): 5 mg Flakon / 250 mL SF (20 mcg/mL)</option>
+                  <option value="vial_5mg_50">Konsantre (5 mg): 5 mg Flakon / 50 mL SF (100 mcg/mL)</option>
+                  <option value="vial_2mg_40">Standart (2 mg): 2 mg Flakon / 40 mL SF (50 mcg/mL)</option>
+                  <option value="vial_2mg_50">Enjektör (2 mg): 2 mg Flakon / 50 mL SF (40 mcg/mL)</option>
+                  <option value="vial_1mg_50">Pediatrik / Seyreltik (1 mg): 1 mg Flakon / 50 mL SF (20 mcg/mL)</option>
+                  <option value="custom_prep">Özel Seyreltme: 1 / 2 / 5 mg Flakon + İstenen mL</option>
                 </select>
               </div>
             </div>
 
             {/* Özel Seyreltme Detayı */}
             {prepType === 'custom_prep' && (
-              <div className="p-3.5 rounded-xl border border-rose-500/30 bg-rose-500/5 flex items-center justify-between gap-4">
-                <span className="text-xs font-bold text-rose-900 dark:text-rose-200">
-                  5 mg Flakonun Seyreltildiği SF Hacmi (mL):
-                </span>
-                <div className="w-36 flex items-center gap-2">
+              <div className="p-3.5 rounded-xl border border-rose-500/30 bg-rose-500/5 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-rose-900 dark:text-rose-200">Flakon:</span>
+                  {([1, 2, 5] as const).map((mg) => (
+                    <button
+                      key={mg}
+                      type="button"
+                      onClick={() => setCustomVialMg(mg)}
+                      className={`px-2.5 py-1 rounded-lg border text-xs font-bold cursor-pointer ${
+                        customVialMg === mg
+                          ? 'bg-rose-600 text-white border-rose-600'
+                          : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                      }`}
+                    >
+                      {mg} mg
+                    </button>
+                  ))}
+                </div>
+                <div className="flex items-center gap-2">
+                  <label htmlFor={customVolInputId} className="text-xs font-bold text-rose-900 dark:text-rose-200">
+                    SF Hacmi:
+                  </label>
                   <input
                     id={customVolInputId}
                     type="number"
-                    min={20}
+                    min={10}
                     max={500}
                     step={10}
                     value={customDiluentVolume}
-                    onChange={(e) => setCustomDiluentVolume(Math.max(1, Number(e.target.value)))}
-                    className="w-full px-3 py-1.5 rounded-lg border text-xs font-bold text-center bg-white dark:bg-slate-800"
+                    onChange={(e) => {
+                      const v = Number(e.target.value);
+                      setCustomDiluentVolume(Number.isFinite(v) ? Math.max(1, v) : 100);
+                    }}
+                    className="w-24 px-3 py-1.5 rounded-lg border text-xs font-bold text-center bg-white dark:bg-slate-800"
                   />
                   <span className="text-xs font-semibold text-rose-700 dark:text-rose-300">mL</span>
                 </div>
@@ -860,11 +923,14 @@ export const RemifentanilProtocol: React.FC<Props> = ({ isDark }) => {
                       <input
                         id={bolusDoseInputId}
                         type="number"
-                        min={0.1}
-                        max={2.0}
+                        min={0}
+                        max={3.0}
                         step={0.1}
                         value={bolusDoseMcgKg}
-                        onChange={(e) => setBolusDoseMcgKg(Number(e.target.value))}
+                        onChange={(e) => {
+                          const v = Number(e.target.value);
+                          setBolusDoseMcgKg(Number.isFinite(v) ? Math.max(0, Math.min(3.0, v)) : 0);
+                        }}
                         className="w-full px-2.5 py-1.5 rounded-lg border text-xs font-bold text-center bg-white dark:bg-slate-800"
                       />
                       <span className="text-xs text-slate-400">mcg/kg</span>
@@ -879,11 +945,14 @@ export const RemifentanilProtocol: React.FC<Props> = ({ isDark }) => {
                       <input
                         id={bolusDurationInputId}
                         type="number"
-                        min={30}
+                        min={5}
                         max={180}
                         step={10}
                         value={bolusDurationSec}
-                        onChange={(e) => setBolusDurationSec(Number(e.target.value))}
+                        onChange={(e) => {
+                          const v = Number(e.target.value);
+                          setBolusDurationSec(Number.isFinite(v) ? Math.max(5, Math.min(300, v)) : 60);
+                        }}
                         className="w-full px-2.5 py-1.5 rounded-lg border text-xs font-bold text-center bg-white dark:bg-slate-800"
                       />
                       <span className="text-xs text-slate-400">saniye</span>
@@ -1050,7 +1119,7 @@ export const RemifentanilProtocol: React.FC<Props> = ({ isDark }) => {
                   </span>
                 </div>
                 <p className="text-[10px] opacity-80 mt-1">
-                  * Klinisyen {bolusRateMcgKgMin.toFixed(2)} mcg/kg/dk hızında kronometre tutarak {bolusDurationSec} saniye bolus uygulayıp ardından idame hıza ({maintenanceDoseMcgKgMin.toFixed(2)} mcg/kg/dk) geçebilir.
+                  * Klinisyen {bolusRateMcgKgMin.toFixed(2)} mcg/kg/dk hızında kronometre tutarak {bolusDurationSec} saniye bolus uygulayıp ardından idame hıza ({maintenanceDoseMcgKgMin.toFixed(3)} mcg/kg/dk) geçebilir.
                 </p>
               </div>
             )}
@@ -1082,7 +1151,7 @@ export const RemifentanilProtocol: React.FC<Props> = ({ isDark }) => {
                   </span>
                 </div>
                 <div className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                  <span className="text-[10px] text-slate-400 block">24 Sa YBÜ (5 mg Flakon)</span>
+                  <span className="text-[10px] text-slate-400 block">24 Sa YBÜ (5 mg Eşdeğeri)</span>
                   <span className="font-mono font-bold text-rose-600 dark:text-rose-400">
                     ~{dailyTotalMg.toFixed(2)} mg (~{Math.ceil(dailyTotalMg / 5) || 1} flk 5mg)
                   </span>
@@ -1100,20 +1169,34 @@ export const RemifentanilProtocol: React.FC<Props> = ({ isDark }) => {
         isDark={isDark}
         preparations={[
           {
-            name: 'Remifentanil 5 mg Flakon (Ultiva / Ruhsatlı Tek Türkiye Formu)',
-            presentation: 'IV infüzyon için beyaz liyofilize toz içeren cam flakon (Türkiye piyasasında 1 mg ve 2 mg flakonlar ruhsatlı değildir; yalnızca 5 mg flakon bulunur)',
+            name: 'Remifentanil 5 mg Flakon (Ultiva® 5 mg / Rentanil® 5 mg / Remifentanil-Vem® 5 mg)',
+            presentation: 'IV infüzyon için beyaz liyofilize toz içeren cam flakon (Türkiye’de en yaygın ameliyathane ve YBÜ formu)',
             concentration: '5 mg (5000 mcg) / flakon',
-            saltOrBaseNote: '5 mg remifentanil baza eşdeğer remifentanil hidroklorür + 15 mg GLİSİN taşıyıcı içerir (nöroaksiyel uygulama kesinlikle kontrendikedir).',
+            saltOrBaseNote: '5 mg remifentanil baza eşdeğer remifentanil HCl + 15 mg GLİSİN taşıyıcı içerir (nöroaksiyel uygulama KESİNLİKLE kontrendikedir).',
             alertLevel: 'high',
+          },
+          {
+            name: 'Remifentanil 2 mg Flakon (Ultiva® 2 mg / Rentanil® 2 mg / Remifentanil-Vem® 2 mg)',
+            presentation: 'IV infüzyon için 2 mg liyofilize toz cam flakon (kısa/orta süreli ameliyathane ve 40–50 mL enjektör pompası hazırlığı için)',
+            concentration: '2 mg (2000 mcg) / flakon',
+            saltOrBaseNote: '2 mg remifentanil baza eşdeğer remifentanil HCl + 15 mg GLİSİN taşıyıcı içerir (nöroaksiyel kontrendike).',
+            alertLevel: 'high',
+          },
+          {
+            name: 'Remifentanil 1 mg Flakon (Rentanil® 1 mg)',
+            presentation: 'IV infüzyon için 1 mg liyofilize toz cam flakon (pediatrik ve düşük doz / seyreltik MAC hazırlıklarında ilaç israfını ve doz hatasını azaltır)',
+            concentration: '1 mg (1000 mcg) / flakon',
+            saltOrBaseNote: '1 mg remifentanil baza eşdeğer remifentanil HCl + 15 mg GLİSİN taşıyıcı içerir (nöroaksiyel kontrendike).',
+            alertLevel: 'standard',
           },
         ]}
         standardDilutions={[
-          'İlk Sulandırma (Reconstitution): 5 mg liyofilize toz flakon önce 5 mL %0.9 NaCl veya Enjeksiyonluk Su ile tamamen çözülür (1 mg/mL stok elde edilir).',
-          'Standart Erişkin (50 mcg/mL): Sulandırılmış 5 mg flakon (5 mL) + 95 mL %0.9 NaCl veya %5 Dekstroz → toplam 100 mL (ameliyathane & genel YBÜ standardı).',
-          'Konsantre / Sıvı Kısıtlamalı YBÜ (100 mcg/mL): Sulandırılmış 5 mg flakon → 50 mL enjektör pompası içinde SF ile 50 mL’ye tamamlanır.',
-          'Pediatrik / Seyreltik Titrasyon (20 mcg/mL): Sulandırılmış 5 mg flakon → 250 mL %0.9 NaCl torbasına eklenir (5000 mcg / 250 mL).',
+          'İlk Sulandırma (Reconstitution): 1 mg flakon → 1 mL, 2 mg flakon → 2 mL, 5 mg flakon → 5 mL %0.9 NaCl veya Enjeksiyonluk Su ile çözülür (hepsi 1 mg/mL stok verir).',
+          'Standart Erişkin (50 mcg/mL): 5 mg flakon → 100 mL SF/D5W VEYA 2 mg flakon → 40 mL SF/D5W (2 mg → 50 mL = 40 mcg/mL).',
+          'Konsantre / Sıvı Kısıtlamalı YBÜ (100 mcg/mL): 5 mg flakon → 50 mL enjektör pompası içinde SF ile 50 mL’ye tamamlanır.',
+          'Pediatrik / Seyreltik Titrasyon (20 mcg/mL): 1 mg flakon → 50 mL SF/D5W VEYA 5 mg flakon → 250 mL SF/D5W.',
         ]}
-        concentrationTrapWarning="Sulandırılmadan KESİNLİKLE enjekte edilmez; daima infüzyon pompası ile kontrollü uygulanmalıdır. Enjektör veya torba etiketine hazırlanan nihai konsantrasyon (20, 50 veya 100 mcg/mL) mutlaka açıkça yazılmalıdır."
+        concentrationTrapWarning="Türkiye piyasasında 1 mg, 2 mg ve 5 mg flakonların tamamı mevcuttur — hazırlık öncesi flakon gücü MUTLAKA çift kontrol edilmelidir! 5 mg flakonun yanlışlıkla 2 mg sanılarak 40 mL’ye sulandırılması 2,5 kat yüksek doz (125 mcg/mL) hatasına yol açar. Her enjektör/torba üzerine nihai konsantrasyon (20, 40, 50 veya 100 mcg/mL) açıkça yazılmalıdır."
       />
 
       {/* ─────────────────────────────────────────────────────────────────── */}
@@ -1155,161 +1238,185 @@ export const RemifentanilProtocol: React.FC<Props> = ({ isDark }) => {
       />
 
       {/* ─────────────────────────────────────────────────────────────────── */}
-      {/* 7. BÖBREK YETMEZLİĞİNDE DOZ REVİZYONU                               */}
+      {/* 7 & 8. BÖBREK & KARACİĞER YETMEZLİĞİNDE DOZ REVİZYONU (SEC-ORGAN)   */}
       {/* ─────────────────────────────────────────────────────────────────── */}
       <MonographAccordionSection
         isDark={isDark}
         sectionId="sec-organ"
-        title="Böbrek Yetmezliğinde Doz Revizyonu Kılavuzu"
+        title="Böbrek ve Karaciğer Yetmezliğinde Doz Revizyonu (Renal & Hepatik Profil)"
+        subtitle="GFR, HD/PD/CRRT, Child-Turcotte-Pugh sınıflaması ve kombine organ yetmezliği / hipoalbüminemi yönetimi"
         icon={<Droplet className="w-5 h-5 text-teal-500" />}
         defaultOpen={false}
       >
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs sm:text-sm border-collapse">
-            <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold">
-                <th className="py-2.5 pr-4">Böbrek Fonksiyon Düzeyi / Tedavi</th>
-                <th className="py-2.5 px-4">Doz Revizyonu Gerekir mi?</th>
-                <th className="py-2.5 pl-4">Klinik Açıklama &amp; Eylem</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
-              <tr>
-                <td className="py-3 pr-4 font-semibold text-slate-800 dark:text-slate-200">
-                  GFR ≥ 50 mL/dk (Normal / Hafif)
-                </td>
-                <td className="py-3 px-4">
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400">GEREKMEZ</span>
-                </td>
-                <td className="py-3 pl-4 text-slate-600 dark:text-slate-400">
-                  Standart doz titrasyonu uygulanır.
-                </td>
-              </tr>
-              <tr>
-                <td className="py-3 pr-4 font-semibold text-slate-800 dark:text-slate-200">
-                  GFR 30–49 mL/dk (Evre 3)
-                </td>
-                <td className="py-3 px-4">
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400">GEREKMEZ</span>
-                </td>
-                <td className="py-3 pl-4 text-slate-600 dark:text-slate-400">
-                  Remifentanil klirensi ve uyanma süresi değişmez.
-                </td>
-              </tr>
-              <tr>
-                <td className="py-3 pr-4 font-semibold text-slate-800 dark:text-slate-200">
-                  GFR 15–29 mL/dk (Evre 4)
-                </td>
-                <td className="py-3 px-4">
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400">GEREKMEZ</span>
-                </td>
-                <td className="py-3 pl-4 text-slate-600 dark:text-slate-400">
-                  İnaktif remifentanil asit metaboliti birikebilir; ancak analjezik/sedatif gücü ana ilaca göre 4600 kat daha düşüktür.
-                </td>
-              </tr>
-              <tr>
-                <td className="py-3 pr-4 font-semibold text-slate-800 dark:text-slate-200">
-                  GFR &lt; 15 mL/dk (Evre 5 / Diyaliz Dışı)
-                </td>
-                <td className="py-3 px-4">
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400">GEREKMEZ</span>
-                </td>
-                <td className="py-3 pl-4 text-slate-600 dark:text-slate-400">
-                  Aktif ilacın parçalanması doku esterazları ile sağlandığından etki süresi uzamaz.
-                </td>
-              </tr>
-              <tr className="bg-slate-50/60 dark:bg-slate-800/30">
-                <td className="py-3 pr-4 font-semibold text-slate-800 dark:text-slate-200">
-                  Haftada 3 Gün Hemodiyaliz (HD)
-                </td>
-                <td className="py-3 px-4">
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400">GEREKMEZ</span>
-                </td>
-                <td className="py-3 pl-4 text-slate-600 dark:text-slate-400">
-                  Diyaliz sonrası ek doza gerek yoktur. Diyaliz hastalarında güvenle kullanılabilir.
-                </td>
-              </tr>
-              <tr className="bg-slate-50/60 dark:bg-slate-800/30">
-                <td className="py-3 pr-4 font-semibold text-slate-800 dark:text-slate-200">
-                  Periton Diyalizi (PD)
-                </td>
-                <td className="py-3 px-4">
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400">GEREKMEZ</span>
-                </td>
-                <td className="py-3 pl-4 text-slate-600 dark:text-slate-400">
-                  Doz ayarlaması gerekmez.
-                </td>
-              </tr>
-              <tr className="bg-slate-50/60 dark:bg-slate-800/30">
-                <td className="py-3 pr-4 font-semibold text-slate-800 dark:text-slate-200">
-                  Sürekli Renal Replasman (CRRT / CVVH)
-                </td>
-                <td className="py-3 px-4">
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400">GEREKMEZ</span>
-                </td>
-                <td className="py-3 pl-4 text-slate-600 dark:text-slate-400">
-                  CRRT filtresiyle temizlenmesine ihtiyaç duyulmaz; esteraz hidrolizi yeterlidir.
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </MonographAccordionSection>
-
-      {/* ─────────────────────────────────────────────────────────────────── */}
-      {/* 8. KARACİĞER YETMEZLİĞİNDE DOZ REVİZYONU                            */}
-      {/* ─────────────────────────────────────────────────────────────────── */}
-      <MonographAccordionSection
-        isDark={isDark}
-        title="Karaciğer Yetmezliğinde Doz Revizyonu (Child-Turcotte-Pugh Sınıflaması)"
-        icon={<Activity className="w-5 h-5 text-amber-500" />}
-        defaultOpen={false}
-      >
-
-        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mb-4">
-          Remifentanil karaciğer metabolizmasına bağımlı <strong>DEĞİLDİR</strong>. Karaciğer sirozu, fulminan hepatit
-          veya anhepatik fazda (karaciğer transplantasyonu esnasında) dahi klirensi ve eliminasyon yarı ömrü değişmez.
-        </p>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs sm:text-sm">
-          {/* Class A */}
-          <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/50 space-y-1.5">
-            <span className="font-bold text-sm text-slate-900 dark:text-slate-100">
-              Child-Pugh Class A (Hafif)
-            </span>
-            <span className="font-bold text-emerald-600 dark:text-emerald-400 block">
-              Doz Revizyonu Gerekmez
-            </span>
-            <p className="text-slate-600 dark:text-slate-400 text-xs">
-              Standart protokol uygulanır. Doku esterazları ilacı normal hızda temizler.
-            </p>
+        <div className="space-y-6">
+          {/* Renal Profil */}
+          <div className="space-y-2.5">
+            <h4 className="text-xs sm:text-sm font-bold text-teal-700 dark:text-teal-300 flex items-center gap-1.5">
+              <Droplet className="w-4 h-4 text-teal-500" />
+              <span>Böbrek Yetmezliği &amp; Diyaliz Modaliteleri</span>
+            </h4>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs sm:text-sm border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold">
+                    <th className="py-2.5 pr-4">Böbrek Fonksiyon Düzeyi / Tedavi</th>
+                    <th className="py-2.5 px-4">Doz Revizyonu Gerekir mi?</th>
+                    <th className="py-2.5 pl-4">Klinik Açıklama &amp; Eylem</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+                  <tr>
+                    <td className="py-3 pr-4 font-semibold text-slate-800 dark:text-slate-200">
+                      GFR ≥ 50 mL/dk (Normal / Hafif)
+                    </td>
+                    <td className="py-3 px-4">
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400">GEREKMEZ</span>
+                    </td>
+                    <td className="py-3 pl-4 text-slate-600 dark:text-slate-400">
+                      Standart doz titrasyonu uygulanır.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="py-3 pr-4 font-semibold text-slate-800 dark:text-slate-200">
+                      GFR 30–49 mL/dk (Evre 3)
+                    </td>
+                    <td className="py-3 px-4">
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400">GEREKMEZ</span>
+                    </td>
+                    <td className="py-3 pl-4 text-slate-600 dark:text-slate-400">
+                      Remifentanil klirensi ve uyanma süresi değişmez.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="py-3 pr-4 font-semibold text-slate-800 dark:text-slate-200">
+                      GFR 15–29 mL/dk (Evre 4)
+                    </td>
+                    <td className="py-3 px-4">
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400">GEREKMEZ</span>
+                    </td>
+                    <td className="py-3 pl-4 text-slate-600 dark:text-slate-400">
+                      İnaktif remifentanil asit metaboliti birikebilir; ancak analjezik/sedatif gücü ana ilaca göre 4600 kat daha düşüktür.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="py-3 pr-4 font-semibold text-slate-800 dark:text-slate-200">
+                      GFR &lt; 15 mL/dk (Evre 5 / Diyaliz Dışı)
+                    </td>
+                    <td className="py-3 px-4">
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400">GEREKMEZ</span>
+                    </td>
+                    <td className="py-3 pl-4 text-slate-600 dark:text-slate-400">
+                      Aktif ilacın parçalanması doku esterazları ile sağlandığından etki süresi uzamaz.
+                    </td>
+                  </tr>
+                  <tr className="bg-slate-50/60 dark:bg-slate-800/30">
+                    <td className="py-3 pr-4 font-semibold text-slate-800 dark:text-slate-200">
+                      Haftada 3 Gün Hemodiyaliz (HD)
+                    </td>
+                    <td className="py-3 px-4">
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400">GEREKMEZ</span>
+                    </td>
+                    <td className="py-3 pl-4 text-slate-600 dark:text-slate-400">
+                      Diyaliz sonrası ek doza gerek yoktur. Diyaliz hastalarında güvenle kullanılabilir.
+                    </td>
+                  </tr>
+                  <tr className="bg-slate-50/60 dark:bg-slate-800/30">
+                    <td className="py-3 pr-4 font-semibold text-slate-800 dark:text-slate-200">
+                      Periton Diyalizi (PD)
+                    </td>
+                    <td className="py-3 px-4">
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400">GEREKMEZ</span>
+                    </td>
+                    <td className="py-3 pl-4 text-slate-600 dark:text-slate-400">
+                      Doz ayarlaması gerekmez.
+                    </td>
+                  </tr>
+                  <tr className="bg-slate-50/60 dark:bg-slate-800/30">
+                    <td className="py-3 pr-4 font-semibold text-slate-800 dark:text-slate-200">
+                      Sürekli Renal Replasman (CRRT / CVVH)
+                    </td>
+                    <td className="py-3 px-4">
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400">GEREKMEZ</span>
+                    </td>
+                    <td className="py-3 pl-4 text-slate-600 dark:text-slate-400">
+                      CRRT filtresiyle temizlenmesine ihtiyaç duyulmaz; esteraz hidrolizi yeterlidir.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
 
-          {/* Class B */}
-          <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/50 space-y-1.5">
-            <span className="font-bold text-sm text-slate-900 dark:text-slate-100">
-              Child-Pugh Class B (Orta)
-            </span>
-            <span className="font-bold text-emerald-600 dark:text-emerald-400 block">
-              Doz Revizyonu Gerekmez
-            </span>
-            <p className="text-slate-600 dark:text-slate-400 text-xs">
-              Eritrosit ve doku esteraz klirensi etkilenmez; bağlam-duyarlı yarı ömür sabittir.
+          {/* Hepatik Profil */}
+          <div className="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+            <h4 className="text-xs sm:text-sm font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+              <Activity className="w-4 h-4 text-amber-500" />
+              <span>Karaciğer Yetmezliğinde Doz Revizyonu (Child-Turcotte-Pugh Sınıflaması)</span>
+            </h4>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+              Remifentanil karaciğer metabolizmasına bağımlı <strong>DEĞİLDİR</strong>. Karaciğer sirozu, fulminan hepatit
+              veya anhepatik fazda (karaciğer transplantasyonu esnasında) dahi klirensi ve eliminasyon yarı ömrü değişmez.
             </p>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs sm:text-sm">
+              {/* Class A */}
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/50 space-y-1.5">
+                <span className="font-bold text-sm text-slate-900 dark:text-slate-100">
+                  Child-Pugh Class A (Hafif)
+                </span>
+                <span className="font-bold text-emerald-600 dark:text-emerald-400 block">
+                  Doz Revizyonu Gerekmez
+                </span>
+                <p className="text-slate-600 dark:text-slate-400 text-xs">
+                  Standart protokol uygulanır. Doku esterazları ilacı normal hızda temizler.
+                </p>
+              </div>
+
+              {/* Class B */}
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/50 space-y-1.5">
+                <span className="font-bold text-sm text-slate-900 dark:text-slate-100">
+                  Child-Pugh Class B (Orta)
+                </span>
+                <span className="font-bold text-emerald-600 dark:text-emerald-400 block">
+                  Doz Revizyonu Gerekmez
+                </span>
+                <p className="text-slate-600 dark:text-slate-400 text-xs">
+                  Eritrosit ve doku esteraz klirensi etkilenmez; bağlam-duyarlı yarı ömür sabittir.
+                </p>
+              </div>
+
+              {/* Class C */}
+              <div className="p-4 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-950/20 space-y-1.5">
+                <span className="font-bold text-sm text-amber-950 dark:text-amber-200">
+                  Child-Pugh Class C (Şiddetli)
+                </span>
+                <span className="font-bold text-amber-700 dark:text-amber-300 block">
+                  Doz Revizyonu Gerekmez (Yakın Takip)
+                </span>
+                <p className="text-slate-700 dark:text-slate-300 text-xs">
+                  Klirens değişmez; ancak şiddetli karaciğer yetmezliğinde santral sinir sistemi opioid duyarlılığı artmış
+                  olabileceğinden titrasyon adımları dikkatle izlenmelidir.
+                </p>
+              </div>
+            </div>
           </div>
 
-          {/* Class C */}
-          <div className="p-4 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-950/20 space-y-1.5">
-            <span className="font-bold text-sm text-amber-950 dark:text-amber-200">
-              Child-Pugh Class C (Şiddetli)
+          {/* Kombine Organ Yetmezliği / Hipoalbüminemi Notu (dualOrganNote) */}
+          <div
+            className={`p-4 rounded-xl border text-xs ${
+              isDark ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200' : 'bg-emerald-50 border-emerald-200 text-emerald-900'
+            }`}
+          >
+            <span className="font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5 mb-1">
+              <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+              <span>Kombine Organ Yetmezliği / Hipoalbüminemi Notu</span>
             </span>
-            <span className="font-bold text-amber-700 dark:text-amber-300 block">
-              Doz Revizyonu Gerekmez (Yakın Takip)
-            </span>
-            <p className="text-slate-700 dark:text-slate-300 text-xs">
-              Klirens değişmez; ancak şiddetli karaciğer yetmezliğinde santral sinir sistemi opioid duyarlılığı artmış
-              olabileceğinden titrasyon adımları dikkatle izlenmelidir.
+            <p className="leading-relaxed text-slate-700 dark:text-slate-300">
+              Non-spesifik plazma ve doku esterazlarıyla organ-bağımsız yıkıldığı için <strong>kombine hepatorenal
+              yetmezlikte en güvenli ve öngörülebilir opioiddir</strong> (CSHT 3–4 dk sabit kalır). Plazma protein bağlanması
+              ~%70 (ağırlıklı α₁-asit glikoprotein) olup ağır hipoalbüminemi klirensi bozmaz; ancak dekompanse siroz,
+              üremik ensefalopati ve çok kırılgan olgularda santral μ-reseptör duyarlılığı artabileceğinden infüzyon alt
+              sınırdan (0,025–0,05 mcg/kg/dk) başlanarak titre edilmelidir.
             </p>
           </div>
         </div>
@@ -1411,6 +1518,14 @@ export const RemifentanilProtocol: React.FC<Props> = ({ isDark }) => {
               Alt özofagus sfinkter (LES) tonusunda belirgin gevşeme ve özofagus primer peristaltizminde dismotilite oluşturur. Subklinik <strong>reflü, aspirasyon ve laringospazm</strong> riskini artırır; özellikle sedoanaljezi (MAC) alan spontan soluyan olgularda dikkat edilmelidir.
             </p>
           </div>
+
+          {/* Postoperatif Titreme (Shivering) Riski Artışı */}
+          <div className="p-3.5 rounded-xl border border-amber-300 dark:border-amber-900/50 bg-amber-500/10 space-y-1">
+            <span className="font-bold text-amber-800 dark:text-amber-300 block">Postoperatif Titreme (Shivering) Riski Artışı</span>
+            <p className="text-slate-700 dark:text-slate-300 text-xs leading-relaxed">
+              Remifentanil postoperatif titreme tedavisinde kullanılmaz; aksine diğer opioidlere kıyasla <strong>postoperatif titreme riskini ~2 kat artırır</strong> (Hoshijima et al., 2016 meta-analizi — akut μ-reseptör çekilmesi ve NMDA aktivasyonu). Aktif ısıtma, düşük doz ketamin/magnezyum veya deksmedetomidin profilaksisi düşünülmelidir.
+            </p>
+          </div>
         </div>
       </MonographAccordionSection>
 
@@ -1426,6 +1541,11 @@ export const RemifentanilProtocol: React.FC<Props> = ({ isDark }) => {
             title: 'Akut Opioid Kaynaklı Hiperaljezi (OIH) & Köprü Analjezi Zorunluluğu',
             detail:
               'Özellikle > 0,2–0,3 mcg/kg/dk yüksek doz ve uzun infüzyon sonrası NMDA reseptör aktivasyonu ile postoperatif hiperaljezi gelişebilir. İnfüzyon kapatılmadan 30–45 dk önce mutlaka uzun etkili köprü analjezik (morfin/fentanil/parasetamol/NSAİİ, rejyonel blok veya düşük doz ketamin) uygulanmalıdır.',
+          },
+          {
+            title: 'Postoperatif Titreme (Shivering) Riskinde Artış (Hoshijima 2016)',
+            detail:
+              'Remifentanil postoperatif titreme (shivering) tedavisi değildir; aksine özellikle yüksek doz (>0,2 mcg/kg/dk) TİVA/dengeli anestezi sonrası titreme insidansını anlamlı olarak artırır (RR ~2,17). Koruyucu önlem olarak normotermi sürdürülmesi, kademeli infüzyon azaltımı veya deksmedetomidin/magnezyum/meperidin (tedavide) değerlendirilmelidir.',
           },
           {
             title: 'Hızlı Bolustan Kesinlikle Kaçınma (> 30–60 sn İnfüzyon Kuralı)',

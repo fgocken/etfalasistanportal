@@ -35,15 +35,10 @@ import { ObesityDosingScaler } from './shared/ObesityDosingScaler';
 
 type CalcTab = 'dosing_calc' | 'asra_calc' | 'protamine_calc' | 'ufh_vs_lmwh';
 type EnoxIndication = 'vte_proph' | 'vte_treat' | 'nste_acs' | 'stemi_fib' | 'preg_proph';
-type AsraTier = 'proph_qd' | 'proph_bid' | 'therapeutic';
+type AsraTier = 'proph_qd' | 'proph_30bid' | 'proph_40bid' | 'therapeutic';
 
 function roundToTrSyringeMg(mg: number): number {
-  if (mg <= 25) return 20;
-  if (mg <= 50) return 40;
-  if (mg <= 70) return 60;
-  if (mg <= 90) return 80;
-  if (mg <= 110) return 100;
-  return Math.round(mg / 20) * 20;
+  return Math.max(20, Math.round(mg / 10) * 10);
 }
 
 function formatSyringeText(mg: number): string {
@@ -52,14 +47,24 @@ function formatSyringeText(mg: number): string {
   if (mg <= 100 && [20, 40, 60, 80, 100].includes(mg)) {
     return `${mg} mg (${ml} mL = ${iu.toLocaleString('tr-TR')} Anti-Xa IU hazır enjektör)`;
   }
+  if (mg < 100) {
+    const parentSyringeMl = ((mg + 10) / 100).toFixed(1).replace('.', ',');
+    return `${mg} mg (${ml} mL = ${iu.toLocaleString('tr-TR')} IU · ${parentSyringeMl} mL dereceli enjektörden ${ml} mL ayarlayın)`;
+  }
   const combo =
-    mg === 120
-      ? '2× 60 mg (0,6 mL) veya 100 + 20 mg'
-      : mg === 140
-        ? '80 + 60 mg (0,8 + 0,6 mL)'
-        : mg === 160
-          ? '2× 80 mg (0,8 mL)'
-          : `${ml} mL toplam`;
+    mg === 110
+      ? '100 mg (1,0 mL) + 20 mg dereceliden 0,1 mL'
+      : mg === 120
+        ? '2× 60 mg (0,6 mL) veya 100 + 20 mg'
+        : mg === 130
+          ? '100 mg + 40 mg dereceliden 0,3 mL (veya 80 + 50 mg)'
+          : mg === 140
+            ? '80 + 60 mg (0,8 + 0,6 mL)'
+            : mg === 150
+              ? '100 mg + 60 mg dereceliden 0,5 mL'
+              : mg === 160
+                ? '2× 80 mg (0,8 mL)'
+                : `${ml} mL toplam (dereceli kombinasyon)`;
   return `${mg} mg (${iu.toLocaleString('tr-TR')} IU · ${combo})`;
 }
 
@@ -73,7 +78,7 @@ export const EnoxaparinProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
   const [crCl, setCrCl] = useState<number>(75);
   const [indication, setIndication] = useState<EnoxIndication>('vte_treat');
 
-  // Tab 2: ASRA 2018 / ESAIC 2022 Nöraksiyel
+  // Tab 2: ASRA 5th Ed (2025) / ESAIC 2022 Nöraksiyel
   const [asraTier, setAsraTier] = useState<AsraTier>('proph_qd');
   const [asraLowCrCl, setAsraLowCrCl] = useState<boolean>(false);
 
@@ -200,13 +205,14 @@ export const EnoxaparinProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
 
     if (indication === 'stemi_fib') {
       if (isSevereCkd) {
+        const scRenal100 = Math.min(100, Math.round(weightKg * 1.0));
         return {
           tone: 'amber' as const,
-          headline: 'STEMI Fibrinoliz + CrCl 15–29 mL/dk (ExTRACT-TIMI 25 Renal Uyarlama)',
+          headline: 'STEMI Fibrinoliz + CrCl 15–29 mL/dk (FDA Lovenox® / EMA Clexane® KÜB)',
           primaryDose: isStemOver75
-            ? `≥75 Yaş: IV BOLUS YOK · ${Math.min(75, Math.round(weightKg * 0.75))} mg SC q24sa (veya UFH!)`
-            : `<75 Yaş: 30 mg IV bolus + ${Math.min(100, Math.round(weightKg * 1.0))} mg SC q24sa!`,
-          note: 'CrCl <30’da idame kesinlikle q24sa’dır; akut ABH’de UFH tercih edin!',
+            ? `≥75 Yaş + CrCl 15–29: IV BOLUS YOK · ${scRenal100} mg (1 mg/kg · ilk doz maks 100 mg) SC q24sa (veya UFH!)`
+            : `<75 Yaş + CrCl 15–29: 30 mg IV bolus + ${scRenal100} mg (1 mg/kg · ilk doz maks 100 mg) SC q24sa!`,
+          note: 'FDA/EMA KÜB: ≥75 yaş + CrCl <30’da çift azaltım (0,75 mg/kg q24sa) YAPILMAZ; IV bolus verilmez ve 1 mg/kg SC q24sa (ilk doz maks 100 mg) uygulanır. Akut ABH’de UFH tercih edin!',
         };
       }
       if (isStemOver75) {
@@ -228,51 +234,73 @@ export const EnoxaparinProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
     }
 
     // preg_proph (RCOG / ACOG kilo basamaklı)
+    if (isSevereCkd) {
+      return {
+        tone: 'amber' as const,
+        headline: 'Gebelik VTE Profilaksisi + CrCl 15–29 mL/dk — ZORUNLU RENAL AZALTIM (Veya UFH!)',
+        primaryDose: '20–30 mg SC q24sa (+ 4. saat pik Anti-Xa izlemi) veya UFH SC (5.000–7.500 IU q12sa)',
+        note: 'CrCl 15–29 mL/dk’da standart kilo basamaklı 40–80 mg q24sa birikim ve ağır kanama yapar! 20–30 mg SC q24sa + Anti-Xa veya UFH tercih edin; 36–37. haftada doğum/epidural için UFH’ye geçin.',
+      };
+    }
     const pregMg = weightKg < 50 ? 20 : weightKg <= 90 ? 40 : weightKg <= 130 ? 60 : 80;
     return {
       tone: 'emerald' as const,
       headline: 'Gebelik VTE Profilaksisi (RCOG / ACOG Kilo Basamaklı · Plasentayı Geçmez!)',
       primaryDose: `${formatSyringeText(pregMg)} SC q24sa (36–37. haftada doğum/epidural için UFH’ye geçiş planla!)`,
-      note: 'Gebelikte 1. tercih antikoagülandır; doğum sancısı başladığında son dozdan 12 sa (terapötikte 24 sa) geçmeden epidural yapılamaz!',
+      note: 'Gebelikte 1. tercih antikoagülandır; doğum sancısı başladığında son dozdan 12 sa (40 mg q12sa / terapötikte 24 sa) geçmeden epidural yapılamaz!',
     };
   };
   const dosingOut = getDosingOutput();
 
-  // --- TAB 2 ASRA 2018 KARAR MOTORU ---
+  // --- TAB 2 ASRA 5th Ed (2025) & ESAIC/ESRA 2022 KARAR MOTORU ---
   const asraOutput =
     asraTier === 'proph_qd'
       ? {
           tone: asraLowCrCl ? ('amber' as const) : ('emerald' as const),
-          title: 'Profilaktik Günde Tek Doz (40 mg / 0,4 mL q24sa)',
+          title: 'Düşük Doz Profilaksi Günde 1× (≤40 mg / 0,4 mL q24sa)',
           prePuncture: asraLowCrCl
             ? 'CrCl <30: Standart 12 sa yerine UZAMIŞ BEKLEME (≥24 sa veya Anti-Xa <0,1 IU/mL) önerilir!'
-            : 'Son SC dozdan EN AZ 12 SAAT sonra spinal/epidural ponksiyon yapılabilir!',
+            : 'Son SC dozdan EN AZ 12 SAAT sonra spinal/epidural ponksiyon yapılabilir (ASRA 5th Ed 2025 & ESAIC/ESRA 2022)!',
           catheterInPlace:
-            'Epidural kateter yerindeyken YALNIZCA günde 1 kez (q24sa) profilaktik doz kullanılabilir (ASRA 2018 — postop ilk doz yerleştirmeden ≥12 sa sonra!).',
+            'Epidural kateter yerindeyken YALNIZCA düşük doz günde 1 kez (≤40 mg q24sa) profilaktik doz kullanılabilir (ASRA 2025 — postop ilk doz yerleştirmeden ≥12 sa sonra!).',
           catheterRemoval:
             'Kateter çekimi: Son profilaktik dozdan EN AZ 12 SAAT sonra! Çekimden sonra yeni doz için EN AZ 4 SAAT bekle!',
         }
-      : asraTier === 'proph_bid'
+      : asraTier === 'proph_30bid'
         ? {
             tone: 'amber' as const,
-            title: 'Profilaktik Günde 2 Kez (30 mg veya 40 mg q12sa — Ortopedi/Obez)',
-            prePuncture: 'Son SC dozdan EN AZ 12 SAAT (CrCl <30’da ≥24 sa) bekle!',
-            catheterInPlace:
-              'ASRA 2018 UYARISI: EPİDURAL KATETER YERİNDEYKEN q12sa (Günde 2×) DMAH UYGULANMAZ! (Spinal epidural hematom riski!) Önce kateteri çek!',
-            catheterRemoval:
-              'Kateteri çek (son dozdan ≥12 sa sonra) → q12sa profilaksiye çekimden EN AZ 4 SAAT sonra (ve cerrahiden ≥24 sa sonra) başla!',
-          }
-        : {
-            tone: 'rose' as const,
-            title: 'Terapötik Doz (1 mg/kg q12sa veya 1,5 mg/kg q24sa)',
+            title: 'Düşük Doz Profilaksi Günde 2× (30 mg q12sa — US Ortopedi)',
             prePuncture: asraLowCrCl
-              ? 'CrCl <30 + Terapötik DMAH: ≥24–48 SAAT + Anti-Xa (<0,1 IU/mL) doğrulanmadan ponksiyon YAPMA!'
-              : 'Son SC dozdan EN AZ 24 SAAT geçmeden spinal/epidural veya derin sinir bloku KESİNLİKLE YAPILMAZ!',
+              ? 'CrCl <30 + 30 mg q12sa: ≥24 SAAT bekle (+ Anti-Xa <0,1 IU/mL doğrula)!'
+              : 'Son SC 30 mg dozdan EN AZ 12 SAAT bekle (ASRA 5th Ed 2025: yalnızca ≤40 mg q24sa veya 30 mg q12sa 12 saattir)!',
             catheterInPlace:
-              'MUTLAK YASAK: Terapötik DMAH altında kalıcı epidural kateter TUTULMAZ! Kateter varken terapötik doz başlanmaz!',
+              'ASRA 2025 UYARISI: EPİDURAL KATETER YERİNDEYKEN q12sa (Günde 2×) DMAH UYGULANMAZ! (Spinal epidural hematom riski!) Önce kateteri çek!',
             catheterRemoval:
-              'Kateter çekimi son terapötik dozdan ≥24 SAAT sonra; çekimden sonra terapötik DMAH’a yeniden başlamak için ≥4 SAAT (ve majör cerrahide 24–72 sa) bekle!',
-          };
+              'Kateteri çek (son 30 mg dozdan ≥12 sa sonra) → q12sa profilaksiye çekimden EN AZ 4 SAAT sonra (ve cerrahiden ≥24 sa sonra) başla!',
+          }
+        : asraTier === 'proph_40bid'
+          ? {
+              tone: 'rose' as const,
+              title: 'Ara / Morbid Obezite Dozu (40 mg q12sa = 80 mg/gün — YÜKSEK/ARA DOZ!)',
+              prePuncture: asraLowCrCl
+                ? 'CrCl <30 + 40 mg q12sa: ≥24–48 SAAT + Anti-Xa (<0,1 IU/mL) doğrulanmadan ponksiyon YAPMA!'
+                : 'KRİTİK (ASRA 5th Ed 2025 & ESAIC/ESRA 2022): 40 mg q12sa (80 mg/gün) düşük doz DEĞİLDİR — ponksiyon ve kateter çekimi öncesi EN AZ 24 SAAT bekle (12 sa KESİNLİKLE YETERSİZ)!',
+              catheterInPlace:
+                'MUTLAK YASAK: 40 mg q12sa (ara/obez doz) altında kalıcı epidural kateter TUTULMAZ! Kateter varken başlanmaz!',
+              catheterRemoval:
+                'Kateter çekimi son 40 mg dozdan EN AZ 24 SAAT sonra; çekimden sonra 40 mg q12sa rejimine yeniden başlamak için ≥4 SAAT (ve majör cerrahide ≥24 sa) bekle!',
+            }
+          : {
+              tone: 'rose' as const,
+              title: 'Terapötik Doz (1 mg/kg q12sa veya 1,5 mg/kg q24sa)',
+              prePuncture: asraLowCrCl
+                ? 'CrCl <30 + Terapötik DMAH: ≥24–48 SAAT + Anti-Xa (<0,1 IU/mL) doğrulanmadan ponksiyon YAPMA!'
+                : 'Son SC dozdan EN AZ 24 SAAT geçmeden spinal/epidural veya derin sinir bloku KESİNLİKLE YAPILMAZ!',
+              catheterInPlace:
+                'MUTLAK YASAK: Terapötik DMAH altında kalıcı epidural kateter TUTULMAZ! Kateter varken terapötik doz başlanmaz!',
+              catheterRemoval:
+                'Kateter çekimi son terapötik dozdan ≥24 SAAT sonra; çekimden sonra terapötik DMAH’a yeniden başlamak için ≥4 SAAT (ve majör cerrahide 24–72 sa) bekle!',
+            };
 
   // --- TAB 3 PROTAMİN KISMİ REVERSAL (~%60) ---
   const protRatio = hoursSinceEnox <= 8 ? 1.0 : hoursSinceEnox <= 12 ? 0.5 : 0;
@@ -287,14 +315,14 @@ export const EnoxaparinProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
       return `ENOKSAPARİN (DMAH) ORDER (${weightKg} kg · ${ageYears} yaş · CrCl ${crCl} mL/dk): ${dosingOut.headline} | Doz: ${dosingOut.primaryDose}. HAVA KABARCIĞINI ÇIKARMADAN SC karın duvarına uygula, masaj YAPMA!`;
     }
     if (activeTab === 'asra_calc') {
-      return `ASRA 2018 ENOKSAPARİN (${asraOutput.title}): Ponksiyon öncesi: ${asraOutput.prePuncture} | Kateter: ${asraOutput.catheterInPlace} | Çekim: ${asraOutput.catheterRemoval}`;
+      return `ASRA 5th Ed (2025) ENOKSAPARİN (${asraOutput.title}): Ponksiyon öncesi: ${asraOutput.prePuncture} | Kateter: ${asraOutput.catheterInPlace} | Çekim: ${asraOutput.catheterRemoval}`;
     }
     if (activeTab === 'protamine_calc') {
       return protRawMg === 0
         ? `ENOKSAPARİN REVERSAL (>12 sa): Normal böbrekte rutin Protamin gerekmez (CrCl <30 varsa 0,5 mg/mg değerlendir).`
-        : `ENOKSAPARİN KISMİ REVERSAL (~%60 · Son doz ${lastEnoxMg} mg, ${hoursSinceEnox} sa önce): Protamin Sülfat ${protCappedMg} mg (${protAmpouleMl} mL [10 mg/mL]) YAVAŞ IV (≤5 mg/dk · ≥${protMinMin} dk!). Kanama sürerse 2–4 sa sonra 0,5 mg/mg tekrar doz; Protamin Anti-Xa’yı yalnızca ~%60 nötralize eder!`;
+        : `ENOKSAPARİN KISMİ REVERSAL (~%60 · Son doz ${lastEnoxMg} mg, ${hoursSinceEnox} sa önce): Hesaplanan ${protRawMg} mg → tek seferde maks ${protCappedMg} mg (${protAmpouleMl} mL [10 mg/mL]) YAVAŞ IV (≤5 mg/dk · ≥${protMinMin} dk!). Kanama sürerse kalan doz / 2–4 sa sonra 0,5 mg/mg tekrar; Protamin Anti-Xa’yı yalnızca ~%60 nötralize eder!`;
     }
-    return `UFH vs ENOKSAPARİN: UFH (eGFR <30/ABH 1. tercih · %100 Protamin · ASRA 4–6 sa + aPTT · HIT %1–3) | Enoksaparin (CrCl <30 azalt / <15 YASAK · %60 Protamin · ASRA 12 sa prof / 24 sa tedavi · HIT ~%0,2 · Gebelik 1. tercih).`;
+    return `UFH vs ENOKSAPARİN: UFH (eGFR <30/ABH 1. tercih · %100 Protamin · ASRA 2025 4–6/12/24 sa + aPTT · HIT %1–3) | Enoksaparin (CrCl <30 azalt / <15 YASAK · %60 Protamin · ASRA 2025 12 sa düşük doz / 24 sa 40 mg q12sa ve tedavi · HIT ~%0,2 · Gebelik 1. tercih).`;
   };
 
   return (
@@ -307,15 +335,15 @@ export const EnoxaparinProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
         isDark={isDark}
         sectionId="enx-high-alert"
         defaultOpen={false}
-        tallManName="ENOKSAPARIN SODYUM / DMAH (CrCl <30 AZALT · ASRA 12/24 SAAT · PROTAMİN %60!)"
+        tallManName="ENOKSAPARIN SODYUM / DMAH (CrCl <30 AZALT · ASRA 2025: 12/24 SAAT · PROTAMİN %60!)"
         confusionRiskWith="0,4 mL (40 mg) vs 0,8 mL (80 mg) Hazır Enjektör · CrCl <30 q12sa Hatası · PCI’da UFH Ekleme (SYNERGY)"
         criticalAlerts={[
-          'ASRA 2018 / ESAIC 2022 SPİNAL EPİDURAL HEMATOM KURALI (12 SAAT vs 24 SAAT!): Profilaktik (≤40 mg q24sa) Enoksaparin ponksiyon ve epidural kateter çekiminden EN AZ 12 SAAT önce; Terapötik (1 mg/kg q12sa veya 1,5 mg/kg q24sa) Enoksaparin EN AZ 24 SAAT önce kesilmelidir! Kateter çekiminden ≥4 SAAT geçmeden yeni doz YAPILMAZ ve kalıcı epidural kateter varken q12sa / terapötik DMAH YASAKTIR!',
+          'ASRA 5th Ed (2025) / ESAIC 2022 SPİNAL EPİDURAL HEMATOM KURALI (12 SAAT vs 24 SAAT!): Düşük doz profilaktik (≤40 mg q24sa veya 30 mg q12sa) Enoksaparin ponksiyon ve kateter çekiminden EN AZ 12 SAAT önce; Ara/Obezite dozu (40 mg q12sa = 80 mg/gün) VE Terapötik (1 mg/kg q12sa veya 1,5 mg/kg q24sa) Enoksaparin EN AZ 24 SAAT önce kesilmelidir! Kateter çekiminden ≥4 SAAT geçmeden yeni doz YAPILMAZ ve kalıcı epidural kateter varken q12sa / terapötik DMAH YASAKTIR!',
           'BÖBREK YETMEZLİĞİ BİRİKİM TUZAĞI (CrCl <30 mL/dk)!: UFH’nin aksine böbrekten atılır ve HEMODİYALİZLE TEMİZLENMEZ! CrCl 15–29 mL/dk’da tedavi KESİNLİKLE 1 mg/kg q24sa’ya (profilaksi 20 mg q24sa’ya) indirilir; CrCl <15 / ESRD / ABH’de KAÇINILIP Standart Heparin (UFH) seçilir!',
-          'PROTAMİN SÜLFAT YALNIZCA ~%60 KISMİ REVERSAL SAĞLAR!: Majör kanamada ≤8 saat içinde 1 mg Protamin / 1 mg Enoksaparin (8–12 sa: 0,5 mg/mg · maks 50 mg yavaş IV ≤5 mg/dk) Anti-Xa aktivitesinin yalnızca ~%60’ını nötralize eder — tam geri dönüş UFH’deki gibi değildir!',
-          'STEMI FİBRİNOLİZİNDE ≥75 YAŞ (IV BOLUS YOK!) & PCI’DA UFH İLE KARIŞTIRMA YASAĞI (SYNERGY)!: ≥75 yaş STEMI trombolizinde 30 mg IV bolus YAPILMAZ (0,75 mg/kg SC, maks 75 mg)! Enoksaparin alan AKS hastasında PCI sırasında üzerine UFH eklemek (çapraz geçiş) majör kanamayı katlar — 8–12 sa ise yalnızca 0,3 mg/kg IV Enoksaparin ver!',
+          'PROTAMİN SÜLFAT YALNIZCA ~%60 KISMİ REVERSAL SAĞLAR!: Majör kanamada ≤8 saat içinde 1 mg Protamin / 1 mg Enoksaparin (8–12 sa: 0,5 mg/mg · tek seferde maks 50 mg yavaş IV ≤5 mg/dk) Anti-Xa aktivitesinin yalnızca ~%60’ını nötralize eder — tam geri dönüş UFH’deki gibi değildir!',
+          'STEMI FİBRİNOLİZİNDE ≥75 YAŞ (IV BOLUS YOK!) & PCI’DA UFH İLE KARIŞTIRMA YASAĞI (SYNERGY)!: ≥75 yaş STEMI trombolizinde 30 mg IV bolus YAPILMAZ (CrCl ≥30’da 0,75 mg/kg q12sa [maks 75 mg]; CrCl <30’da çift azaltım yapmadan 1 mg/kg q24sa [ilk doz maks 100 mg])! Enoksaparin alan AKS hastasında PCI sırasında üzerine UFH eklemek (çapraz geçiş) majör kanamayı katlar — 8–12 sa ise yalnızca 0,3 mg/kg IV Enoksaparin ver!',
         ]}
-        antidoteOrRescue="KISMİ ANTİDOT (~%60 Anti-Xa nötralizasyonu): Protamin Sülfat (TR 50 mg/5 mL = 10 mg/mL ampul) — (1) Son SC Enoksaparin ≤8 saat önceyse: 1 mg Protamin / 1 mg Enoksaparin (maks tek doz 50 mg); (2) 8–12 saat önceyse: 0,5 mg Protamin / 1 mg Enoksaparin; (3) >12 saatse (CrCl normal): genelde gerekmez; (4) Kanama sürerse 2–4 saat sonra 0,5 mg/mg tekrar doz verilebilir. DAİMA ≤5 mg/dk (≥10–15 dk) yavaş IV uygula + TXA / lokal hemostaz! Hemodiyaliz Enoksaparini TEMİZLEMEZ!"
+        antidoteOrRescue="KISMİ ANTİDOT (~%60 Anti-Xa nötralizasyonu): Protamin Sülfat (TR 50 mg/5 mL = 10 mg/mL ampul) — (1) Son SC Enoksaparin ≤8 saat önceyse: 1 mg Protamin / 1 mg Enoksaparin (tek seferde maks 50 mg); (2) 8–12 saat önceyse: 0,5 mg Protamin / 1 mg Enoksaparin; (3) >12 saatse (CrCl normal): genelde gerekmez; (4) Kanama sürerse kalan doz / 2–4 saat sonra 0,5 mg/mg tekrar doz verilebilir. DAİMA ≤5 mg/dk (≥10–15 dk) yavaş IV uygula + TXA / lokal hemostaz! Hemodiyaliz Enoksaparini TEMİZLEMEZ!"
       />
 
       {/* 3. KİMLİK, ÖZET & ORDER KOPYALA KARTI */}
@@ -330,7 +358,7 @@ export const EnoxaparinProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
                 Clexane® · Oksapar® · Enoksa® 0,2 / 0,4 / 0,6 / 0,8 / 1,0 mL
               </span>
               <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
-                ASRA 12/24 sa · ExTRACT-TIMI 25 · Gebelik 1. Tercih
+                ASRA 2025 (12/24 sa) · ExTRACT-TIMI 25 · Gebelik 1. Tercih
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
@@ -345,7 +373,7 @@ export const EnoxaparinProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
               <strong>VTE profilaksisi/tedavisi, kanser trombozu, AKS ve gebelik antikoagülasyonunun</strong> temel
               parenteral ajanıdır. <strong>1 mg = 100 Anti-Xa IU = 0,01 mL</strong> (0,4 mL = 40 mg = 4.000 IU).{' '}
               <strong>aPTT ile izlenmez</strong> (gerekirse 4. saat pik Anti-Xa); <strong>CrCl &lt;30 mL/dk’da birikir</strong>{' '}
-              ve <strong>ASRA 2018’e göre nöraksiyel blok öncesi 12 saat (profilaksi) / 24 saat (tedavi)</strong> bekleme
+              ve <strong>ASRA 5th Ed (2025)’e göre nöraksiyel blok öncesi 12 saat (≤40 mg q24sa / 30 mg q12sa) veya 24 saat (40 mg q12sa ve tedavi)</strong> bekleme
               gerektirir.
             </p>
           </div>
@@ -376,10 +404,10 @@ export const EnoxaparinProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
           </div>
           <div className="p-3 rounded-xl border bg-rose-500/10 border-rose-500/30">
             <div className="text-[10px] font-black uppercase tracking-wider text-rose-700 dark:text-rose-300">
-              ASRA 2018 Nöraksiyel Kuralı
+              ASRA 5th Ed (2025) Nöraksiyel
             </div>
             <div className="text-base font-black text-rose-800 dark:text-rose-200 mt-0.5">
-              Prof: 12 sa · Tedavi: 24 sa
+              Düşük: 12 sa · 40 q12/Tedavi: 24 sa
             </div>
             <div className={`text-[11px] mt-0.5 ${mutedText}`}>
               Kateter çekimi +4 sa · Kateterde q12sa YASAK!
@@ -507,7 +535,7 @@ export const EnoxaparinProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
           'Aktif majör kanama (intrakraniyal kanama, aktif GİS/retroperitoneal kanama, hemorajik inme vb.).',
           'Geçmiş veya mevcut İmmün Aracılı Heparin İlişkili Trombositopeni (HIT Tip II) öyküsü (son 100 günde veya aktif antikor pozitifliğinde — UFH ile %80–90 çapraz reaksiyon!).',
           'Enoksaparin, heparin veya domuz ürünlerine aşırı duyarlılık öyküsü.',
-          'Spinal / epidural ponksiyon veya kateter çekiminden <12 saat (profilaktik) veya <24 saat (terapötik) önce uygulanmış olması — ve kalıcı epidural kateter varken terapötik/q12sa DMAH!',
+          'Spinal / epidural ponksiyon veya kateter çekiminden <12 saat (düşük doz: ≤40 mg q24sa veya 30 mg q12sa) veya <24 saat (40 mg q12sa veya terapötik) önce uygulanmış olması — ve kalıcı epidural kateter varken q12sa / terapötik DMAH!',
           'ESRD / CrCl <15 mL/dk ve Hemodiyaliz hastasında sistemik antikoagülasyon (fatal birikim — UFH kullanın!).',
         ]}
         relativeTitle="Relatif Kontrendikasyonlar & Yüksek Dikkat Durumları"
@@ -518,7 +546,7 @@ export const EnoxaparinProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
           'Düşük ağırlık (<45 kg), morbid obezite (>120–150 kg), ileri yaş (>75 yaş), kontrolsüz HT (>180/110), aktif peptik ülser ve eşzamanlı DAPT/NSAİİ kullanımı.',
           'PCI sırasında UFH ile çapraz geçiş (SYNERGY: ek UFH kanamayı katlar!).',
         ]}
-        clinicalNote="ASRA 2018 & ESAIC 2022 Mutlak Kuralı: Profilaktik Enoksaparin (≤40 mg q24sa) → 12 saat bekle; Terapötik Enoksaparin (1 mg/kg q12sa veya 1,5 mg/kg q24sa) → 24 saat bekle; epidural kateter çekiminden sonra yeni doz için en az 4 SAAT bekle!"
+        clinicalNote="ASRA 5th Ed (2025) & ESAIC/ESRA 2022 Mutlak Kuralı: Düşük doz profilaktik Enoksaparin (≤40 mg q24sa veya 30 mg q12sa) → 12 saat bekle; Ara/obezite dozu (40 mg q12sa = 80 mg/gün) ve Terapötik Enoksaparin (1 mg/kg q12sa veya 1,5 mg/kg q24sa) → EN AZ 24 saat bekle; epidural kateter çekiminden sonra yeni doz için en az 4 SAAT bekle!"
       />
 
       {/* 6. KLİNİK ENDİKASYONLAR & DOZ REJİMLERİ */}
@@ -578,6 +606,7 @@ export const EnoxaparinProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
                 <strong>NSTE-ACS:</strong> 1 mg/kg SC q12sa. <strong>STEMI Fibrinolizi:</strong> Yaş{' '}
                 <strong>&lt;75</strong> ise <strong>30 mg IV bolus + 1 mg/kg SC</strong> (ilk 2 doz maks 100 mg) q12sa;
                 yaş <strong>≥75</strong> ise <strong>IV BOLUS YOK, 0,75 mg/kg SC</strong> (ilk 2 doz maks 75 mg) q12sa!
+                (CrCl &lt;30 + ≥75 yaşta çift azaltım yapılmaz: IV bolus yok + 1 mg/kg q24sa [ilk doz maks 100 mg].)
               </p>
             </div>
 
@@ -593,8 +622,42 @@ export const EnoxaparinProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
               <p className={mutedText}>
                 Plasentayı geçmediği için gebelikte 1. tercihtir (profilaksi kilo basamaklı 20–80 mg q24sa; tedavi
                 1 mg/kg q12sa → 36–37. hf’da UFH’ye geçiş!). Yüksek tromboz riskli mekanik kapak/Varfarin kesiminde
-                perioperatif köprülemede son preop doz ameliyattan <strong>24 saat önce</strong> yarım/son doz olarak
-                planlanır!
+                perioperatif köprülemede: <strong>q12sa rejimde</strong> ameliyattan önceki sabah <strong>1 mg/kg</strong>{' '}
+                verilip akşam dozu atlanır (= günlük toplam dozun yarısı); <strong>q24sa 1,5 mg/kg rejimde</strong> ise
+                ameliyattan <strong>24 saat önce yarım doz</strong> uygulanır!
+              </p>
+            </div>
+
+            <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <span className="font-black text-sky-700 dark:text-sky-300">
+                  5. Pediatrik VTE Tedavisi &amp; Profilaksisi (CHEST)
+                </span>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300">
+                  &lt;2 Ay: 1,5 mg/kg · ≥2 Ay: 1 mg/kg
+                </span>
+              </div>
+              <p className={mutedText}>
+                <strong>&lt;2 Ay (Yenidoğan / Küçük İnfant):</strong> Tedavi <strong>1,5 mg/kg SC q12sa</strong> ·
+                Profilaksi <strong>0,75 mg/kg SC q12sa</strong>. <strong>≥2 Ay – 18 Yaş:</strong> Tedavi{' '}
+                <strong>1 mg/kg SC q12sa</strong> · Profilaksi <strong>0,5 mg/kg SC q12sa</strong>. Çocuklarda 2.–3.
+                dozdan 4 saat sonra pik Anti-Xa (tedavi: 0,5–1,0 IU/mL; profilaksi: 0,1–0,3 IU/mL) ile titre edilir!
+              </p>
+            </div>
+
+            <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <span className="font-black text-emerald-700 dark:text-emerald-300">
+                  6. Yüzeyel Ven Trombozu — SVT (≥5 cm Alt Ekstremite)
+                </span>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                  40 mg SC q24sa × 45 Gün
+                </span>
+              </div>
+              <p className={mutedText}>
+                Safeno-femoral bileşkeye &gt;3 cm mesafedeki ≥5 cm semptomatik alt ekstremite yüzeyel ven trombozunda
+                (CHEST / ESC): <strong>40 mg (0,4 mL) SC q24sa × 45 gün</strong> (alternatif: Fondaparinuks 2,5 mg SC
+                q24sa veya Rivaroksaban 10 mg PO q24sa × 45 gün). Bileşkeye ≤3 cm ise tam DVT tedavisi verilir!
               </p>
             </div>
           </div>
@@ -604,8 +667,8 @@ export const EnoxaparinProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
       <MonographAccordionSection
         isDark={isDark}
         sectionId="enx-calc"
-        title="Enoksaparin Doz/Enjektör, ASRA 2018 (12/24 sa) & Protamin (%60) Hesaplayıcısı"
-        subtitle="CrCl <30 otomatik azaltım, STEMI ≥75y kilidi, TR hazır enjektör eşleştirmesi & UFH vs DMAH kıyaslama"
+        title="Enoksaparin Doz/Enjektör, ASRA 5th Ed (2025) & Protamin (%60) Hesaplayıcısı"
+        subtitle="CrCl <30 otomatik azaltım, STEMI ≥75y kilidi, TR dereceli enjektör eşleştirmesi & UFH vs DMAH kıyaslama"
         icon={
           <div className="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
             <Syringe className="w-5 h-5" />
@@ -757,15 +820,16 @@ export const EnoxaparinProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
             </div>
           )}
 
-          {/* TAB 2: ASRA 2018 NÖRAAKSİYEL */}
+          {/* TAB 2: ASRA 5th Ed (2025) NÖRAAKSİYEL */}
           {activeTab === 'asra_calc' && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div className="space-y-3">
-                <div className="text-xs font-bold">1. Hastanın Enoksaparin Rejimi:</div>
+                <div className="text-xs font-bold">1. Hastanın Enoksaparin Rejimi (ASRA 5th Ed 2025 / ESAIC 2022):</div>
                 {[
-                  { id: 'proph_qd' as AsraTier, label: 'Profilaktik Günde 1× (20–40 mg q24sa)' },
-                  { id: 'proph_bid' as AsraTier, label: 'Profilaktik Günde 2× (30–40 mg q12sa — Ortopedi/Obez)' },
-                  { id: 'therapeutic' as AsraTier, label: 'Terapötik Doz (1 mg/kg q12sa veya 1,5 mg/kg q24sa)' },
+                  { id: 'proph_qd' as AsraTier, label: 'Düşük Doz Profilaksi Günde 1× (≤40 mg q24sa — 12 sa)' },
+                  { id: 'proph_30bid' as AsraTier, label: 'Düşük Doz Profilaksi Günde 2× (30 mg q12sa — US Ortopedi · 12 sa)' },
+                  { id: 'proph_40bid' as AsraTier, label: 'Ara / Morbid Obezite Dozu (40 mg q12sa = 80 mg/gün — EN AZ 24 sa!)' },
+                  { id: 'therapeutic' as AsraTier, label: 'Terapötik Doz (1 mg/kg q12sa veya 1,5 mg/kg q24sa — EN AZ 24 sa!)' },
                 ].map((opt) => (
                   <button
                     key={opt.id}
@@ -860,9 +924,14 @@ export const EnoxaparinProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
                 ) : (
                   <div className="grid grid-cols-2 gap-2.5">
                     <div className={`p-3 rounded-xl border ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
-                      <div className="text-[10px] font-bold uppercase opacity-70">Protamin Dozu (Maks 50 mg)</div>
-                      <div className="text-lg font-black text-rose-600 dark:text-rose-400">{protCappedMg} mg</div>
-                      <div className="text-[11px] opacity-75">TR 10 mg/mL ampul: <strong>{protAmpouleMl} mL</strong></div>
+                      <div className="text-[10px] font-bold uppercase opacity-70">Protamin Dozu (Tek Sefer Maks 50 mg)</div>
+                      <div className="text-base font-black text-rose-600 dark:text-rose-400">
+                        Hesaplanan {protRawMg} mg → tek seferde maks {protCappedMg} mg
+                      </div>
+                      <div className="text-[11px] opacity-75">
+                        TR 10 mg/mL ampul: <strong>{protAmpouleMl} mL</strong>
+                        {protRawMg > 50 ? ' · gerekirse kalan doz / 0,5 mg/mg tekrar' : ''}
+                      </div>
                     </div>
                     <div className={`p-3 rounded-xl border ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
                       <div className="text-[10px] font-bold uppercase opacity-70">Yavaş IV Süresi</div>
@@ -914,9 +983,9 @@ export const EnoxaparinProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
                     <td className="p-2.5 font-bold text-emerald-600 dark:text-emerald-400">Tam (%100 anında nötralizasyon!)</td>
                   </tr>
                   <tr>
-                    <td className="p-2.5 font-bold">ASRA 2018 Nöraksiyel</td>
-                    <td className="p-2.5 font-bold text-rose-600 dark:text-rose-400">Prof: 12 sa · Tedavi: 24 sa!</td>
-                    <td className="p-2.5">SC/IV: 4–6 sa (+ normal aPTT)</td>
+                    <td className="p-2.5 font-bold">ASRA 5th Ed (2025) Nöraksiyel</td>
+                    <td className="p-2.5 font-bold text-rose-600 dark:text-rose-400">Düşük (≤40 q24 / 30 q12): 12 sa · 40 q12 &amp; Tedavi: 24 sa!</td>
+                    <td className="p-2.5">SC ≤15.000/g veya IV: 4–6 sa · SC &gt;15.000/g: 12–24 sa (+ aPTT)</td>
                   </tr>
                   <tr>
                     <td className="p-2.5 font-bold">Laboratuvar İzlemi</td>
@@ -1224,18 +1293,18 @@ export const EnoxaparinProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
         ]}
         references={[
           {
-            authors: 'Horlocker TT, Vandermeuelen E, Kopp SL, et al.',
-            title: 'Regional Anesthesia in the Patient Receiving Antithrombotic or Thrombolytic Therapy (ASRA 4th Edition)',
+            authors: 'Kopp SL, Vandermeulen E, McBane RD, Perlas A, Leffert L, Horlocker TT',
+            title: 'Regional anesthesia in the patient receiving antithrombotic or thrombolytic therapy: American Society of Regional Anesthesia and Pain Medicine Evidence-Based Guidelines (5th Edition)',
             journal: 'Regional Anesthesia & Pain Medicine',
-            year: 2018,
-            note: 'Profilaktik DMAH (12 sa), terapötik DMAH (24 sa), kateter çekimi sonrası 4 sa bekleme ve kalıcı kateterde q12sa/terapötik yasağı.',
+            year: 2025,
+            note: 'Düşük doz DMAH (≤40 mg q24sa veya 30 mg q12sa: 12 sa), ara/obezite dozu (40 mg q12sa = 80 mg/gün: ≥24 sa), terapötik DMAH (≥24 sa), kateter çekimi sonrası ≥4 sa bekleme ve kalıcı kateterde q12sa/terapötik yasağı.',
           },
           {
             authors: 'Kietaibl S, Ferrandis R, Godier A, et al. (ESAIC / ESRA Guidelines)',
             title: 'Regional anaesthesia in patients on antithrombotic drugs: Joint ESAIC/ESRA guidelines',
             journal: 'European Journal of Anaesthesiology',
             year: 2022,
-            note: 'Avrupa nöraksiyel ve periferik sinir bloku DMAH zamanlama ve CrCl <30 dikkat kuralları.',
+            note: 'Avrupa nöraksiyel ve periferik sinir bloku DMAH zamanlama (40 mg q12sa ≥24 sa) ve CrCl <30 dikkat kuralları.',
           },
           {
             authors: 'Antman EM, Morrow DA, McCabe CH, et al. (ExTRACT-TIMI 25 Investigators)',
@@ -1263,7 +1332,7 @@ export const EnoxaparinProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
             title: 'Parenteral Anticoagulants: Antithrombotic Therapy and Prevention of Thrombosis, 9th ed',
             journal: 'CHEST',
             year: 2012,
-            note: 'DMAH renal klirensi, obezite 4. saat pik Anti-Xa izlemi, gebelik ve Protamin ~%60 kısmi nötralizasyon kılavuzu.',
+            note: 'DMAH renal klirensi, obezite 4. saat pik Anti-Xa izlemi, pediatrik dozlar, gebelik ve Protamin ~%60 kısmi nötralizasyon kılavuzu.',
           },
         ]}
       />
@@ -1272,7 +1341,7 @@ export const EnoxaparinProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
       <div className={`flex items-center justify-between text-[11px] px-2 ${mutedText}`}>
         <span className="flex items-center gap-1.5">
           <Clock className="w-3.5 h-3.5" />
-          ASRA 2018 · ESAIC 2022 · ExTRACT-TIMI 25 · SYNERGY · ESC 2023 · CHEST ile Uyumlu
+          ASRA 5th Ed (2025) · ESAIC 2022 · ExTRACT-TIMI 25 · SYNERGY · ESC 2023 · CHEST ile Uyumlu
         </span>
         <span className="flex items-center gap-1">
           <Flame className="w-3.5 h-3.5 text-rose-500" />

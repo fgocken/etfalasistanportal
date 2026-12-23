@@ -61,42 +61,70 @@ const COLISTIN_EGFR_PRESETS: ColistinEgfrPreset[] = [
     label: 'eGFR ≥ 90',
     egfr: '≥90 mL/dk',
     dailyCbaMg: 360,
-    note: 'Normal/artmış böbrek fonksiyonu (ARC’de CSS,avg hedefi ≥2 mg/L için üst sınır 360 mg CBA/gün).',
+    note: 'Normal/artmış böbrek fonksiyonu (Tsuji 2019: üst sınır 360 mg CBA/gün = 180 mg CBA q12sa).',
   },
   {
-    id: 'egfr_70_89',
-    label: 'eGFR 70–89',
-    egfr: '70–89 mL/dk',
+    id: 'egfr_80_89',
+    label: 'eGFR 80–89',
+    egfr: '80–89 mL/dk',
     dailyCbaMg: 340,
-    note: 'Hafif azalmış GFR; 2019 Uluslararası Polimiksin Konsensüs tablosu.',
+    note: 'Tsuji 2019 CrCl 80–89 mL/dk basamağı: 170 mg CBA (~5,15 MIU) q12sa.',
   },
   {
-    id: 'egfr_50_69',
-    label: 'eGFR 50–69',
-    egfr: '50–69 mL/dk',
+    id: 'egfr_70_79',
+    label: 'eGFR 70–79',
+    egfr: '70–79 mL/dk',
     dailyCbaMg: 300,
-    note: 'Orta GFR: 150 mg CBA (4,5 MIU) q12sa standart idame.',
+    note: 'Tsuji 2019 CrCl 70–79 mL/dk basamağı: 150 mg CBA (4,5 MIU = 1 flakon Colimycin®) q12sa.',
   },
   {
-    id: 'egfr_30_49',
-    label: 'eGFR 30–49',
-    egfr: '30–49 mL/dk',
+    id: 'egfr_60_69',
+    label: 'eGFR 60–69',
+    egfr: '60–69 mL/dk',
+    dailyCbaMg: 275,
+    note: 'Tsuji 2019 CrCl 60–69 mL/dk basamağı: ~137,5 mg CBA (~4,15 MIU) q12sa.',
+  },
+  {
+    id: 'egfr_50_59',
+    label: 'eGFR 50–59',
+    egfr: '50–59 mL/dk',
+    dailyCbaMg: 245,
+    note: 'Tsuji 2019 CrCl 50–59 mL/dk basamağı: ~122,5 mg CBA (~3,7 MIU) q12sa; günlük kreatinin izlemi.',
+  },
+  {
+    id: 'egfr_40_49',
+    label: 'eGFR 40–49',
+    egfr: '40–49 mL/dk',
     dailyCbaMg: 220,
-    note: 'Evre 3b KBH/ABH: nefrotoksisiteyi azaltmak için 110 mg CBA (~3,3 MIU) q12sa.',
+    note: 'Tsuji 2019 CrCl 40–49 mL/dk basamağı: 110 mg CBA (~3,3 MIU) q12sa.',
   },
   {
-    id: 'egfr_10_29',
-    label: 'eGFR 10–29',
-    egfr: '10–29 mL/dk',
-    dailyCbaMg: 160,
-    note: 'Evre 4 KBH: 80 mg CBA (~2,4 MIU) q12sa; günlük kreatinin/idrar çıkışı izlemi.',
+    id: 'egfr_30_39',
+    label: 'eGFR 30–39',
+    egfr: '30–39 mL/dk',
+    dailyCbaMg: 195,
+    note: 'Tsuji 2019 CrCl 30–39 mL/dk basamağı: ~97,5 mg CBA (~2,95 MIU) q12sa; günlük renal ve nörotoksisite izlemi.',
+  },
+  {
+    id: 'egfr_20_29',
+    label: 'eGFR 20–29',
+    egfr: '20–29 mL/dk',
+    dailyCbaMg: 175,
+    note: 'Tsuji 2019 CrCl 20–29 mL/dk basamağı: ~87,5 mg CBA (~2,65 MIU) q12sa; eşlikçi nefrotoksikleri kesin.',
+  },
+  {
+    id: 'egfr_10_19',
+    label: 'eGFR 10–19',
+    egfr: '10–19 mL/dk',
+    dailyCbaMg: 145,
+    note: 'Tsuji 2019 CrCl 10–19 mL/dk basamağı: ~72,5 mg CBA (~2,2 MIU) q12sa; sıkı nörolojik ve solunumsal takip.',
   },
   {
     id: 'egfr_lt10',
     label: 'eGFR < 10',
     egfr: '<10 mL/dk (Diyalizsiz)',
     dailyCbaMg: 130,
-    note: 'Ağır böbrek yetmezliği (IHD yoksa): 65 mg CBA (~2,0 MIU) q12sa. IHD gününde ek destek gerekir.',
+    note: 'Ağır böbrek yetmezliği (IHD yoksa): 65 mg CBA (~2,0 MIU) q12sa. IHD gününde seans sonrası +40–50 mg CBA ek destek gerekir.',
   },
   {
     id: 'crrt',
@@ -180,6 +208,7 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
   // Interactive 3-Tab Calculator state
   const [activeTab, setActiveTab] = useState<CalcTabId>(perioperative.applicable ? 'periop' : 'icu');
   const [weightKg, setWeightKg] = useState<number>(calculator.defaultWeightKg);
+  const [weightDraft, setWeightDraft] = useState<string>(String(calculator.defaultWeightKg));
   const [isPediatric, setIsPediatric] = useState<boolean>(false);
   const [surgeryHours, setSurgeryHours] = useState<number>(2);
   const [bloodLossMl, setBloodLossMl] = useState<number>(400);
@@ -189,8 +218,9 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
   const [selectedWeightId, setSelectedWeightId] = useState<string>(icu.weightOptions?.[0]?.id ?? '');
 
   // Specialized Polymyxin states
-  const [colistinPresetId, setColistinPresetId] = useState<string>('egfr_50_69');
+  const [colistinPresetId, setColistinPresetId] = useState<string>('egfr_70_79');
   const [colistinCustomMiu, setColistinCustomMiu] = useState<number>(4.5);
+  const [colistinMiuDraft, setColistinMiuDraft] = useState<string>('4.5');
   const [polymyxinLoadMgKg, setPolymyxinLoadMgKg] = useState<number>(2.5);
   const [polymyxinMaintMgKg, setPolymyxinMaintMgKg] = useState<number>(1.5);
 
@@ -206,36 +236,65 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
     setPkOpen(false);
     setActiveTab(data.calculator.perioperative.applicable ? 'periop' : 'icu');
     setWeightKg(data.calculator.defaultWeightKg);
+    setWeightDraft(String(data.calculator.defaultWeightKg));
     setIsPediatric(false);
     setSurgeryHours(2);
     setBloodLossMl(400);
     setSelectedFixedId(data.calculator.icu.fixedOptions?.[0]?.id ?? '');
     setSelectedWeightId(data.calculator.icu.weightOptions?.[0]?.id ?? '');
-    setColistinPresetId('egfr_50_69');
+    setColistinPresetId('egfr_70_79');
     setColistinCustomMiu(4.5);
+    setColistinMiuDraft('4.5');
     setPolymyxinLoadMgKg(2.5);
     setPolymyxinMaintMgKg(1.5);
     setSelectedRenalTierId(data.calculator.renalTiers[0]?.id ?? '');
   }, [data.id, data.calculator]);
 
+  // Caspofungin >80 kg auto-switch to 70 mg/day maintenance
+  useEffect(() => {
+    if (data.id === 'caspofungin' && weightKg > 80 && selectedFixedId === 'std_50mg') {
+      setSelectedFixedId('obese_inducer_70mg');
+    }
+  }, [data.id, weightKg, selectedFixedId]);
+
+  const handleSelectTab = (tab: CalcTabId) => {
+    setActiveTab(tab);
+    if (tab !== 'periop' && isPediatric) {
+      setIsPediatric(false);
+      if (weightKg < 35) {
+        setWeightKg(calculator.defaultWeightKg);
+        setWeightDraft(String(calculator.defaultWeightKg));
+      }
+    }
+  };
+
   const handleTogglePediatric = (peds: boolean) => {
     setIsPediatric(peds);
-    if (peds && weightKg > 45) {
-      setWeightKg(20);
-    } else if (!peds && weightKg < 35) {
+    if (peds) {
+      if (weightKg > 45) {
+        setWeightKg(20);
+        setWeightDraft('20');
+      }
+      if (bloodLossMl > 1500) {
+        setBloodLossMl(1500);
+      }
+    } else if (weightKg < 35) {
       setWeightKg(calculator.defaultWeightKg);
+      setWeightDraft(String(calculator.defaultWeightKg));
     }
   };
 
   const handleReset = () => {
     setWeightKg(calculator.defaultWeightKg);
+    setWeightDraft(String(calculator.defaultWeightKg));
     setIsPediatric(false);
     setSurgeryHours(2);
     setBloodLossMl(400);
     setSelectedFixedId(icu.fixedOptions?.[0]?.id ?? '');
     setSelectedWeightId(icu.weightOptions?.[0]?.id ?? '');
-    setColistinPresetId('egfr_50_69');
+    setColistinPresetId('egfr_70_79');
     setColistinCustomMiu(4.5);
+    setColistinMiuDraft('4.5');
     setPolymyxinLoadMgKg(2.5);
     setPolymyxinMaintMgKg(1.5);
     setSelectedRenalTierId(renalTiers[0]?.id ?? '');
@@ -289,8 +348,13 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
       perioperative.redoseHours && surgeryHours >= perioperative.redoseHours
         ? Math.floor(surgeryHours / perioperative.redoseHours)
         : 0;
+    const effectiveBloodLossThresholdMl = perioperative.bloodLossRedoseMl
+      ? isPediatric
+        ? Math.min(1500, Math.round(weightKg * 25))
+        : perioperative.bloodLossRedoseMl
+      : undefined;
     const bloodRedoseNeeded = Boolean(
-      perioperative.bloodLossRedoseMl && bloodLossMl >= perioperative.bloodLossRedoseMl
+      effectiveBloodLossThresholdMl && bloodLossMl >= effectiveBloodLossThresholdMl
     );
     const redoseNeeded = timeRedoseNeeded || bloodRedoseNeeded;
 
@@ -301,6 +365,7 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
       doseBasisText,
       timeRedoseNeeded,
       timeRedoseCount,
+      effectiveBloodLossThresholdMl,
       bloodRedoseNeeded,
       redoseNeeded,
     };
@@ -326,15 +391,61 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
     // Loading dose computation
     let loadingDisplay = icu.loadingDoseLabel;
     let loadingNumeric = 0;
+    let loadingInfusionText = icu.loadingInfusionText;
+    let polymyxinCapWarning = false;
+
+    const activeOption =
+      icu.maintenanceMode === 'fixed_regimen'
+        ? selectedFixedOpt
+        : icu.maintenanceMode === 'weight_based_qinterval'
+          ? selectedWeightOpt
+          : undefined;
+
+    if (activeOption?.loadingInfusionOverrideText) {
+      loadingInfusionText = activeOption.loadingInfusionOverrideText;
+    }
 
     if (icu.maintenanceMode === 'colistin_cba_miu') {
-      loadingDisplay = '300 mg CBA (= 9,0 MIU ≈ 720 mg CMS)';
-      loadingNumeric = 300;
+      const loadCba = weightKg < 60 ? Math.min(300, Math.round(weightKg * 4.5)) : 300;
+      const loadMiu = loadCba / 33.3;
+      const loadCms = loadMiu * 80;
+      loadingNumeric = loadCba;
+      loadingDisplay =
+        weightKg < 60
+          ? `${loadCba} mg CBA (= ${formatDec(loadMiu, 1)} MIU ≈ ${Math.round(loadCms)} mg CMS) · <60 kg (4,5 mg/kg)`
+          : '300 mg CBA (= 9,0 MIU ≈ 720 mg CMS)';
     } else if (icu.maintenanceMode === 'polymyxin_b_iu') {
-      const loadMg = Math.round(weightKg * polymyxinLoadMgKg);
+      const rawLoadMg = Math.round(weightKg * polymyxinLoadMgKg);
+      const loadCap = icu.loadingMaxMg ?? 250;
+      const loadCapped = rawLoadMg > loadCap;
+      const loadMg = Math.min(rawLoadMg, loadCap);
       const loadIu = loadMg * 10000;
-      loadingDisplay = `${loadMg} mg (${loadIu.toLocaleString('tr-TR')} IU) · ${formatDec(polymyxinLoadMgKg, 1)} mg/kg`;
+      if (loadCapped || weightKg > 100) {
+        polymyxinCapWarning = true;
+      }
+      loadingDisplay = `${loadMg} mg (${loadIu.toLocaleString('tr-TR')} IU) · ${formatDec(polymyxinLoadMgKg, 1)} mg/kg${
+        loadCapped ? ` (maks ${loadCap} mg sınırı)` : ''
+      }`;
       loadingNumeric = loadMg;
+    } else if (activeOption && activeOption.loadingOverrideMg === null) {
+      loadingNumeric = 0;
+      loadingDisplay = activeOption.loadingOverrideLabel ?? 'Özel yükleme gerekmez';
+    } else if (
+      activeOption &&
+      'loadingOverrideMgPerKg' in activeOption &&
+      typeof activeOption.loadingOverrideMgPerKg === 'number'
+    ) {
+      const raw = weightKg * activeOption.loadingOverrideMgPerKg;
+      const cap = activeOption.loadingOverrideMaxMg ?? icu.loadingMaxMg;
+      const capped = cap ? Math.min(raw, cap) : raw;
+      loadingNumeric = capped;
+      const formatted = formatMgOrG(capped);
+      loadingDisplay = activeOption.loadingOverrideLabel
+        ? `${formatted} · ${activeOption.loadingOverrideLabel}`
+        : formatted;
+    } else if (activeOption && typeof activeOption.loadingOverrideMg === 'number') {
+      loadingNumeric = activeOption.loadingOverrideMg;
+      loadingDisplay = activeOption.loadingOverrideLabel ?? formatMgOrG(activeOption.loadingOverrideMg);
     } else if (icu.loadingWeightBasedMgKg) {
       const raw = weightKg * icu.loadingWeightBasedMgKg;
       const capped = icu.loadingMaxMg ? Math.min(raw, icu.loadingMaxMg) : raw;
@@ -360,11 +471,17 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
       const dosesPerDay = 24 / selectedFixedOpt.intervalHours;
       const dailyMg = selectedFixedOpt.singleDoseMg * dosesPerDay;
       const pumpMlHr = selectedFixedOpt.infusionHours > 0 ? selectedFixedOpt.diluentVolumeMl / selectedFixedOpt.infusionHours : 0;
+      const singleSuffix = selectedFixedOpt.doseUnitSuffix ? ` ${selectedFixedOpt.doseUnitSuffix}` : '';
+      const dailySuffix = selectedFixedOpt.dailyDoseSuffix
+        ? ` ${selectedFixedOpt.dailyDoseSuffix}`
+        : singleSuffix;
       return {
         loadingDisplay,
         loadingNumeric,
-        singleDoseText: formatMgOrG(selectedFixedOpt.singleDoseMg),
-        dailyDoseText: formatMgOrG(dailyMg),
+        loadingInfusionText,
+        polymyxinCapWarning,
+        singleDoseText: `${formatMgOrG(selectedFixedOpt.singleDoseMg)}${singleSuffix}`,
+        dailyDoseText: `${formatMgOrG(dailyMg)}${dailySuffix}`,
         intervalText: `Her ${selectedFixedOpt.intervalHours} saatte bir (q${selectedFixedOpt.intervalHours}sa)`,
         infusionText: `${formatDec(selectedFixedOpt.infusionHours, selectedFixedOpt.infusionHours % 1 === 0 ? 0 : 1)} saat · ${selectedFixedOpt.diluentVolumeMl} mL`,
         pumpRateText: `${formatDec(pumpMlHr, 1)} mL/saat`,
@@ -377,15 +494,42 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
       const singleMg = selectedWeightOpt.maxSingleMg ? Math.min(rawSingle, selectedWeightOpt.maxSingleMg) : rawSingle;
       const dosesPerDay = 24 / selectedWeightOpt.intervalHours;
       const dailyMg = singleMg * dosesPerDay;
-      const pumpMlHr =
-        selectedWeightOpt.infusionHours > 0 ? selectedWeightOpt.diluentVolumeMl / selectedWeightOpt.infusionHours : 0;
+
+      // Dynamic safety scaling for Vancomycin (≤10 mg/dk & ≤5 mg/mL) and Amikacin (≤10 mg/mL)
+      let effectiveInfusionHours = selectedWeightOpt.infusionHours;
+      let effectiveDiluentMl = selectedWeightOpt.diluentVolumeMl;
+      let safetyMeta = '';
+
+      if (data.id === 'vancomycin') {
+        effectiveInfusionHours = Math.max(
+          selectedWeightOpt.infusionHours,
+          Math.ceil(singleMg / 10 / 30) * 0.5
+        );
+        effectiveDiluentMl = singleMg > 1250 ? 500 : selectedWeightOpt.diluentVolumeMl;
+        const rateMgMin = singleMg / (effectiveInfusionHours * 60);
+        const concMgMl = singleMg / effectiveDiluentMl;
+        safetyMeta = ` (${formatDec(rateMgMin, 1)} mg/dk · ${formatDec(concMgMl, 1)} mg/mL)`;
+      } else if (data.id === 'amikacin') {
+        effectiveDiluentMl = singleMg > 1000 ? 250 : selectedWeightOpt.diluentVolumeMl;
+      }
+
+      const pumpMlHr = effectiveInfusionHours > 0 ? effectiveDiluentMl / effectiveInfusionHours : 0;
+      const singleSuffix = selectedWeightOpt.doseUnitSuffix ? ` ${selectedWeightOpt.doseUnitSuffix}` : '';
+      const dailySuffix = selectedWeightOpt.dailyDoseSuffix
+        ? ` ${selectedWeightOpt.dailyDoseSuffix}`
+        : singleSuffix;
+
       return {
         loadingDisplay,
         loadingNumeric,
-        singleDoseText: `${formatMgOrG(singleMg)}${selectedWeightOpt.maxSingleMg && rawSingle > selectedWeightOpt.maxSingleMg ? ' (maks sınır)' : ''}`,
-        dailyDoseText: formatMgOrG(dailyMg),
+        loadingInfusionText,
+        polymyxinCapWarning,
+        singleDoseText: `${formatMgOrG(singleMg)}${singleSuffix}${
+          selectedWeightOpt.maxSingleMg && rawSingle > selectedWeightOpt.maxSingleMg ? ' (maks sınır)' : ''
+        }`,
+        dailyDoseText: `${formatMgOrG(dailyMg)}${dailySuffix}`,
         intervalText: `Her ${selectedWeightOpt.intervalHours} saatte bir (q${selectedWeightOpt.intervalHours}sa)`,
-        infusionText: `${formatDec(selectedWeightOpt.infusionHours, selectedWeightOpt.infusionHours % 1 === 0 ? 0 : 1)} saat · ${selectedWeightOpt.diluentVolumeMl} mL`,
+        infusionText: `${formatDec(effectiveInfusionHours, effectiveInfusionHours % 1 === 0 ? 0 : 1)} saat · ${effectiveDiluentMl} mL${safetyMeta}`,
         pumpRateText: `${formatDec(pumpMlHr, 1)} mL/saat`,
         regimenNote: selectedWeightOpt.note,
       };
@@ -394,13 +538,15 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
     if (icu.maintenanceMode === 'colistin_cba_miu') {
       const dailyCba = selectedColistinPreset.dailyCbaMg;
       const singleCba = dailyCba / 2;
-      const dailyMiu = dailyCba / 33.33;
-      const singleMiu = singleCba / 33.33;
+      const dailyMiu = dailyCba / 33.3;
+      const singleMiu = singleCba / 33.3;
       const dailyCms = dailyMiu * 80;
       const singleCms = singleMiu * 80;
       return {
         loadingDisplay,
         loadingNumeric,
+        loadingInfusionText,
+        polymyxinCapWarning,
         singleDoseText: `${Math.round(singleCba)} mg CBA (= ${formatDec(singleMiu, 2)} MIU ≈ ${Math.round(singleCms)} mg CMS)`,
         dailyDoseText: `${Math.round(dailyCba)} mg CBA (= ${formatDec(dailyMiu, 2)} MIU ≈ ${Math.round(dailyCms)} mg CMS)`,
         intervalText: 'Her 12 saatte bir (q12sa) — yüklemeden 12 saat sonra başla',
@@ -410,23 +556,31 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
       };
     }
 
-    // polymyxin_b_iu
-    const singleMg = Math.round(weightKg * polymyxinMaintMgKg);
+    // polymyxin_b_iu (caps: single maintenance 150 mg, daily 300 mg)
+    const rawSingleMg = Math.round(weightKg * polymyxinMaintMgKg);
+    const maintCapped = rawSingleMg > 150;
+    const singleMg = Math.min(rawSingleMg, 150);
     const singleIu = singleMg * 10000;
-    const dailyMg = singleMg * 2;
+    const dailyMg = Math.min(singleMg * 2, 300);
     const dailyIu = dailyMg * 10000;
+    if (maintCapped || weightKg > 100) {
+      polymyxinCapWarning = true;
+    }
     return {
       loadingDisplay,
       loadingNumeric,
-      singleDoseText: `${singleMg} mg (${singleIu.toLocaleString('tr-TR')} IU)`,
-      dailyDoseText: `${dailyMg} mg (${dailyIu.toLocaleString('tr-TR')} IU)`,
+      loadingInfusionText,
+      polymyxinCapWarning,
+      singleDoseText: `${singleMg} mg (${singleIu.toLocaleString('tr-TR')} IU)${maintCapped ? ' (maks 150 mg)' : ''}`,
+      dailyDoseText: `${dailyMg} mg (${dailyIu.toLocaleString('tr-TR')} IU)${maintCapped ? ' (maks 300 mg/gün)' : ''}`,
       intervalText: 'Her 12 saatte bir (q12sa) — böbrek fonksiyonundan bağımsız',
       infusionText: '1 saat · 250 mL D5W (veya 100 mL SVK)',
       pumpRateText: '100 – 250 mL/saat',
       regimenNote:
-        '2019 Uluslararası Polimiksin Konsensüs Kılavuzu: Polimiksin B böbreklerden ağırlıklı non-renal yolla temizlendiği için eGFR düşüşünde ve CRRT’de doz azaltılmaz!',
+        '2019 Uluslararası Polimiksin Konsensüs Kılavuzu: Polimiksin B böbreklerden ağırlıklı non-renal yolla temizlendiği için eGFR düşüşünde ve CRRT’de doz azaltılmaz! (Üst sınırlar: yükleme ≤250 mg, idame ≤150 mg q12sa / 300 mg/gün.)',
     };
   }, [
+    data.id,
     icu,
     weightKg,
     selectedFixedOpt,
@@ -449,7 +603,8 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
 
   // Clinical order copy generator
   const buildOrderText = () => {
-    const header = `=== ${data.title.toUpperCase()} — KLİNİK ORDER ÖZETİ ===\nATC: ${data.atcCode} | TR Preparatlar: ${data.tradeNamesTr}\nHasta Ağırlığı: ${weightKg} kg (${isPediatric ? 'Pediatrik' : 'Erişkin'} · Önerilen Skaler: ${calculator.weightScalar})\n`;
+    const effectivePediatric = activeTab === 'periop' && isPediatric;
+    const header = `=== ${data.title.toUpperCase()} — KLİNİK ORDER ÖZETİ ===\nATC: ${data.atcCode} | TR Preparatlar: ${data.tradeNamesTr}\nHasta Ağırlığı: ${weightKg} kg (${effectivePediatric ? 'Pediatrik' : 'Erişkin'} · Önerilen Skaler: ${calculator.weightScalar})\n`;
 
     if (activeTab === 'periop') {
       if (!perioperative.applicable || !periopCalc) {
@@ -463,7 +618,14 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
     }
 
     if (activeTab === 'icu') {
-      return `${header}\n[YBÜ SEPSİS / MDR TEDAVİ REJİMİ]\n• PK/PD Hedefi: ${icu.pkPdBadge} — ${icu.pkPdTarget}\n• Yükleme Dozu: ${icuCalc.loadingDisplay} (${icu.loadingInfusionText})\n• İdame Tek Doz: ${icuCalc.singleDoseText}\n• Doz Aralığı: ${icuCalc.intervalText}\n• Günlük Toplam: ${icuCalc.dailyDoseText}\n• İnfüzyon & Pompa Hızı: ${icuCalc.infusionText} → ${icuCalc.pumpRateText}\n• Klinik Not: ${icuCalc.regimenNote}${
+      const colistinTierLine =
+        icu.maintenanceMode === 'colistin_cba_miu'
+          ? `\n• Seçili eGFR / RRT Kademesi: ${selectedColistinPreset.label} (${selectedColistinPreset.egfr})`
+          : '';
+      const polymyxinCapLine = icuCalc.polymyxinCapWarning
+        ? '\n• UYARI (>100 kg / Üst Sınır): Yükleme maks 250 mg, idame maks 150 mg q12sa (300 mg/gün) ile sınırlandı; morbid obezitede AdjBW çapraz kontrolü önerilir!'
+        : '';
+      return `${header}\n[YBÜ SEPSİS / MDR TEDAVİ REJİMİ]\n• PK/PD Hedefi: ${icu.pkPdBadge} — ${icu.pkPdTarget}${colistinTierLine}\n• Yükleme Dozu: ${icuCalc.loadingDisplay} (${icuCalc.loadingInfusionText})\n• İdame Tek Doz: ${icuCalc.singleDoseText}\n• Doz Aralığı: ${icuCalc.intervalText}\n• Günlük Toplam: ${icuCalc.dailyDoseText}\n• İnfüzyon & Pompa Hızı: ${icuCalc.infusionText} → ${icuCalc.pumpRateText}${polymyxinCapLine}\n• Klinik Not: ${icuCalc.regimenNote}${
         icu.tdmNote ? `\n• TDM İzlemi: ${icu.tdmNote}` : ''
       }`;
     }
@@ -850,12 +1012,28 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
                   type="number"
                   min={isPediatric ? 3 : 35}
                   max={isPediatric ? 60 : 200}
-                  value={weightKg}
+                  value={weightDraft}
                   onChange={(e) => {
-                    const val = Number(e.target.value);
-                    if (Number.isFinite(val)) {
-                      setWeightKg(Math.max(isPediatric ? 3 : 30, Math.min(220, val)));
+                    const rawStr = e.target.value;
+                    setWeightDraft(rawStr);
+                    const minW = isPediatric ? 3 : 35;
+                    const maxW = isPediatric ? 60 : 200;
+                    const val = Number(rawStr);
+                    if (rawStr.trim() !== '' && Number.isFinite(val) && val >= minW && val <= maxW) {
+                      setWeightKg(val);
                     }
+                  }}
+                  onBlur={() => {
+                    const minW = isPediatric ? 3 : 35;
+                    const maxW = isPediatric ? 60 : 200;
+                    const parsed = Number(weightDraft);
+                    const clamped =
+                      weightDraft.trim() !== '' && Number.isFinite(parsed)
+                        ? Math.max(minW, Math.min(maxW, Math.round(parsed)))
+                        : weightKg;
+                    const finalW = Math.max(minW, Math.min(maxW, clamped));
+                    setWeightKg(finalW);
+                    setWeightDraft(String(finalW));
                   }}
                   className={`w-24 rounded-lg border px-3 py-1.5 text-center font-mono text-sm font-black tabular-nums ${
                     isDark ? 'border-slate-700 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-900'
@@ -867,16 +1045,21 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
             <input
               type="range"
               min={isPediatric ? 3 : 35}
-              max={isPediatric ? 60 : 180}
+              max={isPediatric ? 60 : 200}
               step={1}
-              value={Math.min(isPediatric ? 60 : 180, Math.max(isPediatric ? 3 : 35, weightKg))}
-              onChange={(e) => setWeightKg(Number(e.target.value))}
+              value={Math.min(isPediatric ? 60 : 200, Math.max(isPediatric ? 3 : 35, weightKg))}
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                setWeightKg(v);
+                setWeightDraft(String(v));
+              }}
               className="mt-3 w-full accent-teal-600 cursor-pointer"
               aria-label="Hasta ağırlığı kaydırıcısı"
             />
           </div>
 
           <ObesityDosingScaler
+            key={data.id}
             isDark={isDark}
             drugName={data.cardTitle}
             recommendedScalar={calculator.weightScalar}
@@ -884,8 +1067,10 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
             rationale={calculator.obesityRationale}
             currentWeightKg={weightKg}
             onApplyWeight={(w) => {
+              const clamped = Math.max(35, Math.min(200, Math.round(w)));
               setIsPediatric(false);
-              setWeightKg(w);
+              setWeightKg(clamped);
+              setWeightDraft(String(clamped));
             }}
           />
         </div>
@@ -914,7 +1099,7 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => handleSelectTab(tab.id)}
                 className={`cursor-pointer rounded-xl border px-3.5 py-2.5 text-left transition-all ${
                   active
                     ? accent.activeTab
@@ -1078,8 +1263,10 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
                       {perioperative.redoseHours ? `Her ${perioperative.redoseHours} saat` : 'Tek doz (uzun t½)'}
                     </div>
                     <p className={`mt-1 text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-                      {perioperative.bloodLossRedoseMl
-                        ? `veya kan kaybı >${perioperative.bloodLossRedoseMl} mL (erişkin)`
+                      {periopCalc.effectiveBloodLossThresholdMl
+                        ? isPediatric
+                          ? `veya kan kaybı >${periopCalc.effectiveBloodLossThresholdMl} mL (pediatrik >25 mL/kg)`
+                          : `veya kan kaybı >${periopCalc.effectiveBloodLossThresholdMl} mL (erişkin)`
                         : 'Kan kaybına göre ek doz değerlendirilir'}
                     </p>
                   </div>
@@ -1135,18 +1322,30 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
                         id={bloodLossSliderId}
                         type="range"
                         min={0}
-                        max={4000}
-                        step={100}
-                        value={bloodLossMl}
+                        max={isPediatric ? 1500 : 4000}
+                        step={isPediatric ? 50 : 100}
+                        value={Math.min(isPediatric ? 1500 : 4000, bloodLossMl)}
                         onChange={(e) => setBloodLossMl(Number(e.target.value))}
                         className="mt-2 w-full accent-rose-600 cursor-pointer"
                       />
                       <div className="mt-1 flex justify-between font-mono text-[10px] text-slate-500">
-                        <span>0 mL</span>
-                        <span>1000 mL</span>
-                        <span>1500 mL</span>
-                        <span>2500 mL</span>
-                        <span>4000 mL</span>
+                        {isPediatric ? (
+                          <>
+                            <span>0 mL</span>
+                            <span>350 mL</span>
+                            <span>750 mL</span>
+                            <span>1100 mL</span>
+                            <span>1500 mL</span>
+                          </>
+                        ) : (
+                          <>
+                            <span>0 mL</span>
+                            <span>1000 mL</span>
+                            <span>1500 mL</span>
+                            <span>2500 mL</span>
+                            <span>4000 mL</span>
+                          </>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1182,8 +1381,10 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
                               periopCalc.timeRedoseNeeded && perioperative.redoseHours
                                 ? `Süre ≥ ${perioperative.redoseHours} saat (${periopCalc.timeRedoseCount}× redozaj penceresi doldu)`
                                 : null,
-                              periopCalc.bloodRedoseNeeded && perioperative.bloodLossRedoseMl
-                                ? `Masif kan kaybı ≥ ${perioperative.bloodLossRedoseMl} mL`
+                              periopCalc.bloodRedoseNeeded && periopCalc.effectiveBloodLossThresholdMl
+                                ? `Masif kan kaybı ≥ ${periopCalc.effectiveBloodLossThresholdMl} mL${
+                                    isPediatric ? ' (>25 mL/kg pediatrik eşik)' : ''
+                                  }`
                                 : null,
                             ]
                               .filter(Boolean)
@@ -1195,8 +1396,10 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
                             {perioperative.redoseHours
                               ? `İlk antibiyotik başlangıcından ${perioperative.redoseHours} saat geçtiğinde`
                               : 'Uzun yarı ömür nedeniyle rutin zaman bazlı redozaj gerekmez'}
-                            {perioperative.bloodLossRedoseMl
-                              ? ` veya kan kaybı >${perioperative.bloodLossRedoseMl} mL olduğunda ek ${formatMgOrG(periopCalc.doseMg)} IV uygulayın.`
+                            {periopCalc.effectiveBloodLossThresholdMl
+                              ? ` veya kan kaybı >${periopCalc.effectiveBloodLossThresholdMl} mL${
+                                  isPediatric ? ' (>25 mL/kg)' : ''
+                                } olduğunda ek ${formatMgOrG(periopCalc.doseMg)} IV uygulayın.`
                               : '.'}
                           </>
                         )}
@@ -1305,8 +1508,24 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
                         min={0.5}
                         max={15}
                         step={0.5}
-                        value={colistinCustomMiu}
-                        onChange={(e) => setColistinCustomMiu(Math.max(0.5, Math.min(20, Number(e.target.value) || 1)))}
+                        value={colistinMiuDraft}
+                        onChange={(e) => {
+                          const rawStr = e.target.value;
+                          setColistinMiuDraft(rawStr);
+                          const parsed = Number(rawStr);
+                          if (rawStr.trim() !== '' && Number.isFinite(parsed) && parsed >= 0.5 && parsed <= 15) {
+                            setColistinCustomMiu(parsed);
+                          }
+                        }}
+                        onBlur={() => {
+                          const parsed = Number(colistinMiuDraft);
+                          const clamped =
+                            colistinMiuDraft.trim() !== '' && Number.isFinite(parsed)
+                              ? Math.max(0.5, Math.min(15, parsed))
+                              : colistinCustomMiu;
+                          setColistinCustomMiu(clamped);
+                          setColistinMiuDraft(String(clamped));
+                        }}
                         className={`w-20 rounded-lg border px-2 py-1 text-center font-mono text-xs font-bold ${
                           isDark ? 'border-slate-700 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-900'
                         }`}
@@ -1314,7 +1533,7 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
                       <span className="font-mono font-bold">MIU</span>
                       <span className="text-slate-400">=</span>
                       <span className="rounded bg-teal-500/15 px-2 py-0.5 font-mono font-bold text-teal-600 dark:text-teal-300">
-                        {Math.round(colistinCustomMiu * 33.33)} mg CBA
+                        {Math.round(colistinCustomMiu * 33.3)} mg CBA
                       </span>
                       <span className="text-slate-400">≈</span>
                       <span className="rounded bg-amber-500/15 px-2 py-0.5 font-mono font-bold text-amber-700 dark:text-amber-300">
@@ -1343,6 +1562,24 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
                     <strong>böbrek yetmezliğinde veya CRRT’de doz azaltılmaz!</strong>
                   </span>
                 </div>
+
+                {icuCalc.polymyxinCapWarning && (
+                  <div
+                    className={`flex items-start gap-2.5 rounded-xl border-2 p-3.5 text-xs ${
+                      isDark
+                        ? 'border-amber-500/60 bg-amber-950/35 text-amber-100'
+                        : 'border-amber-400 bg-amber-50 text-amber-950'
+                    }`}
+                  >
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+                    <span>
+                      <strong>ÜST DOZ SINIRI &amp; OBEZİTE UYARISI (&gt;100 kg):</strong> Nefrotoksisiteyi sınırlamak için
+                      Polimiksin B yükleme dozu <strong>maks 250 mg (2.500.000 IU)</strong>, idame tek dozu{' '}
+                      <strong>maks 150 mg q12sa (300 mg/gün)</strong> ile sınırlandırılmıştır. Morbid obezitede yukarıdaki
+                      Obezite Skalerinden <strong>AdjBW</strong> ile çapraz kontrol yapınız!
+                    </span>
+                  </div>
+                )}
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div
@@ -1400,6 +1637,24 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
               </div>
             )}
 
+            {/* KASPOFUNGİN >80 KG OBEZİTE DOZ ARTIRIMI UYARISI */}
+            {data.id === 'caspofungin' && weightKg > 80 && (
+              <div
+                className={`flex items-start gap-2.5 rounded-xl border-2 p-3.5 text-xs ${
+                  isDark
+                    ? 'border-amber-500/60 bg-amber-950/35 text-amber-100'
+                    : 'border-amber-400 bg-amber-50 text-amber-950'
+                }`}
+              >
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+                <span>
+                  <strong>KASPOFUNGİN &gt;80 kg UYARISI ({weightKg} kg):</strong> 80 kg üzerindeki hastalarda 50 mg/gün
+                  subterapötik AUC oluşturduğundan <strong>70 mg/gün idame rejimi</strong> otomatik seçilmiştir (Child-Pugh B
+                  eşlik ediyorsa 50 mg/gün değerlendirilebilir).
+                </span>
+              </div>
+            )}
+
             {/* SABİT REJİM SEÇENEKLERİ */}
             {icu.maintenanceMode === 'fixed_regimen' && icu.fixedOptions && icu.fixedOptions.length > 0 && (
               <div>
@@ -1424,7 +1679,8 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
                       >
                         <div className="text-xs font-bold">{opt.label}</div>
                         <div className="mt-1 font-mono text-[11px] opacity-80">
-                          {formatMgOrG(opt.singleDoseMg)} · q{opt.intervalHours}sa · {opt.infusionHours} sa ({opt.diluentVolumeMl} mL)
+                          {formatMgOrG(opt.singleDoseMg)}
+                          {opt.doseUnitSuffix ? ` ${opt.doseUnitSuffix}` : ''} · q{opt.intervalHours}sa · {opt.infusionHours} sa ({opt.diluentVolumeMl} mL)
                         </div>
                       </button>
                     );
@@ -1479,7 +1735,7 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
                 <div className={`mt-1.5 font-mono text-base font-black ${isDark ? 'text-white' : 'text-slate-900'}`}>
                   {icuCalc.loadingDisplay}
                 </div>
-                <p className="mt-1 text-[11px] text-slate-600 dark:text-slate-400">{icu.loadingInfusionText}</p>
+                <p className="mt-1 text-[11px] text-slate-600 dark:text-slate-400">{icuCalc.loadingInfusionText}</p>
               </div>
 
               <div

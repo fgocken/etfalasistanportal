@@ -145,10 +145,9 @@ export const LidocaineProtocol: React.FC<Props> = ({ isDark }) => {
   const [arrestDoseRound, setArrestDoseRound] = useState<'initial' | 'repeat'>('initial');
   const [vtInfusionMgMin, setVtInfusionMgMin] = useState<number>(2.0); // 1-4 mg/dk
 
-  // 3. Sistemik Perioperatif IV Analjezi Parametreleri
-  const [ivAnalgesiaPhase, setIvAnalgesiaPhase] = useState<'bolus_loading' | 'continuous_maintenance'>('continuous_maintenance');
-  const [ivLoadingMgKg, setIvLoadingMgKg] = useState<number>(1.5); // mg/kg
-  const [ivMaintMgKgHr, setIvMaintMgKgHr] = useState<number>(1.5); // 1.0 - 2.0 mg/kg/saat
+  // 3. Sistemik Perioperatif IV Analjezi Parametreleri (Foo 2021: maks 1.5 mg/kg yükleme & 1.5 mg/kg/saat idame)
+  const [ivLoadingMgKg, setIvLoadingMgKg] = useState<number>(1.5); // maks 1.5 mg/kg
+  const [ivMaintMgKgHr, setIvMaintMgKgHr] = useState<number>(1.5); // maks 1.5 mg/kg/saat
   const [ivBagPrep, setIvBagPrep] = useState<'500ml_1000mg' | '500ml_2000mg' | 'pure_2_percent'>('500ml_1000mg'); // 2 mg/mL veya 4 mg/mL
 
   // 4. LAST (%20 İntralipid Acil Kurtarma) Parametreleri
@@ -230,13 +229,19 @@ export const LidocaineProtocol: React.FC<Props> = ({ isDark }) => {
   const vtPumpMlHr_pure20mgml = vtMgHr / 20.0; // Saf %2 enjektörde mL/saat
 
   // C. Perioperatif Sistemik IV İnfüzyon Hesapları (Foo et al. Anaesthesia 2021 Uluslararası Konsensüsü)
-  // Yükleme: maks 1.5 mg/kg IBW (≥ 10 dk'da, maks 120 mg)
-  const ivLoadTotalMg = Math.min(120, Math.round(weightKg * ivLoadingMgKg * 10) / 10);
+  // Yükleme: maks 1.5 mg/kg IBW (≥ 10 dk'da, maks 120 mg) · Hasta profili katsayısı uygulanır (KC 0.6x, Geriatri 0.8x)
+  const clampedIvLoadingMgKg = Math.min(1.5, Math.max(0.5, ivLoadingMgKg));
+  const clampedIvMaintMgKgHr = Math.min(1.5, Math.max(0.5, ivMaintMgKgHr));
+  const ivProfileCeilingMg = Math.round(120 * profileFactor * 10) / 10;
+  const ivLoadTotalMg = Math.min(
+    ivProfileCeilingMg,
+    Math.round(weightKg * clampedIvLoadingMgKg * profileFactor * 10) / 10
+  );
   const ivLoadMl_2pct = Math.round((ivLoadTotalMg / 20) * 10) / 10;
 
-  // İdame: maks 1.5 mg/kg/saat IBW · MUTLAK TAVAN ≤ 120 mg/saat (≤ 24 saat)
-  const ivMaintRawMgHr = Math.round(weightKg * ivMaintMgKgHr * 10) / 10;
-  const ivMaintTotalMgHr = Math.min(120, ivMaintRawMgHr);
+  // İdame: maks 1.5 mg/kg/saat IBW · MUTLAK TAVAN ≤ 120 mg/saat (≤ 24 saat) · Hasta profili katsayısı uygulanır
+  const ivMaintRawMgHr = Math.round(weightKg * clampedIvMaintMgKgHr * profileFactor * 10) / 10;
+  const ivMaintTotalMgHr = Math.min(ivProfileCeilingMg, ivMaintRawMgHr);
   let ivBagConcMgMl = 2.0; // 1000 mg / 500 mL
   if (ivBagPrep === '500ml_2000mg') ivBagConcMgMl = 4.0;
   if (ivBagPrep === 'pure_2_percent') ivBagConcMgMl = 20.0;
@@ -305,7 +310,7 @@ export const LidocaineProtocol: React.FC<Props> = ({ isDark }) => {
         antidoteOrRescue="ASRA LAST 2020 — %20 Lipid Emülsiyonu (Intralipid): ≥ 70 kg erişkinde SABİT 100 mL bolus (2–3 dk) + 200–250 mL / 15–20 dk infüzyon (< 70 kg: 1,5 mL/kg bolus + 0,25 mL/kg/dk). Propofol İntralipid yerine GEÇMEZ; vazopresin, kalsiyum kanal blokerleri ve β-blokerlerden kaçının, epinefrin boluslarını ≤ 1 mcg/kg küçültün."
         criticalAlerts={[
           'Aritmal %10 (500 mg/5 mL = 100 mg/mL) ampul ASLA doğrudan IV puşe edilmez; yalnızca seyreltilmiş infüzyon hazırlığı içindir. Yanlışlıkla %2 (20 mg/mL) sanılıp puşelenmesi anında fatal LAST arresti yapar.',
-          'Adrenalinli (Jetokain) vs Adrenalinsiz (Aritmal / Jetokain Simplex) Ayrımı: Epinefrinli formlar asla IV infüzyon, IVRA (Bier bloku) veya uç organ (parmak/burun/kulak/penis) infiltrasyonunda kullanılmaz.',
+          'Adrenalinli (Jetokain) vs Adrenalinsiz (Aritmal / Jetokain Simplex) Ayrımı: Epinefrinli formlar asla IV infüzyon veya IVRA (Bier bloku) için kullanılmaz. Modern WALANT kanıtlarına göre sağlıklı parmak, burun ve kulakta 1:100.000–1:200.000 epinefrin güvenlidir; ancak periferik arter hastalığı (PAH), Raynaud fenomeni, vazospastik bozukluklar ve peniste kaçınılmalıdır.',
           'Foo 2021 Konsensüsü: Perioperatif IV lidokain infüzyonu IBW ile ≤ 1,5 mg/kg/saat ve mutlak tavan ≤ 120 mg/saat (≤ 24 saat) sınırında tutulur.',
           'Rejyonel blok / lokal infiltrasyon ile IV lidokain infüzyonu eşzamanlı uygulanmaz (bloktan sonra ≥ 4 saat bekleme penceresi).',
         ]}
@@ -336,15 +341,15 @@ export const LidocaineProtocol: React.FC<Props> = ({ isDark }) => {
                   ATC: C01BB01 / N01BB02
                 </span>
                 <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/30">
-                  ARITMAL · JETMONAL · JETOKAİN · VEMCAINE · ANESTOL
+                  ARITMAL · JETMONAL · JETOKAİN · VEMCAINE · ANESTOL · VERSATİS
                 </span>
               </div>
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white mt-1">
-                Lidokain (ARITMAL, JETMONAL, JETOKAİN, VEMCAINE, ANESTOL)
+                Lidokain (ARITMAL, JETMONAL, JETOKAİN, VEMCAINE, ANESTOL, VERSATİS)
               </h1>
               <p className="text-sm text-slate-600 dark:text-slate-300 max-w-3xl leading-relaxed">
                 Amid yapılı prototip lokal anestezik ve Vaughan Williams Sınıf Ib antiaritmik ajan.
-                Voltaj kapılı hızlı sodyum kanallarının (Nav1.5) faz 0 blokajıyla etki gösterir;
+                Periferik sinirlerde voltaj kapılı sodyum kanalları (nosiseptörlerde Nav1.7/1.8/1.9, aksonlarda Nav1.1/1.2/1.6) ve miyokardda kardiyak Nav1.5 faz 0 blokajıyla etki gösterir;
                 lokal infiltrasyon, rejyonel sinir blokları, RSI KİB premedikasyonu, postop opioid koruyucu sistemik IV analjezi ve refrakter VF/VT ACLS resüsitasyonunda kullanılır.
               </p>
             </div>
@@ -422,7 +427,7 @@ export const LidocaineProtocol: React.FC<Props> = ({ isDark }) => {
         isDark={isDark}
         sectionId="sec-etki"
         title="Farmakodinamik ve Moleküler Etki Mekanizması"
-        subtitle="Nav1.5 voltaj kapılı sodyum kanal blokajı, faz 0 inhibisyonu, antiaritmik ve sistemik anti-enflamatuar etki"
+        subtitle="Periferik Nav1.7/1.8/1.9 (aksonlarda Nav1.1/1.2/1.6) ve kardiyak Nav1.5 sodyum kanal blokajı, antiaritmik ve sistemik anti-enflamatuar etki"
         icon={
           <div className="p-2 rounded-lg bg-blue-500/15 text-blue-600 dark:text-blue-400">
             <Zap className="w-5 h-5" />
@@ -439,9 +444,9 @@ export const LidocaineProtocol: React.FC<Props> = ({ isDark }) => {
               <span>Nöronal Membran Blokajı (Lokal)</span>
             </span>
             <p className="text-slate-600 dark:text-slate-300">
-              Lidokain, sinir membranını geçerek hücre içi yüzeyden voltaj bağımlı <strong>Nav1.5 sodyum kanallarına</strong> bağlanır.
+              Lidokain, sinir membranını geçerek hücre içi yüzeyden voltaj bağımlı periferik <strong>Nav1.7/1.8/1.9 sodyum kanallarına</strong> (aksonlarda Nav1.1/1.2/1.6; Nav1.5 kardiyak kanaldır) bağlanır.
               İnaktive kanalları stabilize ederek Na⁺ girişini ve aksiyon potansiyeli yayılımını durdurur. İletim blokaj sırası:
-              <strong> C lifleri (ağrı/sıcaklık) &gt; B lifleri (preganglionik sempatik) &gt; Aδ (keskin ağrı) &gt; Aβ &gt; Aα (motor)</strong>.
+              <strong> B lifleri (preganglionik sempatik) &gt; C / Aδ lifleri (ağrı/sıcaklık) &gt; Aγ &gt; Aβ &gt; Aα (motor)</strong>.
             </p>
           </div>
 
@@ -667,7 +672,7 @@ export const LidocaineProtocol: React.FC<Props> = ({ isDark }) => {
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-rose-600 font-bold">•</span>
-                <span><strong>Akut Porfiria:</strong> Porfirin sentezini indükleyerek ölümcül nöro-visseral atakları tetikleyebilir.</span>
+                <span><strong>Wolff-Parkinson-White (WPW) &amp; Ağır Sinüs Düğümü Disfonksiyonu:</strong> Pacemaker olmayan ağır bradiaritmide veya aksesuar yoldan hızlı ventriküler yanıtlı atriyal fibrilasyonda kontrendikedir.</span>
               </li>
             </ul>
           </div>
@@ -680,15 +685,19 @@ export const LidocaineProtocol: React.FC<Props> = ({ isDark }) => {
             <ul className="space-y-2 text-slate-700 dark:text-slate-300">
               <li className="flex items-start gap-2">
                 <span className="text-amber-600 font-bold">•</span>
-                <span><strong>Uç Organlarda Epinefrinli Form Yasağı:</strong> Parmaklar, ayak parmakları, penis ucu, burun ucu ve kulak memesi gibi terminal kan dolaşımına sahip organlara asla adrenalinli form enjekte edilmez (iskemik gangren riski).</span>
+                <span><strong>Epinefrinli Form &amp; Modern WALANT Kanıtı:</strong> Sağlıklı bireylerde parmak, burun ve kulak cerrahisinde 1:100.000–1:200.000 epinefrin güvenli bulunmuştur (WALANT). Ancak periferik arter hastalığı (PAH), Raynaud fenomeni, vazospastik hastalıklar, dijital iskemi öyküsü ve penis bloklarında epinefrinden kesinlikle kaçınılmalıdır.</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-amber-600 font-bold">•</span>
-                <span><strong>Ağır Karaciğer Yetmezliği:</strong> Klerens %60–70 azalır; tekrarlayan veya infüzyon dozlarında doz %50 oranında düşürülmelidir.</span>
+                <span><strong>Ağır Karaciğer Yetmezliği:</strong> Klerens %60–70 azalır; tekrarlayan veya infüzyon dozlarında doz %40–50 oranında düşürülmelidir.</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-amber-600 font-bold">•</span>
                 <span><strong>Ciddi Kalp Yetmezliği &amp; Düşük Debi:</strong> Hepatik perfüzyon düştüğü için lidokain klerensi azalır ve toksisite riski katlanır.</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-amber-600 font-bold">•</span>
+                <span><strong>Akut Porfiria (NAPOS/EPNET Güvenlik Notu):</strong> Eski kaynakların aksine güncel NAPOS/EPNET sınıflamasına göre Lidokain akut porfirilerde <strong>GÜVENLİDİR</strong> (Probably Not Porphyrinogenic — PNP); lokal ve rejyonel anestezide güvenle tercih edilebilir.</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-amber-600 font-bold">•</span>
@@ -866,6 +875,54 @@ export const LidocaineProtocol: React.FC<Props> = ({ isDark }) => {
               Lokal infiltrasyonda saf lidokain için 3 mg/kg, adrenalinli formda maksimum 5 mg/kg tavan sınır gözetilir.
             </p>
           </div>
+
+          {/* Endikasyon 10: Propofol Enjeksiyon Ağrısı Profilaksisi */}
+          <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-xs text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+                <Syringe className="w-4 h-4 text-violet-500" />
+                <span>10. Propofol Enjeksiyon Ağrısı Profilaksisi</span>
+              </span>
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-violet-500/10 text-violet-700 dark:text-violet-300 font-bold">
+                0,5 mg/kg (20–40 mg) IV
+              </span>
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-300">
+              Propofol indüksiyonundan hemen önce <strong>0,5 mg/kg (20–40 mg) IV</strong> + proksimal venöz turnike ile 30–60 sn bekletme (veya propofol ile karıştırma); venöz endotelyal yanma ağrısını belirgin azaltır.
+            </p>
+          </div>
+
+          {/* Endikasyon 11: Acil Sezaryen Epidural Top-Up */}
+          <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-xs text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+                <HeartPulse className="w-4 h-4 text-pink-500" />
+                <span>11. Acil Sezaryen Epidural Top-Up</span>
+              </span>
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-pink-500/10 text-pink-700 dark:text-pink-300 font-bold">
+                15–20 mL %2 + Epi + NaHCO₃
+              </span>
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-300">
+              Mevcut doğum epidural kateterinin hızlı cerrahi anesteziye (T4) çevrilmesinde <strong>15–20 mL %2 Lidokain + 1:200.000 epinefrin + 1–2 mL %8,4 NaHCO₃</strong> (fraksiyone 5 mL dozlarla, 5–8 dk başlangıç).
+            </p>
+          </div>
+
+          {/* Endikasyon 12: Neonatal / Refrakter Status Epileptikus & %5 Flaster */}
+          <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-xs text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+                <Brain className="w-4 h-4 text-orange-500" />
+                <span>12. Neonatal / Refrakter SE &amp; %5 Flaster</span>
+              </span>
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-orange-500/10 text-orange-700 dark:text-orange-300 font-bold">
+                Off-Label SE · Versatis® %5
+              </span>
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-300">
+              Yenidoğan refrakter nöbetlerde <strong>2 mg/kg yükleme → 7 → 3,5 → 1,75 mg/kg/sa</strong> azalan infüzyon (fenitoin ile kombine edilmez); erişkin off-label RSE&apos;de <strong>1,5–2 mg/kg → 1–3 mg/kg/sa</strong>. Ayrıca <strong>%5 Lidokain flaster (Versatis®)</strong> postherpetik nevraljide 12 sa açık/12 sa kapalı (maks 3 flaster/gün) kullanılır.
+            </p>
+          </div>
         </div>
       </MonographAccordionSection>
 
@@ -935,6 +992,24 @@ export const LidocaineProtocol: React.FC<Props> = ({ isDark }) => {
                 <td className="p-3">Laringoskopiye bağlı KİB artışı, taşikardi ve bronkospazm refleksini küntleştirir.</td>
               </tr>
               <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                <td className="p-3 font-semibold text-slate-900 dark:text-white">Propofol Enjeksiyon Ağrısı Profilaksisi</td>
+                <td className="p-3 font-mono">%2 Ampul (IV)</td>
+                <td className="p-3 font-mono font-bold text-violet-600 dark:text-violet-400">
+                  <DoseHover doseText="0.5 mg/kg (20–40 mg)" equivText="1–2 mL %2 Aritmal IV + 30–60 sn venöz turnike" explanation="Propofol verilmeden hemen önce uygulanır" />
+                </td>
+                <td className="p-3 font-mono text-violet-600 dark:text-violet-400 font-bold">40 mg</td>
+                <td className="p-3">Proksimal kola 30–60 sn venöz turnike uygulanarak periferik damardaki propofol yanmasını belirgin azaltır.</td>
+              </tr>
+              <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                <td className="p-3 font-semibold text-slate-900 dark:text-white">Acil Sezaryen Epidural Top-Up</td>
+                <td className="p-3 font-mono">%2 + Epi 1:200k + NaHCO₃</td>
+                <td className="p-3 font-mono font-bold text-pink-600 dark:text-pink-400">
+                  <DoseHover doseText="15–20 mL %2 Lidokain" equivText="300–400 mg + 1:200.000 epinefrin + 1–2 mL %8,4 NaHCO₃" explanation="Fraksiyone 5 mL dozlarla, 5–8 dk'da T4 blok" />
+                </td>
+                <td className="p-3 font-mono text-pink-600 dark:text-pink-400 font-bold">20 mL (400 mg)</td>
+                <td className="p-3">Kategori 1–2 acil sezaryende mevcut doğum epidural kateterini hızla cerrahi anesteziye dönüştürür.</td>
+              </tr>
+              <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                 <td className="p-3 font-semibold text-slate-900 dark:text-white">Perioperatif IV İnfüzyon (Foo 2021)</td>
                 <td className="p-3 font-mono">2 mg/mL (SF içi)</td>
                 <td className="p-3 font-mono font-bold text-teal-600 dark:text-teal-400">
@@ -942,6 +1017,15 @@ export const LidocaineProtocol: React.FC<Props> = ({ isDark }) => {
                 </td>
                 <td className="p-3 font-mono text-teal-600 dark:text-teal-400 font-bold">≤ 120 mg/sa (≤ 24 sa)</td>
                 <td className="p-3">Kolorektal/batın cerrahisinde ileusu önler. Foo 2021 konsensüsü: IBW ile hesaplanır, rejyonel bloktan ≥4 saat sonra başlanır, 24 saati aşmaz.</td>
+              </tr>
+              <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                <td className="p-3 font-semibold text-slate-900 dark:text-white">Neonatal / Refrakter Status Epileptikus</td>
+                <td className="p-3 font-mono">IV İnfüzyon (Off-Label)</td>
+                <td className="p-3 font-mono font-bold text-orange-600 dark:text-orange-400">
+                  <DoseHover doseText="Yenidoğan: 2 → 7→3,5→1,75" equivText="Yenidoğan: 2 mg/kg yükleme → 7 (4 sa) → 3,5 (12 sa) → 1,75 (12 sa) mg/kg/sa · Erişkin: 1,5–2 mg/kg → 1–3 mg/kg/sa" explanation="Sürekli EKG izlemi zorunludur; fenitoinle birlikte verilmez" />
+                </td>
+                <td className="p-3 font-mono text-orange-600 dark:text-orange-400 font-bold">Kardiyak İzlemle</td>
+                <td className="p-3">Yenidoğan refrakter nöbetlerinde adım adım azaltmalı protokol; erişkin refrakter SE&apos;de off-label kurtarma seçeneği.</td>
               </tr>
               <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                 <td className="p-3 font-semibold text-slate-900 dark:text-white">ACLS Kardiyak Arrest (VF/pVT)</td>
@@ -969,6 +1053,15 @@ export const LidocaineProtocol: React.FC<Props> = ({ isDark }) => {
                 </td>
                 <td className="p-3 font-mono text-sky-600 dark:text-sky-400 font-bold">2.4 g / gün</td>
                 <td className="p-3">Ağız ve boğaz ağrısı, radyasyon mukoziti. Uygulamadan sonra en az 60 dk yeme/içme yasaktır (faringeal hissizlik ve aspirasyon riski).</td>
+              </tr>
+              <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                <td className="p-3 font-semibold text-slate-900 dark:text-white">Postherpetik Nevralji / Lokal Nöropatik Ağrı</td>
+                <td className="p-3 font-mono">%5 Flaster (Versatis® 700 mg)</td>
+                <td className="p-3 font-mono font-bold text-cyan-600 dark:text-cyan-400">
+                  <DoseHover doseText="1–3 flaster (12 sa açık / 12 sa kapalı)" equivText="Bütün cilde uygulanır; sistemik biyoyararlanım ~%3" explanation="Açık yaraya veya mukozaya yapıştırılmaz" />
+                </td>
+                <td className="p-3 font-mono text-cyan-600 dark:text-cyan-400 font-bold">3 flaster / 24 sa</td>
+                <td className="p-3">Lokalize nöropatik ağrıda minimal sistemik emilimle hedefli Na⁺ kanal blokajı sağlar; 12 saatlik ilaçsız aralık zorunludur.</td>
               </tr>
             </tbody>
           </table>
@@ -1475,7 +1568,7 @@ export const LidocaineProtocol: React.FC<Props> = ({ isDark }) => {
                     {vtPumpMlHr_2mgml.toFixed(1)} mL/saat
                   </div>
                   <p className="text-[11px] text-slate-600 dark:text-slate-300">
-                    500 mL %0.9 NaCl içine 1000 mg (10 ampul %10 veya 50 mL %2) eklenerek hazırlanan solüsyonda saatlik infüzyon debisi.
+                    500 mL %0,9 NaCl içine 1000 mg (2 ampul %10 [10 mL] veya 50 mL %2) eklenerek hazırlanan solüsyonda saatlik infüzyon debisi.
                   </p>
                 </div>
 
@@ -1529,39 +1622,39 @@ export const LidocaineProtocol: React.FC<Props> = ({ isDark }) => {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <label htmlFor={ivLoadingId} className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Yükleme Bolusu (mg/kg)
+                  Yükleme Bolusu (mg/kg IBW · Maks 1.5)
                 </label>
                 <input
                   id={ivLoadingId}
                   type="number"
                   min={0.5}
-                  max={2.0}
+                  max={1.5}
                   step={0.1}
                   value={ivLoadingMgKg}
-                  onChange={(e) => setIvLoadingMgKg(Number(e.target.value) || 1.5)}
+                  onChange={(e) => setIvLoadingMgKg(Math.max(0.5, Math.min(1.5, Number(e.target.value) || 1.5)))}
                   className="w-full px-3 py-2 rounded-lg text-sm font-mono font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white"
                 />
                 <span className="text-[10px] text-slate-400 mt-1 block">
-                  İndüksiyonda 10–15 dakikada infüze edilir (Standart: 1.5 mg/kg).
+                  Foo 2021 Konsensüsü: ≤ 1,5 mg/kg IBW (≥ 10 dk, tavan ≤ {ivProfileCeilingMg} mg).
                 </span>
               </div>
 
               <div>
                 <label htmlFor={ivMaintId} className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  İdame İnfüzyon Dozu (mg/kg/saat)
+                  İdame İnfüzyon Dozu (mg/kg/sa IBW · Maks 1.5)
                 </label>
                 <input
                   id={ivMaintId}
                   type="number"
-                  min={0.8}
-                  max={2.5}
+                  min={0.5}
+                  max={1.5}
                   step={0.1}
                   value={ivMaintMgKgHr}
-                  onChange={(e) => setIvMaintMgKgHr(Number(e.target.value) || 1.5)}
+                  onChange={(e) => setIvMaintMgKgHr(Math.max(0.5, Math.min(1.5, Number(e.target.value) || 1.5)))}
                   className="w-full px-3 py-2 rounded-lg text-sm font-mono font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white"
                 />
                 <span className="text-[10px] text-slate-400 mt-1 block">
-                  Kılavuz önerisi: 1.0 – 2.0 mg/kg/saat (ideal kiloya göre hesaplanır).
+                  Foo 2021 Konsensüsü: ≤ 1,5 mg/kg/saat IBW, mutlak tavan ≤ 120 mg/saat (≤ 24 saat).
                 </span>
               </div>
 
@@ -1584,6 +1677,15 @@ export const LidocaineProtocol: React.FC<Props> = ({ isDark }) => {
                 </span>
               </div>
             </div>
+
+            {profileFactor < 1.0 && (
+              <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-800 dark:text-amber-200 flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600" />
+                <span>
+                  Seçili hasta profili katsayısı (<strong>{profileFactor}×</strong>) hem yükleme hem idame IV infüzyon dozuna ve saatlik tavan sınırına (≤ {ivProfileCeilingMg} mg/saat) otomatik olarak uygulandı.
+                </span>
+              </div>
+            )}
 
             {/* Sonuç Kartları */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1619,7 +1721,7 @@ export const LidocaineProtocol: React.FC<Props> = ({ isDark }) => {
                   {iv24HourCumulativeMg} mg
                 </div>
                 <p className="text-[11px] text-slate-500 leading-tight">
-                  Foo 2021 Konsensüsü: İnfüzyon cerrahi bitiminde veya PACU&apos;da en geç <strong>24. saatte</strong> sonlandırılmalıdır (tavan ≤ 120 mg/saat).
+                  Foo 2021 Konsensüsü: İnfüzyon cerrahi bitiminde veya PACU&apos;da en geç <strong>24. saatte</strong> sonlandırılmalıdır (tavan ≤ {ivProfileCeilingMg} mg/saat).
                 </p>
               </div>
             </div>
@@ -1743,7 +1845,7 @@ export const LidocaineProtocol: React.FC<Props> = ({ isDark }) => {
                   {intralipidMaxCeilingMl} mL
                 </div>
                 <p className="text-[10.5px] text-slate-600 dark:text-slate-300 leading-tight">
-                  Kalan Güvenlik Payı: <strong>{remainingSafetyBudgetMl} mL</strong>
+                  Boluslar Sonrası Kalan Bütçe: <strong>{remainingSafetyBudgetMl} mL</strong> (sürekli infüzyon hacmi de bu 12 mL/kg tavanına dahildir).
                 </p>
               </div>
             </div>
@@ -1797,14 +1899,14 @@ export const LidocaineProtocol: React.FC<Props> = ({ isDark }) => {
             name: 'Jetokain Ampul (+Adrenalin) vs Jetokain Simplex / Jetmonal (Adrenalinsiz)',
             presentation: 'Jetokain 2 mL: 40 mg (%2) Lidokain + 0,025 mg (1:80.000) Epinefrin · Jetokain Simplex %2 (40 mg/2 mL) adrenalinsizdir',
             concentration: '20 mg/mL (%2) · ± Epinefrin',
-            saltOrBaseNote: 'ADRENALİNLİ vs ADRENALİNSİZ AYRIMI: Epinefrinli formlar (Jetokain) asla IV yoldan, IVRA (Bier bloku) veya uç organlara (parmak, burun ucu, kulak memesi, penis) uygulanmaz; ayrıca sodyum metabisülfit koruyucu içerir (pH 3,5–4,5).',
+            saltOrBaseNote: 'ADRENALİNLİ vs ADRENALİNSİZ AYRIMI: Epinefrinli formlar (Jetokain) asla IV yoldan veya IVRA (Bier bloku) için uygulanmaz. Modern WALANT kanıtlarına göre sağlıklı parmak, burun ve kulakta 1:100.000–1:200.000 epinefrin güvenlidir; ancak PAH, Raynaud, vazospazm ve peniste kaçınılmalıdır (ayrıca Jetokain 1:80.000 adrenalin ve sodyum metabisülfit içerir, pH 3,5–4,5).',
             alertLevel: 'high',
           },
           {
-            name: 'Vemcaine %10 Sprey & Anestol %5 Pomad (Topikal Formlar)',
-            presentation: 'Vemcaine %10 sprey 50 mL şişe (1 puf = 10 mg) · Anestol %5 pomad 30 g tüp (50 mg/g)',
-            concentration: '10 mg/puf · %5 Pomad',
-            saltOrBaseNote: 'Mukozal emilim (orofarinks/trakea) IV enjeksiyona yakın hızdadır; sıkılan puf sayısı mutlaka sayılmalı ve toplam toksik sınır (4,5 mg/kg) aşılmamalıdır.',
+            name: 'Vemcaine %10 Sprey · Anestol %5 Pomad · Versatis %5 Flaster (Topikal Formlar)',
+            presentation: 'Vemcaine %10 sprey 50 mL şişe (1 puf = 10 mg) · Anestol %5 pomad 30 g tüp · Versatis %5 ilaçlı flaster (700 mg/flaster)',
+            concentration: '10 mg/puf · %5 Pomad/Flaster',
+            saltOrBaseNote: 'Mukozal sprey emilimi IV enjeksiyona yakın hızdadır (puf sayısı sayılmalı, ≤4,5 mg/kg). Versatis %5 flaster postherpetik nevraljide bütün cilde 12 saat açık / 12 saat kapalı (maks 3 flaster/gün) uygulanır.',
             alertLevel: 'standard',
           },
         ]}
@@ -1812,9 +1914,9 @@ export const LidocaineProtocol: React.FC<Props> = ({ isDark }) => {
           'Standart IV İnfüzyon Torbası (2 mg/mL): 1000 mg lidokain (2 ampul %10 Aritmal = 10 mL veya 10 ampul %2 Aritmal = 50 mL) → 500 mL %0,9 NaCl veya %5 Dekstroz içinde.',
           'Konsantre IV İnfüzyon Torbası (4 mg/mL): 2000 mg lidokain → 500 mL %0,9 NaCl içinde (sıvı kısıtlamalı YBÜ hastasında).',
           'Saf Perfüzör Enjektörü (20 mg/mL): 50 mL saf %2 Aritmal (1000 mg / 50 mL) — yüksek konsantrasyon etiketi ve pompa tavan kilidi (≤ 120 mg/saat) zorunludur.',
-          'Ağrısız Lokal Tamponlama (Alkalinizasyon — 9:1): 9 mL %1–%2 Lidokain + 1 mL %8,4 Sodyum Bikarbonat (enjeksiyon yanmasını giderir, etkiyi < 2 dk’ya indirir; 10:1’den fazla bikarbonat eklenirse çökelir ve bulanıklaşır — bulanık çözelti ASLA enjekte edilmez!).',
+          'Ağrısız Lokal Tamponlama (Alkalinizasyon — 9:1): 9 mL %1–%2 Lidokain + 1 mL %8,4 Sodyum Bikarbonat (enjeksiyon yanmasını giderir, etkiyi < 2 dk’ya indirir; 1 mL %8,4 NaHCO₃ : 9–10 mL Lidokain oranından fazla bikarbonat eklenirse [pH >7,5–8,0] lidokain bazı çöker ve bulanıklaşır — bulanık çözelti ASLA enjekte edilmez!).',
         ]}
-        concentrationTrapWarning="Aritmal %2 (100 mg/5 mL) ile Aritmal %10 (500 mg/5 mL) ampulleri fiziksel olarak birbirine çok benzer! %10’luk ampul acil arabasından ayrı tutulmalı, ASLA doğrudan IV puşe edilmemelidir. Adrenalinli Jetokain ampulü de IV/IVRA/uç organ enjeksiyonundan kesinlikle ayrılmalıdır."
+        concentrationTrapWarning="Aritmal %2 (100 mg/5 mL) ile Aritmal %10 (500 mg/5 mL) ampulleri fiziksel olarak birbirine çok benzer! %10’luk ampul acil arabasından ayrı tutulmalı, ASLA doğrudan IV puşe edilmemelidir. Adrenalinli Jetokain ampulü de IV/IVRA ve vazospastik/penil enjeksiyonlardan kesinlikle ayrılmalıdır."
       />
 
       {/* =========================================================================
@@ -1849,10 +1951,10 @@ export const LidocaineProtocol: React.FC<Props> = ({ isDark }) => {
           'Fenitoin (alkali çökelme)',
           'Tiyopental (alkali presipitasyon)',
           'Amfoterisin B',
-          'Sodyum Bikarbonat (> 10:1 oranda lidokain bazı çöker!)',
+          'Sodyum Bikarbonat (1 mL %8,4 NaHCO₃ : 9–10 mL Lidokain oranından fazla bikarbonat eklenirse [pH >7,5–8,0] lidokain bazı çöker!)',
           'Sefazolin / Ampisilin (yüksek konsantrasyonda)',
         ]}
-        extravasationProtocol="Saf lidokain doku vezikanı değildir; ancak adrenalinli formun ekstravazasyonu veya uç organ enjeksiyonu vazospastik iskemi yapabilir (tedavi: sıcak kompres + gerekirse lokal fentolamin infiltrasyonu). Asıl hayati risk IV infüzyon hattının kazara puşelenmesine bağlı akut LAST gelişimidir — şüphede infüzyonu anında durdurup %20 İntralipid başlatın."
+        extravasationProtocol="Saf lidokain doku vezikanı değildir; ancak adrenalinli formun ekstravazasyonu veya PAH/Raynaud zemininde enjeksiyonu vazospastik iskemi yapabilir (tedavi: sıcak kompres + gerekirse lokal fentolamin infiltrasyonu). Asıl hayati risk IV infüzyon hattının kazara puşelenmesine bağlı akut LAST gelişimidir — şüphede infüzyonu anında durdurup %20 İntralipid başlatın."
       />
 
       {/* =========================================================================
@@ -2060,7 +2162,7 @@ export const LidocaineProtocol: React.FC<Props> = ({ isDark }) => {
             title: 'Adrenalinli Formlara Bağlı İskemi & Taşikardi',
             incidenceOrSeverity: 'Katkı Etkisi',
             detail:
-              'Kazara IV emilim veya aşırı dozda taşikardi, hipertansif kriz ve uç organlarda (parmak/burun/kulak) lokal vazokonstriktif doku iskemisi riski.',
+              'Kazara IV emilim veya aşırı dozda taşikardi ve hipertansif kriz gelişebilir. Sağlıklı parmak/burun/kulakta 1:100k–1:200k epinefrin (WALANT) güvenli olsa da PAH, Raynaud fenomeni, vazospazm ve peniste vazokonstriktif doku iskemisi riski yüksektir.',
             tone: 'amber',
           },
           {

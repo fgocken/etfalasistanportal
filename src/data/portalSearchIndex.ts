@@ -2627,7 +2627,7 @@ export const PORTAL_SEARCH_ITEMS: PortalSearchItem[] = [
     category: 'Tedaviler & İlaçlar',
     badge: 'MgSO₄ Doz Hesabı',
     description: 'Mathews et al. 2022 eGFR kademeli modelle 10 mL %15 (1.5g) MgSO4 ampul dozu, infüzyon süresi ve flebit güvenliği.',
-    keywords: ['magnezyum', 'mgso4', 'magnezyum sülfat', 'replasman', 'hipomagnezemi', 'egfr', 'böbrek', 'ampul hesabı', 'flebit', 'infüzyon süresi', 'mathews', 'elektrolit', 'tedavi'],
+    keywords: ['magnezyum', 'magnesium', 'mgso4', 'magnezyum sülfat', 'replasman', 'hipomagnezemi', 'egfr', 'böbrek', 'ampul hesabı', 'flebit', 'infüzyon süresi', 'mathews', 'elektrolit', 'tedavi'],
     tabId: 'treatments',
     subId: 'magnesium',
     popular: true
@@ -2649,7 +2649,7 @@ export const PORTAL_SEARCH_ITEMS: PortalSearchItem[] = [
     category: 'Tedaviler & İlaçlar',
     badge: 'Melez Stüdyo · KCl & HiperK',
     description: '%7,5 KCl ve Kaliphos® replasman hesaplayıcısı, canlı SVG EKG & Nernst membran simülatörü, acil hiperkalemi + TR dekstroz hazırlayıcı, pH–K⁺ şift, spot idrar K/Cr, masif transfüzyon ES yükü ve 6 klinik vaka.',
-    keywords: ['potasyum', 'kcl', 'kaliphos', 'potasyum fosfat', 'fosfat', 'replasman', 'hipokalemi', 'hiperkalemi', 'flebit', 'svk', 'periferik damar yolu', 'egfr', 'romk', 'infüzyon hızı', 'kalinor', 'antipotasyum', 'insülin dekstroz', 'salbutamol'],
+    keywords: ['potasyum', 'potassium', 'kcl', 'kaliphos', 'potasyum fosfat', 'fosfat', 'replasman', 'hipokalemi', 'hiperkalemi', 'flebit', 'svk', 'periferik damar yolu', 'egfr', 'romk', 'infüzyon hızı', 'kalinor', 'antipotasyum', 'insülin dekstroz', 'salbutamol'],
     tabId: 'treatments',
     subId: 'potassium',
     popular: true
@@ -2696,8 +2696,10 @@ export const PORTAL_SEARCH_ITEMS: PortalSearchItem[] = [
     keywords: [
       'noradrenalin',
       'norepinefrin',
+      'norepinephrine',
       'levophed',
-      'sterinor',
+      'steradin',
+      'cardenor',
       'vazopressör',
       'septik şok',
       'şok',
@@ -4029,7 +4031,16 @@ export const PORTAL_SEARCH_ITEMS: PortalSearchItem[] = [
     category: 'Tedaviler & İlaçlar',
     badge: abx.cardBadge,
     description: abx.cardShortDesc,
-    keywords: Array.from(new Set(['antibiyotik', 'antimikrobiyal', ...abx.aliases, ...abx.searchKeywords])),
+    keywords: Array.from(
+      new Set([
+        ...(abx.classTag === 'echinocandin'
+          ? ['antifungal', 'ekinokandin']
+          : ['antibiyotik']),
+        'antimikrobiyal',
+        ...abx.aliases,
+        ...abx.searchKeywords
+      ])
+    ),
     tabId: 'treatments',
     subId: abx.id,
     popular: true

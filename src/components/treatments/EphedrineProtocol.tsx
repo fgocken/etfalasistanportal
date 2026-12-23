@@ -69,8 +69,16 @@ export const EphedrineProtocol: React.FC<Props> = ({ isDark }) => {
   const obsCumId = useId();
 
   // --- 1. İNTRAOPERATİF BOLUS HESAPLAMALARI ---
-  const isTachyphylaxisRisk = patientGroup === 'adult' && cumulativeMg >= 30 && cumulativeMg < 50;
-  const isMaxCeilingReached = patientGroup === 'adult' && cumulativeMg >= 50;
+  const maxCeilingMg =
+    patientGroup === 'adult'
+      ? 50
+      : Math.min(50, Math.max(5, Number((Math.min(weightKg, 50) * 1.0).toFixed(1))));
+  const tachyThresholdMg =
+    patientGroup === 'adult'
+      ? 30
+      : Math.min(30, Math.max(3, Number((Math.min(weightKg, 50) * 0.6).toFixed(1))));
+  const isTachyphylaxisRisk = cumulativeMg >= tachyThresholdMg && cumulativeMg < maxCeilingMg;
+  const isMaxCeilingReached = cumulativeMg >= maxCeilingMg;
   const isTachycardic = currentHr >= 100;
 
   const getIntraopRecommendation = () => {
@@ -79,10 +87,11 @@ export const EphedrineProtocol: React.FC<Props> = ({ isDark }) => {
       const lowMg = Math.min(5, Number((pedWt * 0.1).toFixed(2)));
       const highMg = Math.min(10, Number((pedWt * 0.2).toFixed(2)));
       const suggestedMg = currentMap < 50 ? highMg : lowMg;
+      const remainingMg = Math.max(0, Number((maxCeilingMg - cumulativeMg).toFixed(1)));
       const volMl = suggestedMg / dilutionMgMl;
       return {
         doseMg: suggestedMg,
-        rangeText: `${lowMg.toFixed(1)} – ${highMg.toFixed(1)} mg IV bolus (0,1 – 0,2 mg/kg · Tek doz maks 5–10 mg)`,
+        rangeText: `${lowMg.toFixed(1)} – ${highMg.toFixed(1)} mg IV bolus (0,1 – 0,2 mg/kg · Tek doz maks 5–10 mg · Kalan tavan: ${remainingMg} mg)`,
         volText: `${volMl.toFixed(2)} mL (${dilutionMgMl} mg/mL enjektörden)`,
         note: 'Pediatride hassas dozaj için 1 mg/mL sulandırma (5 mg/mL’den 2 mL + 8 mL SF) önerilir; önce hipovolemi ve anestezik derinliğini kontrol edin.',
       };
@@ -156,9 +165,9 @@ export const EphedrineProtocol: React.FC<Props> = ({ isDark }) => {
         alerts.push('KRİTİK UYARI: HOCM / Ciddi Aort Stenozu → β₁ inotropi/taşikardi çıkış yolu obstrüksiyonunu ve iskemiyi ağırlaştırır; saf α₁ Fenilefrin kullan!');
       }
       if (isMaxCeilingReached) {
-        alerts.push('TAVAN DOZ (≥ 50 mg) & TAŞİFLAKSİ: Endojen NE depoları tükenmiştir; ek efedrin etkisizdir → direkt vazopresöre (Noradrenalin / Fenilefrin) geçin!');
+        alerts.push(`TAVAN DOZ (≥ ${maxCeilingMg} mg) & TAŞİFLAKSİ: Endojen NE depoları tükenmiştir; ek efedrin etkisizdir → direkt vazopresöre (Noradrenalin / Fenilefrin) geçin!`);
       } else if (isTachyphylaxisRisk) {
-        alerts.push('TAŞİFLAKSİ UYARISI (30–49 mg): Kümülatif doz yükseliyor; yanıt azalıyorsa direkt vazopresör hazırlayın.');
+        alerts.push(`TAŞİFLAKSİ UYARISI (${tachyThresholdMg}–${maxCeilingMg} mg): Kümülatif doz yükseliyor; yanıt azalıyorsa direkt vazopresör hazırlayın.`);
       }
 
       return [
@@ -743,7 +752,9 @@ export const EphedrineProtocol: React.FC<Props> = ({ isDark }) => {
                 <div className={`rounded-xl border p-3.5 text-xs flex items-start gap-2.5 ${isDark ? 'bg-amber-950/40 border-amber-500/50 text-amber-200' : 'bg-amber-50 border-amber-300 text-amber-950'}`}>
                   <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
                   <div>
-                    <div className="font-bold text-sm">50 mg Kümülatif Tavan &amp; Taşiflaksi — Direkt Vazopresöre Geçin!</div>
+                    <div className="font-bold text-sm">
+                      {maxCeilingMg} mg Kümülatif Tavan &amp; Taşiflaksi ({patientGroup === 'pediatric' ? `Pediatrik · ${weightKg} kg` : 'Erişkin'}) — Direkt Vazopresöre Geçin!
+                    </div>
                     <p className="mt-1 leading-relaxed">
                       Presinaptik endojen noradrenalin depoları tükenmiştir. Daha fazla efedrin vermek yerine{' '}
                       <strong>Noradrenalin infüzyonu</strong> (0,02–0,1 mcg/kg/dk) veya <strong>Fenilefrin</strong> başlayın ve hipovolemi/kanamayı yeniden değerlendirin.
@@ -756,7 +767,7 @@ export const EphedrineProtocol: React.FC<Props> = ({ isDark }) => {
                 <div className={`rounded-xl border p-3 text-xs flex items-start gap-2 ${isDark ? 'bg-amber-950/30 border-amber-500/40 text-amber-200' : 'bg-amber-50 border-amber-200 text-amber-900'}`}>
                   <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
                   <span>
-                    <strong>Taşiflaksi Eşiği ({cumulativeMg} / 50 mg):</strong> Kümülatif doz 30 mg’ı aştı; yanıt azalıyorsa direkt vazopresör (Noradrenalin / Fenilefrin) hazırlayın.
+                    <strong>Taşiflaksi Eşiği ({cumulativeMg} / {maxCeilingMg} mg):</strong> Kümülatif doz {tachyThresholdMg} mg eşiğine ulaştı; yanıt azalıyorsa direkt vazopresör (Noradrenalin / Fenilefrin) hazırlayın.
                   </span>
                 </div>
               )}

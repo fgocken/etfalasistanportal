@@ -437,7 +437,7 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
                 onClick={() => {
                   setFluidRestriction(true);
                   if (bagVolumePreset > 100 && !isCustomBag) {
-                    setBagVolumePreset(50);
+                    setBagVolumePreset(totalKDeliveredMeq > 20 ? 100 : 50);
                     setDrainBagVolume(true);
                   }
                 }}
@@ -466,7 +466,7 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
                   <>
                     <Zap className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
                     <span>
-                      <strong>SVK + Sıvı Kısıtlaması Aktif:</strong> Sıvı yüklenmesini önlemek için 50cc perfüzör enjektörü önerilir. Santral yoldan <strong>400 mEq/L'ye kadar</strong> güvenle replasman yapılabilir (saatte maks 20 mEq K⁺ hızı ve EKG takibi şartıyla).
+                      <strong>SVK + Sıvı Kısıtlaması Aktif:</strong> Santral yoldan <strong>400 mEq/L&apos;ye kadar</strong> (maks <strong>20 mEq / 50 mL</strong> veya <strong>40 mEq / 100 mL</strong>) güvenle replasman yapılabilir (saatte maks 20 mEq K⁺ hızı ve sürekli EKG şartıyla). Toplam seans &gt;20 mEq ise 100 mL torba kullanın veya <strong>ardışık 20 mEq / 50 mL</strong> enjektörlere bölün!
                     </span>
                   </>
                 ) : (
@@ -682,7 +682,7 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
                     <span>1. Toplam Potasyum Açığı (Total Vücut Havuzu)</span>
                   </span>
                   <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-teal-500/15 text-teal-700 dark:text-teal-300">
-                    ΔK × 200 mEq
+                    Non-Lineer + Kilo
                   </span>
                 </div>
 
@@ -1063,7 +1063,21 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
               </div>
             </div>
 
-            {/* DKA, Şift Rebound & Oral K+ Hatırlatması */}
+            {/* DKA, Şift Rebound, Digoksin/Aritmi Hedefi, Pediatrik Hipokalemi & Oral K+ Hatırlatması */}
+            {ptWeight < 20 && (
+              <div className={`p-3 rounded-xl border flex items-start gap-2.5 ${
+                isDark ? 'bg-rose-950/30 border-rose-500/50 text-rose-200' : 'bg-rose-50 border-rose-300 text-rose-950'
+              }`}>
+                <AlertTriangle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+                <div className="text-[11px] leading-relaxed">
+                  <strong>PEDİATRİK GÜVENLİK UYARISI ({ptWeight} kg &lt; 20 kg):</strong> Bu hesaplayıcı erişkin sabit
+                  ampul tavanlarını kullanır! Pediatrik hipokalemide mutlaka kilo bazlı hesaplayın:{' '}
+                  <strong>0,5–1 mEq/kg IV</strong> (1–2 saatte; maks hız <strong>0,5 mEq/kg/saat</strong> veya{' '}
+                  <strong>10–20 mEq/saat</strong>, tek doz maks <strong>40 mEq</strong>).
+                </div>
+              </div>
+            )}
+
             <div className={`p-3 rounded-xl border flex items-start gap-2.5 ${
               isDark ? 'bg-amber-950/20 border-amber-900/60 text-amber-200' : 'bg-amber-50 border-amber-200 text-amber-950'
             }`}>
@@ -1071,6 +1085,12 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
               <div className="text-[11px] leading-relaxed space-y-1">
                 <div>
                   <strong>DKA &amp; Rebound Kuralı:</strong> DKA’da <strong>K⁺ &lt; 3,3 mEq/L</strong> iken insülin başlanmaz (önce KCl!). Tirotoksik periyodik paralizi, hipotermi veya β₂-agonist kaynaklı şift hipokalemisinde yüksek doz KCl <strong>rebound hiperkalemi</strong> yapar.
+                </div>
+                <div>
+                  <strong>Digoksin Toksisitesi &amp; Kardiyak Aritmi Hedefi:</strong> Digoksin kullanan, akut Mİ, kalp yetmezliği veya uzamış QT/Torsades riski taşıyan hastalarda hedef serum potasyumu <strong>K⁺ ≥ 4,0–4,5 mEq/L</strong> tutulmalıdır (hipokalemi Na⁺/K⁺-ATPaz&apos;a digoksin bağlanmasını ve aritmojeniteyi artırır!).
+                </div>
+                <div>
+                  <strong>Pediatrik Hipokalemi Referansı:</strong> <strong>0,5–1 mEq/kg IV</strong> (1–2 saatte), maksimum hız <strong>0,5 mEq/kg/saat</strong> (veya 10–20 mEq/saat; tek doz tavan <strong>40 mEq</strong>).
                 </div>
                 <div>
                   <strong>Oral / Enteral Seçenek:</strong> Hafif-orta asemptomatik ve GİS çalışan hastada en güvenli yol oral replasmandır (TR: <strong>Kalinor®</strong> efervesan = 40 mEq K⁺).

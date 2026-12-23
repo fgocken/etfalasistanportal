@@ -158,7 +158,6 @@ export const MetamizoleProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
   const [adultIntervalH, setAdultIntervalH] = useState<number>(6);
   const [diluentMl, setDiluentMl] = useState<number>(100);
   const [infusionMin, setInfusionMin] = useState<number>(20);
-  const [adultWeightKg, setAdultWeightKg] = useState<number>(75);
 
   // Tab 2: Pediatrik Doz (≥3 ay / ≥5 kg · IV ≥1 yaş / ≥9 kg)
   const [pedAgeMonths, setPedAgeMonths] = useState<number>(48);
@@ -204,7 +203,6 @@ export const MetamizoleProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
   const ampouleVolMl = Number((adultSingleMg / 500).toFixed(2)); // Novalgin 1 g / 2 mL = 500 mg/mL
   const dosesPerDay = Math.floor(24 / adultIntervalH);
   const dailyTotalMg = adultSingleMg * dosesPerDay;
-  const exceedsDailyMax4000 = dailyTotalMg > 4000;
   const totalBagMl = diluentMl + ampouleVolMl;
   const infRateMlHr = Number(((totalBagMl / Math.max(15, infusionMin)) * 60).toFixed(0));
   const slowBolusMinMinutes = Number((adultSingleMg / 500).toFixed(1)); // Maks 500 mg/dk = 1 mL/dk
@@ -847,16 +845,14 @@ export const MetamizoleProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
                     <span className="text-xs font-black uppercase tracking-wider text-rose-600 dark:text-rose-400">
                       Hesaplanan Erişkin Order
                     </span>
-                    <span
-                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                        exceedsDailyMax4000
-                          ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300'
-                          : 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
-                      }`}
-                    >
-                      Günlük: {dailyTotalMg} mg / 4000 mg
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
+                      Günlük: {dailyTotalMg} mg / 4.000 mg
                     </span>
                   </div>
+                  <p className={`text-[11px] leading-snug ${mutedText}`}>
+                    <strong>EMA Article 31 / TR Novalgin® KÜB Notu:</strong> Standart günlük tavan 4.000 mg/gün&apos;dür
+                    (istisnai şiddetli parenteral olgularda KÜB üst sınırı 5.000 mg/gün).
+                  </p>
 
                   {adultRoute === 'iv_infusion' && (
                     <div className="grid grid-cols-2 gap-2.5">
@@ -1465,14 +1461,14 @@ export const MetamizoleProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
 
       <ObesityDosingScaler
         isDark={isDark}
-        drugName="Metamizol Sodyum"
+        drugName="Metamizol Sodyum (Pediatrik Obezite Ölçekleme)"
         recommendedScalar="IBW"
         secondaryScalar={{ type: 'AdjBW', context: 'Pediatrik Obezite (Maks 1000 mg/doz)' }}
-        rationale="Erişkinlerde obezitede kilo bazlı doz artırılmaz (tavan 1000 mg/doz, 4000 mg/gün). Pediatrik/adolesan obez çocuklarda 8–16 mg/kg hesabı yapılırken gerçek ağırlıkla 1000 mg tek dozu aşmayın; ideal/düzeltilmiş ağırlık tavan kontrolü kullanın."
-        currentWeightKg={activeTab === 'pediatric' ? pedWeightKg : adultWeightKg}
+        rationale="Erişkinlerde obezitede kilo bazlı doz artırılmaz (standart tavan 1000 mg/doz, 4000 mg/gün; EMA Article 31 / TR Novalgin® KÜB istisnai parenteral tavan 5000 mg/gün). Pediatrik/adolesan obez çocuklarda 8–16 mg/kg hesabı yapılırken gerçek ağırlıkla 1000 mg tek dozu aşmayın; ideal/düzeltilmiş ağırlık tavan kontrolü kullanın."
+        currentWeightKg={pedWeightKg}
         onApplyWeight={(w) => {
-          setAdultWeightKg(Math.max(40, Math.min(180, Math.round(w))));
-          if (w <= 70) setPedWeightKg(Math.max(5, Math.round(w)));
+          setPedWeightKg(Math.max(5, Math.min(70, Math.round(w))));
+          setActiveTab('pediatric');
         }}
       />
 

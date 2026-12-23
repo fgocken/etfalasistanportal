@@ -445,12 +445,18 @@ export const DexmedetomidineProtocol: React.FC<Props> = ({ isDark }) => {
                 benzodiazepinler yerine birinci basamak tedavi olarak önerilir.
               </li>
               <li>
-                <strong>Zor Havayolu &amp; Uyanık Fiberoptik Entübasyon:</strong> Spontan solunum ve havayolu refleksleri
-                korunduğu için fiberoptik entübasyonda altın standart adjuvandır.
+                <strong>Zor Havayolu &amp; Uyanık Fiberoptik Entübasyon (AFOI):</strong> Spontan solunum ve havayolu refleksleri
+                korunduğu için altın standart adjuvandır (<strong>1 mcg/kg 10 dk yükleme + 0,2–0,7 mcg/kg/saat</strong>).
               </li>
               <li>
                 <strong>Postoperatif Titreme (Shivering):</strong> Santral termoregülatuar eşiği düşürerek titremeyi
-                hızla sonlandırır.
+                hızla sonlandırır (<strong>0,3–0,5 mcg/kg IV 10 dakikada</strong> yavaş infüzyon).
+              </li>
+              <li>
+                <strong>Rejyonel Anestezi Adjuvanı (Perinöral &amp; İntratekal — Off-Label):</strong> Periferik sinir
+                bloklarında lokal anesteziğe <strong>0,5–1,0 mcg/kg (50–100 mcg)</strong> eklenmesi analjezi süresini
+                4–6 saat uzatır; spinal anestezide <strong>3–5 mcg intratekal</strong> motor/duyu blok süresini artırır
+                (bradikardi/sedasyon açısından izlenmelidir).
               </li>
               <li>
                 <strong>Alkol ve Madde Yoksunluk Sendromu:</strong> Otonom hiperaktiviteyi (sempatik fırtına, hipertansiyon,
@@ -501,7 +507,7 @@ export const DexmedetomidineProtocol: React.FC<Props> = ({ isDark }) => {
               3. İntranazal (IN) Yol
             </span>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              Pediatrik premedikasyon ve tanısal görüntülemede (MRI vb.) mukozal atomizer (MAD) ile 1–2 mcg/kg.
+              Pediatrik premedikasyon (1–2 mcg/kg) ve tanısal görüntülemede (MRI: 2–3 mcg/kg) mukozal atomizer (MAD) ile uygulanır.
             </p>
           </div>
         </div>
@@ -526,11 +532,14 @@ export const DexmedetomidineProtocol: React.FC<Props> = ({ isDark }) => {
 
               <div className="p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                 <span className="font-semibold block text-slate-900 dark:text-slate-100">
-                  Prosedürel / Girişimsel Sedasyon:
+                  Prosedürel Sedasyon &amp; Uyanık Fiberoptik Entübasyon (AFOI):
                 </span>
                 <span className="font-mono font-bold text-teal-600 dark:text-teal-400">
-                  Yükleme 0.5–1.0 mcg/kg (10 dk) + İdame 0.2–1.0 mcg/kg/saat
+                  Yükleme 1.0 mcg/kg (10 dk) + İdame 0.2–0.7 (maks 1.0) mcg/kg/saat
                 </span>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  Prosedürel sedasyonda 0.5–1.0 mcg/kg (10 dk) yükleme; AFOI’da 1.0 mcg/kg (10 dk) + 0.2–0.7 mcg/kg/saat idame topikal lidokainle kombine edilir.
+                </p>
               </div>
 
               <div className="p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
@@ -559,23 +568,25 @@ export const DexmedetomidineProtocol: React.FC<Props> = ({ isDark }) => {
 
               <div className="p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                 <span className="font-semibold block text-slate-900 dark:text-slate-100">
-                  Genel Anestezi İdamesi (Off-Label / Anestezi Adjuvanı):
+                  Genel Anestezi İdamesi &amp; Postoperatif Titreme (Shivering):
                 </span>
                 <span className="font-mono font-bold text-teal-600 dark:text-teal-400">
-                  0.2 – 0.7 mcg/kg/saat IV İnfüzyon
+                  GA: 0.2–0.7 mcg/kg/sa · Shivering: 0.3–0.5 mcg/kg IV (10 dk)
                 </span>
                 <p className="text-[11px] text-slate-500 mt-0.5">
-                  Opsiyonel yükleme: 0.5–1.0 mcg/kg (10–15 dk; hemodinamik labilitede bolus atlanabilir). İnhalasyon anestezik (MAC) ve opioid ihtiyacını %30–50 azaltır; cerrahi stres yanıtını baskılar; postoperatif titreme (shivering) ve uyanma deliryumunu önler; pürüzsüz ekstübasyon sağlar. Ameliyat bitiminden 15–30 dk önce infüzyon kapatılabilir.
+                  GA’da opsiyonel yükleme 0.5–1.0 mcg/kg (10–15 dk); MAC/opioid ihtiyacını %30–50 azaltır, cerrahi bitiminden 15–30 dk önce kesilebilir. Postoperatif titremede tek doz 0.3–0.5 mcg/kg IV (10 dk) etkilidir.
                 </p>
               </div>
 
               <div className="p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                 <span className="font-semibold block text-slate-900 dark:text-slate-100">
-                  Weaning ve Ekstübasyon Süreci:
+                  Rejyonel Anestezi Adjuvanı (Off-Label) &amp; Weaning:
                 </span>
-                <span className="font-mono font-bold text-teal-600 dark:text-teal-400">0.2 – 0.7 mcg/kg/saat</span>
+                <span className="font-mono font-bold text-teal-600 dark:text-teal-400">
+                  Perinöral: 0.5–1.0 mcg/kg (50–100 mcg) · İntratekal: 3–5 mcg · Weaning: 0.2–0.7 mcg/kg/sa
+                </span>
                 <p className="text-[11px] text-slate-500 mt-0.5">
-                  Ekstübasyon esnasında kesilmez; solunumu baskılamadan post-ekstübasyon ajitasyonunu önler.
+                  Perinöral/intratekal kullanımda koruyucusuz form tercih edilir; bradikardi/hipotansiyon izlenir. Ekstübasyon sırasında IV infüzyon kesilmeden sürdürülebilir.
                 </p>
               </div>
             </div>
@@ -589,7 +600,31 @@ export const DexmedetomidineProtocol: React.FC<Props> = ({ isDark }) => {
             <div className="space-y-2 text-slate-700 dark:text-slate-300">
               <div className="p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                 <span className="font-semibold block text-slate-900 dark:text-slate-100">
-                  İntranazal Premedikasyon / Sedasyon:
+                  Pediatrik YBÜ (PİCU) Mekanik Ventilasyon Sedasyonu:
+                </span>
+                <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">
+                  0.2 – 0.7 mcg/kg/saat (Maks 1.5 – 2.0 mcg/kg/saat)
+                </span>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  Yükleme bolusu genellikle atlanır; yenidoğan ve infantlarda hepatik klirens immatür olduğundan alt sınırdan (0.2–0.3 mcg/kg/saat) başlanır.
+                </p>
+              </div>
+
+              <div className="p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <span className="font-semibold block text-slate-900 dark:text-slate-100">
+                  Pediatrik MRI / Tanısal Görüntüleme Sedasyonu (IV &amp; IN):
+                </span>
+                <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">
+                  IV: 1–2 mcg/kg (10 dk) + 0.5–1.5 mcg/kg/sa · IN: 2–3 mcg/kg (MAD)
+                </span>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  Spontan solunumu koruyarak hareketsiz görüntüleme sağlar. İntranazal MRI protokolünde 100 mcg/mL konsantre formdan 2–3 mcg/kg işlemden 30–45 dk önce uygulanır.
+                </p>
+              </div>
+
+              <div className="p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <span className="font-semibold block text-slate-900 dark:text-slate-100">
+                  İntranazal Premedikasyon / Anksiyoliz:
                 </span>
                 <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">1.0 – 2.0 mcg/kg (Tek Doz)</span>
                 <p className="text-[11px] text-slate-500 mt-0.5">
@@ -833,11 +868,14 @@ export const DexmedetomidineProtocol: React.FC<Props> = ({ isDark }) => {
                       <input
                         id={bolusDoseInputId}
                         type="number"
-                        min={0.2}
-                        max={1.5}
+                        min={0}
+                        max={2.0}
                         step={0.1}
                         value={bolusDoseMcgKg}
-                        onChange={(e) => setBolusDoseMcgKg(Number(e.target.value))}
+                        onChange={(e) => {
+                          const v = Number(e.target.value);
+                          setBolusDoseMcgKg(Number.isFinite(v) ? Math.max(0, Math.min(2.0, v)) : 0);
+                        }}
                         className="w-full px-2.5 py-1.5 rounded-lg border text-xs font-bold text-center bg-white dark:bg-slate-800"
                       />
                       <span className="text-xs text-slate-400">mcg/kg</span>
@@ -852,11 +890,14 @@ export const DexmedetomidineProtocol: React.FC<Props> = ({ isDark }) => {
                       <input
                         id={bolusDurationInputId}
                         type="number"
-                        min={5}
+                        min={1}
                         max={30}
                         step={5}
                         value={bolusDurationMin}
-                        onChange={(e) => setBolusDurationMin(Number(e.target.value))}
+                        onChange={(e) => {
+                          const v = Number(e.target.value);
+                          setBolusDurationMin(Number.isFinite(v) ? Math.max(1, Math.min(60, v)) : 10);
+                        }}
                         className="w-full px-2.5 py-1.5 rounded-lg border text-xs font-bold text-center bg-white dark:bg-slate-800"
                       />
                       <span className="text-xs text-slate-400">dakika</span>
@@ -874,17 +915,20 @@ export const DexmedetomidineProtocol: React.FC<Props> = ({ isDark }) => {
                     İstenen İnfüzyon Dozu (mcg/kg/saat):
                   </label>
                   <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Önerilen standart aralık: 0.20 – 1.40 mcg/kg/saat
+                    Önerilen standart aralık: 0.20 – 1.40 mcg/kg/saat (Pediatrik maks 2.0)
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <input
                     type="number"
                     min={0.05}
-                    max={2.5}
+                    max={2.0}
                     step={0.05}
                     value={maintenanceDoseMcgKgHr}
-                    onChange={(e) => setMaintenanceDoseMcgKgHr(Math.max(0.05, Math.min(2.5, Number(e.target.value) || 0.7)))}
+                    onChange={(e) => {
+                      const v = Number(e.target.value);
+                      setMaintenanceDoseMcgKgHr(Number.isFinite(v) ? Math.max(0.05, Math.min(2.0, v)) : 0.7);
+                    }}
                     className="w-20 px-2.5 py-1.5 rounded-lg border border-teal-500/40 text-center font-mono font-extrabold text-sm text-teal-600 dark:text-teal-400 bg-white dark:bg-slate-800"
                   />
                   <span className="text-xs text-slate-500 font-medium">mcg/kg/sa</span>
@@ -894,11 +938,11 @@ export const DexmedetomidineProtocol: React.FC<Props> = ({ isDark }) => {
               <input
                 id={maintDoseRangeId}
                 type="range"
-                min={0.1}
-                max={1.5}
+                min={0.05}
+                max={2.0}
                 step={0.05}
                 value={maintenanceDoseMcgKgHr}
-                onChange={(e) => setMaintenanceDoseMcgKgHr(Number(e.target.value))}
+                onChange={(e) => setMaintenanceDoseMcgKgHr(Math.max(0.05, Math.min(2.0, Number(e.target.value))))}
                 className="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-teal-600"
               />
 
@@ -925,7 +969,7 @@ export const DexmedetomidineProtocol: React.FC<Props> = ({ isDark }) => {
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
-                    onClick={() => setMaintenanceDoseMcgKgHr((prev) => Math.max(0.1, Number((prev - 0.05).toFixed(2))))}
+                    onClick={() => setMaintenanceDoseMcgKgHr((prev) => Math.max(0.05, Number((prev - 0.05).toFixed(2))))}
                     className="px-2 py-1 rounded border text-xs font-bold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border-slate-300 dark:border-slate-700 cursor-pointer"
                     title="0.05 azalt"
                   >
@@ -933,7 +977,7 @@ export const DexmedetomidineProtocol: React.FC<Props> = ({ isDark }) => {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setMaintenanceDoseMcgKgHr((prev) => Math.min(1.5, Number((prev + 0.05).toFixed(2))))}
+                    onClick={() => setMaintenanceDoseMcgKgHr((prev) => Math.min(2.0, Number((prev + 0.05).toFixed(2))))}
                     className="px-2 py-1 rounded border text-xs font-bold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border-slate-300 dark:border-slate-700 cursor-pointer"
                     title="0.05 artır"
                   >
@@ -960,7 +1004,7 @@ export const DexmedetomidineProtocol: React.FC<Props> = ({ isDark }) => {
 
               <div className="flex items-baseline justify-center gap-2 my-2">
                 <span className="text-4xl sm:text-5xl font-black font-mono tracking-tight text-teal-600 dark:text-teal-400">
-                  {infusionRateMlHr.toFixed(2)}
+                  {infusionRateMlHr.toFixed(1)}
                 </span>
                 <span className="text-lg font-bold text-slate-600 dark:text-slate-300">mL/saat</span>
               </div>
@@ -1151,163 +1195,188 @@ export const DexmedetomidineProtocol: React.FC<Props> = ({ isDark }) => {
       />
 
       {/* ─────────────────────────────────────────────────────────────────── */}
-      {/* 7. BÖBREK YETMEZLİĞİNDE DOZ REVİZYONU                               */}
+      {/* 7 & 8. BÖBREK & KARACİĞER YETMEZLİĞİNDE DOZ REVİZYONU (SEC-ORGAN)   */}
       {/* ─────────────────────────────────────────────────────────────────── */}
       <MonographAccordionSection
         isDark={isDark}
         sectionId="sec-organ"
-        title="Böbrek Yetmezliğinde Doz Revizyonu Kılavuzu"
+        title="Böbrek ve Karaciğer Yetmezliğinde Doz Revizyonu (Renal & Hepatik Profil)"
+        subtitle="GFR, HD/PD/CRRT, Child-Turcotte-Pugh sınıflaması ve kombine organ yetmezliği / hipoalbüminemi yönetimi"
         icon={<Droplet className="w-5 h-5 text-teal-500" />}
         defaultOpen={false}
       >
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs sm:text-sm border-collapse">
-            <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold">
-                <th className="py-2.5 pr-4">Böbrek Fonksiyon Düzeyi / Tedavi</th>
-                <th className="py-2.5 px-4">Doz Revizyonu Gerekir mi?</th>
-                <th className="py-2.5 pl-4">Klinik Açıklama &amp; Eylem</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
-              <tr>
-                <td className="py-3 pr-4 font-semibold text-slate-800 dark:text-slate-200">
-                  GFR ≥ 50 mL/dk (Normal / Hafif)
-                </td>
-                <td className="py-3 px-4">
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400">GEREKMEZ</span>
-                </td>
-                <td className="py-3 pl-4 text-slate-600 dark:text-slate-400">
-                  Standart erişkin doz protokolü uygulanır.
-                </td>
-              </tr>
-              <tr>
-                <td className="py-3 pr-4 font-semibold text-slate-800 dark:text-slate-200">
-                  GFR 30–49 mL/dk (Evre 3)
-                </td>
-                <td className="py-3 px-4">
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400">GEREKMEZ</span>
-                </td>
-                <td className="py-3 pl-4 text-slate-600 dark:text-slate-400">
-                  Aktif ilacın klirensi etkilenmez. Hedef RASS skoruna göre titre edilir.
-                </td>
-              </tr>
-              <tr>
-                <td className="py-3 pr-4 font-semibold text-slate-800 dark:text-slate-200">
-                  GFR 15–29 mL/dk (Evre 4)
-                </td>
-                <td className="py-3 px-4">
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400">GEREKMEZ</span>
-                </td>
-                <td className="py-3 pl-4 text-slate-600 dark:text-slate-400">
-                  İnaktif glukuronid metabolitleri birikebilir; metabolitler hemodinamik etki yapmaz. Sedasyon titrasyonu izlenir.
-                </td>
-              </tr>
-              <tr>
-                <td className="py-3 pr-4 font-semibold text-slate-800 dark:text-slate-200">
-                  GFR &lt; 15 mL/dk (Evre 5 / Diyaliz Dışı)
-                </td>
-                <td className="py-3 px-4">
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400">GEREKMEZ</span>
-                </td>
-                <td className="py-3 pl-4 text-slate-600 dark:text-slate-400">
-                  Doz azaltımı gerekmez. Ancak sedasyon derinliği titrasyon adımları dikkatle takip edilmelidir.
-                </td>
-              </tr>
-              <tr className="bg-slate-50/60 dark:bg-slate-800/30">
-                <td className="py-3 pr-4 font-semibold text-slate-800 dark:text-slate-200">
-                  Haftada 3 Gün Hemodiyaliz (HD)
-                </td>
-                <td className="py-3 px-4">
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400">GEREKMEZ</span>
-                </td>
-                <td className="py-3 pl-4 text-slate-600 dark:text-slate-400">
-                  Plazma proteinlerine bağlanma oranı çok yüksektir (%94). Hemodiyaliz filtresi ile temizlenmez; diyaliz sonrası ek doza gerek yoktur.
-                </td>
-              </tr>
-              <tr className="bg-slate-50/60 dark:bg-slate-800/30">
-                <td className="py-3 pr-4 font-semibold text-slate-800 dark:text-slate-200">
-                  Periton Diyalizi (PD)
-                </td>
-                <td className="py-3 px-4">
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400">GEREKMEZ</span>
-                </td>
-                <td className="py-3 pl-4 text-slate-600 dark:text-slate-400">
-                  Periton membranından anlamlı klirens gerçekleşmez.
-                </td>
-              </tr>
-              <tr className="bg-slate-50/60 dark:bg-slate-800/30">
-                <td className="py-3 pr-4 font-semibold text-slate-800 dark:text-slate-200">
-                  Sürekli Renal Replasman (CRRT / CVVH)
-                </td>
-                <td className="py-3 px-4">
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400">GEREKMEZ</span>
-                </td>
-                <td className="py-3 pl-4 text-slate-600 dark:text-slate-400">
-                  CRRT membranlarından anlamlı eliminasyon olmaz. Standart infüzyon dozlaması sürdürülür.
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </MonographAccordionSection>
-
-      {/* ─────────────────────────────────────────────────────────────────── */}
-      {/* 8. KARACİĞER YETMEZLİĞİNDE DOZ REVİZYONU                            */}
-      {/* ─────────────────────────────────────────────────────────────────── */}
-      <MonographAccordionSection
-        isDark={isDark}
-        title="Karaciğer Yetmezliğinde Doz Revizyonu (Child-Turcotte-Pugh Sınıflaması)"
-        icon={<Activity className="w-5 h-5 text-amber-500" />}
-        defaultOpen={false}
-      >
-
-        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mb-4">
-          Deksmedetomidin neredeyse tamamen hepatik yolla metabolize edildiğinden, karaciğer bozukluğunda klirens belirgin
-          şekilde azalır ve eliminasyon yarı ömrü 2.2 saatten <strong>7.4 saate kadar</strong> uzayabilir.
-        </p>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs sm:text-sm">
-          {/* Class A */}
-          <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/50 space-y-1.5">
-            <span className="font-bold text-sm text-slate-900 dark:text-slate-100">
-              Child-Pugh Class A (Hafif)
-            </span>
-            <span className="font-semibold text-amber-600 dark:text-amber-400 block">
-              Doz Azaltımı Düşünülmeli
-            </span>
-            <p className="text-slate-600 dark:text-slate-400 text-xs">
-              Klirens hafif düşüktür. Başlangıç dozu alt sınırdan (0.2–0.4 mcg/kg/saat) başlanmalı, titrasyon aralıkları
-              uzatılmalıdır.
-            </p>
+        <div className="space-y-6">
+          {/* Renal Profil */}
+          <div className="space-y-2.5">
+            <h4 className="text-xs sm:text-sm font-bold text-teal-700 dark:text-teal-300 flex items-center gap-1.5">
+              <Droplet className="w-4 h-4 text-teal-500" />
+              <span>Böbrek Yetmezliği &amp; Diyaliz Modaliteleri</span>
+            </h4>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs sm:text-sm border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold">
+                    <th className="py-2.5 pr-4">Böbrek Fonksiyon Düzeyi / Tedavi</th>
+                    <th className="py-2.5 px-4">Doz Revizyonu Gerekir mi?</th>
+                    <th className="py-2.5 pl-4">Klinik Açıklama &amp; Eylem</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+                  <tr>
+                    <td className="py-3 pr-4 font-semibold text-slate-800 dark:text-slate-200">
+                      GFR ≥ 50 mL/dk (Normal / Hafif)
+                    </td>
+                    <td className="py-3 px-4">
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400">GEREKMEZ</span>
+                    </td>
+                    <td className="py-3 pl-4 text-slate-600 dark:text-slate-400">
+                      Standart erişkin doz protokolü uygulanır.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="py-3 pr-4 font-semibold text-slate-800 dark:text-slate-200">
+                      GFR 30–49 mL/dk (Evre 3)
+                    </td>
+                    <td className="py-3 px-4">
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400">GEREKMEZ</span>
+                    </td>
+                    <td className="py-3 pl-4 text-slate-600 dark:text-slate-400">
+                      Aktif ilacın klirensi etkilenmez. Hedef RASS skoruna göre titre edilir.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="py-3 pr-4 font-semibold text-slate-800 dark:text-slate-200">
+                      GFR 15–29 mL/dk (Evre 4)
+                    </td>
+                    <td className="py-3 px-4">
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400">GEREKMEZ</span>
+                    </td>
+                    <td className="py-3 pl-4 text-slate-600 dark:text-slate-400">
+                      İnaktif glukuronid metabolitleri birikebilir; metabolitler hemodinamik etki yapmaz. Sedasyon titrasyonu izlenir.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="py-3 pr-4 font-semibold text-slate-800 dark:text-slate-200">
+                      GFR &lt; 15 mL/dk (Evre 5 / Diyaliz Dışı)
+                    </td>
+                    <td className="py-3 px-4">
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400">GEREKMEZ</span>
+                    </td>
+                    <td className="py-3 pl-4 text-slate-600 dark:text-slate-400">
+                      Doz azaltımı gerekmez. Ancak sedasyon derinliği titrasyon adımları dikkatle takip edilmelidir.
+                    </td>
+                  </tr>
+                  <tr className="bg-slate-50/60 dark:bg-slate-800/30">
+                    <td className="py-3 pr-4 font-semibold text-slate-800 dark:text-slate-200">
+                      Haftada 3 Gün Hemodiyaliz (HD)
+                    </td>
+                    <td className="py-3 px-4">
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400">GEREKMEZ</span>
+                    </td>
+                    <td className="py-3 pl-4 text-slate-600 dark:text-slate-400">
+                      Plazma proteinlerine bağlanma oranı çok yüksektir (%94). Hemodiyaliz filtresi ile temizlenmez; diyaliz sonrası ek doza gerek yoktur.
+                    </td>
+                  </tr>
+                  <tr className="bg-slate-50/60 dark:bg-slate-800/30">
+                    <td className="py-3 pr-4 font-semibold text-slate-800 dark:text-slate-200">
+                      Periton Diyalizi (PD)
+                    </td>
+                    <td className="py-3 px-4">
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400">GEREKMEZ</span>
+                    </td>
+                    <td className="py-3 pl-4 text-slate-600 dark:text-slate-400">
+                      Periton membranından anlamlı klirens gerçekleşmez.
+                    </td>
+                  </tr>
+                  <tr className="bg-slate-50/60 dark:bg-slate-800/30">
+                    <td className="py-3 pr-4 font-semibold text-slate-800 dark:text-slate-200">
+                      Sürekli Renal Replasman (CRRT / CVVH)
+                    </td>
+                    <td className="py-3 px-4">
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400">GEREKMEZ</span>
+                    </td>
+                    <td className="py-3 pl-4 text-slate-600 dark:text-slate-400">
+                      CRRT membranlarından anlamlı eliminasyon olmaz. Standart infüzyon dozlaması sürdürülür.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
 
-          {/* Class B */}
-          <div className="p-4 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-950/20 space-y-1.5">
-            <span className="font-bold text-sm text-amber-950 dark:text-amber-200">
-              Child-Pugh Class B (Orta)
-            </span>
-            <span className="font-bold text-amber-700 dark:text-amber-300 block">
-              %25 – %50 Doz Azaltımı Önerilir
-            </span>
-            <p className="text-slate-700 dark:text-slate-300 text-xs">
-              Klirens yaklaşık %50 azalmıştır. İdame infüzyon hızı yarı yarıya düşürülmeli, kümülatif sedasyon derinliği
-              sık kontrol edilmelidir.
+          {/* Hepatik Profil */}
+          <div className="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+            <h4 className="text-xs sm:text-sm font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+              <Activity className="w-4 h-4 text-amber-500" />
+              <span>Karaciğer Yetmezliğinde Doz Revizyonu (Child-Turcotte-Pugh Sınıflaması)</span>
+            </h4>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+              Deksmedetomidin neredeyse tamamen hepatik yolla metabolize edildiğinden, karaciğer bozukluğunda klirens belirgin
+              şekilde azalır ve eliminasyon yarı ömrü 2.2 saatten <strong>7.4 saate kadar</strong> uzayabilir.
             </p>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs sm:text-sm">
+              {/* Class A */}
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/50 space-y-1.5">
+                <span className="font-bold text-sm text-slate-900 dark:text-slate-100">
+                  Child-Pugh Class A (Hafif)
+                </span>
+                <span className="font-semibold text-amber-600 dark:text-amber-400 block">
+                  Doz Azaltımı Düşünülmeli
+                </span>
+                <p className="text-slate-600 dark:text-slate-400 text-xs">
+                  Klirens hafif düşüktür. Başlangıç dozu alt sınırdan (0.2–0.4 mcg/kg/saat) başlanmalı, titrasyon aralıkları
+                  uzatılmalıdır.
+                </p>
+              </div>
+
+              {/* Class B */}
+              <div className="p-4 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-950/20 space-y-1.5">
+                <span className="font-bold text-sm text-amber-950 dark:text-amber-200">
+                  Child-Pugh Class B (Orta)
+                </span>
+                <span className="font-bold text-amber-700 dark:text-amber-300 block">
+                  %25 – %50 Doz Azaltımı Önerilir
+                </span>
+                <p className="text-slate-700 dark:text-slate-300 text-xs">
+                  Klirens yaklaşık %50 azalmıştır. İdame infüzyon hızı yarı yarıya düşürülmeli, kümülatif sedasyon derinliği
+                  sık kontrol edilmelidir.
+                </p>
+              </div>
+
+              {/* Class C */}
+              <div className="p-4 rounded-xl border border-rose-300 dark:border-rose-800 bg-rose-50/50 dark:bg-rose-950/20 space-y-1.5">
+                <span className="font-bold text-sm text-rose-950 dark:text-rose-200">
+                  Child-Pugh Class C (Şiddetli)
+                </span>
+                <span className="font-bold text-rose-700 dark:text-rose-300 block">
+                  %50 veya Daha Fazla Doz Azaltımı
+                </span>
+                <p className="text-slate-700 dark:text-slate-300 text-xs">
+                  Klirens dramatik olarak çökmüştür (t½: 7.4 saat). Çok düşük dozlarla (0.1–0.2 mcg/kg/saat) başlanmalı,
+                  yükleme bolusu kesinlikle yapılmamalıdır.
+                </p>
+              </div>
+            </div>
           </div>
 
-          {/* Class C */}
-          <div className="p-4 rounded-xl border border-rose-300 dark:border-rose-800 bg-rose-50/50 dark:bg-rose-950/20 space-y-1.5">
-            <span className="font-bold text-sm text-rose-950 dark:text-rose-200">
-              Child-Pugh Class C (Şiddetli)
+          {/* Kombine Organ Yetmezliği / Hipoalbüminemi Notu (dualOrganNote) */}
+          <div
+            className={`p-4 rounded-xl border text-xs ${
+              isDark ? 'bg-rose-500/10 border-rose-500/30 text-rose-200' : 'bg-rose-50 border-rose-200 text-rose-900'
+            }`}
+          >
+            <span className="font-bold text-rose-700 dark:text-rose-300 flex items-center gap-1.5 mb-1">
+              <AlertTriangle className="w-4 h-4 text-rose-500 shrink-0" />
+              <span>Kombine Organ Yetmezliği / Hipoalbüminemi Notu</span>
             </span>
-            <span className="font-bold text-rose-700 dark:text-rose-300 block">
-              %50 veya Daha Fazla Doz Azaltımı
-            </span>
-            <p className="text-slate-700 dark:text-slate-300 text-xs">
-              Klirens dramatik olarak çökmüştür (t½: 7.4 saat). Çok düşük dozlarla (0.1–0.2 mcg/kg/saat) başlanmalı,
-              yükleme bolusu kesinlikle yapılmamalıdır.
+            <p className="leading-relaxed text-slate-700 dark:text-slate-300">
+              Deksmedetomidin plazma proteinlerine (albümin ve α₁-asit glikoprotein) <strong>%94 oranında</strong> bağlanır ve
+              neredeyse tamamen karaciğerden metabolize edilir. Eşzamanlı hepatorenal yetmezlik, kritik hastalık
+              hipoalbüminemisi (serum albümin &lt;2,5 g/dL) veya ağır nefrotik sendromda serbest aktif ilaç fraksiyonu artar
+              ve hepatik klirens belirgin düşer; uzamış sedasyon, derin bradikardi ve hipotansiyon riski yükselir. Bu
+              olgularda yükleme bolusu kesinlikle atlanmalı, infüzyona <strong>0,1–0,2 mcg/kg/saat</strong> gibi çok düşük
+              hızdan başlanmalı ve titrasyon aralıkları uzatılmalıdır.
             </p>
           </div>
         </div>

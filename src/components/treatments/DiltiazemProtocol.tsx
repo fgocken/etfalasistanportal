@@ -389,6 +389,7 @@ export const DiltiazemProtocol: React.FC<Props> = ({ isDark }) => {
           'Hasta Sinüs Sendromu (SSS) veya 2./3. Derece AV Blok (çalışan kalıcı/geçici pacemaker yokluğunda).',
           'Şiddetli Hipotansiyon (SKB < 90 mmHg) veya Kardiyojenik Şok; Geniş QRS Ventriküler Taşikardi (VT’de KKB verilmesi ağır hemodinamik kollaps ve VF yapar!).',
           'Eşzamanlı IV β-Bloker (Metoprolol / Esmolol) Uygulaması (asistol/tam AV blok!) ve Malign Hipertermide IV Dantrolen (fatal hiperkalemi ve kardiyak kollaps!).',
+          'Pediatrik < 1 Yaş İnfantlar (Süt Çocukları): İmmature miyokardın ekstraselüler Ca²⁺ bağımlılığı nedeniyle non-DHP kalsiyum kanal blokerleri (Diltiazem / Verapamil) şiddetli hipotansiyon, bradikardi ve refrakter kardiyovasküler kollaps/arreste yol açar — < 1 yaşta KESİNLİKLE KAÇINILMALIDIR!',
         ]}
         relativeItems={[
           'Ağır Aort Stenozu veya Hipertrofik Obstrüktif Kardiyomiyopati (HOCM — sistemik vazodilatasyon sol ventrikül çıkış yolu obstrüksiyonunu ve koroner hipoperfüzyonu ağırlaştırabilir).',

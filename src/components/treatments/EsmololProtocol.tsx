@@ -1097,9 +1097,9 @@ export const EsmololProtocol: React.FC<Props> = ({ isDark }) => {
           'Diazepam',
           'Tiyopental',
           'Amfoterisin B',
-          'Varfarin IV / Alkali çözeltiler',
+          'Alkali çözeltiler · Varfarin IV (yurtdışı IV form)',
         ]}
-        extravasationProtocol="İnfüzyon bölgesinde ağrı, kızarıklık, şişlik veya beyazlaşma görülürse infüzyonu DERHAL durdurun; kanülü çekmeden aspire edin, ekstremiteyi eleve edin ve lokal inflamasyonu azaltmak için soğuk/ılık semptomatik bakım (vezikan irritasyon nedeniyle plastik cerrahi/yara takibi) uygulayın. 20 mg/mL asla periferik damara bağlanmaz."
+        extravasationProtocol="İnfüzyon bölgesinde ağrı, kızarıklık, şişlik veya beyazlaşma görülürse infüzyonu DERHAL durdurun; kanülü çekmeden aspire edin, ekstremiteyi eleve edin ve elevasyon + kuru ılık kompres / kurumsal irritan protokolü (vezikan irritasyon nedeniyle plastik cerrahi/yara takibi) uygulayın. 20 mg/mL asla periferik damara bağlanmaz."
       />
 
       {/* ─────────────────────────────────────────────────────────────────── */}

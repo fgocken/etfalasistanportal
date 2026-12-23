@@ -337,7 +337,7 @@ export const POLYMYXIN_AMINOGLYCOSIDE_ANTIMICROBIALS: AntimicrobialMonographData
       ySiteCompatible: ['Sınırlı veri — ayrı lümenden tek başına infüze edilmesi şiddetle önerilir'],
       ySiteIncompatible: [
         'Amfoterisin B',
-        'Sefazolin / Sefalotinin / Sefuroksim',
+        'Sefazolin / Sefalotin / Sefuroksim',
         'Heparin (yüksek derişimde geçimsiz)',
         'Kalsiyum/Magnezyum tuzları (yüksek derişim)',
         'Prednizolon / Alkali çözeltiler (sodyum bikarbonat — hızla inaktive olur!)',
@@ -800,7 +800,7 @@ export const POLYMYXIN_AMINOGLYCOSIDE_ANTIMICROBIALS: AntimicrobialMonographData
       {
         label: 'Özel Yollar',
         value: 'IV + Nebülize + IT/IVT',
-        detail: 'VAP’ta adjuvan nebülize (75–150 mg CBA q12sa) ve ventrikülitte IT/IVT (10 mg CBA/gün).',
+        detail: 'VAP’ta adjuvan nebülize (75–150 mg CBA q12sa) ve ventrikülitte IT/IVT (125.000 IU [0,125 MIU] ≈ 4,1 mg CBA [= 10 mg CMS] günde 1 kez).',
       },
     ],
     contraindications: {
@@ -885,10 +885,10 @@ export const POLYMYXIN_AMINOGLYCOSIDE_ANTIMICROBIALS: AntimicrobialMonographData
         title: 'MDR Ventrikülit / Menenjit — İntratekal / İntraventriküler (IT/IVT)',
         setting: 'special',
         badge: 'IDSA Ventrikülit',
-        dose: '10 mg CBA (~125.000 IU = 0,125 MIU) günde 1 kez',
+        dose: '125.000 IU (0,125 MIU) ≈ 4,1 mg CBA (= 10 mg CMS) günde 1 kez',
         infusionDuration: 'Prezervatifsiz steril SF içinde yavaş enjeksiyon (EVD 1 saat klemplenir)',
         interval: 'q24sa (sistemik IV tedaviye ek; 10–14 gün)',
-        note: 'Sistemik kolistinin BOS geçişi <%5’tir; MDR Acinetobacter/CRE ventrikülitinde kritik hayat kurtarıcı adjuvandır.',
+        note: 'Sistemik kolistinin BOS geçişi <%5’tir; MDR Acinetobacter/CRE ventrikülitinde kritik hayat kurtarıcı adjuvandır. BİRİM UYARISI: IDSA 10 mg CMS (= 125.000 IU ≈ 4,1 mg CBA) önerir; 10 mg CBA vermek 2,4× aşırı dozdur!',
       },
     ],
     calculator: {
@@ -1031,9 +1031,9 @@ export const POLYMYXIN_AMINOGLYCOSIDE_ANTIMICROBIALS: AntimicrobialMonographData
         },
       ],
       crrtSummary:
-        'KRİTİK YBÜ KURALI (Tsuji 2019): CRRT hem CMS’yi hem aktif kolistini yoğun temizler → 300 mg CBA (9 MIU) yükleme sonrası **440 mg CBA/gün (~13,3 MIU/gün) = 220 mg CBA (~6,6 MIU) q12sa** gerekir! CRRT durduğunda doz anında azaltılmalıdır.',
+        'KRİTİK YBÜ KURALI (Tsuji 2019): CRRT hem CMS’yi hem aktif kolistini yoğun temizler → 300 mg CBA (9 MIU) yükleme sonrası 440 mg CBA/gün (~13,3 MIU/gün) = 220 mg CBA (~6,6 MIU) q12sa gerekir! CRRT durduğunda doz anında azaltılmalıdır.',
       hdSummary:
-        'Diyaliz dışı günlerde 130 mg CBA/gün (65 mg CBA = 2 MIU q12sa); HD günlerinde 3–4 saatlik seans sonrası **+40–50 mg CBA (~1,2–1,5 MIU)** ek doz verilir (seans mümkünse doz aralığının sonuna planlanır).',
+        'Diyaliz dışı günlerde 130 mg CBA/gün (65 mg CBA = 2 MIU q12sa); HD günlerinde 3–4 saatlik seans sonrası +40–50 mg CBA (~1,2–1,5 MIU) ek doz verilir (seans mümkünse doz aralığının sonuna planlanır).',
     },
     turkeyFormulations: {
       preparations: [
@@ -1071,7 +1071,7 @@ export const POLYMYXIN_AMINOGLYCOSIDE_ANTIMICROBIALS: AntimicrobialMonographData
       ySiteCompatible: ['Sınırlı veri — tek başına/ayrı lümenden verilmesi şiddetle önerilir'],
       ySiteIncompatible: [
         'Eritromisin / Klaritromisin',
-        'Sefazolin / Sefalotinin / Hidrokortizon (yüksek derişimde geçimsiz)',
+        'Sefazolin / Sefalotin / Hidrokortizon (yüksek derişimde geçimsiz)',
         'Propofol / Amiodaron / Heparin (ayrı hat kullan!)',
       ],
       stabilityNote:
@@ -1494,7 +1494,7 @@ export const POLYMYXIN_AMINOGLYCOSIDE_ANTIMICROBIALS: AntimicrobialMonographData
       'cerrahi profilaksi',
     ],
     highAlert: {
-      tallManName: 'AMİKȦsi̇n (AMIKacin)',
+      tallManName: 'AMİKAsin (AMIKacin)',
       confusionRiskWith:
         'Amikozit 100 mg (pediatrik) vs 500 mg vs 1 g ampul güçlerinin karıştırılması; Gentamisin/Tobramisin (mg/kg dozları 3–4 kat daha düşüktür!).',
       criticalAlerts: [
@@ -1504,7 +1504,7 @@ export const POLYMYXIN_AMINOGLYCOSIDE_ANTIMICROBIALS: AntimicrobialMonographData
         'SEPTİK ŞOKTA YÜKSEK YÜKLEME ŞARTI (25–30 mg/kg AdjBW): Septik şokun genişlemiş dağılım hacminde 15 mg/kg ilk doz Cmax ≥60–80 mg/L hedefine ulaşamaz; ilk doz 25–30 mg/kg verilip sonraki aralık eGFR + TDM ile uzatılır!',
       ],
       antidoteOrRescue:
-        'Spesifik kimyasal antidot yoktur. Nöromüsküler blokaj / postoperatif rezidüel kürarizasyonda: Mekanik ventilasyonu sürdür, rokuronyum/vekuronyum eşlik ediyorsa Sugammadeks uygula, aminoglikozidin doğrudan presinaptik bloğu için **IV Kalsiyum Glukonat (%10, 1–2 g yavaş IV)** uygula (Neostigmin sıklıkla etkisizdir!). Aşırı dozda hemodiyaliz 4 saatte amikasinin ~%50’sini temizler.',
+        'Spesifik kimyasal antidot yoktur. Nöromüsküler blokaj / postoperatif rezidüel kürarizasyonda: Mekanik ventilasyonu sürdür, rokuronyum/vekuronyum eşlik ediyorsa Sugammadeks uygula, aminoglikozidin doğrudan presinaptik bloğu için IV Kalsiyum Glukonat (%10, 1–2 g yavaş IV) uygula (Neostigmin sıklıkla etkisizdir!). Aşırı dozda hemodiyaliz 4 saatte amikasinin ~%50’sini temizler.',
     },
     identitySummary:
       'Amikasin, kanamisinden türetilen yarı-sentetik bir aminoglikozid antibiyotiktir; bakteriyel aminoglikozid-modifiye edici enzimlerin çoğuna dirençli olması sayesinde gentamisin ve tobramisine kıyasla MDR Gram-negatif (ESBL, P. aeruginosa, Acinetobacter) suşlara karşı en geniş aktiviteye sahiptir. Konsantrasyon-bağımlı hızlı bakterisidal (Cmax/MIC ≥8–10) etkisi ve uzun post-antibiyotik etkisi (PAE) nedeniyle yüksek pik / düşük dip (extended-interval) stratejisiyle uygulanır. Anestezi ve YBÜ’de nöromüsküler bloker potansiyalizasyonu, ototoksisite ve nefrotoksisite açısından kritik bir yüksek dikkat ajanıdır.',
@@ -1682,8 +1682,6 @@ export const POLYMYXIN_AMINOGLYCOSIDE_ANTIMICROBIALS: AntimicrobialMonographData
         timingWindow: 'İnsizyondan 30–60 dk ÖNCE (30–60 dk infüzyon)',
         standardDoseLabel: '15 mg/kg IV tek doz (Obezitede AdjBW; genelde maks 1500 mg)',
         adultStandardDoseMg: 1000,
-        highWeightThresholdKg: 85,
-        highWeightDoseMg: 1500,
         weightBasedMgKg: 15,
         weightBasedMaxMg: 1500,
         pediatricMgKg: 15,
@@ -1696,33 +1694,41 @@ export const POLYMYXIN_AMINOGLYCOSIDE_ANTIMICROBIALS: AntimicrobialMonographData
       icu: {
         pkPdTarget: 'Cmax/MIC ≥ 8–10 • Pik 60–80 mg/L (Şok) / 30–40 (Std) • Dip <2,5–5 mg/L',
         pkPdBadge: 'Konsantrasyon Bağımlı + TDM',
-        loadingDoseLabel: 'YBÜ Septik Şok Yükleme: 25–30 mg/kg AdjBW (30 dk infüzyon)',
+        loadingDoseLabel: 'Septik Şok: 25–30 mg/kg AdjBW | Standart (Non-Şok): 15 mg/kg AdjBW',
         loadingWeightBasedMgKg: 25,
         loadingMaxMg: 3000,
         loadingUnit: 'mg',
-        loadingInfusionText: '30 dakika IV infüzyon (100–250 mL SF/D5W — β-laktamdan ayrı hat!)',
+        loadingInfusionText: '30–60 dakika IV infüzyon (>1000 mg için 250 mL SF/D5W — β-laktamdan ayrı hat!)',
         maintenanceLabel: 'İdame Dozu (AdjBW — eGFR’ye göre aralık uzatılır + TDM!)',
         maintenanceMode: 'weight_based_qinterval',
         weightOptions: [
           {
             id: 'amik-icu-20',
-            label: 'YBÜ Ağır MDR / Yüksek MİK İdame (20 mg/kg q24sa — TDM ile)',
+            label: 'YBÜ Septik Şok / Ağır MDR / Yüksek MİK (25 mg/kg Yükleme → 20 mg/kg q24sa)',
             mgPerKg: 20,
             maxSingleMg: 2000,
             intervalHours: 24,
             infusionHours: 0.5,
-            diluentVolumeMl: 100,
-            note: 'İlk 25–30 mg/kg yükleme sonrası; 24. saatte dip <2,5–5 mg/L doğrulanmadan sonraki doz verilmemelidir!',
+            diluentVolumeMl: 250,
+            loadingOverrideMgPerKg: 25,
+            loadingOverrideMaxMg: 3000,
+            loadingOverrideLabel: '25–30 mg/kg Septik Şok Yükleme',
+            loadingInfusionOverrideText: '30 dakika IV infüzyon (250 mL SF/D5W [≤10 mg/mL] — β-laktamdan ayrı hat!)',
+            note: 'İlk 25–30 mg/kg yükleme sonrası; >1000 mg dozlarda ≤10 mg/mL için 250 mL SF/D5W kullanılır. 24. saatte dip <2,5–5 mg/L doğrulanmadan sonraki doz verilmemelidir!',
           },
           {
             id: 'amik-std-15',
-            label: 'Standart Extended-Interval (15 mg/kg q24sa)',
+            label: 'Standart Extended-Interval / Non-Şok (15 mg/kg q24sa)',
             mgPerKg: 15,
             maxSingleMg: 1500,
             intervalHours: 24,
             infusionHours: 0.5,
             diluentVolumeMl: 100,
-            note: 'CrCl ≥60 mL/dk için standart günde tek doz; CrCl 40–59’da q36sa, CrCl 20–39’da q48sa veya dip <2,5–5 mg/L olunca redozaj.',
+            loadingOverrideMgPerKg: 15,
+            loadingOverrideMaxMg: 1500,
+            loadingOverrideLabel: '15 mg/kg Standart İlk Doz (şok yoksa ek yükleme gerekmez)',
+            loadingInfusionOverrideText: '30–60 dakika IV infüzyon (≤1000 mg: 100 mL; >1000 mg: 250 mL SF/D5W)',
+            note: 'CrCl ≥60 mL/dk için standart günde tek doz (>1000 mg’da 250 mL SF/D5W otomatik uygulanır); CrCl 40–59’da q36sa, CrCl 20–39’da q48sa veya dip <2,5–5 mg/L olunca redozaj.',
           },
         ],
         tdmNote:

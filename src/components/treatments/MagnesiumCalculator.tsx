@@ -66,8 +66,8 @@ export const MagnesiumCalculator: React.FC<Props> = ({ isDark }) => {
     return valMgDl;
   };
 
-  const rawCurrent = parseFloat(currentVal);
-  const rawTarget = parseFloat(targetVal);
+  const rawCurrent = parseFloat(currentVal.replace(',', '.'));
+  const rawTarget = parseFloat(targetVal.replace(',', '.'));
   const hasValidInputs = !isNaN(rawCurrent) && !isNaN(rawTarget) && rawCurrent > 0 && rawTarget > 0;
 
   const currentInMgDl = hasValidInputs ? toMgDl(rawCurrent, unit) : 0;
@@ -260,7 +260,7 @@ export const MagnesiumCalculator: React.FC<Props> = ({ isDark }) => {
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Mathews et al. (2022) Yoğun Bakım prospektif klinik çalışma verilerine ve eGFR kademelerine göre hedef serum dozu, damar yolu güvenliği (Periferik &lt;%20, CVP &lt;%50) ve ampul hesabı
+                Mathews et al. (2022) Yoğun Bakım prospektif klinik çalışma verilerine ve eGFR kademelerine göre hedef serum dozu, damar yolu güvenliği (Periferik ≤%2–4, SVK ≤%10 [Maks %20 IV]) ve ampul hesabı
               </p>
             </div>
           </div>
@@ -436,7 +436,7 @@ export const MagnesiumCalculator: React.FC<Props> = ({ isDark }) => {
                       type="button"
                       onClick={() => setTargetVal(displayV.toString())}
                       className={`px-2 py-0.5 rounded text-[10px] font-mono border cursor-pointer transition-colors ${
-                        parseFloat(targetVal) === displayV
+                        parseFloat(targetVal.replace(',', '.')) === displayV
                           ? isDark ? 'bg-teal-500/20 border-teal-500 text-teal-300 font-bold' : 'bg-teal-50 border-teal-500 text-teal-800 font-bold'
                           : isDark ? 'bg-slate-800 border-slate-700 hover:bg-slate-700 text-slate-300' : 'bg-slate-50 border-slate-200 hover:bg-slate-100 text-slate-600'
                       }`}
@@ -1053,6 +1053,73 @@ export const MagnesiumCalculator: React.FC<Props> = ({ isDark }) => {
             <p className="text-slate-600 dark:text-slate-300 text-[11px] leading-relaxed">
               Rutin periferik replasmanda venöz irritasyon ve flebiti önlemek için ideal derişim <strong>≤ %2 (20 mg/mL)</strong>, üst sınır <strong>≤ %4 (40 mg/mL)</strong> olmalıdır. Santral venöz kateterden (SVK) rutin ≤ %10, FDA/DailyMed IV üst tavanı ise <strong>≤ %20 (200 mg/mL)</strong>&apos;dir (%50 çözelti yalnızca derin IM içindir, IV verilmez).
             </p>
+          </div>
+        </div>
+
+        {/* YÜKSEK VERİMLİ ACİL / YBÜ ENDİKASYONLARI & HİPERMAGNEZEMİ KURTARMA */}
+        <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-3">
+          <h4 className="text-xs font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400 flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Özel Klinik Endikasyonlar, Anestezi/Pediatri Dozları &amp; Hipermagnezemi Antidotu</span>
+          </h4>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-[11px] leading-relaxed">
+            <div className={`p-3 rounded-xl border ${isDark ? 'bg-slate-950/60 border-slate-800 text-slate-300' : 'bg-slate-50 border-slate-200 text-slate-700'}`}>
+              <div className="font-bold text-indigo-600 dark:text-indigo-400 mb-1">
+                Preeklampsi / Eklampsi (ACOG / MAGPIE)
+              </div>
+              <p>
+                <strong>Yükleme:</strong> 4–6 g IV (15–20 dk) → <strong>İdame:</strong> 1–2 g/sa sürekli IV infüzyon
+                (doğum sonrası 24 sa). <strong>Terapötik Hedef:</strong> 4,8–8,4 mg/dL. <strong>Zorunlu Takip:</strong>{' '}
+                İdrar çıkışı ≥30 mL/sa, solunum sayısı ≥12–16/dk, patellar DTR.
+              </p>
+            </div>
+
+            <div className={`p-3 rounded-xl border ${isDark ? 'bg-slate-950/60 border-slate-800 text-slate-300' : 'bg-slate-50 border-slate-200 text-slate-700'}`}>
+              <div className="font-bold text-rose-600 dark:text-rose-400 mb-1">
+                Torsades de Pointes (AHA / ERC ACLS)
+              </div>
+              <p>
+                <strong>2 g IV MgSO₄</strong> — nabızsız/hemodinamik instabil olguda <strong>1–2 dk</strong> içinde,
+                nabızlı/stabil olguda <strong>10–15 dk</strong> içinde infüzyon (bazal serum Mg²⁺ normal olsa dahi 1.
+                basamak membran stabilizatörüdür!).
+              </p>
+            </div>
+
+            <div className={`p-3 rounded-xl border ${isDark ? 'bg-slate-950/60 border-slate-800 text-slate-300' : 'bg-slate-50 border-slate-200 text-slate-700'}`}>
+              <div className="font-bold text-teal-600 dark:text-teal-400 mb-1">
+                Ağır / Hayatı Tehdit Eden Astım (GINA 2024)
+              </div>
+              <p>
+                <strong>Erişkin:</strong> 2 g IV tek doz / 20 dk (standart bronkodilatörlere yanıtsız ağır atakta).{' '}
+                <strong>Pediatri:</strong> 25–75 mg/kg IV (maks 2 g) / 20 dk infüzyon.
+              </p>
+            </div>
+
+            <div className={`p-3 rounded-xl border ${isDark ? 'bg-slate-950/60 border-slate-800 text-slate-300' : 'bg-slate-50 border-slate-200 text-slate-700'}`}>
+              <div className="font-bold text-amber-600 dark:text-amber-400 mb-1">
+                Anestezi NMB Etkileşimi &amp; Pediatrik Hipomagnezemi
+              </div>
+              <p>
+                <strong>Anestezi (NMB):</strong> MgSO₄ presinaptik ACh salınımını azaltarak{' '}
+                <strong>roküronyum/veküronyum</strong> etkisini belirgin potansiyalize eder ve uzatır (TOF monitörizasyonu
+                ve doz azaltımı gerekir!). <strong>Pediatrik Hipomagnezemi:</strong> 25–50 mg/kg IV (maks 2 g), 2–4 saatte
+                yavaş infüzyon.
+              </p>
+            </div>
+
+            <div className={`p-3 rounded-xl border md:col-span-2 ${isDark ? 'bg-rose-950/25 border-rose-800/50 text-rose-200' : 'bg-rose-50 border-rose-200 text-rose-900'}`}>
+              <div className="font-bold text-rose-600 dark:text-rose-400 mb-1 flex items-center gap-1.5">
+                <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
+                <span>Hipermagnezemi Toksisitesi &amp; %10 Kalsiyum Glukonat Kurtarma Protokolü</span>
+              </div>
+              <p>
+                <strong>Klinik Basamaklar:</strong> Patellar DTR kaybı (~7–10 mg/dL) → Solunum depresyonu / somnolans
+                (~10–15 mg/dL) → AV blok / bradikardi / kardiyak arrest (&gt;15 mg/dL).{' '}
+                <strong>SPESİFİK ANTİDOT:</strong> Derhal MgSO₄ infüzyonunu durdurun +{' '}
+                <strong>%10 Kalsiyum Glukonat 1–2 g (10–20 mL) IV 2–5 dk&apos;da</strong> uygulayın (EKG eşliğinde) +
+                renal fonksiyon iyiyse SF + loop diüretik (furosemid), KBY/oligüride acil <strong>hemodiyaliz</strong>!
+              </p>
+            </div>
           </div>
         </div>
 

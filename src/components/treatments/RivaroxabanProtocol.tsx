@@ -56,7 +56,9 @@ export const RivaroxabanProtocol: React.FC<RivaroxabanProtocolProps> = ({ isDark
   const [neuraxialDoseMode, setNeuraxialDoseMode] = useState<NeuraxialDoseMode>('therapeutic');
 
   // Tab 3: Kanama Reversal
-  const [bleedWeightKg, setBleedWeightKg] = useState<number>(75);
+  const [bleedWeightInput, setBleedWeightInput] = useState<string>('75');
+  const bleedWeightKg =
+    Number.isFinite(parseFloat(bleedWeightInput)) && parseFloat(bleedWeightInput) > 0 ? parseFloat(bleedWeightInput) : 75;
   const [lastDoseMg, setLastDoseMg] = useState<number>(20);
   const [hoursSinceDose, setHoursSinceDose] = useState<number>(4);
 
@@ -66,7 +68,7 @@ export const RivaroxabanProtocol: React.FC<RivaroxabanProtocolProps> = ({ isDark
     { id: 'riv-moa', label: 'Etki Mekanizması' },
     { id: 'riv-pk', label: 'ADME' },
     { id: 'riv-contra', label: 'Kontrendikasyon' },
-    { id: 'riv-indications', label: '5 Doz Rejimi' },
+    { id: 'riv-indications', label: 'Endikasyon & Dozlar' },
     { id: 'riv-calc', label: 'Hesaplayıcı' },
     { id: 'riv-tr', label: 'TR Preparat' },
     { id: 'riv-line', label: 'Uygulama' },
@@ -132,11 +134,19 @@ export const RivaroxabanProtocol: React.FC<RivaroxabanProtocolProps> = ({ isDark
     if (indication === 'vte_ext') {
       return {
         tone: renalBand === '15_29' ? 'amber' : 'teal',
-        doseHeadline: '10 mg PO q24sa (EINSTEIN-CHOICE · ≥6 Ay Tedavi Sonrası)',
+        doseHeadline:
+          renalBand === '15_29'
+            ? 'FDA: CrCl <30’DA KAÇININ! · EMA: 10 mg PO q24sa (Çok Dikkatli)'
+            : '10 mg PO q24sa (EINSTEIN-CHOICE · ≥6 Ay Tedavi Sonrası)',
         foodRule: 'Aç veya tok alınabilir (10 mg formda yemek zorunluluğu yoktur)',
         detail:
-          'İlk ≥6 aylık akut DVT/PE tedavisini tamamlayan ve nüks riski devam eden hastalarda 10 mg q24sa, Aspirin 100 mg’a göre tekrarlayan VTE’yi %74 azaltır (majör kanama %0,4 vs %0,3).',
-        note: 'Çok yüksek nüks riskli (ör. aktif kanser, tekrarlı VTE) hastalarda 20 mg q24sa ile devam edilebilir.',
+          renalBand === '15_29'
+            ? 'FDA KÜB: CrCl <30 mL/dk hastada uzatılmış VTE profilaksisinde Rivaroksaban 10 mg kullanımından KAÇININ (birikim ve majör kanama riski!). EMA çok dikkatli izlemle izin verse de Apiksaban 2,5 mg q12sa veya Varfarin değerlendirilmelidir.'
+            : 'İlk ≥6 aylık akut DVT/PE tedavisini tamamlayan ve nüks riski devam eden hastalarda 10 mg q24sa, Aspirin 100 mg’a göre tekrarlayan VTE’yi %74 azaltır (majör kanama %0,4 vs %0,3).',
+        note:
+          renalBand === '15_29'
+            ? 'CrCl 15–29 mL/dk’da FDA kaçınmayı önerir; renal fonksiyon dalgalanıyorsa alternatif antikoagülan seçin.'
+            : 'Çok yüksek nüks riskli (ör. aktif kanser, tekrarlı VTE) hastalarda 20 mg q24sa ile devam edilebilir.',
       };
     }
 
@@ -165,7 +175,7 @@ export const RivaroxabanProtocol: React.FC<RivaroxabanProtocolProps> = ({ isDark
     };
   }, [indication, renalBand, strongDualInhibitor]);
 
-  // Tab 2: PAUSE & Nöraksiyel Hesaplaması
+  // Tab 2: PAUSE & ASRA 5th Ed (2025) / ESAIC 2022 Nöraksiyel Hesaplaması
   const periopCalc = useMemo(() => {
     if (surgeryRisk === 'minimal') {
       return {
@@ -181,11 +191,11 @@ export const RivaroxabanProtocol: React.FC<RivaroxabanProtocolProps> = ({ isDark
           tone: 'amber' as const,
           holdText:
             periopRenal === '15_29'
-              ? 'PROFİLAKSİ (10 mg q24sa · CrCl 15–29): ESAIC 30–36 sa · ASRA 72 sa!'
-              : 'PROFİLAKSİ (10 mg q24sa · CrCl ≥30): ESAIC 2022: 24 saat · ASRA 2018: 72 saat!',
+              ? 'PROFİLAKSİ (≤10 mg/gün · CrCl 15–29): 30 SAAT (ASRA 5th Ed 2025 & ESAIC 2022 uyumlu)!'
+              : 'PROFİLAKSİ (≤10 mg/gün · CrCl ≥30): 24 SAAT (ASRA 5th Ed 2025 & ESAIC/ESRA 2022 uyumlu)!',
           restartText: 'Blok veya kateter çekiminden EN AZ 6 saat (ESAIC: 6–8 sa) sonra yeniden başla.',
           detail:
-            'ESAIC/ESRA 2022 düşük doz 10 mg q24sa profilaksi için 24 saat, ASRA 2018 ise daha muhafazakâr 72 saat önerir; klinik risk ve böbrek fonksiyonuna göre karar verin.',
+            'ASRA 5th Ed (2025) ve ESAIC/ESRA 2022 artık uyumludur: Düşük doz Rivaroksaban (≤10 mg/gün) için CrCl ≥30’da 24 saat, CrCl <30’da 30 saat bekleme yeterlidir!',
         };
       }
       if (neuraxialDoseMode === 'vascular_25') {
@@ -193,18 +203,23 @@ export const RivaroxabanProtocol: React.FC<RivaroxabanProtocolProps> = ({ isDark
           tone: 'amber' as const,
           holdText:
             periopRenal === '15_29'
-              ? 'VASKÜLER DOZ (2,5 mg q12sa · CrCl 15–29): ESAIC 30 saat!'
-              : 'VASKÜLER DOZ (2,5 mg q12sa · CrCl ≥30): ESAIC 2022: 24 saat!',
+              ? 'VASKÜLER DOZ (2,5 mg q12sa · CrCl 15–29): 30 SAAT (ASRA 2025 & ESAIC 2022)!'
+              : 'VASKÜLER DOZ (2,5 mg q12sa · CrCl ≥30): 24 SAAT (ASRA 5th Ed 2025 & ESAIC 2022)!',
           restartText: 'Kateter çekiminden ≥6 saat sonra yeniden başla (eşzamanlı Aspirin kesilmez).',
-          detail: 'COMPASS 2,5 mg q12sa düşük vasküler doz için ESAIC 2022 24 saatlik (CrCl <30’da 30 sa) bekleme tanımlar.',
+          detail: 'COMPASS 2,5 mg q12sa düşük vasküler doz için ASRA 5th Ed (2025) & ESAIC 2022 uyumlu olarak CrCl ≥30’da 24 saat, CrCl <30’da 30 saat bekleme tanımlar.',
         };
       }
       return {
         tone: 'rose' as const,
-        holdText: 'TERAPÖTİK DOZ (15–20 mg): NÖRAKSİYEL BLOK ÖNCESİ EN AZ 72 SAAT (3 TAM GÜN) KES!',
+        holdText:
+          periopRenal === '15_29'
+            ? 'TERAPÖTİK DOZ (15–20 mg · CrCl 15–29): ≥72–96 SAAT + Rivaroksaban-kalibreli Anti-Xa (<30 ng/mL) ÖLÇÜMÜ!'
+            : 'TERAPÖTİK DOZ (15–20 mg · CrCl ≥30): NÖRAKSİYEL BLOK ÖNCESİ EN AZ 72 SAAT (3 TAM GÜN) KES!',
         restartText: 'Blok / kateter çekiminden EN AZ 6–8 saat sonra başla · Kalıcı epidural kateter YASAK!',
         detail:
-          'ASRA 2018 & ESAIC 2022 ortak kuralı: Terapötik Rivaroksabanda spinal/epidural öncesi ≥72 saat beklenir (CrCl <30’da daha uzun veya Rivaroksaban-kalibreli Anti-Xa <30 ng/mL doğrula!). Normal PT terapötik düzeyi DIŞLAMAZ!',
+          periopRenal === '15_29'
+            ? 'CrCl 15–29 mL/dk’da aktif renal atılım (%36) belirgin yavaşlar: ≥72–96 saat bekleyin ve Rivaroksaban-kalibreli Anti-Xa <30 ng/mL doğrulanmadan spinal/epidural ponksiyon YAPMAYIN! Normal PT/INR terapötik düzeyi DIŞLAMAZ!'
+            : 'ASRA 5th Ed (2025) & ESAIC 2022 ortak kuralı: Terapötik Rivaroksabanda spinal/epidural öncesi ≥72 saat beklenir. Normal PT terapötik düzeyi DIŞLAMAZ!',
       };
     }
 
@@ -247,13 +262,26 @@ export const RivaroxabanProtocol: React.FC<RivaroxabanProtocolProps> = ({ isDark
   }, [bleedWeightKg, lastDoseMg, hoursSinceDose]);
 
   const buildOrderText = () => {
+    const indicationLabels: Record<IndicationKey, string> = {
+      nvaf: 'Non-Valvüler Atriyal Fibrilasyon (NVAF)',
+      vte_acute: 'Akut DVT / Pulmoner Emboli',
+      vte_ext: 'Uzatılmış VTE Sekonder Profilaksisi',
+      compass_cad_pad: 'Kronik KAH / PAH Vasküler Koruma (COMPASS)',
+      ortho_prophylaxis: 'Ortopedik Protez VTE Profilaksisi',
+    };
+    const renalLabels: Record<RenalBand, string> = {
+      ge50: 'CrCl ≥50 mL/dk',
+      '30_49': 'CrCl 30–49 mL/dk',
+      '15_29': 'CrCl 15–29 mL/dk',
+      lt15_hd: 'CrCl <15 mL/dk / Hemodiyaliz',
+    };
     return [
       `RİVAROKSABAN (Xarelto®) KLİNİK ORDER ÖZETİ`,
-      `Endikasyon: ${indication} | Böbrek: ${renalBand}`,
+      `Endikasyon: ${indicationLabels[indication]} | Böbrek: ${renalLabels[renalBand]}`,
       `Doz: ${doseCalc.doseHeadline}`,
       `Besin Kuralı: ${doseCalc.foodRule}`,
-      `Perioperatif (PAUSE): ${periopCalc.holdText}`,
-      `Acil Kanama (ACC 2020): Protamin & K1 %0 ETKİSİZ! 4F-PCC ${reversalCalc.pccIu} IU (50 IU/kg · ~${reversalCalc.pccVials}×500 IU flakon) veya Andeksanet + TXA 1 g IV.`,
+      `Perioperatif (PAUSE / ASRA 2025): ${periopCalc.holdText}`,
+      `Acil Kanama (ACC 2020 / ANNEXA-I): Protamin & K1 %0 ETKİSİZ! 4F-PCC ${reversalCalc.pccIu} IU (50 IU/kg · ~${reversalCalc.pccVials}×500 IU flakon) veya Andeksanet (tromboz %10,3 vs %5,6!) + TXA 1 g IV.`,
     ].join('\n');
   };
 
@@ -273,9 +301,9 @@ export const RivaroxabanProtocol: React.FC<RivaroxabanProtocolProps> = ({ isDark
           '4 FARKLI DOZ GÜCÜ KARIŞMA TUZAĞI: 2,5 mg q12sa (COMPASS vasküler) · 10 mg q24sa (ortopedi / uzatılmış VTE) · 15 mg q12sa × 21 gün (akut DVT/PE yükleme) · 15–20 mg q24sa (NVAF/VTE idame)! 2,5 mg vasküler doz AF veya VTE koruması SAĞLAMAZ!',
           'Jejunostomi / Roux-en-Y Gastrik Bypass TUZAĞI: Rivaroksaban ağırlıklı olarak mide ve proksimal ince bağırsaktan emilir — distal beslenme tüpünden (jejunostomi) veya gastrik bypass sonrası emilimi ciddi oranda çöker (KULLANMAYIN!).',
           'MEKANİK KAPAK, MİTRAL DARLIK & ÜÇLÜ POZİTİF APS’DE MUTLAK KONTRENDİKE: Bu üç grupta kesinlikle Varfarin kullanılır!',
-          'PROTAMİN & K1 VİTAMİNİ %0 ETKİSİZDİR! Majör kanamada Andeksanet Alfa (varsa) veya TR 1. basamak 4-Faktör PCC (50 IU/kg IV, maks 5.000 IU veya sabit 2.000 IU) + TXA 1 g IV verin; Hemodiyalizle TEMİZLENMEZ (%92–95 protein bağlı)!',
+          'PROTAMİN & K1 VİTAMİNİ %0 ETKİSİZDİR! Majör kanamada Andeksanet Alfa (varsa — ANNEXA-I 2024: hemostaz ↑ ancak trombotik olay %10,3 vs %5,6!) veya TR 1. basamak 4-Faktör PCC (50 IU/kg IV, maks 5.000 IU veya sabit 2.000 IU) + TXA 1 g IV verin; Hemodiyalizle TEMİZLENMEZ (%92–95 protein bağlı)!',
         ]}
-        antidoteOrRescue="YAŞAMI TEHDİT EDEN KANAMA (ACC 2020): (1) İlacı kes, mekanik/cerrahi hemostaz + TXA 1 g IV + son doz ≤2–4 saat ise 50 g Aktif Kömür PO/NG; (2) Spesifik Antidot: Andeksanet Alfa (≤10 mg veya ≥8 sa: düşük doz 400 mg IV → 480 mg/2 sa; >10 mg ve <8 sa: yüksek doz 800 mg IV → 960 mg/2 sa); (3) TR 1. Basamak Kurtarma: 4-Faktör PCC (Cofact® / Octaplex® / Beriplex®) 50 IU/kg IV (maks 5.000 IU; alternatif sabit 2.000 IU). PROTAMİN, K1 VİTAMİNİ VE HEMODİYALİZ ETKİSİZDİR!"
+        antidoteOrRescue="YAŞAMI TEHDİT EDEN KANAMA (ACC 2020 & ANNEXA-I 2024): (1) İlacı kes, mekanik/cerrahi hemostaz + TXA 1 g IV + son doz ≤2–4 saat ise 50 g Aktif Kömür PO/NG; (2) Spesifik Antidot: Andeksanet Alfa (≤10 mg veya ≥8 sa: düşük doz 400 mg IV → 480 mg/2 sa; >10 mg ve <8 sa: yüksek doz 800 mg IV → 960 mg/2 sa — ANNEXA-I [NEJM 2024]: intrakraniyal kanamada hemostaz ↑ ancak tromboz %10,3 vs %5,6 [özellikle iskemik inme], mortalite farkı yok!); (3) TR 1. Basamak Kurtarma: 4-Faktör PCC (Cofact® / Octaplex® / Beriplex®) 50 IU/kg IV (maks 5.000 IU; alternatif sabit 2.000 IU). PROTAMİN, K1 VİTAMİNİ VE HEMODİYALİZ ETKİSİZDİR!"
       />
 
       {/* 3. KİMLİK & HIZLI ÖZET KARTI (DAİMA AÇIK) */}
@@ -506,13 +534,13 @@ export const RivaroxabanProtocol: React.FC<RivaroxabanProtocolProps> = ({ isDark
         clinicalNote="TRAPS çalışması (Blood 2018) üçlü pozitif APS’de Rivaroksabanın Varfarine kıyasla arteriyel tromboz (inme/MI) oranını belirgin artırdığını göstermiştir — APS’de kesinlikle Varfarin kullanılır!"
       />
 
-      {/* 7. 5 KLİNİK ENDİKASYON VE DOZ REJİMİ (AKORDİYON) */}
+      {/* 7. KLİNİK ENDİKASYONLAR VE DOZ REJİMLERİ (AKORDİYON) */}
       <MonographAccordionSection
         isDark={isDark}
         sectionId="riv-indications"
-        eyebrow="ROCKET-AF · EINSTEIN · COMPASS · VOYAGER-PAD · RECORD"
-        title="5 Klinik Endikasyon ve Doz Rejimi (Doz Karışıklığı Önleme Tablosu)"
-        subtitle="NVAF 20/15 mg · Akut VTE 15 mg q12sa × 21g → 20 mg · Uzatma 10 mg · COMPASS 2,5 mg q12sa + ASA · Ortopedi 10 mg"
+        eyebrow="ROCKET-AF · EINSTEIN · COMPASS · VOYAGER-PAD · RECORD · SURVET · CASSINI · EINSTEIN-Jr"
+        title="Klinik Endikasyonlar ve Doz Rejimleri (Doz Karışıklığı Önleme Tablosu)"
+        subtitle="NVAF 20/15 mg · Akut VTE 15 mg × 21g → 20 mg · Uzatma/Ortopedi/SVT/CASSINI 10 mg · COMPASS 2,5 mg + ASA · Pediatrik"
         icon={<Syringe className={`h-5 w-5 ${isDark ? 'text-rose-400' : 'text-rose-600'}`} />}
         badge={
           <span
@@ -520,7 +548,7 @@ export const RivaroxabanProtocol: React.FC<RivaroxabanProtocolProps> = ({ isDark
               isDark ? 'border-rose-500/30 bg-rose-950/40 text-rose-300' : 'border-rose-200 bg-rose-50 text-rose-700'
             }`}
           >
-            5 Endikasyon
+            8 Endikasyon
           </span>
         }
       >
@@ -549,7 +577,7 @@ export const RivaroxabanProtocol: React.FC<RivaroxabanProtocolProps> = ({ isDark
               badge: '10 mg PO q24sa (Aç/Tok · ≥6 Ay Sonrası)',
               lines: [
                 'İlk ≥6 aylık tedaviyi tamamlayan hastalarda 10 mg PO q24sa (aç veya tok alınabilir).',
-                'Aspirin 100 mg’a göre tekrarlayan VTE’yi %74 azaltırken majör kanamayı artırmadı (%0,4 vs %0,3).',
+                'Aspirin 100 mg’a göre tekrarlayan VTE’yi %74 azaltırken majör kanamayı artırmadı (%0,4 vs %0,3). FDA CrCl <30’da kaçınılmasını önerir.',
               ],
             },
             {
@@ -567,6 +595,30 @@ export const RivaroxabanProtocol: React.FC<RivaroxabanProtocolProps> = ({ isDark
               lines: [
                 'Elektif diz protezi (12–14 gün) & kalça protezi (35 gün): 10 mg PO q24sa, ilk doz cerrahi hemostazdan 6–10 saat sonra.',
                 'Yüksek VTE riskli / düşük kanama riskli akut dahili hastane hastalarında (FDA): 10 mg PO q24sa × 31–39 gün.',
+              ],
+            },
+            {
+              title: '6. Yüzeyel Ven Trombozu — SVT (SURVET, Lancet Haematol 2017)',
+              badge: '10 mg PO q24sa × 45 Gün',
+              lines: [
+                'Safeno-femoral bileşkeye >3 cm mesafedeki ≥5 cm semptomatik alt ekstremite yüzeyel ven trombozunda 10 mg PO q24sa × 45 gün (Fondaparinuks 2,5 mg SC’ye non-inferior oral alternatif!).',
+                'Bileşkeye ≤3 cm mesafedeyse tam DVT tedavisi (15 mg q12sa × 21g → 20 mg q24sa) verilir.',
+              ],
+            },
+            {
+              title: '7. Ayaktan Kanser VTE Profilaksisi (CASSINI, NEJM 2019)',
+              badge: 'Khorana ≥2 · 10 mg PO q24sa',
+              lines: [
+                'Sistemik kemoterapi başlanan orta-yüksek riskli (Khorana ≥2, tarama USG’de DVT dışlanmış) ayaktan kanser hastalarında 10 mg PO q24sa × 6 ay (ASCO / NCCN / ITAC seçeneği).',
+                'Üst GİS / ürotelyal aktif kanama riski yüksek tümörlerde dikkatli seçilmelidir.',
+              ],
+            },
+            {
+              title: '8. Pediatrik VTE & Fontan Tromboprofilaksisi (EINSTEIN-Jr & UNIVERSE)',
+              badge: 'Kilo-Bazlı Oral Süspansiyon / Tablet',
+              lines: [
+                'EINSTEIN-Jr (Doğum–17 yaş, ≥5 gün parenteral antikoagülasyon sonrası): Erişkin 20 mg’a eşdeğer kilo-bazlı rejim (<12 kg q8sa · 12–29 kg q12sa · ≥30 kg 15–20 mg q24sa).',
+                'UNIVERSE (2–8 yaş Konjenital Kalp / Fontan): Kilo-bazlı düşük doz (yaklaşık erişkin 10 mg/gün eşdeğeri q12sa) — Aspirin’e karşı düşük trombotik olay eğilimi!',
               ],
             },
           ].map((card) => (
@@ -904,8 +956,12 @@ export const RivaroxabanProtocol: React.FC<RivaroxabanProtocolProps> = ({ isDark
                   type="number"
                   min={35}
                   max={180}
-                  value={bleedWeightKg}
-                  onChange={(e) => setBleedWeightKg(Number(e.target.value) || 75)}
+                  value={bleedWeightInput}
+                  onChange={(e) => setBleedWeightInput(e.target.value)}
+                  onBlur={() => {
+                    const n = parseFloat(bleedWeightInput);
+                    if (!Number.isFinite(n) || n < 30) setBleedWeightInput('75');
+                  }}
                   className={`mt-2 w-full rounded-lg border px-2.5 py-1.5 font-mono text-sm font-black ${
                     isDark ? 'border-slate-700 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-900'
                   }`}
@@ -985,10 +1041,15 @@ export const RivaroxabanProtocol: React.FC<RivaroxabanProtocolProps> = ({ isDark
                 }`}
               >
                 <p className={`text-xs font-bold uppercase tracking-wider ${isDark ? 'text-sky-300' : 'text-sky-800'}`}>
-                  Spesifik Antidot &amp; Aktif Kömür
+                  Spesifik Antidot (ANNEXA-I 2024 Uyarısı) &amp; Aktif Kömür
                 </p>
                 <p className={`text-xs font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
                   {reversalCalc.andexanetRegimen}
+                </p>
+                <p className={`text-[11px] leading-relaxed ${isDark ? 'text-amber-200' : 'text-amber-900'}`}>
+                  <strong>ANNEXA-I (NEJM 2024):</strong> Andeksanet Alfa intrakraniyal kanamada hemostatik etkinliği
+                  artırsa da trombotik olayları (<strong>%10,3 vs %5,6</strong> — özellikle iskemik inme) artırmış ve
+                  mortalite farkı göstermemiştir!
                 </p>
                 <p className={`text-xs leading-relaxed ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
                   {reversalCalc.charcoalEligible
@@ -1162,7 +1223,7 @@ export const RivaroxabanProtocol: React.FC<RivaroxabanProtocolProps> = ({ isDark
             tone: 'rose',
           },
           {
-            title: 'Anormal Uterin Kanama (Menorajı)',
+            title: 'Anormal Uterin Kanama (Menoraji)',
             incidenceOrSeverity: 'Doğurganlık Çağı Kadınlarda Sık',
             detail:
               'Genç kadın VTE hastalarında Rivaroksaban ile ağır menstrüel kanama Apiksaban ve Varfarine göre daha sık görülür.',
@@ -1391,12 +1452,27 @@ export const RivaroxabanProtocol: React.FC<RivaroxabanProtocolProps> = ({ isDark
             note: 'Köprülemesiz 1 gün (düşük risk) / 2 gün (yüksek risk) perioperatif Rivaroksaban kesme protokolü.',
           },
           {
+            authors: 'Connolly SJ, Sharma M, Cohen AT, et al. (ANNEXA-I Investigators)',
+            title: 'Andexanet for Factor Xa Inhibitor–Associated Acute Intracerebral Hemorrhage',
+            journal: 'N Engl J Med',
+            year: 2024,
+            doi: '10.1056/NEJMoa2313040',
+            note: 'İntraserebral kanamada hemostatik etkinlik üstün, ancak trombotik olaylar %10,3 vs %5,6 (özellikle iskemik inme) artmış ve mortalite farkı saptanmamıştır.',
+          },
+          {
+            authors: 'Kopp SL, Vandermeulen E, McBane RD, Perlas A, Leffert L, Horlocker TT',
+            title: 'Regional anesthesia in the patient receiving antithrombotic or thrombolytic therapy: ASRA Evidence-Based Guidelines (5th Edition)',
+            journal: 'Reg Anesth Pain Med',
+            year: 2025,
+            note: 'Düşük doz Rivaroksaban (≤10 mg/gün veya 2,5 mg q12sa) için 24 saat (CrCl <30’da 30 saat), terapötik doz için 72 saat (CrCl <30’da ≥72–96 sa + Anti-Xa) nöraksiyel bekleme.',
+          },
+          {
             authors: 'Kietaibl S, Ferrandis R, Godier A, et al.',
             title: 'Regional anaesthesia in patients on antithrombotic drugs: Joint ESAIC/ESRA guidelines',
             journal: 'Eur J Anaesthesiol',
             year: 2022,
             doi: '10.1097/EJA.0000000000001600',
-            note: 'Terapötik Rivaroksaban için 72 saat, 10 mg profilaksi / 2,5 mg vasküler doz için 24 saat nöraksiyel bekleme kılavuzu.',
+            note: 'Terapötik Rivaroksaban için 72 saat, 10 mg profilaksi / 2,5 mg vasküler doz için 24 saat (CrCl <30’da 30 saat) nöraksiyel bekleme kılavuzu.',
           },
         ]}
         drugsComUrl="https://www.drugs.com/drug-interactions/rivaroxaban.html"

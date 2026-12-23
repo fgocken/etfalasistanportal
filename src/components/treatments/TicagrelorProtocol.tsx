@@ -31,7 +31,6 @@ import {
   useMonographAccordion,
 } from './shared/DrugMonographBlocks';
 import { STANDALONE_ORGAN_PART2 } from '../../data/organImpairment/standaloneOrganPart2';
-import { ObesityDosingScaler } from './shared/ObesityDosingScaler';
 
 type CalcTab = 'dosing_calc' | 'periop_asra' | 'cyp_adenosine_audit' | 'p2y12_compare';
 type TicaIndication =
@@ -120,9 +119,8 @@ export const TicagrelorProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
   // Tab 1: Endikasyon, Doz & Aspirin Kilidi
   const [indication, setIndication] = useState<TicaIndication>('acs_first12m');
   const [asaDoseMg, setAsaDoseMg] = useState<number>(100);
-  const [adultWeightKg, setAdultWeightKg] = useState<number>(75);
 
-  // Tab 2: Perioperatif (3–5g), ASRA (5–7g) & Acil Kanama
+  // Tab 2: Perioperatif (3–5g), ASRA 5th Ed 2025 (5g) & Acil Kanama
   const [stentWindow, setStentWindow] = useState<StentWindow>('no_stent_or_6m');
   const [surgeryMode, setSurgeryMode] = useState<SurgeryMode>('elective_noncardiac');
   const [neuraxialPlanned, setNeuraxialPlanned] = useState<boolean>(true);
@@ -172,18 +170,18 @@ export const TicagrelorProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
         'PLATO (NEJM 2009): Hem invazif (PCI) hem de medikal yönetilen AKS’de Klopidogrele göre kardiyovasküler ve tüm nedenlere bağlı mortaliteyi anlamlı azaltmıştır! Prasugrelden farklı olarak geçmiş iskemik inme/TIA’da ve konservatif AKS’de kullanılabilir.',
     },
     pegasus_gt12m: {
-      label: 'MI Sonrası >12 Ay Uzatılmış Koruma (PEGASUS-TIMI 54)',
-      loadText: 'Yükleme Gerekmez (90 mg’dan 60 mg’a geçiş)',
-      maintText: '60 mg GÜNDE 2 KEZ (q12sa) + ASA 75–100 mg/gün + PPI',
+      label: 'MI Sonrası >12 Ay (PEGASUS) · Yüksek Riskli KAH + T2DM (THEMIS)',
+      loadText: 'Yükleme Gerekmez (60 mg q12sa doğrudan başlanır/geçilir)',
+      maintText: '60 mg GÜNDE 2 KEZ (q12sa) + ASA 75–100 mg/gün (≤100 mg!) + PPI',
       guidance:
-        'PEGASUS-TIMI 54 (NEJM 2015) & THEMIS-PCI: MI geçireli >1 yıl olmuş yüksek iskemik riskli (diyabet, çok damar KAH, tekrarlayan MI, KBY) ve düşük kanama riskli hastalarda 60 mg 2×1 ile 3 yıla kadar uzatılmış koruma sağlar (90 mg 2×1’e göre daha az kanama ve dispne!).',
+        'PEGASUS-TIMI 54 (NEJM 2015): MI >12 ay sonrası yüksek iskemik riskli (DM, çok damar KAH, tekrarlayan MI, KBY) hastalarda 60 mg q12sa + ASA ≤100 mg ile uzatılmış koruma. THEMIS / THEMIS-PCI (NEJM / Lancet 2019): Yüksek riskli stabil KAH + Tip 2 DM (özellikle önceki PCI öykülü, düşük kanama riskli) hastalarda 60 mg q12sa + ASA ≤100 mg iskemik olayları anlamlı azaltır!',
     },
     twilight_mono: {
-      label: '3 Ay DAPT Sonrası Tikagrelor Monoterapisi (TWILIGHT)',
-      loadText: 'İlk 3 Ay DAPT (ASA + 90 mg q12sa) Tamamlandıktan Sonra',
+      label: '1–3 Ay DAPT Sonrası Tikagrelor Monoterapisi (ULTIMATE-DAPT · TWILIGHT · TICO)',
+      loadText: 'AKS/PCI Sonrası 1 Ay (ULTIMATE-DAPT) veya 3 Ay (TWILIGHT/TICO) DAPT Tamamlandıktan Sonra',
       maintText: 'ASPİRİNİ KES → Tek Başına Tikagrelor 90 mg q12sa!',
       guidance:
-        'TWILIGHT (NEJM 2019) & ESC 2023: Yüksek riskli PCI sonrası ilk 3 ayı olaysız tamamlayan hastalarda Aspirinin kesilip tekli Tikagrelor 90 mg 2×1 ile devam edilmesi klinik kanamayı ~%44 azaltırken ölüm/MI/inme riskini artırmaz!',
+        'ULTIMATE-DAPT (Lancet 2024): AKS/PCI sonrası yalnızca 1 ay DAPT ardından Aspirini kesip tek başına Tikagrelor 90 mg q12sa devam etmek klinik kanamayı belirgin azaltırken MACE’yi artırmamıştır! TWILIGHT (NEJM 2019) & TICO (JAMA 2020) ise 3 ay DAPT sonrası Tikagrelor monoterapisinin kanamayı ~%44 azalttığını kanıtlamıştır (ESC 2023 Sınıf IIa).',
     },
     thales_stroke: {
       label: 'Akut Minör-Orta İskemik İnme (NIHSS ≤5) / Yüksek Riskli TIA (THALES)',
@@ -201,7 +199,7 @@ export const TicagrelorProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
     },
   };
 
-  // --- TAB 2 PERİOPERATİF & ASRA 2018 KARAR MOTORU ---
+  // --- TAB 2 PERİOPERATİF & ASRA 5th Ed (2025) KARAR MOTORU ---
   const getPeriopVerdict = () => {
     if (surgeryMode === 'urgent_bleed') {
       return {
@@ -263,7 +261,7 @@ export const TicagrelorProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
     }
     if (activeTab === 'periop_asra') {
       const asraTxt = neuraxialPlanned
-        ? 'ASRA 2018 / ESAIC 2022 NÖRAAKSİYEL: Tikagrelor son dozdan EN AZ 5–7 GÜN (ESAIC: ≥5 gün) geçmeden spinal/epidural ponksiyon YAPILMAZ! Kateter çekiminden ≥6 saat sonra yeniden başlanır.'
+        ? 'ASRA 5th Ed (2025) / ESAIC 2022 NÖRAAKSİYEL: Tikagrelor son dozdan EN AZ 5 GÜN geçmeden spinal/epidural ponksiyon YAPILMAZ (ASRA 5. Baskı & ESAIC 2022 tam uyumlu: ≥5 gün)! Kateter çekiminden ≥6 saat sonra yeniden başlanır.'
         : '';
       return `PERİOPERATİF TİKAGRELOR (ESC 2022): ${periopVerdict.headline} ${asraTxt}`;
     }
@@ -272,7 +270,7 @@ export const TicagrelorProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
         ? `TİKAGRELOR GÜVENLİK DENETİMİ: MUTLAK KONTRENDİKASYON MEVCUT (İKK / Child-Pugh C / Güçlü CYP3A4 İnhibitörü) — KULLANMA!`
         : `TİKAGRELOR GÜVENLİK DENETİMİ: Seçili risk sayısı ${selectedFactors.length}. ASA ≤100 mg/gün kuralına uy, CYP3A4 inhibitör/indükleyici ve Simvastatin >40 mg’dan kaçın, dispne/bradikardi izle.`;
     }
-    return `P2Y₁₂ KIYASLAMA: Tikagrelor (Aktif/Geri dönüşlü · Cerrahi 3–5g / ASRA 5–7g · Acil Plt transfüzyonu ETKİSİZ · ASA ≤100 mg · Dispne/bradikardi · CYP3A4) vs Prasugrel (Cerrahi 7g / ASRA 7–10g · İnme/TIA YASAK) vs Klopidogrel (Cerrahi 5g / ASRA 5–7g · CYP2C19/Omeprazol).`;
+    return `P2Y₁₂ KIYASLAMA: Tikagrelor (Aktif/Geri dönüşlü · Cerrahi 3–5g / ASRA 5g · Acil Plt transfüzyonu ETKİSİZ · ASA ≤100 mg · Dispne/bradikardi · CYP3A4) vs Prasugrel (Cerrahi 7g / ESAIC ≥7g · ASRA 7–10g · İnme/TIA YASAK) vs Klopidogrel (Cerrahi 5g / ASRA 5–7g · CYP2C19/Omeprazol).`;
   };
 
   return (
@@ -290,8 +288,8 @@ export const TicagrelorProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
         criticalAlerts={[
           'ACİL KANAMADA TROMBOSİT TRANSFÜZYONU ETKİSİZDİR (İLK 24 SAAT)!: Klopidogrel ve Prasugrelden farklı olarak Tikagrelor geri dönüşlüdür ve aktif formu (t½ 7–10 sa) kanda serbest dolaşır — transfüze edilen taze trombositleri ANINDA BLOKE EDER! Acil KPB/KABG’de CytoSorb® hemoadsorpsiyon, TXA 1 g IV ve lokal hemostaz esastır; diyalizle (>%99,7 protein bağlı) TEMİZLENMEZ!',
           'FDA KUTU UYARISI — EŞZAMANLI ASPİRİN İDAMESİ KESİNLİKLE ≤100 mg/GÜN (75–100 mg) OLMALIDIR!: PLATO çalışmasında >100 mg/gün Aspirin (örn. 150–300 mg) ile Tikagrelorun kardiyovasküler koruyucu etkinliği belirgin düşmüştür — Türkiye’de 150/300 mg yerine MUTLAKA 81–100 mg ASA verin!',
-          'GÜÇLÜ CYP3A4 İNHİBİTÖRLERİ & GEÇMİŞ İNTRAKRANİYAL KANAMA (İKK) MUTLAK KONTRENDİKE!: Klaritromisin, Vorikonazol, Ketokonazol, Ritonavir/Paxlovid Tikagrelor düzeyini 5–7× fırlatır (fatal kanama)! Rifampisin/Fenitoin/Karbamazepin ise %80+ düşürüp stent trombozu yapar! Simvastatin/Lovastatin >40 mg rabdomiyoliz riskiyle yasaktır!',
-          'ASRA 2018 NÖRAAKSİYEL (5–7 GÜN) · ESC CERRAHİ (3–5 GÜN) & ADENOZİN DİSPNESİ/BRADİKARDİ!: Spinal/epidural blok öncesi 5–7 gün (ESAIC ≥5 gün), elektif cerrahi/KABG öncesi 3–5 gün kesilir! ENT-1 adenozin artışı ~%14–15 hastada benign dispne (SpO₂ normal!) ve erken ventriküler duraklama/bradikardi yapabilir!',
+          'GÜÇLÜ CYP3A4 İNHİBİTÖRLERİ & GEÇMİŞ İNTRAKRANİYAL KANAMA (İKK) MUTLAK KONTRENDİKE!: Klaritromisin, Vorikonazol, Ketokonazol, Ritonavir/Paxlovid Tikagrelor düzeyini 5–7× fırlatır (fatal kanama)! Siklosporin P-gp/CYP3A4 inhibisyonuyla Tikagrelor AUC’sini ~2,8× artırır! Rifampisin/Fenitoin/Karbamazepin ise %80+ düşürüp stent trombozu yapar! Simvastatin/Lovastatin >40 mg rabdomiyoliz riskiyle yasaktır!',
+          'ASRA 5th Ed (2025) & ESAIC 2022 NÖRAAKSİYEL (≥5 GÜN) · ESC CERRAHİ (3–5 GÜN) & ADENOZİN DİSPNESİ/BRADİKARDİ!: Spinal/epidural blok öncesi en az 5 gün (ASRA 5. Baskı & ESAIC 2022 artık uyumlu!), elektif cerrahi/KABG öncesi 3–5 gün kesilir! ENT-1 adenozin artışı ~%14–15 hastada benign dispne (SpO₂ normal!) ve erken ventriküler duraklama/bradikardi yapabilir!',
         ]}
         antidoteOrRescue="Standart trombosit transfüzyonu ilk 24 saatte serbest dolaşan Tikagrelor nedeniyle ETKİSİZDİR! Hayatı tehdit eden kanamada: (1) Tikagreloru kes + agresif lokal/endoskopik/cerrahi hemostaz; (2) Traneksamik asit (TXA 1 g IV); (3) Acil kardiyak cerrahi / KPB’de CytoSorb® hemoadsorpsiyon filtresi Tikagreloru kandan fiziksel olarak temizler (ESC 2022/EACTS); (4) Spesifik monoklonal Fab antidotu Bentracimab (REVERSE-IT) henüz Türkiye’de rutin stokta değildir; (5) Hemodiyaliz (>%99,7 protein bağlı) İŞE YARAMAZ!"
       />
@@ -321,10 +319,11 @@ export const TicagrelorProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
               Hepatik biyoaktivasyon gerektirmeden (<strong>CYP2C19 ve PPI’dan bağımsız!</strong>) trombosit{' '}
               <strong>P2Y₁₂</strong> reseptörünü <strong>geri dönüşlü</strong> olarak bloke eden siklopentiltriazolopirimidin
               sınıfı güçlü antiplatelet ajandır. <strong>PLATO</strong> çalışmasında hem PCI hem de medikal yönetilen
-              AKS’de Klopidogrele göre mortaliteyi azaltmış; <strong>PEGASUS (60 mg 2×1)</strong>,{' '}
-              <strong>TWILIGHT (monoterapi)</strong> ve <strong>THALES (30 gün inme)</strong> ile geniş kanıt
-              kazanmıştır. Anestezi ve YBÜ’de en kritik üç özelliği: <strong>cerrahi öncesi 3–5 gün / ASRA 5–7 gün
-              kesme</strong>, <strong>acil kanamada trombosit transfüzyonunun etkisizliği</strong> ve{' '}
+              AKS’de Klopidogrele göre mortaliteyi azaltmış; <strong>PEGASUS / THEMIS (60 mg 2×1)</strong>,{' '}
+              <strong>ULTIMATE-DAPT / TWILIGHT / TICO (1–3 ay sonrası monoterapi)</strong> ve{' '}
+              <strong>THALES (30 gün inme)</strong> ile geniş kanıt kazanmıştır. Anestezi ve YBÜ’de en kritik üç özelliği:{' '}
+              <strong>cerrahi öncesi 3–5 gün / ASRA 5th Ed (2025) ≥5 gün kesme</strong>,{' '}
+              <strong>acil kanamada trombosit transfüzyonunun etkisizliği</strong> ve{' '}
               <strong>Aspirin ≤100 mg/gün kuralıdır</strong>.
             </p>
           </div>
@@ -344,21 +343,21 @@ export const TicagrelorProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-5">
           <div className="p-3 rounded-xl border bg-teal-500/10 border-teal-500/30">
             <div className="text-[10px] font-black uppercase tracking-wider text-teal-700 dark:text-teal-300">
-              AKS &amp; &gt;12 Ay Dozu
+              AKS &amp; &gt;12 Ay / THEMIS Dozu
             </div>
             <div className="text-base font-black text-teal-800 dark:text-teal-200 mt-0.5">
               180 → 90 mg q12sa
             </div>
             <div className={`text-[11px] mt-0.5 ${mutedText}`}>
-              &gt;12 ay PEGASUS: 60 mg q12sa · ASA ≤100 mg!
+              PEGASUS / THEMIS: 60 mg q12sa · ASA ≤100 mg!
             </div>
           </div>
           <div className="p-3 rounded-xl border bg-rose-500/10 border-rose-500/30">
             <div className="text-[10px] font-black uppercase tracking-wider text-rose-700 dark:text-rose-300">
-              Cerrahi &amp; ASRA 2018
+              Cerrahi &amp; ASRA 5th Ed (2025)
             </div>
             <div className="text-base font-black text-rose-800 dark:text-rose-200 mt-0.5">
-              Cerrahi 3–5g · ASRA 5–7g
+              Cerrahi 3–5g · ASRA 5g
             </div>
             <div className={`text-[11px] mt-0.5 ${mutedText}`}>
               Acil kanamada Plt ETKİSİZ (CytoSorb® / TXA!)
@@ -495,18 +494,18 @@ export const TicagrelorProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
           'Güçlü CYP3A4 indükleyiciler (Rifampisin, Fenitoin, Karbamazepin, Fenobarbital) → stent trombozu riski!',
           'Simvastatin veya Lovastatin >40 mg/gün (rabdomiyoliz riski — Atorvastatin/Rosuvastatin tercih edin!).',
           'Hasta sinüs sendromu, 2.–3. derece AV blok (kalıcı pil yoksa) veya bradikardiye bağlı senkop öyküsü.',
-          'Atriyal fibrilasyon + Oral Antikoagülan (DOAC/Varfarin) kombinasyonu → aşırı kanama riski (Klopidogrel seçin!) ve STEMI akut fibrinoliz başlangıcı.',
+          'Atriyal fibrilasyon + Oral Antikoagülan (DOAC/Varfarin) kombinasyonu → aşırı kanama riski (Klopidogrel seçin!). STEMI fibrinolizinde akut tromboliz anında hemen başlanmaz (1. tercih Klopidogrel), ancak ESC 2023 / TREAT çalışmasına göre trombolizden ≥48 saat sonra kanama yoksa Tikagrelora güvenle geçiş (switch) yapılabilir.',
           'Orta karaciğer yetmezliği (Child-Pugh B — dikkat/kaçın) ve şiddetli KOAH/astım (dispne tanısını zorlaştırır).',
         ]}
-        clinicalNote="ASRA 2018 & ESAIC 2022 Nöraksiyel Kuralı: Tikagrelor, spinal/epidural ponksiyon ve derin periferik blok öncesi EN AZ 5–7 GÜN (ESAIC: ≥5 gün) önceden kesilmelidir; elektif cerrahi/KABG öncesi ise ESC 2022’ye göre 3–5 gün kesme yeterlidir!"
+        clinicalNote="ASRA 5th Ed (2025) & ESAIC 2022 Nöraksiyel Kuralı: Tikagrelor, spinal/epidural ponksiyon ve derin periferik blok öncesi EN AZ 5 GÜN (ASRA 5. Baskı artık ESAIC ≥5 gün ile tam uyumludur!) önceden kesilmelidir; elektif cerrahi/KABG öncesi ise ESC 2022’ye göre 3–5 gün kesme yeterlidir!"
       />
 
       {/* 6. KLİNİK ENDİKASYONLAR & DOZ REJİMLERİ */}
       <MonographAccordionSection
         isDark={isDark}
         sectionId="tca-indications"
-        title="Klinik Endikasyonlar & Kanıta Dayalı Doz Rejimleri (PLATO · PEGASUS · TWILIGHT · THALES)"
-        subtitle="Hem PCI hem konservatif AKS’de mortalite yararı, >12 ay 60 mg 2×1 ve 3. ay sonrası Aspirinsiz monoterapi"
+        title="Klinik Endikasyonlar & Kanıta Dayalı Doz Rejimleri (PLATO · PEGASUS/THEMIS · ULTIMATE-DAPT/TWILIGHT · THALES)"
+        subtitle="Hem PCI hem konservatif AKS’de mortalite yararı, >12 ay & KAH+T2DM 60 mg 2×1 ve 1–3. ay sonrası Aspirinsiz monoterapi"
         icon={<BookOpen className="w-5 h-5 text-teal-500 shrink-0" />}
         defaultOpen={false}
       >
@@ -525,39 +524,42 @@ export const TicagrelorProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
                 <strong>180 mg yükleme</strong> → <strong>90 mg günde 2 kez (q12sa)</strong> + <strong>ASA 75–100 mg/gün</strong>.
                 Prasugrelden farklı olarak <strong>medikal (PCI dışı) yönetilen AKS’de</strong>,{' '}
                 <strong>≥75 yaş / &lt;60 kg hastalarda</strong> ve <strong>geçmiş iskemik inme/TIA öyküsünde</strong>{' '}
-                kullanılabilir! (STEMI’de primer PCI ve NSTE-ACS’de güçlü 1. basamak).
+                kullanılabilir! (STEMI fibrinolizinde ilk saatlerde verilmez; TREAT/ESC 2023’e göre ≥48 sa sonra geçilebilir).
               </p>
             </div>
 
             <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
               <div className="flex items-center justify-between gap-2 mb-1.5">
                 <span className="font-black text-teal-700 dark:text-teal-300">
-                  2. MI Sonrası &gt;12 Ay Uzatılmış Koruma (PEGASUS-TIMI 54)
+                  2. Uzatılmış Koruma (PEGASUS) &amp; KAH + Tip 2 DM (THEMIS / THEMIS-PCI)
                 </span>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-500/15 text-teal-700 dark:text-teal-300">
                   60 mg q12sa
                 </span>
               </div>
               <p className={mutedText}>
-                12 aylık 90 mg 2×1 tedavisini olaysız tamamlayan yüksek iskemik riskli (diyabet, çok damar KAH,
-                tekrarlayan MI, KBY) ve düşük kanama riskli hastalarda <strong>60 mg günde 2 kez</strong> + ASA
-                75–100 mg/gün ile 36 aya kadar devam edilir (daha düşük kanama ve dispne!).
+                <strong>PEGASUS-TIMI 54:</strong> MI sonrası &gt;12 ayda yüksek iskemik riskli (DM, çok damar KAH,
+                tekrarlayan MI, KBY) ve düşük kanama riskli hastalarda <strong>60 mg q12sa + ASA ≤100 mg</strong>.{' '}
+                <strong>THEMIS / THEMIS-PCI (NEJM/Lancet 2019):</strong> Yüksek riskli stabil KAH + Tip 2 DM
+                hastalarında (özellikle geçmiş PCI öykülü, düşük kanama riskli) <strong>60 mg q12sa + ASA ≤100 mg</strong>{' '}
+                iskemik olayları anlamlı azaltır!
               </p>
             </div>
 
             <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
               <div className="flex items-center justify-between gap-2 mb-1.5">
                 <span className="font-black text-indigo-700 dark:text-indigo-300">
-                  3. Kısa DAPT Sonrası Tikagrelor Monoterapisi (TWILIGHT)
+                  3. 1–3 Ay DAPT → Tikagrelor Monoterapisi (ULTIMATE-DAPT · TWILIGHT · TICO)
                 </span>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
-                  3. Aydan Sonra ASA Kes
+                  1–3. Ayda ASA Kes
                 </span>
               </div>
               <p className={mutedText}>
-                Yüksek riskli PCI sonrası ilk 3 ay DAPT ardından Aspirini kesip tek başına{' '}
-                <strong>Tikagrelor 90 mg q12sa</strong> devam etmek majör/klinik kanamayı %44 azaltırken iskemik
-                korumayı tam sürdürür (ESC 2023 Sınıf IIa).
+                <strong>ULTIMATE-DAPT (Lancet 2024):</strong> AKS/PCI sonrası yalnızca <strong>1 ay DAPT</strong>{' '}
+                ardından Aspirini kesip tek başına <strong>Tikagrelor 90 mg q12sa</strong> devam etmek kanamayı anlamlı
+                azaltırken MACE’yi artırmamıştır! <strong>TWILIGHT (NEJM 2019)</strong> &amp; <strong>TICO</strong>{' '}
+                3 ay DAPT sonrası monoterapi kanıtını destekler (ESC 2023 Sınıf IIa).
               </p>
             </div>
 
@@ -584,7 +586,7 @@ export const TicagrelorProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
         isDark={isDark}
         sectionId="tca-calc"
         title="Tikagrelor Doz, Perioperatif (3–5g) / Acil Kanama & CYP3A4 Karar Hesaplayıcısı"
-        subtitle="ASA ≤100 mg kilidi, ESC 3–5g / ASRA 5–7g kesme, trombosit transfüzyonu etkisizliği & CYP3A4/adenozin denetimi"
+        subtitle="ASA ≤100 mg kilidi, ESC 3–5g / ASRA 5th Ed (2025) 5g kesme, trombosit transfüzyonu etkisizliği & CYP3A4/adenozin denetimi"
         icon={
           <div className="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
             <HeartPulse className="w-5 h-5" />
@@ -716,7 +718,7 @@ export const TicagrelorProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
             </div>
           )}
 
-          {/* TAB 2: PERİOPERATİF (3–5g), ASRA (5–7g) & ACİL KANAMA */}
+          {/* TAB 2: PERİOPERATİF (3–5g), ASRA 5th Ed 2025 (5g) & ACİL KANAMA */}
           {activeTab === 'periop_asra' && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div className="space-y-3">
@@ -821,11 +823,11 @@ export const TicagrelorProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
 
                 {neuraxialPlanned && (
                   <div className="p-3.5 rounded-xl border bg-rose-500/15 border-rose-500/40 text-xs leading-relaxed text-rose-900 dark:text-rose-100 space-y-1">
-                    <div className="font-black">ASRA 2018 / ESAIC 2022 Nöraksiyel Blok Kuralı:</div>
+                    <div className="font-black">ASRA 5th Ed (2025) / ESAIC 2022 Nöraksiyel Blok Kuralı:</div>
                     <p>
-                      • <strong>Ponksiyon Öncesi:</strong> Son Tikagrelor dozundan <strong>EN AZ 5–7 GÜN</strong>{' '}
-                      (ESAIC 2022: ≥5 gün) geçmeden spinal/epidural ponksiyon veya derin sinir bloku{' '}
-                      <strong>KESİNLİKLE YAPILMAZ!</strong>
+                      • <strong>Ponksiyon Öncesi:</strong> Son Tikagrelor dozundan <strong>EN AZ 5 GÜN</strong>{' '}
+                      (ASRA 5th Ed 2025 ve ESAIC 2022 tam uyumlu: ≥5 gün!) geçmeden spinal/epidural ponksiyon veya derin
+                      sinir bloku <strong>KESİNLİKLE YAPILMAZ!</strong>
                     </p>
                     <p>
                       • <strong>Kateter Çekilimi &amp; Yeniden Başlama:</strong> Aktif Tikagrelor altında kateter
@@ -944,8 +946,8 @@ export const TicagrelorProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
                   </tr>
                   <tr>
                     <td className="p-2.5 font-bold">Cerrahi / ASRA Kesme</td>
-                    <td className="p-2.5 font-bold text-teal-600 dark:text-teal-400">Cerrahi 3–5g · ASRA 5–7g</td>
-                    <td className="p-2.5 font-bold text-rose-600 dark:text-rose-400">Cerrahi 7g · ASRA 7–10g</td>
+                    <td className="p-2.5 font-bold text-teal-600 dark:text-teal-400">Cerrahi 3–5g · ASRA 5g (ESAIC ≥5g)</td>
+                    <td className="p-2.5 font-bold text-rose-600 dark:text-rose-400">Cerrahi 7g · ESAIC ≥7g / ASRA 7–10g</td>
                     <td className="p-2.5">Cerrahi 5g · ASRA 5–7g</td>
                   </tr>
                   <tr>
@@ -1060,24 +1062,14 @@ export const TicagrelorProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
         obesityPoints={[
           'Kilo Bağımsız Sabit Doz: <60 kg’da doz düşürülmez, morbid obezitede (BMI ≥35–40) doz artırılmaz; doğrudan aktif olduğu için obezlerde Klopidogrele göre çok daha tutarlı P2Y₁₂ blokajı sağlar.',
         ]}
-        clinicalNote="Tikagrelor tüm erişkin ağırlıklarında sabit 90 mg (veya >12 ay 60 mg) q12sa uygulanır:"
-      />
-
-      <ObesityDosingScaler
-        isDark={isDark}
-        drugName="Tikagrelor"
-        recommendedScalar="IBW"
-        secondaryScalar={{ type: 'TBW', context: 'Erişkin Sabit 90 mg / 60 mg q12sa (Kilo Ayarı Yok)' }}
-        rationale="Tikagrelor <60 kg’da veya morbid obezitede doz ayarı gerektirmez; sabit 90 mg q12sa (veya >12 ay 60 mg q12sa) uygulanır."
-        currentWeightKg={adultWeightKg}
-        onApplyWeight={(w) => setAdultWeightKg(Math.max(40, Math.min(180, Math.round(w))))}
+        clinicalNote="Tikagrelor <60 kg veya morbid obezitede doz ayarı gerektirmeden tüm erişkinlerde sabit 90 mg (uzatılmış korumada 60 mg) q12sa uygulanır."
       />
 
       {/* 12. GEBELİK & LAKTASYON */}
       <PregnancyLactationBlock
         isDark={isDark}
         sectionId="tca-preg"
-        pregnancySummary="İnsan gebelik verisi kısıtlıdır; hayvan çalışmalarında yüksek dozlarda üreme toksisitesi görüldüğünden gebelikte önerilmez (zorunlu nadir olgularda doğum/epidural öncesi en az 5–7 gün kesilmelidir!)."
+        pregnancySummary="İnsan gebelik verisi kısıtlıdır; hayvan çalışmalarında yüksek dozlarda üreme toksisitesi görüldüğünden gebelikte önerilmez (zorunlu nadir olgularda doğum/epidural öncesi en az 5 gün kesilmelidir!)."
         pregnancyDetails={[
           'Gebelikte nadir AKS/stent durumunda daha geniş klinik deneyime sahip Klopidogrel tercih edilir.',
         ]}
@@ -1206,7 +1198,7 @@ export const TicagrelorProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
             tissueTarget: 'Serbest Plazma İlacı · Epidural Venöz Pleksus',
             accent: 'rose',
             points: [
-              'Elektif cerrahi/KABG öncesi 3–5 gün, ASRA nöraksiyel blok öncesi 5–7 gün kesilir.',
+              'Elektif cerrahi/KABG öncesi 3–5 gün, ASRA 5th Ed (2025) / ESAIC nöraksiyel blok öncesi ≥5 gün kesilir.',
               'Acil kanamada ilk 24 saatte trombosit transfüzyonu ETKİSİZDİR — TXA + KPB’de CytoSorb® hemoadsorpsiyon!',
             ],
           },
@@ -1215,25 +1207,25 @@ export const TicagrelorProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
             tissueTarget: 'Hepatik CYP3A4 / P-gp · Ürik Asit',
             accent: 'indigo',
             points: [
-              'Child-Pugh C’de MUTLAK YASAK; Simvastatin/Lovastatin >40 mg yasak; Digoksin düzeyi izlenir.',
+              'Child-Pugh C’de MUTLAK YASAK; Simvastatin/Lovastatin >40 mg yasak; Siklosporin Tikagrelor AUC’sini ~2,8× artırır; Digoksin düzeyi izlenir.',
               'Adenozin yıkımıyla serum ürik asit yükselir ve gut atağı tetiklenebilir.',
             ],
           },
         ]}
         synergyAndCeiling={{
-          title: 'PLATO → PEGASUS (60 mg) & TWILIGHT (Monoterapi) Evrimi',
+          title: 'PLATO → PEGASUS/THEMIS (60 mg) & ULTIMATE-DAPT/TWILIGHT (1–3 Ay Monoterapi) Evrimi',
           summary:
             'Tikagrelor, modern kardiyolojide hastanın kanama ve iskemik riskine göre esnek doz/süre modülasyonuna olanak tanır:',
           points: [
-            'İlk 12 Ay (90 mg q12sa + ASA ≤100 mg) → >12 Ay Yüksek İskemik Risk (PEGASUS 60 mg q12sa + ASA ≤100 mg).',
-            'Yüksek Kanama Riskli PCI (TWILIGHT): 3. ayda Aspirini kesip tek başına Tikagrelor 90 mg q12sa devam etmek kanamayı %44 düşürür!',
+            'İlk 12 Ay (90 mg q12sa + ASA ≤100 mg) → >12 Ay (PEGASUS) veya Yüksek Riskli KAH + T2DM (THEMIS/THEMIS-PCI): 60 mg q12sa + ASA ≤100 mg.',
+            'Kısa DAPT → Tikagrelor Monoterapisi: ULTIMATE-DAPT (Lancet 2024: 1 ay DAPT) ve TWILIGHT / TICO (3 ay DAPT) sonrası Aspirini kesip tek başına Tikagrelor 90 mg q12sa devam etmek kanamayı anlamlı düşürür!',
             'AF + DOAC Gelişirse: Tikagreloru kesip 24 saat sonra 600 mg yükleme → 75 mg/gün Klopidogrele geçin!',
           ],
         }}
         clinicalPearls={[
           'Acil Kanamada Trombosit Boşa Gider: Tikagrelor alan hasta kanıyorsa ilk 24 saatte trombosit transfüzyonu etkisizdir — TXA 1 g IV, cerrahi hemostaz ve acil KPB’de CytoSorb® düşün!',
           'Aspirin ≤100 mg Altın Kuralı: Tikagrelorla birlikte 150/300 mg Aspirin yazılması etkinliği iptal eder — daima 81–100 mg/gün!',
-          'Klaritromisin & Paxlovid = Kırmızı Alarm: Güçlü CYP3A4 inhibitörleriyle kesinlikle kombine etme (fatal kanama)!',
+          'Klaritromisin, Paxlovid & Siklosporin = Kırmızı Alarm: Güçlü CYP3A4 inhibitörleri kontrendikedir; Siklosporin P-gp/CYP3A4 inhibisyonuyla Tikagrelor AUC’sini ~2,8× artırarak kanama riskini büyütür!',
           'Dispne ≠ Akciğer Ödemi: SpO₂ ve BNP normalse Tikagrelor dispnesini tanı — tolere edilemezse 24 sa sonra Prasugrel/Klopidogrele yükleyerek geç!',
         ]}
       />
@@ -1283,9 +1275,18 @@ export const TicagrelorProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
               'Birlikte KULLANMAYIN — alternatif antiepileptik (Levetirasetam) veya P2Y₁₂ stratejisi seçin.',
           },
           {
+            severity: 'D',
+            agent: 'Siklosporin (Güçlü P-gp & CYP3A4 İnhibitörü)',
+            mechanism: 'Siklosporin P-gp ve CYP3A4’ü İnhibe Ederek Tikagrelor Eliminasyonunu Bloke Eder (Yön: Siklosporin → Tikagrelor ↑!)',
+            clinicalEffect:
+              'Tikagrelor Cmax ~2,3× ve AUC ~2,8× artar → belirgin majör kanama riski! (Siklosporin düzeyi anlamlı değişmez).',
+            management:
+              'Eşzamanlı kullanımdan mümkünse kaçının (Klopidogrel değerlendirin); zorunluysa kanama bulgularını çok yakından izleyin.',
+          },
+          {
             severity: 'C',
-            agent: 'Digoksin & Siklosporin (P-gp Substratları) · Beta-Bloker / Verapamil / Diltiazem',
-            mechanism: 'P-gp İnhibisyonu (Digoksin Cmax %75 ↑) · Aditif SA/AV Düğüm Baskılanması (Adenozin)',
+            agent: 'Digoksin (P-gp Substratı) · Beta-Bloker / Verapamil / Diltiazem',
+            mechanism: 'Tikagrelorun P-gp İnhibisyonu (Digoksin Cmax %75 ↑, AUC %28 ↑) · Aditif SA/AV Düğüm Baskılanması (Adenozin)',
             clinicalEffect:
               'Digoksin toksisitesi (aritmi/bulantı) ve semptomatik sinüs bradikardisi / AV blok.',
             management:
@@ -1317,11 +1318,18 @@ export const TicagrelorProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
             note: 'MI sonrası >12 ayda 60 mg q12sa Tikagrelor + düşük doz ASA’nın uzatılmış korumasını kanıtlayan landmark RKÇ.',
           },
           {
-            authors: 'Mehran R, Baber U, Sharma SK, et al. (TWILIGHT Investigators)',
-            title: 'Ticagrelor with or without Aspirin in High-Risk Patients after PCI',
+            authors: 'Steg PG, Bhatt DL, Simon T, et al. (THEMIS / THEMIS-PCI Investigators)',
+            title: 'Ticagrelor in Patients with Stable Coronary Disease and Diabetes',
             journal: 'New England Journal of Medicine',
             year: 2019,
-            note: '3 ay DAPT sonrası Aspirini kesip tekli Tikagrelor 90 mg q12sa devam etmenin kanamayı %44 azalttığını kanıtlayan RKÇ.',
+            note: 'Yüksek riskli stabil KAH + Tip 2 DM hastalarında (özellikle geçmiş PCI alt grubunda) 60 mg q12sa Tikagrelor + ASA ≤100 mg kanıtı.',
+          },
+          {
+            authors: 'Mehran R, Baber U, Sharma SK, et al. (TWILIGHT) & Ge Z, et al. (ULTIMATE-DAPT)',
+            title: 'Ticagrelor Monotherapy After 1–3 Months of DAPT in High-Risk ACS/PCI',
+            journal: 'NEJM (2019) / The Lancet (2024)',
+            year: 2024,
+            note: 'ULTIMATE-DAPT (Lancet 2024: 1 ay DAPT) ve TWILIGHT/TICO (3 ay DAPT) sonrası Aspirini kesip Tikagrelor 90 mg q12sa monoterapisine geçişin kanamayı azaltıp MACE’yi artırmadığını kanıtlayan RKÇ’ler.',
           },
           {
             authors: 'Johnston SC, Amarenco P, Denison H, et al. (THALES Investigators)',
@@ -1335,7 +1343,7 @@ export const TicagrelorProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
             title: '2023 ESC Guidelines for the management of acute coronary syndromes',
             journal: 'European Heart Journal',
             year: 2023,
-            note: 'AKS’de Tikagrelor 180→90 mg, 3. ay monoterapi, P2Y₁₂ geçiş ve ASA ≤100 mg kılavuzu.',
+            note: 'AKS’de Tikagrelor 180→90 mg, 1–3. ay monoterapi, fibrinolizden ≥48 sa sonra geçiş (TREAT), P2Y₁₂ geçiş ve ASA ≤100 mg kılavuzu.',
           },
           {
             authors: 'Halvorsen S, Mehilli J, Cassese S, et al. (ESC Task Force)',
@@ -1345,11 +1353,11 @@ export const TicagrelorProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
             note: 'Elektif non-kardiyak cerrahi ve KABG öncesi Tikagrelorun 3–5 gün kesilmesi ve acil KPB’de hemoadsorpsiyon önerisi.',
           },
           {
-            authors: 'Horlocker TT, Vandermeuelen E, Kopp SL, et al.',
-            title: 'Regional Anesthesia in the Patient Receiving Antithrombotic or Thrombolytic Therapy (ASRA 4th Edition)',
+            authors: 'Kopp SL, Vandermeulen E, McBane RD, Perlas A, Leffert L, Horlocker TT',
+            title: 'Regional anesthesia in the patient receiving antithrombotic or thrombolytic therapy: American Society of Regional Anesthesia and Pain Medicine Evidence-Based Guidelines (5th Edition)',
             journal: 'Regional Anesthesia & Pain Medicine',
-            year: 2018,
-            note: 'Spinal/epidural ponksiyon ve derin blok öncesi Tikagrelorun 5–7 gün kesilmesi kuralı.',
+            year: 2025,
+            note: 'Spinal/epidural ponksiyon ve derin blok öncesi Tikagrelorun 5 gün kesilmesi (ESAIC 2022 ≥5 gün ile uyumlu) kuralı.',
           },
           {
             authors: 'Bhatt DL, Pollack CV, Mazer CD, et al. (REVERSE-IT Investigators)',
@@ -1365,7 +1373,7 @@ export const TicagrelorProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
       <div className={`flex items-center justify-between text-[11px] px-2 ${mutedText}`}>
         <span className="flex items-center gap-1.5">
           <Clock className="w-3.5 h-3.5" />
-          PLATO · PEGASUS · TWILIGHT · THALES · ESC 2022/2023 · ASRA 2018 ile Uyumlu
+          PLATO · PEGASUS/THEMIS · ULTIMATE-DAPT/TWILIGHT · THALES · ESC 2022/2023 · ASRA 5th Ed (2025) ile Uyumlu
         </span>
         <span className="flex items-center gap-1">
           <Flame className="w-3.5 h-3.5 text-rose-500" />

@@ -45,7 +45,9 @@ export const FondaparinuxProtocol: React.FC<FondaparinuxProtocolProps> = ({ isDa
   const [activeTab, setActiveTab] = useState<CalcTab>('dosing');
 
   // Tab 1: Doz & Enjektör Hesaplayıcı
-  const [weightKg, setWeightKg] = useState<number>(75);
+  const [weightInput, setWeightInput] = useState<string>('75');
+  const parsedWeight = parseFloat(weightInput);
+  const weightKg = Number.isFinite(parsedWeight) ? parsedWeight : 75;
   const [indication, setIndication] = useState<IndicationKey>('vte_prophylaxis');
   const [renalBand, setRenalBand] = useState<RenalBand>('normal');
   const [pciPlanned, setPciPlanned] = useState<boolean>(false);
@@ -82,11 +84,13 @@ export const FondaparinuxProtocol: React.FC<FondaparinuxProtocolProps> = ({ isDa
     if (isRenalBlocked) {
       return {
         blocked: true,
-        doseLabel: 'MUTLAK KONTRENDİKE (CrCl <30 mL/dk)',
+        doseLabel: 'MUTLAK KONTRENDİKE (FDA/EMA: CrCl <30 mL/dk)',
         syringeText: 'Fondaparinuks VERMEYİN → Standart Heparin (UFH) seçin!',
         scheduleText: 'UYGULAMAYIN',
         warningText:
-          'Fondaparinuks %100’e yakın böbrekten değişmeden atılır (t½ 17–21 sa) ve CrCl <30 mL/dk’da FATAL birikime yol açar. Hemodiyaliz yalnızca ~%20 temizler, Protamin %0 etkisizdir → UFH tercih edin!',
+          indication === 'nste_acs'
+            ? 'Fondaparinuks %100’e yakın böbrekten değişmeden atılır (t½ 17–21 sa; CrCl <30’da >40–72 sa) ve Protamin %0 etkisizdir! Not: ESC 2023 NSTE-AKS kılavuzu 2,5 mg doz için eGFR <20 mL/dk’yı kontrendikasyon olarak belirtse de FDA/EMA ve Türkiye KÜB sınırı CrCl <30 mL/dk olduğundan eGFR <30’da UFH tercih edin!'
+            : 'Fondaparinuks %100’e yakın böbrekten değişmeden atılır (t½ 17–21 sa) ve CrCl <30 mL/dk’da FATAL birikime yol açar. Hemodiyaliz yalnızca ~%20 temizler, Protamin %0 etkisizdir → UFH tercih edin!',
         pciUfhText: null as string | null,
       };
     }
@@ -110,7 +114,7 @@ export const FondaparinuxProtocol: React.FC<FondaparinuxProtocolProps> = ({ isDa
         scheduleText: 'Post-op hemostaz sonrası EN ERKEN 6–8. saatte başla (ASLA pre-op değil!), ardından q24sa',
         warningText:
           renalBand === 'moderate_30_49'
-            ? 'CrCl 30–49 mL/dk’da klirens ~%40 düşer! EMA KÜB 1,5 mg/gün seçeneği tanır; TR’de 1,5 mg yoksa 2,5 mg verirken yakın Cr/Hb izlemi yapın veya alternatif düşünün.'
+            ? 'CrCl 30–49 mL/dk’da klirens ~%40 düşer ve t½ ~29 saate uzar! EMA KÜB 1,5 mg/gün seçeneği tanır; TR’de 1,5 mg yoksa 2,5 mg verirken yakın Cr/Hb izlemi yapın veya alternatif düşünün.'
             : 'KRİTİK ZAMANLAMA: İlk doz cerrahi kapanış ve hemostazdan <6 saat önce verilirse majör cerrahi kanama belirgin artar! Ortopedide (kalça kırığı) 28–35 güne uzatılır.',
         pciUfhText: null,
       };
@@ -127,8 +131,8 @@ export const FondaparinuxProtocol: React.FC<FondaparinuxProtocolProps> = ({ isDa
         scheduleText: 'Günde 1 kez SC (Taburculuğa veya PKG’ye kadar, maks 8 gün)',
         warningText:
           renalBand === 'moderate_30_49'
-            ? 'CrCl 30–49 mL/dk’da kanama riski artar; böbrek fonksiyonunu günlük izleyin. STEMI Primer PKG’de KONTRENDİKEDİR (OASIS-6)!'
-            : 'OASIS-5 (NEJM 2006): NSTE-AKS’de Enoksaparine göre majör kanamayı %48 azalttı ve 30 günlük mortaliteyi düşürdü. Ancak STEMI Primer PKG’de YASAKTIR!',
+            ? 'CrCl 30–49 mL/dk’da kanama riski artar (t½ ~29 sa); böbrek fonksiyonunu günlük izleyin (ESC 2023 NSTE-AKS eGFR <20 vs FDA/EMA CrCl <30 kontrendikasyon nüansı!). STEMI Primer PKG’de KONTRENDİKEDİR (OASIS-6)!'
+            : 'OASIS-5 (NEJM 2006): NSTE-AKS’de Enoksaparine göre majör kanamayı %48 azalttı ve 30 günlük mortaliteyi düşürdü. ESC 2023 NSTE-AKS eGFR <20 mL/dk, FDA/EMA ise CrCl <30 mL/dk sınırını koyar. STEMI Primer PKG’de YASAKTIR!',
         pciUfhText: pciPlanned
           ? `PKG ZORUNLU EK BOLUS (ESC 2023 Sınıf I): Rehber kateter trombozunu önlemek için PKG sırasında TEK TAM DOZ IV Standart Heparin (UFH) bolusu 70–85 IU/kg → ${ufhLow.toLocaleString('tr-TR')}–${ufhHigh.toLocaleString('tr-TR')} IU (hedef ~${ufhStd.toLocaleString('tr-TR')} IU; GPIIb/IIIa varsa 50–60 IU/kg) VERİN!`
           : 'Hasta PKG’ye (anjiyo/stent) alınacaksa kateter trombozunu önlemek için işlem anında tam doz IV UFH (70–85 IU/kg) eklenmesi ZORUNLUDUR!',
@@ -168,7 +172,7 @@ export const FondaparinuxProtocol: React.FC<FondaparinuxProtocolProps> = ({ isDa
         : 'Günde 1 kez SC (En az 5 gün ve Warfarin INR ≥2,0 arka arkaya 2 gün olana dek)',
       warningText:
         renalBand === 'moderate_30_49'
-          ? 'UYARI (CrCl 30–49 mL/dk): Terapötik 5–10 mg dozlarda 17–21 saatlik yarı ömürle belirgin birikim/kanama riski oluşur! Dalgalı böbrekte UFH veya Argatroban (HIT’te) çok daha güvenlidir.'
+          ? 'UYARI (CrCl 30–49 mL/dk): Terapötik 5–10 mg dozlarda t½ ~29 saate uzayarak belirgin birikim/kanama riski oluşturur! Dalgalı böbrekte UFH veya Argatroban (HIT’te) çok daha güvenlidir.'
           : isHit
             ? 'ASH 2018 HIT Kılavuzu: Fondaparinuks anti-PF4/heparin antikorlarıyla çapraz reaksiyon VERMEZ! Stabil, kanaması olmayan ve CrCl ≥30 mL/dk HIT hastalarında yaygın non-heparin seçenektir (kritik/instabil veya ABH’li HIT’te IV Argatroban/Bivalirudin seçin).'
             : 'Matisse-DVT & Matisse-PE: Kilo basamaklı (<50 kg: 5 mg · 50–100 kg: 7,5 mg · >100 kg: 10 mg) günde TEK doz, UFH/Enoksaparin ile eşdeğer etkinlik!',
@@ -176,21 +180,37 @@ export const FondaparinuxProtocol: React.FC<FondaparinuxProtocolProps> = ({ isDa
     };
   }, [weightKg, indication, renalBand, pciPlanned]);
 
-  // Tab 2 Nöraksiyel Hesaplaması
+  // Tab 2 Nöraksiyel Hesaplaması (Renal Fonksiyon Duyarlı!)
   const neuraxialCalc = useMemo(() => {
-    const minWait = neuraxialRegimen === 'prophylactic' ? 36 : 72;
-    const idealWait = neuraxialRegimen === 'prophylactic' ? 42 : 96;
-    const isSafe = hoursSinceLastDose >= minWait;
-    const isOptimal = hoursSinceLastDose >= idealWait;
+    const isModerateRenal = renalBand === 'moderate_30_49';
+    const isSevereRenal = renalBand === 'severe_lt30';
+    const minWait = isModerateRenal
+      ? neuraxialRegimen === 'prophylactic'
+        ? 72
+        : 120
+      : neuraxialRegimen === 'prophylactic'
+        ? 36
+        : 72;
+    const idealWait = isModerateRenal
+      ? neuraxialRegimen === 'prophylactic'
+        ? 96
+        : 144
+      : neuraxialRegimen === 'prophylactic'
+        ? 42
+        : 96;
+    const isSafe = !isSevereRenal && hoursSinceLastDose >= minWait;
+    const isOptimal = !isSevereRenal && !isModerateRenal && hoursSinceLastDose >= idealWait;
     const remainingMin = Math.max(0, minWait - hoursSinceLastDose);
     return {
       minWait,
       idealWait,
       isSafe,
       isOptimal,
+      isModerateRenal,
+      isSevereRenal,
       remainingMin,
     };
-  }, [neuraxialRegimen, hoursSinceLastDose]);
+  }, [neuraxialRegimen, hoursSinceLastDose, renalBand]);
 
   const buildSummaryText = () => {
     const indNames: Record<IndicationKey, string> = {
@@ -203,13 +223,13 @@ export const FondaparinuxProtocol: React.FC<FondaparinuxProtocolProps> = ({ isDa
     return [
       `FONDAPARİNUKS (Arixtra®) KLİNİK DOZ ÖZETİ`,
       `Hasta: ${weightKg} kg | Endikasyon: ${indNames[indication]} | Renal: ${
-        renalBand === 'normal' ? 'CrCl ≥50' : renalBand === 'moderate_30_49' ? 'CrCl 30–49' : 'CrCl <30'
+        renalBand === 'normal' ? 'CrCl ≥50' : renalBand === 'moderate_30_49' ? 'CrCl 30–49 (t½ ~29 sa!)' : 'CrCl <30'
       }`,
       `Öneri: ${doseCalc.doseLabel}`,
       `Enjektör: ${doseCalc.syringeText}`,
       `Zamanlama: ${doseCalc.scheduleText}`,
       doseCalc.pciUfhText ? `PKG Uyarısı: ${doseCalc.pciUfhText}` : '',
-      `Nöraksiyel Kural (ESAIC 2022 / ASRA 2018): Profilaksi 36–42 sa · Terapötik 72–96 sa (3–4 gün) ara · Kalıcı epidural kateter ÖNERİLMEZ!`,
+      `Nöraksiyel Kural (ESAIC 2022 / ASRA 5th Ed 2025): CrCl ≥50’de Profilaksi 36–42 sa · Terapötik 72–96 sa (3–4 gün) ara; CrCl 30–49’da t½ ~29 saate uzadığından 36–42 sa YETERSİZDİR (Anti-Xa/alternatif anestezi!) · Kalıcı epidural kateter ÖNERİLMEZ!`,
       `Kanama Uyarısı: PROTAMİN %0 ETKİSİZ! Masif kanamada rFVIIa (90 mcg/kg) veya aPCC (FEIBA) + TXA düşün.`,
     ]
       .filter(Boolean)
@@ -229,10 +249,10 @@ export const FondaparinuxProtocol: React.FC<FondaparinuxProtocolProps> = ({ isDa
         confusionRiskWith="Enoksaparin (Clexane® / Oksapar®) · Heparin"
         criticalAlerts={[
           'PROTAMİN SÜLFAT %0 ETKİSİZDİR! UFH (%100) ve Enoksaparin (~%60) aksine Fondaparinuks’un spesifik antidotu YOKTUR — 17–21 saatlik çok uzun yarı ömrü nedeniyle doz aşımı veya renal birikimde kanama kontrolü son derece güçtür!',
-          'CrCl <30 mL/dk’da MUTLAK KONTRENDİKE: %100’e yakın değişmeden böbrekten atılır ve hemodiyalizle yalnızca ~%20 temizlenir → ağır KBY/ABH hastasında ASLA uygulamayın (UFH seçin)!',
+          'CrCl <30 mL/dk’da MUTLAK KONTRENDİKE: %100’e yakın değişmeden böbrekten atılır ve hemodiyalizle yalnızca ~%20 temizlenir → ağır KBY/ABH hastasında ASLA uygulamayın (UFH seçin)! (Not: ESC 2023 NSTE-AKS 2,5 mg için eGFR <20 belirtse de FDA/EMA sınırı CrCl <30’dur).',
           'CERRAHİ PROFİLAKSİDE <50 kg & <6 SAAT YASAĞI: Vücut ağırlığı <50 kg olan cerrahi hastalarda profilaktik kullanım FDA tarafından kontrendikedir; ilk postop doz hemostaz sonrası EN ERKEN 6–8. saatte yapılmalıdır (ASLA pre-op değil!).',
           'PKG (ANJİYO/STENT) KATETER TROMBOZU TUZAĞI: OASIS-5/6’da tek başına Fondaparinuks ile PKG sırasında rehber kateter trombozu görülmüştür! NSTE-AKS’de PKG’ye giderken TEK TAM DOZ IV UFH (70–85 IU/kg) eklemek ZORUNLUDUR; STEMI Primer PKG’de KONTRENDİKEDİR!',
-          'NÖRAKSİYEL BLOK & EPİDURAL KATETER: Tüm parenteral antikoagülanlar arasında EN UZUN bekleme süresine sahiptir (Profilaksi: 36–42 saat · Terapötik: 3–4 gün / 72–96 saat). ASRA 2018: Fondaparinuks altında kalıcı epidural kateter YERLEŞTİRMEYİN!',
+          'NÖRAKSİYEL BLOK & EPİDURAL KATETER (ASRA 5th Ed 2025 / ESAIC 2022): Tüm parenteral antikoagülanlar arasında EN UZUN bekleme süresine sahiptir (CrCl ≥50’de Profilaksi: 36–42 saat · Terapötik: 3–4 gün / 72–96 saat; CrCl 30–49’da t½ ~29 sa → 36–42 sa YETERSİZ!). Kalıcı epidural kateter YERLEŞTİRMEYİN!',
         ]}
         antidoteOrRescue="SPESİFİK ANTİDOT YOKTUR! Protamin Sülfat Fondaparinuksu KESİNLİKLE geri çevirmez (%0 etki)! Yaşamı tehdit eden kanamada: (1) İlacı hemen kesin, mekanik/cerrahi hemostaz + eritrosit/plazma resüsitasyonu + Traneksamik Asit (TXA 1 g IV); (2) Hemostatik kurtarma olarak Rekombinant Faktör VIIa (rFVIIa · NovoSeven® 90 mcg/kg IV — tromboz riski tartılarak) veya aPCC (FEIBA 25–50 IU/kg) düşünün (Andeksanet alfa off-label olup TR rutin stokta yoktur; Hemodiyaliz yalnızca ~%20 klirens sağlar)."
       />
@@ -461,7 +481,7 @@ export const FondaparinuxProtocol: React.FC<FondaparinuxProtocolProps> = ({ isDa
           'Orta böbrek yetmezliği (CrCl 30–49 mL/dk) — klirens ~%40 düşer, majör kanama riski artar; dalgalı ABH’de UFH tercih edin.',
           'İleri yaş (>75 yaş) ve düşük vücut ağırlığı (<50 kg terapötik kullanım dahil) — birikim ve gizli renal yetmezlik riski.',
           'Ağır karaciğer yetmezliği (Child-Pugh C) — koagülasyon faktör eksikliği + antidot yokluğu nedeniyle EMA KÜB önermez.',
-          'Nöraksiyel anestezi / kalıcı epidural kateter gereksinimi — kalıcı kateter altında KULLANMAYIN (ASRA 2018 / ESAIC 2022)!',
+          'Nöraksiyel anestezi / kalıcı epidural kateter gereksinimi — kalıcı kateter altında KULLANMAYIN (ASRA 5th Ed 2025 / ESAIC 2022)!',
           'Yakın tarihli beyin, spinal veya göz cerrahisi, kontrolsüz ağır hipertansiyon (>180/110 mmHg), aktif peptik ülser veya eşzamanlı DAPT/NSAİİ/trombolitik kullanımı.',
         ]}
         clinicalNote="Heparinle İndüklenen Trombositopeni (HIT) öyküsü veya akut stabil HIT bir KONTRENDİKASYON DEĞİLDİR — aksine Fondaparinuks (CrCl ≥30 mL/dk ise) ASH 2018 tarafından desteklenen başlıca non-heparin antikoagülan alternatifidir!"
@@ -471,9 +491,9 @@ export const FondaparinuxProtocol: React.FC<FondaparinuxProtocolProps> = ({ isDa
       <MonographAccordionSection
         isDark={isDark}
         sectionId="fonda-indications"
-        eyebrow="FDA / EMA / ESC 2023 / ASH 2018 / CALISTO · Günde Tek Doz (q24sa)"
+        eyebrow="FDA / EMA / ESC 2023 / ASH 2018 / CALISTO / FONDACLOT · Günde Tek Doz (q24sa)"
         title="Klinik Endikasyonlar ve Doz Rejimleri"
-        subtitle="VTE Profilaksi 2,5 mg (≥6–8 sa postop) · DVT/PE Kilo Basamaklı 5/7,5/10 mg · NSTE-AKS 2,5 mg · SVT 45 gün"
+        subtitle="VTE Profilaksi 2,5 mg (≥6–8 sa postop) · DVT/PE Kilo Basamaklı 5/7,5/10 mg · NSTE-AKS 2,5 mg · SVT 45 gün · Pediatrik FONDACLOT"
         icon={<Syringe className={`h-5 w-5 ${isDark ? 'text-cyan-400' : 'text-cyan-600'}`} />}
         badge={
           <span
@@ -481,7 +501,7 @@ export const FondaparinuxProtocol: React.FC<FondaparinuxProtocolProps> = ({ isDa
               isDark ? 'border-cyan-500/30 bg-cyan-950/40 text-cyan-300' : 'border-cyan-200 bg-cyan-50 text-cyan-700'
             }`}
           >
-            5 Endikasyon
+            6 Endikasyon
           </span>
         }
       >
@@ -514,7 +534,7 @@ export const FondaparinuxProtocol: React.FC<FondaparinuxProtocolProps> = ({ isDa
               lines: [
                 'Doz: 2,5 mg SC günde 1 kez (hemen kateterizasyona gitmeyecek NSTE-AKS hastalarında en iyi etkinlik/kanama profiline sahip parenteral ajan!).',
                 'ZORUNLU PKG KURALI (ESC 2023 Sınıf I): Hasta PKG’ye alınırsa rehber kateter trombozunu önlemek için işlem anında TEK TAM DOZ IV UFH bolusu (70–85 IU/kg; GPIIb/IIIa varsa 50–60 IU/kg) verilir!',
-                'STEMI Primer PKG’de (OASIS-6): KONTRENDİKEDİR (Sınıf III)!',
+                'RENAL EŞİK NÜANSI & STEMI: ESC 2023 NSTE-AKS kılavuzu 2,5 mg için eGFR <20 mL/dk’yı kontrendikasyon olarak tanımlarken, FDA/EMA ve Türkiye KÜB sınırı CrCl <30 mL/dk’dır (eGFR 20–29 aralığında UFH tercih edilir). STEMI Primer PKG’de (OASIS-6) KONTRENDİKEDİR (Sınıf III)!',
               ],
             },
             {
@@ -535,6 +555,16 @@ export const FondaparinuxProtocol: React.FC<FondaparinuxProtocolProps> = ({ isDa
                 'Mekanizma Avantajı: Sentetik pentasakkarit anti-PF4/heparin antikorlarıyla çapraz reaksiyon VERMEZ.',
                 'Doz (ASH 2018): Akut trombozlu veya izole HIT’te stabil, kanaması olmayan ve CrCl ≥30 mL/dk hastalarda kilo basamaklı terapötik doz (<50 kg: 5 mg · 50–100 kg: 7,5 mg · >100 kg: 10 mg SC q24sa).',
                 'UYARI: Kritik YBÜ hastası, ABH/CrCl <30 veya acil cerrahi/girişim adayı HIT’te kısa ömürlü IV Argatroban veya Bivalirudin tercih edin!',
+              ],
+            },
+            {
+              title: '6. Pediatrik VTE & HIT (Off-Label · FONDACLOT)',
+              badge: '0,1 mg/kg SC q24sa',
+              tone: 'cyan',
+              lines: [
+                'FONDACLOT Çalışması (Pediatrik Hematoloji): 1–18 yaş çocuklarda VTE ve özellikle HIT tedavisinde off-label başlangıç dozu 0,1 mg/kg SC günde 1 kez (q24sa; erişkin kilo basamağını aşmaz).',
+                'İzlem: Çocuklarda enjeksiyondan 3 saat sonra pik Fondaparinuks-kalibreli Anti-Xa (hedef 0,5–1,0 mg/L) ile doz titrasyonu önerilir.',
+                'Böbrek yetmezliğinde (CrCl <30) kullanılmaz; <1 yaş bebeklerde veri çok kısıtlıdır ve çocuk hematoloji onayı şarttır.',
               ],
             },
           ].map((card) => (
@@ -634,8 +664,16 @@ export const FondaparinuxProtocol: React.FC<FondaparinuxProtocolProps> = ({ isDa
                     type="number"
                     min={30}
                     max={200}
-                    value={weightKg}
-                    onChange={(e) => setWeightKg(Number(e.target.value) || 75)}
+                    value={weightInput}
+                    onChange={(e) => setWeightInput(e.target.value)}
+                    onBlur={() => {
+                      const n = parseFloat(weightInput);
+                      if (!Number.isFinite(n) || n < 25) {
+                        setWeightInput('75');
+                      } else if (n > 220) {
+                        setWeightInput('220');
+                      }
+                    }}
                     className={`w-24 rounded-lg border px-2.5 py-1.5 font-mono text-sm font-black ${
                       isDark ? 'border-slate-700 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-900'
                     }`}
@@ -645,7 +683,7 @@ export const FondaparinuxProtocol: React.FC<FondaparinuxProtocolProps> = ({ isDa
                       <button
                         key={preset}
                         type="button"
-                        onClick={() => setWeightKg(preset)}
+                        onClick={() => setWeightInput(String(preset))}
                         className={`cursor-pointer rounded-md border px-2 py-1 font-mono text-[11px] font-bold ${
                           weightKg === preset
                             ? 'border-cyan-500 bg-cyan-600 text-white'
@@ -787,30 +825,30 @@ export const FondaparinuxProtocol: React.FC<FondaparinuxProtocolProps> = ({ isDa
           </div>
         )}
 
-        {/* TAB 2: ASRA 2018 / ESAIC 2022 NÖRAKSİYEL ZAMANLAYICI */}
+        {/* TAB 2: ASRA 5th Ed (2025) / ESAIC 2022 NÖRAKSİYEL ZAMANLAYICI */}
         {activeTab === 'neuraxial' && (
           <div className="mt-4 space-y-4">
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               <div
                 className={`rounded-xl border p-4 ${
                   isDark ? 'border-slate-800 bg-slate-950/60' : 'border-slate-200 bg-slate-50/70'
                 }`}
               >
                 <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Hastanın Fondaparinuks Rejimi
+                  1. Hastanın Fondaparinuks Rejimi
                 </span>
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   {(
                     [
-                      { id: 'prophylactic', label: 'Profilaktik (2,5 mg q24sa)' },
-                      { id: 'therapeutic', label: 'Terapötik (5 / 7,5 / 10 mg)' },
+                      { id: 'prophylactic', label: 'Profilaktik (2,5 mg)' },
+                      { id: 'therapeutic', label: 'Terapötik (5–10 mg)' },
                     ] as const
                   ).map((opt) => (
                     <button
                       key={opt.id}
                       type="button"
                       onClick={() => setNeuraxialRegimen(opt.id)}
-                      className={`cursor-pointer rounded-lg border px-2.5 py-2 text-xs font-bold ${
+                      className={`cursor-pointer rounded-lg border px-2 py-2 text-xs font-bold ${
                         neuraxialRegimen === opt.id
                           ? 'border-cyan-600 bg-cyan-600 text-white'
                           : isDark
@@ -829,68 +867,130 @@ export const FondaparinuxProtocol: React.FC<FondaparinuxProtocolProps> = ({ isDa
                   isDark ? 'border-slate-800 bg-slate-950/60' : 'border-slate-200 bg-slate-50/70'
                 }`}
               >
+                <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  2. Böbrek Fonksiyonu (CrCl · t½ Etkisi!)
+                </span>
+                <div className="mt-2 grid grid-cols-3 gap-1.5">
+                  {(
+                    [
+                      { id: 'normal', label: '≥50 (t½ 17–21s)' },
+                      { id: 'moderate_30_49', label: '30–49 (t½ ~29s!)' },
+                      { id: 'severe_lt30', label: '<30 (YASAK!)' },
+                    ] as const
+                  ).map((r) => (
+                    <button
+                      key={r.id}
+                      type="button"
+                      onClick={() => setRenalBand(r.id)}
+                      className={`cursor-pointer rounded-lg border px-1.5 py-2 font-mono text-[10.5px] font-bold ${
+                        renalBand === r.id
+                          ? r.id === 'severe_lt30'
+                            ? 'border-rose-600 bg-rose-600 text-white'
+                            : r.id === 'moderate_30_49'
+                              ? 'border-amber-500 bg-amber-500 text-slate-950'
+                              : 'border-emerald-600 bg-emerald-600 text-white'
+                          : isDark
+                            ? 'border-slate-700 bg-slate-900 text-slate-300'
+                            : 'border-slate-200 bg-white text-slate-700'
+                      }`}
+                    >
+                      {r.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div
+                className={`rounded-xl border p-4 ${
+                  isDark ? 'border-slate-800 bg-slate-950/60' : 'border-slate-200 bg-slate-50/70'
+                }`}
+              >
                 <div className="flex items-center justify-between text-xs font-bold">
-                  <span>Son Dozdan Beri Geçen Süre</span>
+                  <span>3. Son Dozdan Geçen Süre</span>
                   <span className="font-mono text-cyan-600 dark:text-cyan-300">{hoursSinceLastDose} saat</span>
                 </div>
                 <input
                   type="range"
                   min={0}
-                  max={120}
+                  max={144}
                   step={2}
                   value={hoursSinceLastDose}
                   onChange={(e) => setHoursSinceLastDose(Number(e.target.value))}
                   className="mt-3 w-full accent-cyan-600"
                 />
                 <div className="mt-1 flex justify-between font-mono text-[10px] text-slate-500">
-                  <span>0 sa</span>
-                  <span>36 sa</span>
-                  <span>42 sa</span>
-                  <span>72 sa</span>
-                  <span>96 sa</span>
-                  <span>120 sa</span>
+                  <span>0s</span>
+                  <span>36s</span>
+                  <span>72s</span>
+                  <span>96s</span>
+                  <span>120s</span>
+                  <span>144s</span>
                 </div>
               </div>
             </div>
 
+            {neuraxialCalc.isModerateRenal && (
+              <div
+                className={`rounded-xl border-2 p-3.5 text-xs leading-relaxed ${
+                  isDark
+                    ? 'border-amber-500/60 bg-amber-950/35 text-amber-200'
+                    : 'border-amber-400 bg-amber-50 text-amber-950'
+                }`}
+              >
+                <strong>KRİTİK RENAL UYARI (CrCl 30–49 mL/dk · t½ ~29 saat!):</strong> Orta böbrek yetmezliğinde
+                Fondaparinuks yarı ömrü ~29 saate uzar — bu nedenle standart <strong>36–42 saat (profilaksi)</strong> ve{' '}
+                <strong>72–96 saat (terapötik)</strong> bekleme süreleri <strong>KESİNLİKLE YETERLİ DEĞİLDİR!</strong>{' '}
+                Nöraksiyel bloktan mümkünse kaçının (genel anestezi seçin) veya en az ≥{neuraxialCalc.minWait}–{neuraxialCalc.idealWait} sa
+                bekleme + <strong>Fondaparinuks-kalibreli Anti-Xa</strong> ile rezidüel aktivitenin dışlanmasını sağlayın!
+              </div>
+            )}
+
             <div
               className={`rounded-xl border p-4 ${
-                neuraxialCalc.isOptimal
+                neuraxialCalc.isSevereRenal || !neuraxialCalc.isSafe
                   ? isDark
-                    ? 'border-emerald-500/40 bg-emerald-950/25 text-emerald-200'
-                    : 'border-emerald-300 bg-emerald-50 text-emerald-900'
-                  : neuraxialCalc.isSafe
+                    ? 'border-rose-500/50 bg-rose-950/30 text-rose-200'
+                    : 'border-rose-300 bg-rose-50 text-rose-900'
+                  : neuraxialCalc.isOptimal
                     ? isDark
+                      ? 'border-emerald-500/40 bg-emerald-950/25 text-emerald-200'
+                      : 'border-emerald-300 bg-emerald-50 text-emerald-900'
+                    : isDark
                       ? 'border-amber-500/40 bg-amber-950/25 text-amber-200'
                       : 'border-amber-300 bg-amber-50 text-amber-900'
-                    : isDark
-                      ? 'border-rose-500/50 bg-rose-950/30 text-rose-200'
-                      : 'border-rose-300 bg-rose-50 text-rose-900'
               }`}
             >
               <div className="flex items-center gap-2 text-sm font-black">
-                {neuraxialCalc.isSafe ? (
+                {neuraxialCalc.isOptimal ? (
                   <CheckCircle2 className="h-5 w-5 shrink-0" />
                 ) : (
                   <AlertTriangle className="h-5 w-5 shrink-0" />
                 )}
                 <span>
-                  {neuraxialCalc.isOptimal
-                    ? `GÜVENLİ ARALIKTA (≥${neuraxialCalc.idealWait} saat geçti · Normal böbrek fonksiyonu şartıyla)`
-                    : neuraxialCalc.isSafe
-                      ? `SINIRDA UYGUN (${neuraxialCalc.minWait}–${neuraxialCalc.idealWait} sa · Böbrek normal & tek girişim)`
-                      : `NÖRAKSİYEL GİRİŞİM KONTRENDİKE! En az ${neuraxialCalc.remainingMin} saat daha bekleyin (Min ${neuraxialCalc.minWait}–${neuraxialCalc.idealWait} sa)`}
+                  {neuraxialCalc.isSevereRenal
+                    ? 'CrCl <30 mL/dk (t½ >40–72 sa): NÖRAKSİYEL BLOK KONTRENDİKE — Anti-Xa Sıfırlanmadan Ponksiyon YAPMA!'
+                    : neuraxialCalc.isModerateRenal
+                      ? neuraxialCalc.isSafe
+                        ? `CrCl 30–49 mL/dk (t½ ~29 sa): YALNIZCA Anti-Xa Doğrulaması / Risk-Yarar Değerlendirmesiyle (${hoursSinceLastDose} sa geçti)`
+                        : `CrCl 30–49 mL/dk (t½ ~29 sa): 36–42 SAAT YETERSİZ! En az ${neuraxialCalc.remainingMin} saat daha bekle (≥${neuraxialCalc.minWait}–${neuraxialCalc.idealWait} sa + Anti-Xa!)`
+                      : neuraxialCalc.isOptimal
+                        ? `GÜVENLİ ARALIKTA (≥${neuraxialCalc.idealWait} saat geçti · Normal CrCl ≥50 mL/dk şartıyla)`
+                        : neuraxialCalc.isSafe
+                          ? `SINIRDA UYGUN (${neuraxialCalc.minWait}–${neuraxialCalc.idealWait} sa · Normal CrCl ≥50 & tek girişim)`
+                          : `NÖRAKSİYEL GİRİŞİM KONTRENDİKE! En az ${neuraxialCalc.remainingMin} saat daha bekleyin (Min ${neuraxialCalc.minWait}–${neuraxialCalc.idealWait} sa)`}
                 </span>
               </div>
               <ul className="mt-2.5 space-y-1 text-xs leading-relaxed">
                 <li>
-                  • <strong>ESAIC/ESRA 2022:</strong> Profilaksi (2,5 mg) için <strong>36–42 saat</strong>; Terapötik (5–10 mg)
-                  için <strong>72–96 saat (3–4 gün)</strong> bekleme önerilir (t½ 17–21 sa · böbrek bozuksa daha uzun!).
+                  • <strong>ESAIC/ESRA 2022 &amp; ASRA 5th Ed (2025):</strong> Normal böbrekte (CrCl ≥50) Profilaksi
+                  (2,5 mg) için <strong>36–42 saat</strong>; Terapötik (5–10 mg) için <strong>72–96 saat (3–4 gün)</strong>{' '}
+                  bekleme önerilir. <strong>CrCl 30–49 mL/dk’da t½ ~29 saate uzadığından 36–42 saat YETERLİ DEĞİLDİR!</strong>
                 </li>
                 <li>
-                  • <strong>ASRA 2018 Kateter Yasağı:</strong> Fondaparinuks başlanacaksa <strong>kalıcı epidural kateter</strong>{' '}
-                  bırakılmamalıdır! Yalnızca atravmatik tek-doz (single-shot) spinal veya kateter çekildikten{' '}
-                  <strong>≥6–12 saat sonra</strong> (ve cerrahiden ≥6–8 saat sonra) başlanması önerilir.
+                  • <strong>ASRA 5th Ed (2025) Kateter Yasağı:</strong> Fondaparinuks başlanacaksa{' '}
+                  <strong>kalıcı epidural kateter</strong> bırakılmamalıdır! Yalnızca atravmatik tek-doz (single-shot)
+                  spinal veya kateter çekildikten <strong>≥6–12 saat sonra</strong> (ve cerrahiden ≥6–8 saat sonra)
+                  başlanması önerilir.
                 </li>
               </ul>
             </div>
@@ -986,7 +1086,7 @@ export const FondaparinuxProtocol: React.FC<FondaparinuxProtocolProps> = ({ isDa
                   ['Protamin Reversiyonu', '%100 Tam Geri Çevirme', 'Kısmi (~%60)', '%0 ETKİSİZ (Antidot YOK · rFVIIa)'],
                   ['HIT Riski / Kullanımı', 'En Yüksek (%1–5) · YASAK', 'Düşük (%0,2–0,8) · YASAK', 'Sıfıra Yakın · Stabil HIT’te Kullanılır!'],
                   ['Nöraksiyel Bekleme (Tedavi)', 'IV 4–6 sa (aPTT normal)', '24 saat', '72–96 saat (3–4 gün) · Kateter YASAK!'],
-                  ['PKG (Anjiyo/Stent)', '1. Tercih (ACT hedefli)', 'Kullanılabilir (0,5–0,75 mg/kg IV)', 'Tek başına YASAK! (+ IV UFH 70–85 IU/kg)'],
+                  ['PKG (Anjiyo/Stent)', '1. Tercih (ACT hedefli)', '0,5 mg/kg IV de novo (son SC 8–12 sa önce ise ek 0,3 mg/kg IV; <8 sa ek yok)', 'Tek başına YASAK! (+ IV UFH 70–85 IU/kg)'],
                 ].map(([feat, ufh, lmwh, fonda]) => (
                   <tr key={feat} className={isDark ? 'odd:bg-slate-950/40' : 'odd:bg-slate-50/50'}>
                     <td className={`p-3 font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>{feat}</td>
@@ -1048,18 +1148,18 @@ export const FondaparinuxProtocol: React.FC<FondaparinuxProtocolProps> = ({ isDa
         ySiteCompatible={['%0,9 NaCl (hat yıkama)']}
         ySiteIncompatible={['Başka hiçbir ilaçla aynı enjektörde/hatta karıştırılmamalıdır!']}
         stabilityNote="Oda sıcaklığında (<25 °C) saklanır; dondurulmaz. Hazır enjektör tek kullanımlıktır."
-        extravasationProtocol="SC uygulamada yüzeyel dermişe enjeksiyon lokal ekimoz/hematom yapabilir; derin abdominal SC dokuya 90° açıyla uygulayın ve bölgeye masaj yapmayın."
+        extravasationProtocol="SC uygulamada yüzeyel dermise enjeksiyon lokal ekimoz/hematom yapabilir; derin abdominal SC dokuya 90° açıyla uygulayın ve bölgeye masaj yapmayın."
       />
 
       {/* 11. BÖBREK & KARACİĞER YETMEZLİĞİ MATRİSİ */}
       <OrganImpairmentGridBlock
         isDark={isDark}
         sectionId="fonda-organ"
-        renalSummary="CrCl <30 mL/dk, IHD, PD ve CRRT’de MUTLAK KONTRENDİKE! %100’e yakın değişmeden renal elimine olur."
+        renalSummary="FDA/EMA: CrCl <30 mL/dk, IHD, PD ve CRRT’de MUTLAK KONTRENDİKE! (ESC 2023 NSTE-AKS 2,5 mg’da eGFR <20 belirtse de etiket sınırı CrCl <30’dur)."
         renalDetails={[
           'CrCl ≥50 mL/dk: %100 standart günde tek doz (q24sa).',
-          'CrCl 30–49 mL/dk: Klirens ~%40 düşer, yarı ömür ~29 saate çıkar — çok dikkatli kullanım; mümkünse alternatif (UFH / Enoksaparin) düşünün.',
-          'CrCl <30 mL/dk & Diyaliz: MUTLAK KONTRENDİKE! Hemodiyaliz yalnızca ~%20 temizler, Protamin %0 etkisizdir → UFH seçin.',
+          'CrCl 30–49 mL/dk: Klirens ~%40 düşer, yarı ömür ~29 saate çıkar (nöraksiyel 36–42 sa YETERSİZDİR!) — çok dikkatli kullanım; mümkünse alternatif (UFH / Enoksaparin) düşünün.',
+          'CrCl <30 mL/dk & Diyaliz: FDA/EMA MUTLAK KONTRENDİKE! (ESC 2023 NSTE-AKS eGFR <20 mL/dk dese de eGFR 20–29 aralığında etiket gereği UFH seçin). Hemodiyaliz yalnızca ~%20 temizler, Protamin %0 etkisizdir.',
         ]}
         hepaticSummary="Child-Pugh A: %100 Standart · Child-Pugh B: Dikkat · Child-Pugh C: KAÇININ (Kanama & Antidot Yokluğu)."
         hepaticDetails={[
@@ -1281,7 +1381,7 @@ export const FondaparinuxProtocol: React.FC<FondaparinuxProtocolProps> = ({ isDa
             mechanism: '17–21 saatlik uzun yarı ömür + trombosit fonksiyon inhibisyonu',
             clinicalEffect: 'Spinal/epidural hematom ve kalıcı nörolojik defisit (parapleji) riski.',
             management:
-              'Kalıcı epidural kateter altında Fondaparinuks kullanmayın (ASRA 2018); tek-doz blok öncesi 36–42 sa (tedavide 72–96 sa) bekleyin.',
+              'Kalıcı epidural kateter altında Fondaparinuks kullanmayın (ASRA 5th Ed 2025); tek-doz blok öncesi CrCl ≥50’de 36–42 sa (tedavide 72–96 sa), CrCl 30–49’da (t½ ~29 sa) çok daha uzun süre / Anti-Xa doğrulaması bekleyin.',
           },
           {
             severity: 'D',
@@ -1330,7 +1430,7 @@ export const FondaparinuxProtocol: React.FC<FondaparinuxProtocolProps> = ({ isDa
             journal: 'Eur Heart J',
             year: 2023,
             doi: '10.1093/eurheartj/ehad191',
-            note: 'NSTE-AKS’de Fondaparinuks 2,5 mg q24sa Sınıf I öneri; PKG sırasında tek tam doz IV UFH (70–85 IU/kg) zorunlu Sınıf I; STEMI Primer PKG’de Sınıf III (önerilmez).',
+            note: 'NSTE-AKS’de Fondaparinuks 2,5 mg q24sa Sınıf I öneri (eGFR <20 mL/dk kontrendike; FDA/EMA CrCl <30); PKG sırasında tek tam doz IV UFH (70–85 IU/kg) zorunlu Sınıf I; STEMI Primer PKG’de Sınıf III.',
           },
           {
             authors: 'Decousus H, Prandoni P, Mismetti P, et al. (CALISTO Study Group)',
@@ -1362,15 +1462,21 @@ export const FondaparinuxProtocol: React.FC<FondaparinuxProtocolProps> = ({ isDa
             journal: 'Eur J Anaesthesiol',
             year: 2022,
             doi: '10.1097/EJA.0000000000001600',
-            note: 'Fondaparinuks için nöraksiyel blok öncesi 36–42 saat (profilaksi) ve 72–96 saat (terapötik) bekleme kılavuzu.',
+            note: 'Fondaparinuks için nöraksiyel blok öncesi 36–42 saat (profilaksi) ve 72–96 saat (terapötik) bekleme kılavuzu (böbrek bozukluğunda uzatılır).',
           },
           {
-            authors: 'Horlocker TT, Vandermeuelen E, Kopp SL, et al.',
-            title: 'Regional Anesthesia in the Patient Receiving Antithrombotic or Thrombolytic Therapy (ASRA 4th Edition)',
+            authors: 'Kopp SL, Vandermeulen E, McBane RD, Perlas A, Leffert L, Horlocker TT',
+            title: 'Regional anesthesia in the patient receiving antithrombotic or thrombolytic therapy: American Society of Regional Anesthesia and Pain Medicine Evidence-Based Guidelines (5th Edition)',
             journal: 'Reg Anesth Pain Med',
-            year: 2018,
-            doi: '10.1097/AAP.0000000000000763',
+            year: 2025,
             note: 'Fondaparinuks altında kalıcı epidural kateter yerleştirilmemesi ve kateter çekiminden ≥6 saat sonra başlanması önerisi.',
+          },
+          {
+            authors: 'Young G, Yee DL, O’Brien SH, Khanna R, Barbour A, Nugent DJ (FONDACLOT)',
+            title: 'FondaKIDS: a prospective pharmacokinetic and safety study of fondaparinux in children between 1 and 18 years of age',
+            journal: 'Pediatr Blood Cancer',
+            year: 2011,
+            note: 'Pediatrik VTE ve HIT (off-label) hastalarında 0,1 mg/kg SC q24sa Fondaparinuks dozlama ve 3. saat Anti-Xa izlem temeli.',
           },
         ]}
         drugsComUrl="https://www.drugs.com/drug-interactions/fondaparinux.html"

@@ -228,6 +228,15 @@ export const CARBAPENEM_BLBLI_ANTIMICROBIALS: AntimicrobialMonographData[] = [
         interval: 'Sürekli',
         note: 'KRİTİK STABİLİTE: Meropenem 25°C’de %0,9 NaCl içinde 3–4 saatten sonra degrade olur; bu nedenle 24 saatlik sürekli infüzyonda şırınga/torba 3–4 saatte bir (veya soğuk paketle 6–8 saatte bir) yenilenmelidir!',
       },
+      {
+        title: 'Pediatrik Bakteriyel Menenjit & Ağır Sepsis (≥3 ay)',
+        setting: 'special',
+        badge: 'Pediatrik · 40 mg/kg q8sa',
+        dose: 'Menenjit: 40 mg/kg IV q8sa (maks 2 g/doz) | Non-SSS Sepsis: 20 mg/kg q8sa (maks 1 g/doz)',
+        infusionDuration: '15–30 dk IV (YBÜ ağır sepsiste 3 sa EI)',
+        interval: 'q8sa (≥3 ay onaylı; yenidoğan <3 ay gestasyonel/postnatal yaşa göre q8–12sa)',
+        note: 'Pediatrik akut bakteriyel menenjitte ve kistik fibrozis Psödomonas alevlenmesinde 40 mg/kg IV q8sa (maks 2 g/doz = 6 g/gün) tam SSS/ELF penetrasyonu için zorunludur.',
+      },
     ],
     calculator: {
       defaultWeightKg: 75,
@@ -272,6 +281,8 @@ export const CARBAPENEM_BLBLI_ANTIMICROBIALS: AntimicrobialMonographData[] = [
             intervalHours: 8,
             infusionHours: 3,
             diluentVolumeMl: 100,
+            loadingOverrideMg: 2000,
+            loadingOverrideLabel: '2 g (2000 mg) · Menenjit / Yüksek MIC Yükleme',
             note: '6 g/gün maksimum doz. 100 mL %0,9 NaCl içinde 33,3 mL/saat; taze hazırlanıp derhal başlatılmalıdır!',
           },
           {
@@ -363,8 +374,8 @@ export const CARBAPENEM_BLBLI_ANTIMICROBIALS: AntimicrobialMonographData[] = [
       phRange: '7,3 – 8,3',
       osmolalityNote: '1 g / 100 mL SF çözeltisi izoozmolar (~320 mOsm/kg) olup damar irritasyonu minimaldir.',
       compatibleDiluents: ['%0,9 NaCl (SF — 1. tercih, 25°C’de 3–4 saat stabil)', '%5 Dekstroz (YALNIZCA 15–30 dk kısa infüzyon; 1 saat stabil!)'],
-      ySiteCompatible: ['Fentanil', 'Midazolam', 'Noradrenalin', 'Heparin', 'İnsülin', 'Vankomisin (düşük/standart kons.)', 'Metronidazol', 'Potasyum klorür'],
-      ySiteIncompatible: ['Asiklovir', 'Amfoterisin B', 'Kalsiyum glukonat (yüksek kons.)', 'Diazepam', 'Doksisiklin', 'Kaspofungin', 'Ondansetron (yüksek kons.)'],
+      ySiteCompatible: ['Fentanil', 'Midazolam (konsantrasyon bağımlı — ayrı lümen önerilir)', 'Noradrenalin', 'Heparin', 'İnsülin', 'Vankomisin (düşük/standart kons.)', 'Metronidazol', 'Potasyum klorür'],
+      ySiteIncompatible: ['Propofol (lipid emülsiyon — ayrı lümen!)', 'Midazolam (yüksek konsantrasyonda geçimsiz — ayrı lümen!)', 'Asiklovir', 'Amfoterisin B', 'Kalsiyum glukonat (yüksek kons.)', 'Diazepam', 'Doksisiklin', 'Kaspofungin', 'Ondansetron (yüksek kons.)'],
       stabilityNote:
         '%0,9 NaCl içinde 25°C’de 3–4 saat (2–8°C buzdolabında 24 saat), %5 Dekstroz içinde 25°C’de YALNIZCA 1 saat stabildir!',
       extravasationProtocol:
@@ -864,6 +875,15 @@ export const CARBAPENEM_BLBLI_ANTIMICROBIALS: AntimicrobialMonographData[] = [
         interval: 'q8sa',
         note: 'Hiperdinamik ARC (eGFR >130 mL/dk) veya derin VAP/bakteriyemide 3 saatlik uzamış infüzyon %fT>MIC’yi ve KPC direnç önleme eşiğini maksimize eder.',
       },
+      {
+        title: 'Pediatrik CRE / cIAI / cUTI / HABP (≥3 ay — FDA/EMA Onaylı)',
+        setting: 'special',
+        badge: 'Pediatrik · 50/12,5 mg/kg',
+        dose: '≥6 ay: 50 mg/kg CAZ + 12,5 mg/kg AVI (= 62,5 mg/kg toplam; maks 2,5 g/doz)',
+        infusionDuration: '2 saat IV infüzyon',
+        interval: 'q8sa (3–6 ay infantlarda 40/10 mg/kg q8sa)',
+        note: '≥3 ay çocuklarda komplike İAE (+ Metronidazol), komplike ÜSE ve HABP/VABP için onaylıdır; böbrek fonksiyonu (Schwartz eGFR) ≤50 mL/dk/1,73 m² ise doz azaltılır.',
+      },
     ],
     calculator: {
       defaultWeightKg: 75,
@@ -991,8 +1011,8 @@ export const CARBAPENEM_BLBLI_ANTIMICROBIALS: AntimicrobialMonographData[] = [
       phRange: '5,0 – 7,5',
       osmolalityNote: '2,5 g / 100 mL SF çözeltisi fizyolojik ozmolaliteye yakındır (~330–370 mOsm/kg).',
       compatibleDiluents: ['%0,9 NaCl (SF)', '%5 Dekstroz (D5W)', 'Ringer Laktat'],
-      ySiteCompatible: ['Aztreonam (MBL eşzamanlı infüzyon!)', 'Metronidazol', 'Fentanil', 'Noradrenalin', 'Vankomisin (standart kons.)', 'Heparin'],
-      ySiteIncompatible: ['Amiodaron', 'Amfoterisin B', 'Midazolam (yüksek kons.)', 'Propofol', 'Kaspofungin', 'Siprofloksasin', 'Aminoglikozidler'],
+      ySiteCompatible: ['Aztreonam (MBL eşzamanlı infüzyon!)', 'Metronidazol', 'Fentanil', 'Noradrenalin', 'Heparin'],
+      ySiteIncompatible: ['Vankomisin (çökelti/geçimsiz — ayrı lümen zorunlu!)', 'Amiodaron', 'Amfoterisin B', 'Midazolam (yüksek kons.)', 'Propofol (lipid emülsiyon — ayrı lümen!)', 'Kaspofungin', 'Siprofloksasin', 'Aminoglikozidler'],
       stabilityNote:
         'SF veya D5W içinde oda sıcaklığında (25°C) 12 saat, buzdolabında (2–8°C) 24 saat stabildir.',
       extravasationProtocol:
@@ -1472,7 +1492,7 @@ export const CARBAPENEM_BLBLI_ANTIMICROBIALS: AntimicrobialMonographData[] = [
         dose: '3 g Sulb (= 9 g Amp-Sulb) IV',
         infusionDuration: '4 saat EI (%0,9 NaCl)',
         interval: 'q8sa (9 g Sulb/gün) ± IT/IVT',
-        note: 'İnflamasyonlu meninkslere sulbaktam geçişi ~%20–30’dur; post-nöroşirürji CRAB menenjit/ventrikülitte EVD/şant çıkarılması + 9 g/gün IV sulbaktam (4 sa EI) ± intratekal/intraventriküler (IT/IVT) Kolistin (10 mg CBA/gün) veya Polimiksin B (5 mg/gün) kombine edilir.',
+        note: 'İnflamasyonlu meninkslere sulbaktam geçişi ~%20–30’dur; post-nöroşirürji CRAB menenjit/ventrikülitte EVD/şant çıkarılması + 9 g/gün IV sulbaktam (4 sa EI) ± intratekal/intraventriküler (IT/IVT) Kolistin (125.000 IU [0,125 MIU] ≈ 4,1 mg CBA [= 10 mg CMS] günde 1 kez) veya Polimiksin B (5 mg/gün) kombine edilir.',
       },
       {
         title: 'CRAB Yumuşak Doku / Osteomiyelit & Klasik Sınıf A β-Laktamaz İnhibisyonu',
@@ -1540,10 +1560,10 @@ export const CARBAPENEM_BLBLI_ANTIMICROBIALS: AntimicrobialMonographData[] = [
       icu: {
         pkPdTarget: 'Sulbaktam serbest %fT>MIC ≥ %60 (CRAB’da 6–9 g/gün sulbaktam 4 saat EI; Xacduro’da 3 saat EI)',
         pkPdBadge: 'SULBAKTAM %fT>MIC · CRAB',
-        loadingDoseLabel: '3 g Sulbaktam (= 9 g Amp-Sulb 4 sa EI) veya Xacduro 1 g/1 g (3 sa EI)',
+        loadingDoseLabel: '3 g Sulbaktam (= 9 g Amp-Sulb 4 sa EI) veya Xacduro: Yükleme gerekmez',
         loadingFixedMg: 3000,
         loadingUnit: 'mg',
-        loadingInfusionText: 'Not: Aşağıdaki hesaplama doğrudan AKTİF SULBAKTAM dozunu (mg/gün) ve eşdeğer flakon sayısını gösterir!',
+        loadingInfusionText: 'Not: Aşağıdaki hesaplama hem AKTİF SULBAKTAM miktarını hem de toplam Ampisilin-Sulbaktam flakon eşdeğerini gösterir!',
         maintenanceLabel: 'Aktif SULBAKTAM Rejimi Seçimi (mg Sulbaktam bazlı)',
         maintenanceMode: 'fixed_regimen',
         fixedOptions: [
@@ -1554,6 +1574,11 @@ export const CARBAPENEM_BLBLI_ANTIMICROBIALS: AntimicrobialMonographData[] = [
             intervalHours: 8,
             infusionHours: 4,
             diluentVolumeMl: 250,
+            loadingOverrideMg: 3000,
+            loadingOverrideLabel: '3 g Sulbaktam (= 9 g Amp-Sulb · 3×3 g flakon)',
+            loadingInfusionOverrideText: '4 saatte EI (250 mL %0,9 NaCl — 3 adet 3 g Amp-Sulb flakon)',
+            doseUnitSuffix: 'Sulbaktam (= 9 g Amp-Sulb · 3×3 g flakon)',
+            dailyDoseSuffix: 'Sulbaktam (= 27 g Amp-Sulb · 9×3 g flakon)',
             note: '9 g/gün SULBAKTAM (= 27 g/gün Amp-Sulb = günde 9 adet 3 g flakon). Her doz 250 mL %0,9 NaCl içinde 62,5 mL/saat (4 saat EI). Na⁺ yükü ~90 mEq/gün!',
           },
           {
@@ -1563,6 +1588,11 @@ export const CARBAPENEM_BLBLI_ANTIMICROBIALS: AntimicrobialMonographData[] = [
             intervalHours: 4,
             infusionHours: 1,
             diluentVolumeMl: 100,
+            loadingOverrideMg: 1000,
+            loadingOverrideLabel: '1 g Sulbaktam (= 3 g Amp-Sulb · 1×3 g flakon)',
+            loadingInfusionOverrideText: '1 saatte IV (100 mL %0,9 NaCl — 1 adet 3 g Amp-Sulb flakon)',
+            doseUnitSuffix: 'Sulbaktam (= 3 g Amp-Sulb · 1×3 g flakon)',
+            dailyDoseSuffix: 'Sulbaktam (= 18 g Amp-Sulb · 6×3 g flakon)',
             note: '6 g/gün SULBAKTAM (= 18 g/gün Amp-Sulb = günde 6 adet 3 g flakon). Her doz 100 mL %0,9 NaCl içinde 100 mL/saat (1 saat). Na⁺ yükü ~60 mEq/gün.',
           },
           {
@@ -1572,6 +1602,11 @@ export const CARBAPENEM_BLBLI_ANTIMICROBIALS: AntimicrobialMonographData[] = [
             intervalHours: 6,
             infusionHours: 3,
             diluentVolumeMl: 100,
+            loadingOverrideMg: null,
+            loadingOverrideLabel: 'Yükleme gerekmez — 1 g Sulb + 1 g Durlo q6sa',
+            loadingInfusionOverrideText: '3 saatte EI (100 mL %0,9 NaCl) — doğrudan standart q6sa idame başlanır',
+            doseUnitSuffix: 'Sulbaktam + 1 g Durlobaktam (Xacduro®)',
+            dailyDoseSuffix: 'Sulbaktam + 4 g Durlobaktam (Xacduro®)',
             note: '4 g/gün SULBAKTAM + 4 g/gün DURLOBAKTAM (Xacduro®). 100 mL SF içinde 33,3 mL/saat (3 saat EI) + Meropenem/İmipenem ile kombine! ARC (eGFR ≥130)’da q4sa (6 g/gün).',
           },
         ],
@@ -1669,7 +1704,7 @@ export const CARBAPENEM_BLBLI_ANTIMICROBIALS: AntimicrobialMonographData[] = [
       osmolalityNote: '9 g Amp-Sulb / 250 mL SF hiperozmolar (~480–520 mOsm/kg) ve alkalidir.',
       compatibleDiluents: ['%0,9 NaCl (SF — ZORUNLU 1. tercih!)', 'Enjeksiyonluk Su (rekonstitüsyon)'],
       ySiteCompatible: ['Meropenem (Xacduro ile ayrı veya uyumlu kontrol)', 'Fentanil', 'Heparin', 'İnsülin', 'Potasyum klorür'],
-      ySiteIncompatible: ['%5 Dekstroz (4 saat EI’de hızlı ampisilin yıkımı!)', 'Aminoglikozidler (Amikasin/Gentamisin)', 'Amiodaron', 'Siprofloksasin', 'Dobutamin', 'Kaspofungin'],
+      ySiteIncompatible: ['%5 Dekstroz (4 saat EI’de hızlı ampisilin yıkımı!)', 'Midazolam (geçimsiz — ayrı lümen!)', 'Propofol (lipid emülsiyon — ayrı lümen!)', 'Aminoglikozidler (Amikasin/Gentamisin)', 'Amiodaron', 'Siprofloksasin', 'Dobutamin', 'Kaspofungin'],
       stabilityNote:
         'Ampisilin-Sulbaktam %0,9 NaCl içinde 8 saat (D5W’de yalnızca 2 saat!) stabildir. Xacduro® %0,9 NaCl içinde oda sıcaklığında 6 saat stabildir.',
       extravasationProtocol:
@@ -2176,13 +2211,13 @@ export const CARBAPENEM_BLBLI_ANTIMICROBIALS: AntimicrobialMonographData[] = [
         note: '1. gün yükleme dozu DEĞİŞMEZ (70 mg); 2. günden itibaren idame 35 mg/gün’e indirilir. (>80 kg obezite + Child-Pugh B’de 50 mg/gün düşünülebilir.)',
       },
       {
-        title: 'Febril Nötropeni Ampirik Antifungal / Salvage İnvaziv Aspergilloz',
+        title: 'Pediatrik İnvaziv Kandidiyazis / Febril Nötropeni (≥3 ay — BSA Bazlı!)',
         setting: 'special',
-        badge: 'Salvage / Febril Nötropeni',
-        dose: '70 mg Yükleme → 50 mg IV',
-        infusionDuration: '1 saat IV (SF/RL!)',
-        interval: 'q24sa',
-        note: 'İnvaziv aspergillozda 1. basamak Vorikonazol/İsavukonazoldür; intolerans veya yanıtsızlıkta Kaspofungin kurtarma tedavisi olarak kullanılır.',
+        badge: 'Pediatrik · mg/m² (BSA!)',
+        dose: 'Yükleme: 70 mg/m² (1. gün) → İdame: 50 mg/m² q24sa (maks 70 mg/gün)',
+        infusionDuration: '1 saat IV (%0,9 NaCl veya RL — ASLA D5W!)',
+        interval: 'q24sa (≥3 ay–17 yaş; Mosteller BSA formülü ile hesaplanır!)',
+        note: 'KRİTİK PEDİATRİK KURAL: Kaspofungin çocuklarda mg/kg DEĞİL, vücut yüzey alanına (BSA = √[boy cm × kilo kg / 3600]) göre dozlanır! Yetersiz yanıtta veya CYP indükleyicide idame 70 mg/m² (maks 70 mg/gün) çıkılabilir.',
       },
     ],
     calculator: {

@@ -1172,7 +1172,7 @@ export const NicardipineProtocol: React.FC<Props> = ({ isDark }) => {
         isDark={isDark}
         renalSummary="Ana klirens hepatiktir (%99+); ancak orta-ileri böbrek yetmezliğinde (eGFR <30 mL/dk) plazma düzeyleri ~%30–50 artabilir — düşük hızla başlanıp yavaş titre edilir."
         renalDetails={[
-          'Değişmemiş nikardipinin <1%’i böbrekle atılır; diyaliz veya CRRT ile anlamlı düzeyde uzaklaştırılmaz (yüksek protein bağlanması >%95 ve geniş Vd).',
+          'Değişmemiş nikardipinin <%1’i böbrekle atılır; diyaliz veya CRRT ile anlamlı düzeyde uzaklaştırılmaz (yüksek protein bağlanması >%95 ve geniş Vd).',
           'Böbrek yetmezliğinde sistemik klirenste sekonder azalma ve daha yüksek pik plazma düzeyleri gözlendiğinden standart 5 mg/saat yerine 2,5–5 mg/saat ile başlanıp 15 dk aralıklarla dikkatli titre edilmesi önerilir.',
           'Oligürik/anürik ABH veya SDBY hastalarında 0,1 mg/mL ile yüksek sıvı yükünden kaçınmak için santral yoldan 0,2–0,5 mg/mL konsantrasyon seçilmelidir.',
         ]}

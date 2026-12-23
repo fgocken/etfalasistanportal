@@ -131,7 +131,6 @@ export const PropofolProtocol: React.FC<Props> = ({ isDark }) => {
   // --- GENEL HASTA VE DOZ STATE'LERİ ---
   const [weightKg, setWeightKg] = useState<number>(70);
   const [patientProfile, setPatientProfile] = useState<'healthy_adult' | 'elderly_frail' | 'pediatric' | 'morbid_obese'>('healthy_adult');
-  const [obeseWeightBasis, setObeseWeightBasis] = useState<'tbw' | 'lbw'>('lbw'); // Obezitede TBW vs LBW
 
   // 1. Sürekli İnfüzyon & TIVA Parametreleri
   const [emulsionType, setEmulsionType] = useState<'propofol_1' | 'propofol_2'>('propofol_1'); // %1 (10 mg/mL) vs %2 (20 mg/mL)
@@ -171,8 +170,39 @@ export const PropofolProtocol: React.FC<Props> = ({ isDark }) => {
   // Konsantrasyon (mg/mL)
   const concentrationMgMl = emulsionType === 'propofol_1' ? 10 : 20;
 
-  // Efektif Ağırlık (Obez hastada indüksiyonda LBW vs TBW seçimi)
+  // Efektif Ağırlık
   const effectiveWeightKg = weightKg;
+
+  // Profil Bazlı İndüksiyon & Güvenlik Rehberi
+  const profileInductionGuidance = {
+    healthy_adult: {
+      minMgKg: 1.5,
+      maxMgKg: 2.5,
+      label: 'Sağlıklı Erişkin İndüksiyon (1,5–2,5 mg/kg)',
+      note: 'Her 10 sn’de 20–40 mg titre edilir; LMA için 2,0–2,5 mg/kg.',
+    },
+    elderly_frail: {
+      minMgKg: 0.5,
+      maxMgKg: 1.5,
+      label: 'Geriatrik / Kırılgan İndüksiyon (0,5–1,5 mg/kg — %30–50 Azaltım)',
+      note: '10 sn’de 10–20 mg çok yavaş titre edin; idame hızını genç erişkine göre %20–40 düşük tutun.',
+    },
+    pediatric: {
+      minMgKg: 2.5,
+      maxMgKg: 3.5,
+      label: 'Pediatrik İndüksiyon (>3 yaş: 2,5–3,5 mg/kg)',
+      note: '<16 yaş uzun süreli YBÜ sedasyonu ve <3 yaşta %2 Propofol KONTRENDİKEDİR (TİTCK KÜB).',
+    },
+    morbid_obese: {
+      minMgKg: 1.5,
+      maxMgKg: 2.0,
+      label: 'Morbid Obez İndüksiyon (1,5–2,0 mg/kg LBW!)',
+      note: 'İndüksiyonda LBW (yukarıdaki ölçekleyiciyle), TIVA idamede AdjBW kullanın; TBW ile bolus hipotansiyon yapar.',
+    },
+  }[patientProfile];
+
+  const inductionBolusMinMg = Math.round(effectiveWeightKg * profileInductionGuidance.minMgKg);
+  const inductionBolusMaxMg = Math.round(effectiveWeightKg * profileInductionGuidance.maxMgKg);
 
   // --- DÖNÜŞÜM & HESAPLAMALAR ---
   // 1 mg/kg/saat = 1000 / 60 ≈ 16.6667 mcg/kg/dk
@@ -191,11 +221,11 @@ export const PropofolProtocol: React.FC<Props> = ({ isDark }) => {
   const infusionRateMlHr = hourlyDoseMg / concentrationMgMl;
   const dropsPerMin = infusionRateMlHr * (20 / 60); // Standart 20 damla/mL infüzyon seti
 
-  // 24 Saatlik Sıvı ve Lipid Kalori Yükü
+  // Planlanan Süreye Göre Sıvı ve Lipid Kalori Yükü
   // 1 mL propofol emülsiyonu = 1.1 kcal enerji sağlar (0.1 g yağ / mL)
-  const dailyVolumeMl = infusionRateMlHr * 24;
-  const dailyCaloriesKcal = dailyVolumeMl * 1.1;
-  const dailyFatGrams = dailyVolumeMl * 0.1;
+  const plannedVolumeMl = infusionRateMlHr * plannedDurationHours;
+  const plannedCaloriesKcal = plannedVolumeMl * 1.1;
+  const plannedFatGrams = plannedVolumeMl * 0.1;
 
   // PRIS Risk Hesabı
   const prisRateRisk = prisInfusionRate >= 5.0 ? 'critical' : prisInfusionRate >= 4.0 ? 'high' : prisInfusionRate >= 3.0 ? 'moderate' : 'low';
@@ -461,7 +491,7 @@ export const PropofolProtocol: React.FC<Props> = ({ isDark }) => {
                 <strong>Ekstrahepatik Metabolizma:</strong> Propofolün klerensi (1.5 – 2.2 L/dk), karaciğerin normal hepatik kan akımını (1.2 – 1.5 L/dk) aşmaktadır. Bu durum propofolün akciğerlerde ilk geçiş tutulumu ve metabolizması ile böbreklerdeki ekstrahepatik glukuronidasyonuna işaret eder. Karaciğerde CYP2B6/CYP2C9 ve UGT1A9 enzimleri aracılığıyla inaktif glukuronid ve sülfat türevlerine dönüştürülür.
               </p>
               <p>
-                <strong>Hedef Kontrollü İnfüzyon (TCI):</strong> Anestezi pratiğinde Marsh modeli (sadece ağırlık kullanır) ve Schnider modeli (yaş, boy, ağırlık ve cinsiyet ile yağsız vücut kitlesi hesaplar) yaygın olarak kullanılır. TCI hedef etki bölgesi konsantrasyonu (Ce) cerrahi anestezi için genellikle 3.0 – 5.0 mcg/mL, sedasyon için 1.0 – 2.0 mcg/mL arasındadır.
+                <strong>Hedef Kontrollü İnfüzyon (TCI):</strong> Anestezi pratiğinde Marsh modeli (sadece ağırlık kullanır), Schnider modeli (yaş, boy, ağırlık ve cinsiyet ile yağsız vücut kitlesi hesaplar) ve güncel <strong>Eleveld (2018)</strong> genel-amaçlı PK/PD modeli (yenidoğandan geriatriye ve morbid obeziteye kadar tek birleştirilmiş allometrik model) kullanılır. TCI hedef etki bölgesi konsantrasyonu (Ce) cerrahi anestezi için genellikle 3.0 – 5.0 mcg/mL, sedasyon için 1.0 – 2.0 mcg/mL arasındadır.
               </p>
             </div>
           </div>
@@ -494,10 +524,10 @@ export const PropofolProtocol: React.FC<Props> = ({ isDark }) => {
           <div className={`p-4 rounded-xl border ${isDark ? 'bg-rose-500/10 border-rose-500/30' : 'bg-rose-50 border-rose-200'}`}>
             <h4 className="text-xs sm:text-sm font-bold text-rose-800 dark:text-rose-300 flex items-center gap-2 mb-1.5">
               <AlertOctagon className="w-4 h-4 text-rose-500 shrink-0" />
-              <span>Pediatrik Yoğun Bakımda (&lt;16 Yaş) Uzun Süreli Sedasyon</span>
+              <span>Pediatrik Yoğun Bakımda (&lt;16 Yaş) Uzun Süreli Sedasyon &amp; &lt;3 Yaşta %2 Propofol</span>
             </h4>
             <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-              16 yaş altındaki pediyatrik yoğun bakım hastalarında uzun süreli (&gt;24-48 saat) sedasyon amaçlı propofol infüzyonu <strong>kesinlikle kontrendikedir</strong>. Çocuklarda ölümcül Propofol İnfüzyon Sendromu (PRIS) gelişme insidansı çok daha yüksektir ve ölüm oranları %80'i aşmaktadır.
+              16 yaş altındaki pediyatrik yoğun bakım hastalarında uzun süreli (&gt;24-48 saat) sedasyon amaçlı propofol infüzyonu <strong>kesinlikle kontrendikedir</strong> (fatal PRIS mortalitesi &gt;%80). Ayrıca <strong>TİTCK KÜB&apos;e göre %2 Propofol (20 mg/mL) 3 yaş altındaki çocuklarda</strong> aşırı doz/titrasyon hatası riski nedeniyle <strong>kontrendikedir</strong> (3 yaş altında yalnızca %1 form kullanılır).
             </p>
           </div>
 
@@ -576,10 +606,10 @@ export const PropofolProtocol: React.FC<Props> = ({ isDark }) => {
           <div className={`p-3.5 rounded-xl border ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
             <div className="flex items-center gap-2 text-xs font-bold text-teal-700 dark:text-teal-300 mb-1">
               <Wind className="w-4 h-4 text-teal-500" />
-              <span>5. Hızlı Seri Entübasyon (RSI)</span>
+              <span>5. Hızlı Seri Entübasyon (RSI) &amp; LMA</span>
             </div>
             <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
-              Hemodinamik olarak stabil acil ve yoğun bakım hastalarında laringoskopi koşullarını hızla oluşturan indüksiyon ajanı.
+              Hemodinamik stabil hastalarda RSI (1,5–2,0 mg/kg) ve kas gevşetici (NMB) olmadan Laringeal Maske (LMA) yerleştirme (<strong>2,0–2,5 mg/kg IV</strong>).
             </p>
           </div>
 
@@ -596,20 +626,20 @@ export const PropofolProtocol: React.FC<Props> = ({ isDark }) => {
           <div className={`p-3.5 rounded-xl border ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
             <div className="flex items-center gap-2 text-xs font-bold text-teal-700 dark:text-teal-300 mb-1">
               <Flame className="w-4 h-4 text-teal-500" />
-              <span>7. Refrakter PONV Tedavisi</span>
+              <span>7. Refrakter PONV &amp; Nöroaksiyel Kaşıntı</span>
             </div>
             <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
-              PACU ve cerrahi sonrasında standart antiemetiklere yanıtsız bulantı ve kusmada 10-20 mg subhipnotik mikro-doz bolus uygulaması (Off-label).
+              PACU&apos;da dirençli PONV&apos;de 10–20 mg IV; nöroaksiyel opioid (spinal/epidural morfin) kaynaklı dirençli kaşıntıda <strong>10 mg IV</strong> subhipnotik bolus (Off-label).
             </p>
           </div>
 
           <div className={`p-3.5 rounded-xl border ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
             <div className="flex items-center gap-2 text-xs font-bold text-teal-700 dark:text-teal-300 mb-1">
               <Brain className="w-4 h-4 text-teal-500" />
-              <span>8. KİBAS & Nöroanestezi</span>
+              <span>8. KİBAS, Laringospazm Kurtarma &amp; EKT</span>
             </div>
             <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
-              Kraniyotomi ve travmatik beyin hasarında CMRO₂ ve intrakraniyal basıncı düşürme; serebral otoregülasyonu ve CO₂ duyarlılığını korur.
+              Kraniyotomide CMRO₂/ICP düşürme; dirençli <strong>laringospazm kurtarmasında 0,5–0,8 mg/kg IV</strong> (CPAP sonrası) ve <strong>EKT indüksiyonunda 0,75–1,5 mg/kg IV</strong>.
             </p>
           </div>
         </div>
@@ -647,7 +677,7 @@ export const PropofolProtocol: React.FC<Props> = ({ isDark }) => {
                 2. Hedef Kontrollü İnfüzyon (TCI)
               </span>
               <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
-                Farmakokinetik modellere (Marsh ve Schnider) dayalı hedef plazma/etki bölgesi konsantrasyonu (Ce). Genel anestezide 3.0–5.0 mcg/mL, prosedürel sedasyonda 1.0–2.0 mcg/mL Ce hedeflenir.
+                Farmakokinetik modellere (Marsh, Schnider ve genel-amaçlı Eleveld 2018) dayalı hedef plazma/etki bölgesi konsantrasyonu (Ce). Genel anestezide 3.0–5.0 mcg/mL, prosedürel sedasyonda 1.0–2.0 mcg/mL Ce hedeflenir.
               </p>
             </div>
 
@@ -667,7 +697,7 @@ export const PropofolProtocol: React.FC<Props> = ({ isDark }) => {
           {/* 1. Genel Anestezi & RSI İndüksiyon Dozları */}
           <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-800/40 border-slate-700/60' : 'bg-slate-50 border-slate-200'}`}>
             <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 mb-2 flex items-center justify-between">
-              <span>1. Genel Anestezi &amp; RSI İndüksiyon Dozları (IV Bolus)</span>
+              <span>1. Genel Anestezi, Havayolu &amp; Özel Bolus Dozları (IV Bolus)</span>
               <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/10 text-rose-600 dark:text-rose-400 font-bold">
                 IV Yol: Kırmızı Doz Göstergesi
               </span>
@@ -677,7 +707,7 @@ export const PropofolProtocol: React.FC<Props> = ({ isDark }) => {
                 <thead className="border-b border-slate-200 dark:border-slate-700 text-slate-500">
                   <tr>
                     <th className="py-2 pr-4 font-semibold">Hasta Popülasyonu / Endikasyon</th>
-                    <th className="py-2 pr-4 font-semibold">İndüksiyon Dozu (IV Bolus)</th>
+                    <th className="py-2 pr-4 font-semibold">İndüksiyon / Bolus Dozu (IV)</th>
                     <th className="py-2 pr-4 font-semibold">Uygulama Şekli</th>
                     <th className="py-2 font-semibold">Özel Klinik Uyarılar</th>
                   </tr>
@@ -688,6 +718,30 @@ export const PropofolProtocol: React.FC<Props> = ({ isDark }) => {
                     <td className="py-2.5 pr-4 font-bold font-mono text-rose-600 dark:text-rose-400">1.5 – 2.5 mg/kg IV</td>
                     <td className="py-2.5 pr-4">Her 10 saniyede bir 20–40 mg titre edilerek</td>
                     <td className="py-2.5">Kirpik refleksi kaybolana ve hipnoz sağlanana kadar titre edilir</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2.5 pr-4 font-semibold text-slate-900 dark:text-slate-100">LMA Yerleştirme (Kas Gevşeticisiz / NMB&apos;siz)</td>
+                    <td className="py-2.5 pr-4 font-bold font-mono text-rose-600 dark:text-rose-400">2.0 – 2.5 mg/kg IV</td>
+                    <td className="py-2.5 pr-4">Yeterli derinlik ve çene gevşemesi sağlanana kadar</td>
+                    <td className="py-2.5">Faringeal/laringeal refleksleri güçlü baskılar; gerekirse 1 mcg/kg fentanil eklenir</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2.5 pr-4 font-semibold text-slate-900 dark:text-slate-100">Laringospazm Kurtarma (CPAP&apos;a Yanıtsız)</td>
+                    <td className="py-2.5 pr-4 font-bold font-mono text-rose-600 dark:text-rose-400">0.5 – 0.8 mg/kg IV</td>
+                    <td className="py-2.5 pr-4">Hızlı IV bolus + %100 O₂ pozitif basınç</td>
+                    <td className="py-2.5">Ağır hipoksi/bradikardi varsa gecikmeden süksinilkoline geçilir</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2.5 pr-4 font-semibold text-slate-900 dark:text-slate-100">Elektrokonvülsif Tedavi (EKT) İndüksiyonu</td>
+                    <td className="py-2.5 pr-4 font-bold font-mono text-rose-600 dark:text-rose-400">0.75 – 1.5 mg/kg IV</td>
+                    <td className="py-2.5 pr-4">Kısa süreli hipnoz + süksinilkolin ile</td>
+                    <td className="py-2.5">Nöbet süresini hafif kısaltabilir ancak hemodinamik yanıtı iyi kontrol eder</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2.5 pr-4 font-semibold text-slate-900 dark:text-slate-100">Nöroaksiyel Opioid Kaşıntısı / Dirençli PONV</td>
+                    <td className="py-2.5 pr-4 font-bold font-mono text-rose-600 dark:text-rose-400">10 mg IV (PONV: 10–20 mg)</td>
+                    <td className="py-2.5 pr-4">Subhipnotik yavaş IV bolus (Off-label)</td>
+                    <td className="py-2.5">Spinal/epidural morfin kaşıntısında ve dirençli PONV&apos;de hızlı semptomatik rahatlama</td>
                   </tr>
                   <tr>
                     <td className="py-2.5 pr-4 font-semibold text-slate-900 dark:text-slate-100">Yaşlı / Kırılgan / ASA III-IV</td>
@@ -731,7 +785,7 @@ export const PropofolProtocol: React.FC<Props> = ({ isDark }) => {
                   2.5 – 4.0 mg/kg IV
                 </div>
                 <p className="text-[11px] text-slate-600 dark:text-slate-300">
-                  Geniş santral dağılım hacmi (Vd) nedeniyle kg başına erişkinden daha yüksek doz gerekir. Yavaşça (20-30 sn) titre edilir.
+                  Geniş santral dağılım hacmi (Vd) nedeniyle kg başına erişkinden daha yüksek doz gerekir. Yalnızca %1 form kullanılır (%2 form &lt;3 yaşta kontrendikedir).
                 </p>
               </div>
 
@@ -776,8 +830,8 @@ export const PropofolProtocol: React.FC<Props> = ({ isDark }) => {
             <div className="mt-3 p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-800 dark:text-rose-300 flex items-center gap-2.5">
               <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
               <div>
-                <strong>Pediatrik YBÜ Sürekli Sedasyonu Uyarısı: </strong>
-                16 yaşından küçük çocuklarda yoğun bakımda uzamış mekanik ventilasyon sedasyonu için kullanımı <strong>fatal PRIS (Propofol İnfüzyon Sendromu), ağır metabolik asidoz ve kardiyak kollaps riski nedeniyle MUTLAK KONTRENDİKEDİR!</strong>
+                <strong>Pediatrik YBÜ Sürekli Sedasyonu &amp; %2 Form Uyarısı: </strong>
+                16 yaşından küçük çocuklarda yoğun bakımda uzamış mekanik ventilasyon sedasyonu için kullanımı <strong>fatal PRIS riski nedeniyle MUTLAK KONTRENDİKEDİR!</strong> Ayrıca TİTCK KÜB&apos;e göre <strong>%2 Propofol 3 yaş altında kontrendikedir</strong>.
               </div>
             </div>
           </div>
@@ -861,7 +915,7 @@ export const PropofolProtocol: React.FC<Props> = ({ isDark }) => {
                   cEEG Burst-Supresyon
                 </div>
                 <p className="text-[11px] text-slate-600 dark:text-slate-300">
-                  Sürekli EEG'de saatte 3–5 burst veya en az %50–70 supresyon oranı hedeflenir. Nöbet kontrolü sağlandıktan sonra 24-48 saat sürdürülür.
+                  Sürekli EEG&apos;de dakikada 3–5 burst (interburst aralığı 5–10 sn) veya en az %50–70 supresyon oranı hedeflenir. Nöbet kontrolü sağlandıktan sonra 24-48 saat sürdürülür.
                 </p>
               </div>
             </div>
@@ -899,12 +953,12 @@ export const PropofolProtocol: React.FC<Props> = ({ isDark }) => {
             getText={() =>
               [
                 `PROPOFOL İNFÜZYON ÖZETİ`,
-                `Hesaplama Ağırlığı: ${effectiveWeightKg} kg`,
+                `Hesaplama Ağırlığı: ${effectiveWeightKg} kg (${profileInductionGuidance.label}: ${inductionBolusMinMg}–${inductionBolusMaxMg} mg)`,
                 `Formülasyon: ${emulsionType === 'propofol_1' ? '%1 (10 mg/mL)' : '%2 (20 mg/mL)'}`,
                 `Hedef Doz: ${calculatedDoseMgKgHr.toFixed(2)} mg/kg/saat (${calculatedDoseMcgKgMin.toFixed(1)} mcg/kg/dk)`,
                 `Saatlik İlaç: ${hourlyDoseMg.toFixed(1)} mg/saat`,
                 `Pompa Hızı: ${infusionRateMlHr.toFixed(1)} mL/saat (~${dropsPerMin.toFixed(0)} gtt/dk)`,
-                `24 Saatlik Lipid/Kalori Yükü: ${dailyVolumeMl.toFixed(0)} mL/gün · ${dailyCaloriesKcal.toFixed(0)} kcal · ${dailyFatGrams.toFixed(1)} g yağ`,
+                `${plannedDurationHours} Saatlik Lipid/Kalori Yükü: ${plannedVolumeMl.toFixed(0)} mL · ${plannedCaloriesKcal.toFixed(0)} kcal · ${plannedFatGrams.toFixed(1)} g yağ`,
               ].join('\n')
             }
           />
@@ -1030,9 +1084,28 @@ export const PropofolProtocol: React.FC<Props> = ({ isDark }) => {
               </div>
             </div>
           </div>
+
+          {/* Profil Bazlı İndüksiyon & Güvenlik Özeti */}
+          <div className={`mt-3 p-3 rounded-lg border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+            patientProfile === 'pediatric' && emulsionType === 'propofol_2'
+              ? isDark ? 'bg-rose-500/15 border-rose-500/40 text-rose-200' : 'bg-rose-50 border-rose-300 text-rose-900'
+              : isDark ? 'bg-slate-900/70 border-slate-700 text-slate-300' : 'bg-white border-slate-200 text-slate-700'
+          }`}>
+            <div>
+              <span className="font-bold text-teal-600 dark:text-teal-400 block">
+                {profileInductionGuidance.label}: <span className="font-mono">{inductionBolusMinMg} – {inductionBolusMaxMg} mg</span> ({(inductionBolusMinMg / concentrationMgMl).toFixed(1)}–{(inductionBolusMaxMg / concentrationMgMl).toFixed(1)} mL)
+              </span>
+              <span className="text-[11px] opacity-90">{profileInductionGuidance.note}</span>
+            </div>
+            {patientProfile === 'pediatric' && emulsionType === 'propofol_2' && (
+              <span className="text-[11px] font-bold text-rose-600 dark:text-rose-300 shrink-0">
+                UYARI: %2 Propofol &lt;3 yaşta kontrendikedir!
+              </span>
+            )}
+          </div>
         </div>
 
-        {/* SEKME 1: SÜREKLİ İNFÜZYON / TIVA POMPASI & 24 SAATLİK LİPİD HESABI */}
+        {/* SEKME 1: SÜREKLİ İNFÜZYON / TIVA POMPASI & LİPİD HESABI */}
         {activeCalcTool === 'continuous_tiva' && (
           <div className="mt-4 space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1113,16 +1186,16 @@ export const PropofolProtocol: React.FC<Props> = ({ isDark }) => {
                     <input
                       id={doseInputId}
                       type="number"
-                      min={0.1}
-                      max={15}
+                      min={infusionUnit === 'mg_kg_hr' ? 0.1 : 1}
+                      max={infusionUnit === 'mg_kg_hr' ? 15 : 250}
                       step={infusionUnit === 'mg_kg_hr' ? 0.1 : 5}
                       value={infusionUnit === 'mg_kg_hr' ? targetDoseMgKgHr : targetDoseMcgKgMin}
                       onChange={(e) => {
-                        const val = Number(e.target.value);
+                        const raw = Number(e.target.value);
                         if (infusionUnit === 'mg_kg_hr') {
-                          handleMgKgHrChange(val);
+                          handleMgKgHrChange(Math.max(0.1, Math.min(15, Number.isFinite(raw) ? raw : 0.1)));
                         } else {
-                          handleMcgKgMinChange(val);
+                          handleMcgKgMinChange(Math.max(1, Math.min(250, Number.isFinite(raw) ? raw : 1)));
                         }
                       }}
                       className={`w-full px-3 py-2 rounded-lg border font-mono font-bold text-base ${
@@ -1170,7 +1243,7 @@ export const PropofolProtocol: React.FC<Props> = ({ isDark }) => {
                       max={168}
                       step={1}
                       value={plannedDurationHours}
-                      onChange={(e) => setPlannedDurationHours(Math.max(1, Number(e.target.value)))}
+                      onChange={(e) => setPlannedDurationHours(Math.max(1, Number(e.target.value) || 1))}
                       className={`w-28 px-3 py-1.5 rounded-lg border font-mono font-bold text-sm ${
                         isDark ? 'bg-slate-900 border-slate-700 text-slate-200' : 'bg-white border-slate-300 text-slate-800'
                       }`}
@@ -1187,7 +1260,7 @@ export const PropofolProtocol: React.FC<Props> = ({ isDark }) => {
                 </div>
               </div>
 
-              {/* Sağ: Pompa Hızı ve 24 Saatlik Lipid/Kalori Sonuç Kartları */}
+              {/* Sağ: Pompa Hızı ve Planlanan Süre Lipid/Kalori Sonuç Kartları */}
               <div className="space-y-3">
                 <div className={`p-4 rounded-xl border text-center ${
                   isDark ? 'bg-teal-500/10 border-teal-500/30' : 'bg-teal-50 border-teal-200'
@@ -1207,31 +1280,31 @@ export const PropofolProtocol: React.FC<Props> = ({ isDark }) => {
                   </div>
                 </div>
 
-                {/* 24 Saatlik Lipid Kalori Yükü Uyarısı (Çok Önemli Klinik Özellik) */}
+                {/* Planlanan Süre Lipid Kalori Yükü Uyarısı */}
                 <div className={`p-4 rounded-xl border ${
                   isDark ? 'bg-amber-500/10 border-amber-500/30 text-amber-200' : 'bg-amber-50 border-amber-200 text-amber-900'
                 }`}>
                   <div className="flex items-center gap-2 font-bold text-xs mb-1.5 text-amber-800 dark:text-amber-300">
                     <Flame className="w-4 h-4 text-amber-500 shrink-0" />
-                    <span>24 Saatlik Ekstra Lipid Kalori Yükü (1.1 kcal / mL)</span>
+                    <span>{plannedDurationHours} Saatlik Ekstra Lipid Kalori Yükü (1.1 kcal / mL)</span>
                   </div>
                   <div className="grid grid-cols-3 gap-2 my-2 text-center">
                     <div className="p-2 rounded-lg bg-black/5 dark:bg-black/20">
-                      <span className="text-[10px] text-slate-500 block">Günlük Hacim</span>
+                      <span className="text-[10px] text-slate-500 block">Toplam Hacim</span>
                       <span className="text-sm font-bold font-mono text-slate-900 dark:text-slate-100">
-                        {dailyVolumeMl.toFixed(0)} mL/gün
+                        {plannedVolumeMl.toFixed(0)} mL
                       </span>
                     </div>
                     <div className="p-2 rounded-lg bg-black/5 dark:bg-black/20">
                       <span className="text-[10px] text-slate-500 block">Ek Kalori</span>
                       <span className="text-sm font-bold font-mono text-amber-700 dark:text-amber-300">
-                        {dailyCaloriesKcal.toFixed(0)} kcal
+                        {plannedCaloriesKcal.toFixed(0)} kcal
                       </span>
                     </div>
                     <div className="p-2 rounded-lg bg-black/5 dark:bg-black/20">
                       <span className="text-[10px] text-slate-500 block">Saf Lipid Yükü</span>
                       <span className="text-sm font-bold font-mono text-amber-700 dark:text-amber-300">
-                        {dailyFatGrams.toFixed(1)} g yağ
+                        {plannedFatGrams.toFixed(1)} g yağ
                       </span>
                     </div>
                   </div>
@@ -1392,7 +1465,7 @@ export const PropofolProtocol: React.FC<Props> = ({ isDark }) => {
         preparations={[
           {
             name: 'Propofol %1 — 200 mg / 20 mL Ampul (Diprivan / Propofol-Lipuro / Fresenius / Predapol)',
-            presentation: 'IV enjeksiyon/infüzyon için süt beyazı izotonik yağ içinde su (LCT veya MCT/LCT) emülsiyonu; 20 mL cam ampul',
+            presentation: 'IV enjeksiyon/infüzyon için süt beyazı izotonik su içinde yağ (oil-in-water, O/W; LCT veya MCT/LCT) emülsiyonu; 20 mL cam ampul',
             concentration: '10 mg/mL (%1)',
             saltOrBaseNote: '1 mL = 10 mg propofol + 0.1 g yağ (1.1 kcal/mL). MCT/LCT (Lipuro) formları sulu fazdaki serbest propofolü azaltarak enjeksiyon ağrısını belirgin düşürür.',
             alertLevel: 'standard',
@@ -1408,7 +1481,7 @@ export const PropofolProtocol: React.FC<Props> = ({ isDark }) => {
             name: 'Propofol %2 — 1000 mg / 50 mL Flakon (Yüksek Konsantrasyon · DİKKAT!)',
             presentation: 'Sıvı kısıtlaması olan erişkin YBÜ veya yüksek doz TIVA hastalarında lipid/sıvı yükünü yarıya indirmek için 50 mL cam flakon',
             concentration: '20 mg/mL (%2)',
-            saltOrBaseNote: '%1 forma göre 2 KAT KONSANTREDİR (aynı hacimde 2 kat propofol, ancak aynı 1.1 kcal/mL lipid yoğunluğu → mg başına yarı lipid yükü!). 16 yaş altında ve bolus indüksiyonda önerilmez.',
+            saltOrBaseNote: '%1 forma göre 2 KAT KONSANTREDİR (aynı hacimde 2 kat propofol, ancak aynı 1.1 kcal/mL lipid yoğunluğu → mg başına yarı lipid yükü!). TİTCK KÜB’e göre <3 yaşta kontrendikedir; <16 yaş YBÜ sedasyonunda ve bolus indüksiyonda önerilmez.',
             alertLevel: 'high',
           },
         ]}
@@ -1438,7 +1511,6 @@ export const PropofolProtocol: React.FC<Props> = ({ isDark }) => {
           'Remifentanil',
           'Fentanil',
           'Deksmedetomidin',
-          'Midazolam (kısa Y-site)',
           'Ketamin',
           'Lidokain',
           'Norepinefrin',
@@ -1447,6 +1519,7 @@ export const PropofolProtocol: React.FC<Props> = ({ isDark }) => {
         ]}
         ySiteIncompatible={[
           'Kan / Eritrosit / TDP / Trombosit',
+          'Midazolam (asidik pH nedeniyle lipid emülsiyon kırılması riski)',
           'Atrakuryum / Mivakuryum',
           'Kalsiyum Klorür / Glukonat',
           'Siprofloksasin',
@@ -1459,93 +1532,113 @@ export const PropofolProtocol: React.FC<Props> = ({ isDark }) => {
         extravasationProtocol="İzotonik ve nötr pH’lı olduğundan doku nekrozu nadirdir; ancak nadir lokal irritasyon, flebit veya yumuşak doku hasarı bildirilmiştir. Ekstravazasyonda infüzyonu durdurun, kateterden aspire edin, ekstremiteyi eleve edin ve soğuk kompres uygulayın. Set değişimi sırasında ölü boşlukta kalan lipid/ilaç kalıntısını hızlı yıkamayın."
       />
 
-      {/* 7. BÖBREK YETMEZLİĞİNDE DOZ REVİZYONLARI */}
+      {/* 7 & 8. BÖBREK VE KARACİĞER YETMEZLİĞİNDE DOZ REVİZYONLARI (BİRLEŞİK SEC-ORGAN) */}
       <MonographAccordionSection
         isDark={isDark}
         sectionId="sec-organ"
-        title="Böbrek Yetmezliğinde Doz Revizyonları (Renal Profil)"
+        title="Böbrek ve Karaciğer Yetmezliğinde Doz Revizyonları (Renal & Hepatik Profil)"
+        subtitle="GFR, HD/PD/CRRT, Child-Turcotte-Pugh skorları ve kombine organ yetmezliği / hipoalbüminemi yönetimi"
         icon={<Droplet className="w-5 h-5 text-cyan-600 dark:text-cyan-400" />}
         defaultOpen={false}
       >
+        <div className="space-y-5">
+          {/* Renal Profil */}
+          <div className="space-y-2.5">
+            <h4 className="text-xs sm:text-sm font-bold text-cyan-700 dark:text-cyan-300 flex items-center gap-1.5">
+              <Droplet className="w-4 h-4 text-cyan-500" />
+              <span>Böbrek Yetmezliği &amp; Diyaliz Modaliteleri</span>
+            </h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+              <div className={`p-3.5 rounded-xl border ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
+                <span className="font-bold text-slate-900 dark:text-slate-100 block mb-1">GFR Düzeylerine Göre</span>
+                <p className="text-slate-600 dark:text-slate-300 leading-snug">
+                  • <strong>GFR &gt; 50 mL/dk:</strong> Doz ayarı gerekmez (%100 standart doz).<br />
+                  • <strong>GFR 10–50 mL/dk:</strong> Doz ayarı gerekmez.<br />
+                  • <strong>GFR &lt; 10 mL/dk:</strong> Doz ayarı gerekmez; ancak üremik hipoalbüminemi varsa indüksiyon bolusu yavaşça titre edilmelidir.
+                </p>
+              </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-          <div className={`p-3.5 rounded-xl border ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
-            <span className="font-bold text-slate-900 dark:text-slate-100 block mb-1">GFR Düzeylerine Göre</span>
-            <p className="text-slate-600 dark:text-slate-300 leading-snug">
-              • <strong>GFR &gt; 50 mL/dk:</strong> Doz ayarı gerekmez (%100 standart doz).<br />
-              • <strong>GFR 10–50 mL/dk:</strong> Doz ayarı gerekmez.<br />
-              • <strong>GFR &lt; 10 mL/dk:</strong> Doz ayarı gerekmez; ancak üremik hipoalbüminemi varsa indüksiyon bolusu yavaşça titre edilmelidir.
-            </p>
+              <div className={`p-3.5 rounded-xl border ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
+                <span className="font-bold text-slate-900 dark:text-slate-100 block mb-1">Haftada 3 Gün Hemodiyaliz (HD)</span>
+                <p className="text-slate-600 dark:text-slate-300 leading-snug">
+                  • <strong>Doz ayarı gerekmez.</strong><br />
+                  • Diyaliz sonrası ek doza ihtiyaç yoktur.<br />
+                  • Propofol yüksek oranda proteine (%98) bağlıdır ve geniş dağılım hacmine sahiptir; <strong>hemodiyalizle klerensi sağlanamaz</strong>.
+                </p>
+              </div>
+
+              <div className={`p-3.5 rounded-xl border ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
+                <span className="font-bold text-slate-900 dark:text-slate-100 block mb-1">Periton Diyalizi (PD)</span>
+                <p className="text-slate-600 dark:text-slate-300 leading-snug">
+                  • <strong>Doz ayarı gerekmez.</strong><br />
+                  • Peritoneal membrandan eliminasyon ihmal edilebilir düzeydedir.<br />
+                  • Standart doz titrasyonu ile güvenle kullanılabilir.
+                </p>
+              </div>
+
+              <div className={`p-3.5 rounded-xl border ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
+                <span className="font-bold text-slate-900 dark:text-slate-100 block mb-1">Sürekli Renal Replasman (CRRT)</span>
+                <p className="text-slate-600 dark:text-slate-300 leading-snug">
+                  • <strong>Doz ayarı gerekmez (CVVH / CVVHD / CVVHDF).</strong><br />
+                  • Filtre membranlarından süzülmez.<br />
+                  • Kritik hastalarda serum laktat, CK ve trigliserid düzeyleri sıkı takip edilmelidir.
+                </p>
+              </div>
+            </div>
           </div>
 
-          <div className={`p-3.5 rounded-xl border ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
-            <span className="font-bold text-slate-900 dark:text-slate-100 block mb-1">Haftada 3 Gün Hemodiyaliz (HD)</span>
-            <p className="text-slate-600 dark:text-slate-300 leading-snug">
-              • <strong>Doz ayarı gerekmez.</strong><br />
-              • Diyaliz sonrası ek doza ihtiyaç yoktur.<br />
-              • Propofol yüksek oranda proteine (%98) bağlıdır ve geniş dağılım hacmine sahiptir; <strong>hemodiyalizle klerensi sağlanamaz</strong>.
-            </p>
+          {/* Hepatik Profil */}
+          <div className="space-y-2.5">
+            <h4 className="text-xs sm:text-sm font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+              <Activity className="w-4 h-4 text-amber-500" />
+              <span>Karaciğer Yetmezliği (Child-Turcotte-Pugh Skoru)</span>
+            </h4>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
+                <span className="font-bold text-emerald-700 dark:text-emerald-300 block mb-1 text-sm">
+                  Child-Pugh Sınıf A (Hafif: 5–6 Puan)
+                </span>
+                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                  • <strong>Doz Revizyonu Gerekmez.</strong><br />
+                  • Ekstrahepatik klerens (akciğer ve böbrek) aktif olduğu için standart dozlar güvenle tolere edilir.<br />
+                  • Standart hemodinamik monitörizasyon yeterlidir.
+                </p>
+              </div>
+
+              <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
+                <span className="font-bold text-amber-700 dark:text-amber-300 block mb-1 text-sm">
+                  Child-Pugh Sınıf B (Orta: 7–9 Puan)
+                </span>
+                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                  • <strong>İndüksiyon dozu %20–30 azaltılmalı ve yavaş titre edilmelidir.</strong><br />
+                  • Karaciğer kan akımındaki azalma klerensi hafif geciktirebilir.<br />
+                  • İdame infüzyonda aşırı derin sedasyondan kaçınmak için doz titrasyon adımları uzatılmalıdır.
+                </p>
+              </div>
+
+              <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
+                <span className="font-bold text-rose-700 dark:text-rose-300 block mb-1 text-sm">
+                  Child-Pugh Sınıf C (Şiddetli: 10–15 Puan)
+                </span>
+                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                  • <strong>Doz %25–50 azaltılmalı; çok yavaş fraksiyone edilmelidir.</strong><br />
+                  • Ağır hipoalbüminemi nedeniyle serbest propofol oranı 2-3 katına çıkar; derin hipotansiyon ve apne riski çok yüksektir.<br />
+                  • Hepatik ensefalopatiyi maskeleyebileceği için yakın nörolojik değerlendirme zorunludur.
+                </p>
+              </div>
+            </div>
           </div>
 
-          <div className={`p-3.5 rounded-xl border ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
-            <span className="font-bold text-slate-900 dark:text-slate-100 block mb-1">Periton Diyalizi (PD)</span>
-            <p className="text-slate-600 dark:text-slate-300 leading-snug">
-              • <strong>Doz ayarı gerekmez.</strong><br />
-              • Peritoneal membrandan eliminasyon ihmal edilebilir düzeydedir.<br />
-              • Standart doz titrasyonu ile güvenle kullanılabilir.
-            </p>
-          </div>
-
-          <div className={`p-3.5 rounded-xl border ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
-            <span className="font-bold text-slate-900 dark:text-slate-100 block mb-1">Sürekli Renal Replasman (CRRT)</span>
-            <p className="text-slate-600 dark:text-slate-300 leading-snug">
-              • <strong>Doz ayarı gerekmez (CVVH / CVVHD / CVVHDF).</strong><br />
-              • Filtre membranlarından süzülmez.<br />
-              • Kritik hastalarda serum laktat, CK ve trigliserid düzeyleri sıkı takip edilmelidir.
-            </p>
-          </div>
-        </div>
-      </MonographAccordionSection>
-
-      {/* 8. KARACİĞER YETMEZLİĞİNDE DOZ REVİZYONLARI */}
-      <MonographAccordionSection
-        isDark={isDark}
-        title="Karaciğer Yetmezliğinde Doz Revizyonları (Child-Turcotte-Pugh Skoru)"
-        icon={<Activity className="w-5 h-5 text-amber-600 dark:text-amber-400" />}
-        defaultOpen={false}
-      >
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-          <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
-            <span className="font-bold text-emerald-700 dark:text-emerald-300 block mb-1 text-sm">
-              Child-Pugh Sınıf A (Hafif: 5–6 Puan)
+          {/* Kombine Organ Yetmezliği / Hipoalbüminemi Notu (dualOrganNote) */}
+          <div className={`p-4 rounded-xl border text-xs ${
+            isDark ? 'bg-rose-500/10 border-rose-500/30 text-rose-200' : 'bg-rose-50 border-rose-200 text-rose-900'
+          }`}>
+            <span className="font-bold text-rose-700 dark:text-rose-300 flex items-center gap-1.5 mb-1">
+              <AlertTriangle className="w-4 h-4 text-rose-500 shrink-0" />
+              <span>Kombine Organ Yetmezliği / Hipoalbüminemi Notu</span>
             </span>
-            <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-              • <strong>Doz Revizyonu Gerekmez.</strong><br />
-              • Ekstrahepatik klerens (akciğer ve böbrek) aktif olduğu için standart dozlar güvenle tolere edilir.<br />
-              • Standart hemodinamik monitörizasyon yeterlidir.
-            </p>
-          </div>
-
-          <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
-            <span className="font-bold text-amber-700 dark:text-amber-300 block mb-1 text-sm">
-              Child-Pugh Sınıf B (Orta: 7–9 Puan)
-            </span>
-            <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-              • <strong>İndüksiyon dozu %20–30 azaltılmalı ve yavaş titre edilmelidir.</strong><br />
-              • Karaciğer kan akımındaki azalma klerensi hafif geciktirebilir.<br />
-              • İdame infüzyonda aşırı derin sedasyondan kaçınmak için doz titrasyon adımları uzatılmalıdır.
-            </p>
-          </div>
-
-          <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-800/50 border-slate-700' : 'bg-slate-50 border-slate-200'}`}>
-            <span className="font-bold text-rose-700 dark:text-rose-300 block mb-1 text-sm">
-              Child-Pugh Sınıf C (Şiddetli: 10–15 Puan)
-            </span>
-            <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-              • <strong>Doz %25–50 azaltılmalı; çok yavaş fraksiyone edilmelidir.</strong><br />
-              • Ağır hipoalbüminemi nedeniyle serbest propofol oranı 2-3 katına çıkar; derin hipotansiyon ve apne riski çok yüksektir.<br />
-              • Hepatik ensefalopatiyi maskeleyebileceği için yakın nörolojik değerlendirme zorunludur.
+            <p className="leading-relaxed text-slate-700 dark:text-slate-300">
+              Eşzamanlı hepatorenal yetmezlik, ağır nefrotik sendrom veya kritik hastalık hipoalbüminemisinde (serum albümin &lt;2,5 g/dL) propofolün %97–99&apos;luk protein bağlanması bozularak serbest aktif fraksiyon 2–3 kat artar; ekstrahepatik renal glukuronidasyon da azalır. Bu olgularda başlangıç bolusu %30–50 düşürülmeli, 10–20 mg fraksiyonlarla yavaş titre edilmeli ve eşzamanlı vazopresör hazır bulundurulmalıdır.
             </p>
           </div>
         </div>

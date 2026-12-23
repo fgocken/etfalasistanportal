@@ -163,7 +163,7 @@ export const AdenosineProtocol: React.FC<Props> = ({ isDark }) => {
         d2Label: `2. Doz (0,2 mg/kg · ${weightKg} kg · Maks 12 mg)`,
         d2Mg: d2,
         d2Ml: d2 / concMgMl,
-        d3Label: '3. Doz (Gerekirse 0,2 mg/kg · Maks 12 mg)',
+        d3Label: '3. Doz (Yalnızca uzman konsültasyonuyla — AHA PALS 2020 standart 2 dozdur: 0,1 → 0,2 mg/kg)',
         d3Mg: d3,
         d3Ml: d3 / concMgMl,
         flushMl: weightKg < 20 ? 5 : 10,
@@ -189,6 +189,12 @@ export const AdenosineProtocol: React.FC<Props> = ({ isDark }) => {
   const copySummaryText = useMemo(() => {
     if (activeTab === 'neuro_flow') {
       return `ADENOZİN — Nöro-Anestezi Geçici Akım Duraklatma (${weightKg} kg IBW | ${concMgMl} mg/mL): Bolus ${calc.d1Mg} mg (${calc.d1Ml.toFixed(2)} mL) hızlı IV + ${calc.flushMl} mL SF flush (Beklenen geçici duraklama ~${calc.d2Mg} sn · Eksternal pacing pedleri yapışık!).`;
+    }
+    if (activeTab === 'reduced_3mg') {
+      return `ADENOZİN (${tabCfg.shortLabel} | ${concMgMl} mg/mL): 1. Doz ${calc.d1Mg} mg (${calc.d1Ml.toFixed(2)} mL) hızlı IV (1–2 sn) + ${calc.flushMl} mL SF flush → 1–2 dk’da dönmezse 2. Doz ${calc.d2Mg} mg (${calc.d2Ml.toFixed(2)} mL) IV. KALP NAKLİ (DENERVE KALP) ÖZEL UYARISI: Başlangıç 1–1,5 mg (${calc.d3Ml.toFixed(2)} mL) veya alternatif ajan — denervasyon hipersensitivitesiyle uzun asistol riski! [Defibrilatör açık + sürekli EKG kaydı!]`;
+    }
+    if (activeTab === 'peds_svt') {
+      return `ADENOZİN (${tabCfg.shortLabel} · ${weightKg} kg | ${concMgMl} mg/mL): 1. Doz ${calc.d1Mg} mg (${calc.d1Ml.toFixed(2)} mL) hızlı IV + ${calc.flushMl} mL SF flush → 1–2 dk’da dönmezse 2. Doz ${calc.d2Mg} mg (${calc.d2Ml.toFixed(2)} mL) IV (AHA PALS 2020 standart 2 dozdur; 3. doz yalnızca uzman konsültasyonuyla). [Defibrilatör açık + sürekli EKG kaydı!]`;
     }
     return `ADENOZİN (${tabCfg.shortLabel} | ${concMgMl} mg/mL): 1. Doz ${calc.d1Mg} mg (${calc.d1Ml.toFixed(2)} mL) hızlı IV (1–2 sn) + ${calc.flushMl} mL SF flush → 1–2 dk’da dönmezse 2. Doz ${calc.d2Mg} mg (${calc.d2Ml.toFixed(2)} mL) IV. [Defibrilatör açık + sürekli EKG kaydı! Pre-eksite WPW AF & aktif bronkospazmda YASAK!]`;
   }, [activeTab, weightKg, concMgMl, calc, tabCfg.shortLabel]);
@@ -999,7 +1005,7 @@ export const AdenosineProtocol: React.FC<Props> = ({ isDark }) => {
         isDark={isDark}
         pregnancySummary="Gebelikte PSVT’nin 1. BASAMAK FARMAKOLOJİK TEDAVİSİDİR (ESC SVT 2019 & ACC/AHA Sınıf I)! < 10 sn yarı ömrü sayesinde plasental geçişi ihmal edilebilir."
         pregnancyDetails={[
-          'Gebelikte artan kan hacmi ve hormonal değişiklikler nedeniyle PSVT sık görülür; vagal manevra başarısız olduğunda **Adenozin (6 → 12 mg IV)** maternal ve fetal açıdan en güvenli 1. basamak ilaçtır.',
+          'Gebelikte artan kan hacmi ve hormonal değişiklikler nedeniyle PSVT sık görülür; vagal manevra başarısız olduğunda Adenozin (6 → 12 mg IV) maternal ve fetal açıdan en güvenli 1. basamak ilaçtır.',
           'Maternal dolaşımda < 10 sn’de parçalandığından fetüse anlamlı miktarda ulaşmaz; literatürde gebelerde > %90 başarı ve yüksek fetal güvenlik bildirilmiştir (yine de uygulama sırasında fetal kalp hızı — FKH — izlemi önerilir).',
           'Gebeliğin 3. trimesterinde intravasküler hacim arttığı için ilk 6 mg doza yanıt oranı hafifçe düşebilir ve 12 mg gerekebilir; uygulama sırasında sol lateral uterin kaydırma (aortokaval dekompresyon) sağlanmalıdır.',
         ]}
