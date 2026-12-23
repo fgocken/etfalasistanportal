@@ -65,6 +65,7 @@ import { cysticFibrosis } from './cysticFibrosis';
 import { primaryCiliaryDyskinesia } from './primaryCiliaryDyskinesia';
 import { bronchiolitisObliterans } from './bronchiolitisObliterans';
 import { centralAirwayObstruction } from './centralAirwayObstruction';
+import { pulmonaryEdema } from './pulmonaryEdema';
 import { diabetesMellitus } from './diabetesMellitus';
 import { pheochromocytoma } from './pheochromocytoma';
 
@@ -79,7 +80,7 @@ export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
     id: 'solunum',
     name: 'Solunum Sistemi',
     shortName: 'Solunum',
-    description: 'KOAH, astım, OUA/OSAS, interstisyel akciğer hastalığı ve kronik solunum yetmezliği',
+    description: 'KOAH, astım, OUA/OSAS, santral apne, pulmoner ödem, santral havayolu obstrüksiyonu ve solunum yetmezliği',
   },
   {
     id: 'endokrin_metabolik',
@@ -185,6 +186,7 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   primaryCiliaryDyskinesia,
   bronchiolitisObliterans,
   centralAirwayObstruction,
+  pulmonaryEdema,
   diabetesMellitus,
   pheochromocytoma,
 ];
