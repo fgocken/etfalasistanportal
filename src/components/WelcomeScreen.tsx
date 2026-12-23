@@ -120,6 +120,26 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
 }) => {
   const [isRosterModalOpen, setIsRosterModalOpen] = useState<boolean>(false);
   const [lightboxPhotoIdx, setLightboxPhotoIdx] = useState<number | null>(null);
+  const [skipWelcomeNextTime, setSkipWelcomeNextTime] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('etfal_skip_welcome') === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  const handleToggleSkipWelcome = (checked: boolean) => {
+    setSkipWelcomeNextTime(checked);
+    try {
+      if (checked) {
+        localStorage.setItem('etfal_skip_welcome', 'true');
+      } else {
+        localStorage.removeItem('etfal_skip_welcome');
+      }
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   // Keyboard controls for lightbox (Escape to close, Arrows to navigate)
   useEffect(() => {
@@ -166,16 +186,8 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
         }
       `}</style>
 
-      {/* Subtle ambient lighting */}
-      <div 
-        aria-hidden="true" 
-        className={`absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] rounded-full blur-3xl pointer-events-none transition-opacity ${
-          isDark ? 'bg-teal-500/10' : 'bg-teal-500/5'
-        }`}
-      />
-
       {/* Top Controls: Live Clock & Theme Toggle */}
-      <div className="relative z-40 w-full max-w-4xl mx-auto pt-1 sm:pt-2 flex items-center justify-end z-10 gap-2.5">
+      <div className="relative z-40 w-full max-w-4xl mx-auto pt-1 sm:pt-2 flex items-center justify-end gap-2.5">
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           <LiveClock isDark={isDark} />
           <ThemeToggle isDark={isDark} onToggle={onToggleTheme} />
@@ -209,8 +221,8 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
       {/* Center Welcome Content with Film Strip */}
       <div className="w-full max-w-5xl mx-auto my-auto py-6 sm:py-8 flex flex-col items-center text-center z-10 space-y-5 sm:space-y-6">
         
-        {/* 🎞️ CONTINUOUS CINEMA FILM STRIP CONTAINER */}
-        <div className="relative w-full max-w-4xl mx-auto film-strip-container overflow-hidden rounded-2xl border border-slate-800 bg-slate-950/90 shadow-2xl p-1.5 sm:p-2 backdrop-blur-md">
+        {/* CONTINUOUS CINEMA FILM STRIP CONTAINER */}
+        <div className="relative w-full max-w-4xl mx-auto film-strip-container overflow-hidden rounded-2xl border border-slate-800 bg-slate-950/90 shadow-xl p-1.5 sm:p-2">
           {/* Top Sprocket Perforations Bar */}
           <div className="w-full flex items-center justify-between px-3 py-1 bg-slate-900/90 border-b border-slate-800/80 rounded-t-xl select-none overflow-hidden">
             <div className="flex items-center gap-2.5 w-full justify-around opacity-75">
@@ -290,46 +302,46 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
           </div>
         </div>
 
-        {/* Minimalist medical emblem */}
-        <div className={`w-11 h-11 sm:w-12 sm:h-12 rounded-xl border flex items-center justify-center shadow-md transition-colors ${
-          isDark 
-            ? 'bg-slate-800/90 border-slate-700 text-teal-400 shadow-black/30' 
-            : 'bg-white border-slate-200 text-teal-700 shadow-slate-200/50'
-        }`}>
-          <Stethoscope className="w-5 h-5 sm:w-6 sm:h-6 stroke-[1.75]" />
-        </div>
-
-        {/* Headlines */}
-        <div className="space-y-1.5 sm:space-y-2">
-          <div className={`text-xl sm:text-2xl md:text-3xl font-extrabold uppercase tracking-tight leading-snug ${
-            isDark ? 'text-teal-400' : 'text-teal-700'
-          }`}>
-            ANESTEZİYOLOJİ VE REANİMASYON KLİNİĞİ
+        {/* Institutional Header */}
+        <div className="space-y-2.5 max-w-xl mx-auto">
+          <div className="inline-flex items-center gap-2">
+            <div className={`w-9 h-9 rounded-lg border flex items-center justify-center transition-colors ${
+              isDark 
+                ? 'bg-slate-900 border-slate-800 text-teal-400' 
+                : 'bg-white border-slate-200 text-teal-700 shadow-2xs'
+            }`}>
+              <Stethoscope className="w-4 h-4 stroke-[1.75]" />
+            </div>
+            <span className={`text-xs font-semibold tracking-wide uppercase ${
+              isDark ? 'text-slate-400' : 'text-slate-500'
+            }`}>
+              Şişli Hamidiye Etfal EAH · 1899
+            </span>
           </div>
 
-          <h1 className={`text-base sm:text-lg font-medium tracking-normal ${
-            isDark ? 'text-slate-200' : 'text-slate-700'
+          <h1 className={`text-xl sm:text-2xl md:text-[28px] font-bold tracking-tight leading-snug ${
+            isDark ? 'text-slate-50' : 'text-slate-900'
           }`}>
-            Asistan Portalı'na Hoşgeldiniz.
+            Anesteziyoloji ve Reanimasyon Kliniği
+            <span className={`block text-sm sm:text-base font-medium mt-1 ${
+              isDark ? 'text-teal-400' : 'text-teal-700'
+            }`}>
+              Asistan Portalı
+            </span>
           </h1>
 
-          {/* Important Clinical Warning Box */}
-          <div className={`p-3.5 sm:p-4 rounded-xl border text-xs leading-relaxed max-w-lg mx-auto text-left sm:text-center space-y-1.5 transition-colors ${
+          {/* Restrained Clinical Notice */}
+          <div className={`px-4 py-3 rounded-lg border border-l-2 text-xs leading-relaxed text-left transition-colors ${
             isDark 
-              ? 'bg-amber-500/10 border-amber-500/25 text-amber-200' 
-              : 'bg-amber-50 border-amber-200 text-amber-900'
+              ? 'bg-slate-900/70 border-slate-800 border-l-amber-500 text-slate-300' 
+              : 'bg-white/90 border-slate-200 border-l-amber-600 text-slate-700 shadow-2xs'
           }`}>
-            <div>
-              <strong>Önemli Klinik Uyarı:</strong> Bu web portalında sunulan tüm içerikler, hesaplayıcılar, formüller, ilaç dozajları ve akış şemaları;
-            </div>
-            <div>
-              Hiçbir koşulda doğrudan bir asistan hekimin veya uzman hekimin klinik muhakemesinin, hasta başı fizik muayenesinin ve resmi hastane kılavuzlarının yerine geçemez.
-            </div>
+            <strong className={isDark ? 'text-amber-300' : 'text-amber-800'}>Klinik Uyarı:</strong> Bu portalda sunulan içerikler, hesaplayıcılar, ilaç dozajları ve akış şemaları hiçbir koşulda hekim muhakemesinin, hasta başı muayenesinin ve resmi hastane kılavuzlarının yerine geçmez.
           </div>
         </div>
 
-        {/* Primary Click to Proceed Action Link */}
-        <div className="pt-1 sm:pt-2 w-full sm:w-auto">
+        {/* Primary Action + Subtle Legal Confirmation + Skip Welcome Option */}
+        <div className="pt-1 w-full sm:w-auto flex flex-col items-center space-y-3">
           <a
             href="#arac=dashboard"
             onClick={(e) => {
@@ -338,15 +350,43 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
                 onProceed({ type: 'arac', id: 'dashboard' });
               }
             }}
-            className={`w-full sm:w-auto inline-flex items-center justify-center gap-3 px-6 sm:px-8 py-3.5 sm:py-4 rounded-xl font-bold text-xs sm:text-sm tracking-wide transition-all duration-200 active:scale-[0.98] group cursor-pointer ${
+            className={`w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-lg font-semibold text-sm transition-all duration-200 active:scale-[0.99] group cursor-pointer ${
               isDark
-                ? 'bg-teal-500 hover:bg-teal-400 text-slate-950 shadow-lg shadow-teal-500/20 hover:shadow-teal-500/30'
-                : 'bg-teal-700 hover:bg-teal-800 text-white shadow-lg shadow-teal-700/20 hover:shadow-teal-700/30'
+                ? 'bg-teal-500 hover:bg-teal-400 text-slate-950'
+                : 'bg-teal-700 hover:bg-teal-800 text-white shadow-xs'
             }`}
           >
-            <span>KABUL EDİYORUM , ONAYLIYORUM , İLERLE</span>
-            <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1 shrink-0" />
+            <span>Portala Giriş Yap</span>
+            <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 shrink-0" />
           </a>
+
+          <p className={`text-[11px] leading-snug max-w-md ${
+            isDark ? 'text-slate-400' : 'text-slate-500'
+          }`}>
+            Giriş yaparak klinik kullanım uyarısını ve{' '}
+            <button
+              type="button"
+              onClick={onOpenDisclaimer}
+              className={`underline underline-offset-2 cursor-pointer transition-colors ${
+                isDark ? 'text-slate-300 hover:text-teal-400' : 'text-slate-700 hover:text-teal-700'
+              }`}
+            >
+              sorumluluk reddini
+            </button>{' '}
+            onaylamış olursunuz.
+          </p>
+
+          <label className={`inline-flex items-center gap-2 text-xs cursor-pointer select-none ${
+            isDark ? 'text-slate-400 hover:text-slate-200' : 'text-slate-600 hover:text-slate-900'
+          }`}>
+            <input
+              type="checkbox"
+              checked={skipWelcomeNextTime}
+              onChange={(e) => handleToggleSkipWelcome(e.target.checked)}
+              className="w-3.5 h-3.5 rounded border-slate-400 accent-teal-600 cursor-pointer"
+            />
+            <span>Bir dahaki sefere doğrudan Dashboard’u aç</span>
+          </label>
         </div>
       </div>
 

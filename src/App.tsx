@@ -15,12 +15,30 @@ import { initFirestoreRealtimeSync, stopFirestoreRealtimeSync } from './services
 import { testConnection } from './firebase';
 
 export default function App() {
-  const [initialRoute, setInitialRoute] = useState<ParsedHashRoute>(() => parseHashRoute());
+  const [initialRoute, setInitialRoute] = useState<ParsedHashRoute>(() => {
+    const route = parseHashRoute();
+    if (route.type !== null && route.id !== null) return route;
+    try {
+      if (localStorage.getItem('etfal_skip_welcome') === 'true') {
+        return { type: 'arac', id: 'dashboard' };
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return route;
+  });
   const [currentView, setCurrentView] = useState<'welcome' | 'portal' | 'disclaimer'>(() => {
     const route = parseHashRoute();
     // If a direct hash link exists (#infografik=... or #arac=...), land directly on portal
     if (route.type !== null && route.id !== null) {
       return 'portal';
+    }
+    try {
+      if (localStorage.getItem('etfal_skip_welcome') === 'true') {
+        return 'portal';
+      }
+    } catch {
+      // ignore storage errors
     }
     return 'welcome';
   });
