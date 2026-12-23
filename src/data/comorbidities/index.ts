@@ -67,6 +67,9 @@ import { bronchiolitisObliterans } from './bronchiolitisObliterans';
 import { centralAirwayObstruction } from './centralAirwayObstruction';
 import { pulmonaryEdema } from './pulmonaryEdema';
 import { chemicalPneumonitis } from './chemicalPneumonitis';
+import { evali } from './evali';
+import { acuteRespiratoryFailure } from './acuteRespiratoryFailure';
+import { ards } from './ards';
 import { diabetesMellitus } from './diabetesMellitus';
 import { pheochromocytoma } from './pheochromocytoma';
 
@@ -189,6 +192,9 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   centralAirwayObstruction,
   pulmonaryEdema,
   chemicalPneumonitis,
+  evali,
+  acuteRespiratoryFailure,
+  ards,
   diabetesMellitus,
   pheochromocytoma,
 ];
@@ -383,9 +389,9 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
   {
     id: 'sol-akut-parankim',
     category: 'solunum',
-    label: 'Akut Parankimal ve Alveoler Aciller',
-    shortLabel: 'Akut Parankimal',
-    diseaseIds: ['pulmonary-edema', 'chemical-pneumonitis'],
+    label: 'Akut Solunum Yetmezliği ve Parankimal Aciller',
+    shortLabel: 'Akut Yetmezlik & Parankim',
+    diseaseIds: ['acute-respiratory-failure', 'ards', 'pulmonary-edema', 'chemical-pneumonitis', 'evali'],
   },
 ];
 

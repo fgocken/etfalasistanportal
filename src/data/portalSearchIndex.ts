@@ -5448,7 +5448,7 @@ export const PORTAL_SEARCH_ITEMS: PortalSearchItem[] = [
     title: disease.name,
     category: 'Kılavuzlar & Protokoller',
     badge: disease.isOrphan ? `Öksüz${disease.orphaCode ? ` · ${disease.orphaCode}` : ''}` : `Komorbidite · ${disease.shortCode || disease.categoryName}`,
-    description: disease.summary,
+    description: disease.summary.replace(/\*\*/g, '').replace(/`/g, ''),
     keywords: [
       disease.name,
       disease.englishName || '',

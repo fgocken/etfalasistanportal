@@ -61,7 +61,11 @@ function escapeRegExp(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function renderHighlightedText(text: string, query: string): React.ReactNode {
+function stripInlineMarkdown(text: string): string {
+  return text.replace(/\*\*/g, '').replace(/`/g, '');
+}
+
+function highlightPlainSegment(text: string, query: string, keyPrefix: string): React.ReactNode {
   const q = query.trim();
   if (!q) return text;
   const regex = new RegExp(`(${escapeRegExp(q)})`, 'gi');
@@ -70,15 +74,63 @@ function renderHighlightedText(text: string, query: string): React.ReactNode {
   return parts.map((part, idx) =>
     idx % 2 === 1 ? (
       <mark
-        key={idx}
+        key={`${keyPrefix}-m-${idx}`}
         className="px-0.5 rounded bg-amber-300/80 text-slate-950 dark:bg-amber-400/35 dark:text-amber-100"
       >
         {part}
       </mark>
     ) : (
-      <React.Fragment key={idx}>{part}</React.Fragment>
+      <React.Fragment key={`${keyPrefix}-t-${idx}`}>{part}</React.Fragment>
     )
   );
+}
+
+function renderInlineCodeSegments(text: string, query: string, keyPrefix: string): React.ReactNode {
+  if (!text.includes('`')) {
+    return highlightPlainSegment(text, query, keyPrefix);
+  }
+  const segments = text.split(/`([^`]+)`/g);
+  return segments.map((seg, idx) => {
+    if (!seg) return null;
+    if (idx % 2 === 1) {
+      return (
+        <code
+          key={`${keyPrefix}-c-${idx}`}
+          className="font-mono text-[0.9em] px-1 py-0.2 rounded bg-slate-500/12 dark:bg-slate-400/15 font-semibold"
+        >
+          {highlightPlainSegment(seg, query, `${keyPrefix}-ci-${idx}`)}
+        </code>
+      );
+    }
+    return (
+      <React.Fragment key={`${keyPrefix}-p-${idx}`}>
+        {highlightPlainSegment(seg.replace(/`/g, ''), query, `${keyPrefix}-pi-${idx}`)}
+      </React.Fragment>
+    );
+  });
+}
+
+function renderHighlightedText(text: string, query: string): React.ReactNode {
+  if (!text) return text;
+  if (!text.includes('**')) {
+    return renderInlineCodeSegments(text, query, 'r');
+  }
+  const segments = text.split(/\*\*([\s\S]+?)\*\*/g);
+  return segments.map((seg, idx) => {
+    if (!seg) return null;
+    if (idx % 2 === 1) {
+      return (
+        <strong key={`b-${idx}`} className="font-semibold text-slate-950 dark:text-slate-50">
+          {renderInlineCodeSegments(seg, query, `bi-${idx}`)}
+        </strong>
+      );
+    }
+    return (
+      <React.Fragment key={`n-${idx}`}>
+        {renderInlineCodeSegments(seg.replace(/\*\*/g, ''), query, `ni-${idx}`)}
+      </React.Fragment>
+    );
+  });
 }
 
 function renderClinicalLine(text: string, query: string, isDark: boolean): React.ReactNode {
@@ -86,8 +138,9 @@ function renderClinicalLine(text: string, query: string, isDark: boolean): React
   if (colonIdx > 1 && colonIdx <= 60) {
     const prefix = text.slice(0, colonIdx);
     const rest = text.slice(colonIdx + 2);
+    const hasExplicitBoldInPrefix = prefix.includes('**');
     const isUrlOrRatio = /https?$/i.test(prefix) || (/\d$/.test(prefix) && /^\d/.test(rest));
-    if (!isUrlOrRatio) {
+    if (!isUrlOrRatio && !hasExplicitBoldInPrefix) {
       return (
         <>
           <strong className={`font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
@@ -242,7 +295,7 @@ function buildDutySummaryText(disease: ComorbidityDefinition): string {
     lines.push('', '--- KAÇINILACAK İLAÇLAR ---');
     disease.drugSafety.avoid.forEach((d) => lines.push(`• ${d.agent}: ${d.detail}`));
   }
-  return lines.join('\n');
+  return stripInlineMarkdown(lines.join('\n'));
 }
 
 export const ComorbidityDetailView: React.FC<ComorbidityDetailViewProps> = ({
@@ -1104,7 +1157,7 @@ export const ComorbidityDetailView: React.FC<ComorbidityDetailViewProps> = ({
                         isDark
                       )}`}
                     >
-                      {item.decisionLabel}
+                      {renderHighlightedText(item.decisionLabel, searchQuery)}
                     </span>
                   </div>
                   <p className={`text-xs sm:text-sm leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
@@ -1216,7 +1269,7 @@ export const ComorbidityDetailView: React.FC<ComorbidityDetailViewProps> = ({
                   <div key={block.id} className={`rounded-xl border p-3.5 sm:p-4 space-y-2.5 ${toneStyle.card}`}>
                     {disease.specialFocusBlocks!.length > 1 && (
                       <div className="flex items-center justify-between gap-2">
-                        <h4 className={`text-xs sm:text-sm font-bold ${toneStyle.value}`}>{block.title}</h4>
+                        <h4 className={`text-xs sm:text-sm font-bold ${toneStyle.value}`}>{renderHighlightedText(block.title, searchQuery)}</h4>
                         {block.badge && (
                           <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${toneStyle.badge}`}>
                             {block.badge}
