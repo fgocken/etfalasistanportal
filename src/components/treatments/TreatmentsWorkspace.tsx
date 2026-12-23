@@ -46,6 +46,7 @@ import { DopamineProtocol } from './DopamineProtocol';
 import { DobutamineProtocol } from './DobutamineProtocol';
 import { SugammadexProtocol } from './SugammadexProtocol';
 import { DantroleneProtocol } from './DantroleneProtocol';
+import { IntralipidProtocol } from './IntralipidProtocol';
 import { RocuroniumProtocol } from './RocuroniumProtocol';
 import { HydrocortisoneProtocol } from './HydrocortisoneProtocol';
 import { DexamethasoneProtocol } from './DexamethasoneProtocol';
@@ -1298,6 +1299,57 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
         colorClass: 'text-sky-700 dark:text-sky-300',
         bgClass: 'bg-sky-500/10',
         borderClass: 'border-sky-500/30'
+      }
+    ]
+  },
+  {
+    id: 'intralipid',
+    category: 'medications',
+    categories: ['medications', 'antidotes'],
+    categoryLabel: '%20 Lipid Emülsiyonu · LAST Antidotu',
+    badge: 'ASRA 2020 · 100 mL / 1,5 mL/kg · Maks 12 mL/kg',
+    title: 'İntralipid %20 (LIPID EMULSION · LAST Antidotu)',
+    shortDesc: 'Lokal Anestezik Sistemik Toksisitesinin (LAST) tek spesifik antidotu; ASRA 2020 ≥70 kg sabit (100 mL + 200–250 mL) vs <70 kg kilo bazlı (1,5 mL/kg + 0,25 mL/kg/dk) hesaplayıcı, Modifiye ACLS (Adrenalin ≤1 mcg/kg), Non-LA kurtarma ve TPN/Propofol kalori bütçesi.',
+    status: 'active',
+    hasStandaloneHeader: true,
+    accentColor: 'rose',
+    highlightsHeader: 'Protokol Temel Parametreleri:',
+    highlights: [
+      {
+        label: 'ASRA 2020 LAST Kurtarma',
+        value: '≥70 kg: 100 mL · <70 kg: 1,5 mL/kg',
+        subtext: '2–3 dk IV bolus · Maks 12 mL/kg IBW',
+        tooltip: '≥70 kg: 100 mL bolus → 200–250 mL (15–20 dk). <70 kg: 1,5 mL/kg → 0,25 mL/kg/dk. Arrest bekleme — ilk ciddi MSS/KVS bulgusunda başla!',
+        colorClass: 'text-rose-700 dark:text-rose-300',
+        bgClass: 'bg-rose-500/10',
+        borderClass: 'border-rose-500/30'
+      },
+      {
+        label: 'Modifiye ACLS Kuralları',
+        value: 'Adrenalin ≤1 mcg/kg!',
+        subtext: '1 mg Adrenalin · Lidokain · Propofol ✕',
+        tooltip: 'Standart 1 mg Adrenalin, Lidokain, Vazopressin, KKB, β-bloker ve Propofol LAST’ta YASAKTIR! Nöbette IV Midazolam, ventriküler aritmide Amiodaron seçilir',
+        colorClass: 'text-amber-700 dark:text-amber-300',
+        bgClass: 'bg-amber-500/10',
+        borderClass: 'border-amber-500/30'
+      },
+      {
+        label: 'TR %20 Preparat & LAST Kutusu',
+        value: 'Intralipid® · Lipofundin® · ClinOleic®',
+        subtext: 'Sadece %20! · Stok ≥ 1.000 mL',
+        tooltip: '250 mL & 500 mL %20 torbalar (200 mg/mL = 2 kcal/mL); 0,22 µm filtre KULLANILMAZ! Acilde eldeki %20 emülsiyonla saniye kaybetmeden başla',
+        colorClass: 'text-sky-700 dark:text-sky-300',
+        bgClass: 'bg-sky-500/10',
+        borderClass: 'border-sky-500/30'
+      },
+      {
+        label: 'Post-LAST İzlem & VA-ECMO',
+        value: '15–20 dk ROSC Yoksa ECMO!',
+        subtext: 'Lipemi · Pankreatit · TG <400',
+        tooltip: 'MSS: ≥2 sa, KVS: ≥4–6 sa, Arrest: ≥24 sa YBÜ takibi; laboratuvarı lipemi paraziti konusunda uyar, amilaz/lipaz ve ECMO/CRRT devre basıncını izle',
+        colorClass: 'text-emerald-700 dark:text-emerald-300',
+        bgClass: 'bg-emerald-500/10',
+        borderClass: 'border-emerald-500/30'
       }
     ]
   },
@@ -3085,6 +3137,15 @@ export const TreatmentsWorkspace: React.FC<Props> = ({ isDark, initialProtocolId
     revonto: 'dantrolene',
     agilus: 'dantrolene',
     ryanodex: 'dantrolene',
+    'intralipid-20': 'intralipid',
+    'intralipid-%20': 'intralipid',
+    lipid: 'intralipid',
+    'lipid-emulsiyonu': 'intralipid',
+    'lipid-rescue': 'intralipid',
+    lipofundin: 'intralipid',
+    clinoleic: 'intralipid',
+    smoflipid: 'intralipid',
+    'last-antidotu': 'intralipid',
     roküronyum: 'rocuronium',
     rokuronyum: 'rocuronium',
     'rokuronyum-bromur': 'rocuronium',
@@ -4112,7 +4173,12 @@ export const TreatmentsWorkspace: React.FC<Props> = ({ isDark, initialProtocolId
         <DantroleneProtocol isDark={isDark} />
       )}
 
-      {/* GÖRÜNÜM 57: ROKÜRONYUM BROMÜR (Esmeron® / Myocron® / Curon® 50 mg/5 mL) MONOGRAFİSİ & ENTÜBASYON / RSI / POMPA / TOF HESAPLAYICISI */}
+      {/* GÖRÜNÜM 57: İNTRALİPİD %20 (LAST ANTİDOTU · ASRA 2020) MONOGRAFİSİ & KURTARMA / TPN HESAPLAYICISI */}
+      {normalizedProtocolId === 'intralipid' && (
+        <IntralipidProtocol isDark={isDark} />
+      )}
+
+      {/* GÖRÜNÜM 58: ROKÜRONYUM BROMÜR (Esmeron® / Myocron® / Curon® 50 mg/5 mL) MONOGRAFİSİ & ENTÜBASYON / RSI / POMPA / TOF HESAPLAYICISI */}
       {normalizedProtocolId === 'rocuronium' && (
         <RocuroniumProtocol isDark={isDark} />
       )}

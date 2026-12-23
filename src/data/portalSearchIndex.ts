@@ -3260,6 +3260,38 @@ export const PORTAL_SEARCH_ITEMS: PortalSearchItem[] = [
     popular: true
   },
   {
+    id: 'treatment-intralipid-protocol',
+    title: 'İntralipid %20 (LIPID EMULSION · Intralipid® / Lipofundin® / ClinOleic®) LAST Antidotu & ASRA 2020 Protokolü',
+    category: 'Tedaviler & İlaçlar',
+    badge: '%20 Lipid Emülsiyonu · LAST Antidotu',
+    description: 'Lokal Anestezik Sistemik Toksisitesinin (LAST) tek spesifik antidotu; ASRA 2020 ≥70 kg sabit (100 mL bolus + 200–250 mL) vs <70 kg kilo bazlı (1,5 mL/kg + 0,25 mL/kg/dk) hesaplayıcı, 12 mL/kg IBW tavanı, Modifiye ACLS (Adrenalin ≤1 mcg/kg), Non-LA lipofilik zehirlenme ve YBÜ TPN/Propofol lipid bütçesi.',
+    keywords: [
+      'intralipid',
+      'intralipid %20',
+      'intralipid 20',
+      'lipid emülsiyonu',
+      'lipid rescue',
+      'lipid kurtarma',
+      'last antidotu',
+      'last',
+      'lokal anestezik toksisitesi',
+      'bupivakain toksisitesi',
+      'marcaine toksisitesi',
+      'lipofundin',
+      'clinoleic',
+      'smoflipid',
+      'antidot',
+      'asra 2020',
+      '100 ml bolus',
+      '1,5 ml/kg',
+      '12 ml/kg',
+      'tpn lipid'
+    ],
+    tabId: 'treatments',
+    subId: 'intralipid',
+    popular: true
+  },
+  {
     id: 'treatment-rocuronium-protocol',
     title: 'Roküronyum Bromür (ROCURONIUM · Esmeron® / Myocron®) Entübasyon, RSI (1,2 mg/kg), İnfüzyon & TOF Protokolü',
     category: 'Tedaviler & İlaçlar',

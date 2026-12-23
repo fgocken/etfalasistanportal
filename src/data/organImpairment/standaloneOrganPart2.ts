@@ -8,6 +8,7 @@ export type StandaloneOrganPart2Id =
   | 'fondaparinux'
   | 'heparin'
   | 'ibuprofen'
+  | 'intralipid'
   | 'ketamine'
   | 'lidocaine'
   | 'metamizole'
@@ -1951,7 +1952,74 @@ export const STANDALONE_ORGAN_PART2: Record<StandaloneOrganPart2Id, OrganImpairm
     dualOrganNote:
       'Roküronyumun ana eliminasyon organı KARACİĞER / SAFRA (%70–85), ikincil yolu BÖBREKTİR (%10–30). Kombine hepatorenal yetmezlikte (Child-Pugh B–C + eGFR < 30) hem biliyer hem renal atılım daralır — ayrıca Sugammadeks kompleksi de böbrekten atılamayacağı için elektif vakalarda organ-bağımsız Hofmann eliminasyonlu Sisatraküryum en güvenli kas gevşeticidir!',
   },
+
+  intralipid: {
+    renalMatrix: [
+      {
+        stage: 'eGFR ≥ 60 mL/dk (Normal)',
+        doseBadge: 'LAST: Tam ASRA 2020 · TPN: ≤1,0–1,5 g/kg/gün',
+        tone: 'emerald',
+        note: 'Lipid emülsiyonu damar endotelindeki lipoprotein lipaz (LPL) ile hidrolize edilip serbest yağ asitlerine ve gliserole ayrılır; renal atılım ihmal edilebilir. LAST krizinde tam ASRA 2020 şeması uygulanır.',
+      },
+      {
+        stage: 'Orta KBY (eGFR 30–59 mL/dk)',
+        doseBadge: 'LAST: DOZ AZALTILMAZ! · TPN: TG İzlemi',
+        tone: 'emerald',
+        note: 'Hayatı tehdit eden LAST krizinde böbrek yetmezliği doz kısıtlaması oluşturmaz. Kronik TPN kullanımında üremik dislipidemiye bağlı LPL aktivitesi hafif azalabildiğinden serum trigliserid (<400 mg/dL) izlenir.',
+      },
+      {
+        stage: 'Ağır KBY / Anüri (eGFR < 30 mL/dk)',
+        doseBadge: 'LAST: TAM DOZ (Maks 12 mL/kg) · Sıvı Yükünü İzle!',
+        tone: 'amber',
+        note: 'LAST krizinde tam doz (%20 lipid, maks 12 mL/kg IBW) derhal verilir! Ancak anürik hastada 500–1.000 mL lipid volümü + KPR kristalloidleri akciğer ödemini artırabileceğinden post-ROSC volüm ve trigliserid takibi şarttır. TPN’de trigliserid klirensi yavaşlar → ≤1 g/kg/gün ve TG <400 mg/dL izlemi.',
+      },
+      {
+        stage: 'İntermittan Hemodiyaliz (IHD)',
+        doseBadge: 'LAST: TAM DOZ · Lipid Diyalizle ATILMAZ',
+        tone: 'amber',
+        note: 'Şilomikron benzeri lipid damlacıkları (~250–500 nm) hemodiyaliz membranından geçmez; diyaliz sonrası ek doz gerekmez. Post-LAST anüride sıvı fazlalığı veya eşlik eden toksin/asidoz için HD/CRRT değerlendirilir.',
+      },
+      {
+        stage: 'Periton Diyalizi (CAPD / APD)',
+        doseBadge: 'LAST: TAM DOZ · TPN’de TG Takibi',
+        tone: 'amber',
+        note: 'Periton diyalizi lipid klirensini etkilemez; LAST krizinde tam ASRA 2020 dozu uygulanır. Kronik PD hastalarında bazal hipertrigliseridemi sık olduğundan TPN lipid hızı yavaş tutulur.',
+      },
+      {
+        stage: 'CRRT (CVVH / CVVHD / CVVHDF)',
+        doseBadge: 'LAST: TAM DOZ · Filtre Pıhtılaşma / Lipemi İzlemi!',
+        tone: 'amber',
+        note: 'CRRT lipid damlacıklarını temizlemez; ancak masif LAST lipid bolusu (>500–1.000 mL) sonrası oluşan ağır lipemi CRRT hemofiltre (ve ECMO oksijenatör!) yüzeyinde yağ birikimi ve erken filtre tıkanması yapabilir — antikoagülasyon ve devre basıncını yakından izleyin!',
+      },
+    ],
+    hepaticMatrix: [
+      {
+        childPugh: 'Child-Pugh A (Hafif · 5–6)',
+        badge: 'LAST: TAM DOZ · TPN: Standart + TG İzlemi',
+        tone: 'emerald',
+        detail:
+          'LAST acil kurtarmasında doz kısıtlaması yoktur. TPN kullanımında serum trigliserid (<400 mg/dL) ve KCFT düzenli izlenir.',
+      },
+      {
+        childPugh: 'Child-Pugh B (Orta · 7–9)',
+        badge: 'LAST: TAM DOZ · TPN: ≤1 g/kg/gün · Soya Yağını Sınırla',
+        tone: 'amber',
+        detail:
+          'LAST krizinde tam doz verilir (lokal anesteziklerin hepatik klirensi sirozda zaten yavaş olduğundan post-LAST rebound toksisite takibi daha uzun tutulmalıdır!). Kronik TPN’de saf soya yağı (LCT) kaynaklı kolestaz (IFALD/PNALD) riskini azaltmak için doz ≤1 g/kg/gün tutulur veya balık yağı/zeytinyağı karışımı (SMOFlipid®/ClinOleic®) tercih edilir.',
+      },
+      {
+        childPugh: 'Child-Pugh C (Şiddetli · 10–15)',
+        badge: 'LAST: HAYAT KURTARICI (TAM DOZ!) · Kronik TPN: Çok Dikkat!',
+        detail:
+          'Akut LAST kardiyotoksisitesinde ağır siroz dahi %20 İntralipid için KONTRENDİKASYON DEĞİLDİR — tam ASRA 2020 dozu uygulanır! Ancak karaciğerde lipid temizliği ve ketogenez bozulduğundan 12 mL/kg tavanı asla aşılmamalı, post-kriz dönemde lipemi, koagülopati ve akut pankreatit yakından izlenmelidir. Kronik TPN’de ciddi hipertrigliseridemi (>400 mg/dL) veya ağır kolestazda lipid kesilir/minimalize edilir.',
+        tone: 'rose',
+      },
+    ],
+    dualOrganNote:
+      'KRİTİK AYRIM: (1) AKUT LAST KRİZİNDE ne böbrek yetmezliği ne de ağır siroz (Child-Pugh C) %20 İntralipid uygulaması için kontrendikasyon oluşturur — ilk bolusu ASLA geciktirme, ancak 12 mL/kg IBW tavanına sadık kal ve CRRT/ECMO devre tıkanması açısından izle! (2) KRONİK TPN KULLANIMINDA ise ağır hipertrigliseridemi (>400 mg/dL), akut pankreatit ve ağır kolestatik karaciğer hastalığında lipid infüzyonu kısıtlanır veya kesilir.',
+  },
 };
+
 
 
 
