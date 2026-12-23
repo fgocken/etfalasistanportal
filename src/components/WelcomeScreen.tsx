@@ -323,7 +323,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
             isDark ? 'text-slate-50' : 'text-slate-900'
           }`}>
             Anesteziyoloji ve Reanimasyon Kliniği
-            <span className={`block text-sm sm:text-base font-medium mt-1 ${
+            <span className={`block font-sans text-sm sm:text-base font-medium mt-1 ${
               isDark ? 'text-teal-400' : 'text-teal-700'
             }`}>
               Asistan Portalı
