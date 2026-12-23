@@ -70,6 +70,9 @@ import { chemicalPneumonitis } from './chemicalPneumonitis';
 import { evali } from './evali';
 import { acuteRespiratoryFailure } from './acuteRespiratoryFailure';
 import { ards } from './ards';
+import { interstitialLungDisease } from './interstitialLungDisease';
+import { sarcoidosis } from './sarcoidosis';
+import { costovertebralDeformities } from './costovertebralDeformities';
 import { diabetesMellitus } from './diabetesMellitus';
 import { pheochromocytoma } from './pheochromocytoma';
 
@@ -195,6 +198,9 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   evali,
   acuteRespiratoryFailure,
   ards,
+  interstitialLungDisease,
+  sarcoidosis,
+  costovertebralDeformities,
   diabetesMellitus,
   pheochromocytoma,
 ];
@@ -392,6 +398,13 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
     label: 'Akut Solunum Yetmezliği ve Parankimal Aciller',
     shortLabel: 'Akut Yetmezlik & Parankim',
     diseaseIds: ['acute-respiratory-failure', 'ards', 'pulmonary-edema', 'chemical-pneumonitis', 'evali'],
+  },
+  {
+    id: 'sol-interstisyel-restriktif',
+    category: 'solunum',
+    label: 'İnterstisyel, Restriktif ve Plevral Hastalıklar',
+    shortLabel: 'İnterstisyel & Restriktif',
+    diseaseIds: ['interstitial-lung-disease', 'sarcoidosis', 'costovertebral-deformities'],
   },
 ];
 
