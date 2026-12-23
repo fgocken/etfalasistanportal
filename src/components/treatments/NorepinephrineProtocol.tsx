@@ -12,7 +12,6 @@ import {
   Pill,
   Droplet,
   Clock,
-  Sparkles,
   ArrowRight,
   ShieldCheck,
   Stethoscope,
@@ -638,7 +637,7 @@ export const NorepinephrineProtocol: React.FC<Props> = ({ isDark }) => {
               </p>
             </div>
             <div className="mt-3 pt-2 border-t border-slate-200 dark:border-slate-700/60 text-[10px] text-amber-700 dark:text-amber-300 font-bold">
-              ⚠ 2. Ajan (Vazopressin) + Steroid Şart
+              2. Ajan (Vazopressin) + Steroid Şart
             </div>
           </div>
 
@@ -665,7 +664,7 @@ export const NorepinephrineProtocol: React.FC<Props> = ({ isDark }) => {
               </p>
             </div>
             <div className="mt-3 pt-2 border-t border-slate-200 dark:border-slate-700/60 text-[10px] text-rose-600 dark:text-rose-400 font-bold">
-              ⛔ Ekstremite &amp; Barsak İskemisi Riski!
+              Ekstremite &amp; Barsak İskemisi Riski!
             </div>
           </div>
         </div>

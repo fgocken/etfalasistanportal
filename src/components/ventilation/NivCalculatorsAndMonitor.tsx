@@ -10,7 +10,6 @@ import {
   RotateCcw,
   ShieldAlert,
   Sliders,
-  Sparkles
 } from 'lucide-react';
 
 interface ToolProps {
@@ -386,7 +385,7 @@ export const NivDecisionWizard: React.FC<ToolProps> = ({ isDark }) => {
             <strong>Kanıt &amp; Gerekçe:</strong> {result.rationale}
           </p>
           <p className="font-semibold">
-            <strong>⚠ Kırmızı Bayrak:</strong> {result.redFlag}
+            <strong>Kırmızı Bayrak:</strong> {result.redFlag}
           </p>
         </div>
       </div>
@@ -517,27 +516,27 @@ export const NivWeaningAndChronicityPanel: React.FC<ToolProps> = ({ isDark }) =>
         >
           {wnDay >= 6 && !allWeanMet ? (
             <>
-              <strong className="block text-sm mb-1">🔴 UZAMIŞ NIV BAĞIMLILIĞI (≥ 5–7. Gün)</strong>
+              <strong className="block text-sm mb-1">UZAMIŞ NIV BAĞIMLILIĞI (≥ 5–7. Gün)</strong>
               Sağdaki <strong>Sahte vs Gerçek Kronikleşme</strong> panelinden önce metabolik alkaloz, elektrolit ve sıvı yükünü dışlayın; geri döndürülebilir neden yoksa hastane içi ev tipi HMV geçişini başlatın.
             </>
           ) : wnDay === 1 ? (
             <>
-              <strong className="block text-sm mb-1">🟡 AKUT FAZ (1. Gün — Kesintisiz Sürdür)</strong>
+              <strong className="block text-sm mb-1">AKUT FAZ (1. Gün — Kesintisiz Sürdür)</strong>
               AKPÖ dışındaki akut hiperkapnik tabloda ilk 24 saatte erken kesme relaps riskini artırır; 16–22 saat destekte tutun.
             </>
           ) : allWeanMet && !wnHighRisk ? (
             <>
-              <strong className="block text-sm mb-1">🟢 DOĞRUDAN KESMEYE UYGUN (Sellares, ERJ 2017)</strong>
+              <strong className="block text-sm mb-1">DOĞRUDAN KESMEYE UYGUN (Sellares, ERJ 2017)</strong>
               Hasta 4 saatlik desteksiz spontan solunumda tüm kriterleri sağlıyor: ek 3 gece nokturnal NIV uzatmadan doğrudan kesilip 24–48 saat yakın izlenebilir (yatış süresini kısaltır, relapsı artırmaz).
             </>
           ) : allWeanMet && wnHighRisk ? (
             <>
-              <strong className="block text-sm mb-1">🔵 KADEMELİ AZALTMA ÖNERİLİR (BTS/ICS Protokolü)</strong>
+              <strong className="block text-sm mb-1">KADEMELİ AZALTMA ÖNERİLİR (BTS/ICS Protokolü)</strong>
               Yüksek relaps riski nedeniyle önce gündüz saatlerini azaltın (2 sa takılı / 2 sa kapalı → ertesi gün yalnız gece 6–8 sa), en son gece desteğini kesin.
             </>
           ) : (
             <>
-              <strong className="block text-sm mb-1">🟠 HENÜZ WEANING’E HAZIR DEĞİL</strong>
+              <strong className="block text-sm mb-1">HENÜZ WEANING’E HAZIR DEĞİL</strong>
               Eksik kalan kriteri (asidoz, taşipne, altta yatan tetikleyici) optimize edip 12–24 saat sonra 4 saatlik desteksiz denemeyi tekrarlayın.
             </>
           )}
@@ -632,12 +631,12 @@ export const NivWeaningAndChronicityPanel: React.FC<ToolProps> = ({ isDark }) =>
         >
           {revCount > 0 ? (
             <>
-              <strong className="block text-sm mb-1">⚠ 1. AŞAMA: SAHTE KRONİKLEŞME ({revCount} Geri Döndürülebilir Engel)</strong>
+              <strong className="block text-sm mb-1">1. AŞAMA: SAHTE KRONİKLEŞME ({revCount} Geri Döndürülebilir Engel)</strong>
               Ev tipi HMV kararı vermeden önce işaretli {revCount} nedeni düzeltin! Özellikle <strong>metabolik alkalozda</strong> KCl/Cl⁻ replasmanı (+ seçilmiş olguda Asetazolamid 250–500 mg/gün) HCO₃⁻’ı düşürerek santral solunum dürtüsünü geri getirir.
             </>
           ) : chrDay16 ? (
             <>
-              <strong className="block text-sm mb-1">🔴 3. AŞAMA: AĞIR GÜNDÜZ BAĞIMLILIĞI (&gt; 16 sa/gün)</strong>
+              <strong className="block text-sm mb-1">3. AŞAMA: AĞIR GÜNDÜZ BAĞIMLILIĞI (&gt; 16 sa/gün)</strong>
               YBÜ + Göğüs + Evde Sağlık + Palyatif konseyi toplayın:{' '}
               {chrNmd
                 ? 'Bilinci açık NMD’de gündüz Ağızlık (Mouthpiece) NIV + MI-E öksürük cihazı; bulber tutulum varsa elektif trakeostomi görüşülür.'
@@ -645,12 +644,12 @@ export const NivWeaningAndChronicityPanel: React.FC<ToolProps> = ({ isDark }) =>
             </>
           ) : chrNmd ? (
             <>
-              <strong className="block text-sm mb-1">🔵 2. AŞAMA: NMD / KİFOSKOLYOZ → KESİNTİSİZ EV HMV GEÇİŞİ</strong>
+              <strong className="block text-sm mb-1">2. AŞAMA: NMD / KİFOSKOLYOZ → KESİNTİSİZ EV HMV GEÇİŞİ</strong>
               Nöromüsküler ve göğüs duvarı hastalıklarında akut atak sonrası gece NIV kesilmeden doğrudan ev tipi BiPAP ST / AVAPS + MI-E eğitimine geçilir.
             </>
           ) : (
             <>
-              <strong className="block text-sm mb-1">🟢 2. AŞAMA: GERÇEK KRONİK HİPERKAPNİ → EV TİPİ HMV ADAPTASYONU</strong>
+              <strong className="block text-sm mb-1">2. AŞAMA: GERÇEK KRONİK HİPERKAPNİ → EV TİPİ HMV ADAPTASYONU</strong>
               Geri döndürülebilir nedenler dışlandı: YBÜ ventilatöründen ev tipi <strong>Yüksek Yoğunluklu BiPAP ST</strong> (IPAP 18–28) veya OHS’de BiPAP ST/AVAPS’a geçip hastanede 2–3 gece adaptasyonla taburculuk planlanır.
             </>
           )}
@@ -954,19 +953,19 @@ export const NivCalculatorSuite: React.FC<ToolProps> = ({ isDark }) => {
               <div className="text-xs leading-relaxed sm:max-w-xl">
                 {hacorUTotal > 14 ? (
                   <>
-                    <strong>🔴 ÇOK YÜKSEK RİSK (&gt; 14 · Başarısızlık %83,7):</strong> 1.–2. saatte NIV başarısızlığı neredeyse kesindir. Gecikmeden entübasyon (PREOXI ile) ve akciğer koruyucu IMV uygulayın!
+                    <strong>ÇOK YÜKSEK RİSK (&gt; 14 · Başarısızlık %83,7):</strong> 1.–2. saatte NIV başarısızlığı neredeyse kesindir. Gecikmeden entübasyon (PREOXI ile) ve akciğer koruyucu IMV uygulayın!
                   </>
                 ) : hacorUTotal > 10.5 ? (
                   <>
-                    <strong>🔴 YÜKSEK RİSK (11 – 14 · Başarısızlık %67,1):</strong> Entübasyon hazırlığı yapın; hızlı klinik düzelme yoksa erken invaziv ventilasyona geçin.
+                    <strong>YÜKSEK RİSK (11 – 14 · Başarısızlık %67,1):</strong> Entübasyon hazırlığı yapın; hızlı klinik düzelme yoksa erken invaziv ventilasyona geçin.
                   </>
                 ) : hacorUTotal >= 7.5 ? (
                   <>
-                    <strong>🟡 ORTA RİSK (7,5 – 10,5 · Başarısızlık %38,2):</strong> Maske kaçağı, asenkroni ve VTe’yi derhal optimize edip 30–60 dk sonra yeniden skorlayın.
+                    <strong>ORTA RİSK (7,5 – 10,5 · Başarısızlık %38,2):</strong> Maske kaçağı, asenkroni ve VTe’yi derhal optimize edip 30–60 dk sonra yeniden skorlayın.
                   </>
                 ) : (
                   <>
-                    <strong>🟢 DÜŞÜK RİSK (≤ 7 · Başarısızlık %12,4):</strong>{' '}
+                    <strong>DÜŞÜK RİSK (≤ 7 · Başarısızlık %12,4):</strong>{' '}
                     {hacorUTotal < 0
                       ? 'AKPÖ düzeltmesi (−4) nedeniyle skor 0’ın altındadır; AKPÖ’de NIV başarısı çok yüksektir, yakın izlemle sürdürün.'
                       : 'Standart yoğun bakım izlemi ve seri AKG kontrolü ile NIV sürdürülebilir.'}
@@ -994,15 +993,15 @@ export const NivCalculatorSuite: React.FC<ToolProps> = ({ isDark }) => {
               <div className="text-xs leading-relaxed sm:max-w-xl">
                 {baseHacor > 5 ? (
                   <>
-                    <strong>🔴 YÜKSEK BAŞARISIZLIK RİSKİ (&gt; 5 puan):</strong> 1. saatte &gt;%80 tanısal doğrulukla NIV başarısızlığını öngörür; gecikmiş entübasyondan kaçının!
+                    <strong>YÜKSEK BAŞARISIZLIK RİSKİ (&gt; 5 puan):</strong> 1. saatte &gt;%80 tanısal doğrulukla NIV başarısızlığını öngörür; gecikmiş entübasyondan kaçının!
                   </>
                 ) : baseHacor >= 4 ? (
                   <>
-                    <strong>🟡 SINIRDA RİSK (4 – 5 puan):</strong> Kaçak, EPAP/IPAP ve asenkroniyi düzeltip 30–60 dk sonra AKG ve HACOR tekrarlayın.
+                    <strong>SINIRDA RİSK (4 – 5 puan):</strong> Kaçak, EPAP/IPAP ve asenkroniyi düzeltip 30–60 dk sonra AKG ve HACOR tekrarlayın.
                   </>
                 ) : (
                   <>
-                    <strong>🟢 DÜŞÜK RİSK (0 – 3 puan):</strong> NIV yanıtı olumlu; rutin izleme devam edin.
+                    <strong>DÜŞÜK RİSK (0 – 3 puan):</strong> NIV yanıtı olumlu; rutin izleme devam edin.
                   </>
                 )}
               </div>
@@ -1076,15 +1075,15 @@ export const NivCalculatorSuite: React.FC<ToolProps> = ({ isDark }) => {
                 <div className="leading-relaxed">
                   Ölçülen VTe: <strong className="font-mono">{fmtTr(vtePerKg, 1)} mL/kg PBW</strong> —{' '}
                   {vtePerKg > 9.5
-                    ? '🔴 AĞIR P-SILI RİSKİ (Carteaux et al., CCM 2016): De novo hipoksemide PS düşürmeye rağmen >9,5 mL/kg sürüyorsa entübasyonu geciktirmeyin!'
+                    ? 'AĞIR P-SILI RİSKİ (Carteaux et al., CCM 2016): De novo hipoksemide PS düşürmeye rağmen >9,5 mL/kg sürüyorsa entübasyonu geciktirmeyin!'
                     : vtePerKg > 8.0
-                      ? '🟡 Sınırda yüksek tidal volüm: PS ayarını, kaçak kompanzasyonunu ve hastanın solunum dürtüsünü kontrol edin.'
-                      : '🟢 Akciğer koruyucu tidal volüm aralığında.'}
+                      ? 'Sınırda yüksek tidal volüm: PS ayarını, kaçak kompanzasyonunu ve hastanın solunum dürtüsünü kontrol edin.'
+                      : 'Akciğer koruyucu tidal volüm aralığında.'}
                 </div>
               )}
               {isHelmet && (
                 <div className="p-2.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-950 dark:text-amber-100 font-semibold">
-                  ⚠ HELMET FİZİK UYARISI: Kaskın yumuşak duvarları her solukta esnediği için ventilatör ekranındaki VTe hastanın gerçek akciğer tidal volümünü YANSITMAZ (yapay yüksek ölçer)!
+                  HELMET FİZİK UYARISI: Kaskın yumuşak duvarları her solukta esnediği için ventilatör ekranındaki VTe hastanın gerçek akciğer tidal volümünü YANSITMAZ (yapay yüksek ölçer)!
                 </div>
               )}
             </div>
@@ -1137,12 +1136,12 @@ export const NivCalculatorSuite: React.FC<ToolProps> = ({ isDark }) => {
             <div className="space-y-2.5 text-xs">
               {spo2 >= 98 && (
                 <div className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-900 dark:text-amber-200 font-semibold">
-                  ⚠ SpO₂ ≥ %98 iken oksihemoglobin eğrisi düzleştiği için SpO₂/FiO₂ (S/F) ve ROX gerçek şantı olduğundan iyi gösterebilir (Global ARDS 2024 kuralı: S/F için SpO₂ ≤ %97 olmalıdır).
+                  SpO₂ ≥ %98 iken oksihemoglobin eğrisi düzleştiği için SpO₂/FiO₂ (S/F) ve ROX gerçek şantı olduğundan iyi gösterebilir (Global ARDS 2024 kuralı: S/F için SpO₂ ≤ %97 olmalıdır).
                 </div>
               )}
               {isImpossibleAbg && (
                 <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/50 text-rose-900 dark:text-rose-200 font-bold">
-                  ⛔ FİZYOLOJİK UYUMSUZLUK: Girilen FiO₂ (%{fmtTr(fio2Pct, 0)}) ve PaCO₂ ile hesaplanan alveoler PAO₂ ({fmtTr(alveolarPo2, 0)} mmHg), girilen arteriyel PaO₂’den ({fmtTr(pao2, 0)} mmHg) düşüktür! Cihaz gerçek FiO₂’sini veya kan gazını kontrol edin.
+                  FİZYOLOJİK UYUMSUZLUK: Girilen FiO₂ (%{fmtTr(fio2Pct, 0)}) ve PaCO₂ ile hesaplanan alveoler PAO₂ ({fmtTr(alveolarPo2, 0)} mmHg), girilen arteriyel PaO₂’den ({fmtTr(pao2, 0)} mmHg) düşüktür! Cihaz gerçek FiO₂’sini veya kan gazını kontrol edin.
                 </div>
               )}
 
@@ -1172,15 +1171,15 @@ export const NivCalculatorSuite: React.FC<ToolProps> = ({ isDark }) => {
                 <div className="sm:max-w-lg leading-relaxed">
                   {roxVal >= 4.88 ? (
                     <>
-                      <strong>🟢 Düşük Entübasyon Riski (ROX ≥ 4,88):</strong> 2., 6. ve 12. saatlerde HFNC/mola yanıtı olumlu.
+                      <strong>Düşük Entübasyon Riski (ROX ≥ 4,88):</strong> 2., 6. ve 12. saatlerde HFNC/mola yanıtı olumlu.
                     </>
                   ) : roxVal >= 3.85 ? (
                     <>
-                      <strong>🟡 Gri Zon (3,85 – 4,87):</strong> 1–2 saat içinde ROX trendini ve solunum işini yeniden değerlendirin.
+                      <strong>Gri Zon (3,85 – 4,87):</strong> 1–2 saat içinde ROX trendini ve solunum işini yeniden değerlendirin.
                     </>
                   ) : (
                     <>
-                      <strong>🔴 Yüksek Başarısızlık Riski (&lt; 3,85):</strong> Roca eşikleri: 2. sa &lt; 2,85 · 6. sa &lt; 3,47 · 12. sa &lt; 3,85 → Entübasyon geciktirilmemelidir!
+                      <strong>Yüksek Başarısızlık Riski (&lt; 3,85):</strong> Roca eşikleri: 2. sa &lt; 2,85 · 6. sa &lt; 3,47 · 12. sa &lt; 3,85 → Entübasyon geciktirilmemelidir!
                     </>
                   )}
                 </div>
@@ -1426,7 +1425,7 @@ export const NivWaveformSimulator: React.FC<ToolProps> = ({ isDark }) => {
       <div className="rounded-xl border border-slate-800 bg-slate-950 p-3.5 space-y-3 text-slate-100">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800">
           <div className="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
-            <Sparkles className={`w-4 h-4 shrink-0 ${isCorrected ? 'text-emerald-400' : 'text-amber-400'}`} />
+            <Activity className={`w-4 h-4 shrink-0 ${isCorrected ? 'text-emerald-400' : 'text-amber-400'}`} />
             <span>{isCorrected ? spec.titleFixed : spec.title}</span>
           </div>
           <div className="flex flex-wrap gap-1.5 font-mono text-[11px]">
@@ -1539,7 +1538,7 @@ export const NivWaveformSimulator: React.FC<ToolProps> = ({ isDark }) => {
               : 'bg-slate-900 border-slate-800 text-slate-200'
           }`}
         >
-          <strong>{isCorrected ? '✅ Müdahale Sonrası Fizyoloji:' : '🔍 Dalga Formu Analizi:'}</strong>{' '}
+          <strong>{isCorrected ? 'Müdahale Sonrası Fizyoloji:' : 'Dalga Formu Analizi:'}</strong>{' '}
           {isCorrected ? spec.captionFixed : spec.caption}
         </div>
       </div>

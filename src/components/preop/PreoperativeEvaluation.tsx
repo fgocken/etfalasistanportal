@@ -157,7 +157,7 @@ const PREOP_CARDS: PreopCardItem[] = [
     highlights: [
       { label: 'Kırılganlık', value: 'CFS ≥ 5 · FRAIL ≥ 3', colorClass: 'text-violet-700 dark:text-violet-300', bgClass: 'bg-violet-500/10', borderClass: 'border-violet-500/30' },
       { label: 'Biliş / POD', value: 'Mini-Cog ≤ 2 · BIS', colorClass: 'text-sky-700 dark:text-sky-300', bgClass: 'bg-sky-500/10', borderClass: 'border-sky-500/30' },
-      { label: 'Beers / İlaç', value: 'BZD · Antikol. ❌', colorClass: 'text-rose-700 dark:text-rose-300', bgClass: 'bg-rose-500/10', borderClass: 'border-rose-500/30' },
+      { label: 'Beers / İlaç', value: 'BZD · Antikol. ✕', colorClass: 'text-rose-700 dark:text-rose-300', bgClass: 'bg-rose-500/10', borderClass: 'border-rose-500/30' },
       { label: 'Doz & Prehab', value: 'MAC ↓ · %30–50 ↓', colorClass: 'text-emerald-700 dark:text-emerald-300', bgClass: 'bg-emerald-500/10', borderClass: 'border-emerald-500/30' }
     ]
   },

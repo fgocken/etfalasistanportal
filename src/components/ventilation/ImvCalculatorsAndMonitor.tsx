@@ -8,7 +8,7 @@ import {
   RotateCcw,
   ShieldAlert,
   Sliders,
-  Sparkles
+  Activity
 } from 'lucide-react';
 import { PortalLink } from '../common/PortalLink';
 import {
@@ -587,7 +587,7 @@ export const ImvWaveformMonitor: React.FC<{ isDark: boolean }> = ({ isDark }) =>
                 </>
               ) : (
                 <>
-                  <Sparkles className="w-3.5 h-3.5" />
+                  <Activity className="w-3.5 h-3.5" />
                   <span>Müdahaleyi Uygula (Düzeltilmiş Eğri)</span>
                 </>
               )}
@@ -808,7 +808,7 @@ export const ImvWaveformMonitor: React.FC<{ isDark: boolean }> = ({ isDark }) =>
           }`}
         >
           <span className="font-extrabold mr-1.5 text-sky-400">
-            {isFixedActive ? '✓ Fizyolojik Çözüm Analizi:' : '⚡ Dalga Analizi:'}
+            {isFixedActive ? '✓ Fizyolojik Çözüm Analizi:' : 'Dalga Analizi:'}
           </span>
           {isFixedActive ? spec.captionFixed : spec.caption}
         </div>
@@ -1571,17 +1571,17 @@ export const ImvCalculatorSuite: React.FC<{ isDark: boolean }> = ({ isDark }) =>
                 >
                   {co2Calc.highRrDanger && (
                     <div>
-                      <strong>🚨 Tavan Frekans Uyarısı (f &gt; 32/dk):</strong> Matematiksel formül {fmtTR(co2Calc.newRr, 1)}/dk önerse de erişkin IMV’de f &gt; 30–35/dk ekspiryum süresini yıkarak <strong>ağır Oto-PEEP, obstrüktif şok, anatomik ölü boşluk solunumu ve ergotravma</strong> yapar! Bunun yerine HME filtresini çıkarıp ısıtmalı nemlendiriciye geçin ve KİBAS yoksa <strong>permisif hiperkapniyi (pH ≥ 7,20–7,25)</strong> kabul edin.
+                      <strong>Tavan Frekans Uyarısı (f &gt; 32/dk):</strong> Matematiksel formül {fmtTR(co2Calc.newRr, 1)}/dk önerse de erişkin IMV’de f &gt; 30–35/dk ekspiryum süresini yıkarak <strong>ağır Oto-PEEP, obstrüktif şok, anatomik ölü boşluk solunumu ve ergotravma</strong> yapar! Bunun yerine HME filtresini çıkarıp ısıtmalı nemlendiriciye geçin ve KİBAS yoksa <strong>permisif hiperkapniyi (pH ≥ 7,20–7,25)</strong> kabul edin.
                     </div>
                   )}
                   {co2Calc.modRrCaution && (
                     <div>
-                      <strong>⚠️ Obstrüktif Fenotip Kontrolü:</strong> KOAH veya astım hastasında f &gt; 14–16/dk dinamik hiperinflasyonu (Oto-PEEP) tetikler; solunum sayısını artırmadan önce akım-zaman eğrisinin sıfıra döndüğünü doğrulayın.
+                      <strong>Obstrüktif Fenotip Kontrolü:</strong> KOAH veya astım hastasında f &gt; 14–16/dk dinamik hiperinflasyonu (Oto-PEEP) tetikler; solunum sayısını artırmadan önce akım-zaman eğrisinin sıfıra döndüğünü doğrulayın.
                     </div>
                   )}
                   {co2Calc.rapidCo2DropWarning && (
                     <div>
-                      <strong>⚠️ Hızlı PaCO₂ Düşüşü Riski (&gt; 20 mmHg):</strong> Kronik hiperkapnik hastada PaCO₂’yi hızla normalleştirmek <strong>post-hiperkapnik metabolik alkaloz, serebral vazokonstriksiyon/iskemi ve nöbet</strong> yapar; hedefi hastanın bazal HCO₃⁻ kompanzasyonuna göre kademeli belirleyin.
+                      <strong>Hızlı PaCO₂ Düşüşü Riski (&gt; 20 mmHg):</strong> Kronik hiperkapnik hastada PaCO₂’yi hızla normalleştirmek <strong>post-hiperkapnik metabolik alkaloz, serebral vazokonstriksiyon/iskemi ve nöbet</strong> yapar; hedefi hastanın bazal HCO₃⁻ kompanzasyonuna göre kademeli belirleyin.
                     </div>
                   )}
                 </div>

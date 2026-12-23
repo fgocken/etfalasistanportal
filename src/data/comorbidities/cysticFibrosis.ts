@@ -36,8 +36,8 @@ export const cysticFibrosis: ComorbidityDefinition = {
   ],
   tags: [
     { label: 'ORPHA:586 · OrphanAnesthesia · Multisistemik CFTR Hastalığı', tone: 'indigo' },
-    { label: 'Spontan Pnömotoraks (%15–20) → N₂O ❌ · Nazal Polip → Nazal Entübasyon ❌', tone: 'rose' },
-    { label: 'K Vitamini (INR!) · CFRD (İnsülin!) · DIOS (Opioid ❌) · CFLD · Port-a-Cath', tone: 'amber' },
+    { label: 'Spontan Pnömotoraks (%15–20) → N₂O ✕ · Nazal Polip → Nazal Entübasyon ✕', tone: 'rose' },
+    { label: 'K Vitamini (INR!) · CFRD (İnsülin!) · DIOS (Opioid ✕) · CFLD · Port-a-Cath', tone: 'amber' },
     { label: 'CFTR Modülatörleri (Trikafta® / Alyftrek®): CYP3A4 & KCFT · Geç Sabah Vakası!', tone: 'sky' },
   ],
   evidenceLevel: 'orphan_consensus',
@@ -53,7 +53,7 @@ export const cysticFibrosis: ComorbidityDefinition = {
   cockpitHighlights: [
     {
       label: 'Akciğer & Vaka Zamanlaması',
-      value: 'GEÇ SABAH · IV PROPOFOL · N₂O ❌',
+      value: 'GEÇ SABAH · IV PROPOFOL · N₂O ✕',
       detail: 'Sabah fizyoterapi + Dornaz alfa sonrası al! V/Q uyuşmazlığı inhalasyon indüksiyonunu geciktirir → IV indüksiyon + nemli gaz!',
       tone: 'indigo',
     },
@@ -89,7 +89,7 @@ export const cysticFibrosis: ComorbidityDefinition = {
         stage: 'Hafif / CFTR Modülatörüyle İyi Kontrollü KF (FEV₁ > %70)',
         criteria: 'Trikafta®/Alyftrek® altında stabil solunum, minimal balgam, normal `SpO₂ ≥ %95`, CFLD/PH yok',
         anestheticImplication:
-          'Elektif cerrahiler (nazal polipektomi, kolesistektomi, Port-a-Cath) standart KF protokolüyle (geç sabah vakası, PT/INR, GÖRH, N₂O ❌, CYP3A4 kontrolü) güvenle yapılır.',
+          'Elektif cerrahiler (nazal polipektomi, kolesistektomi, Port-a-Cath) standart KF protokolüyle (geç sabah vakası, PT/INR, GÖRH, N₂O ✕, CYP3A4 kontrolü) güvenle yapılır.',
       },
       {
         stage: 'Orta Şiddetli KF (FEV₁ %40–70 · CFRD / CFLD / Kronik Pseudomonas)',
@@ -284,7 +284,7 @@ export const cysticFibrosis: ComorbidityDefinition = {
     intraoperative: {
       anesthesiaTechnique: [
         '**1. Tercih (Koagülasyon Normal + Uygun Cerrahi):** Rejyonal anestezi (periferik blok, spinal/epidural — öksürüğü korur, havayolu travması ve DIOS riskini azaltır!).',
-        '**Genel Anestezi Gerekiyorsa:** **IV Propofol indüksiyonu** (V/Q uyuşmazlığında inhalasyon indüksiyonu çok yavaştır!) + **Sevofluran veya Propofol TIVA** + **Remifentanil**; **N₂O ve Desfluran KESİNLİKLE ❌!**',
+        '**Genel Anestezi Gerekiyorsa:** **IV Propofol indüksiyonu** (V/Q uyuşmazlığında inhalasyon indüksiyonu çok yavaştır!) + **Sevofluran veya Propofol TIVA** + **Remifentanil**; **N₂O ve Desfluran KESİNLİKLE ✕!**',
       ],
       monitoringAndAccess: [
         '**Damar Yolu:** Periferik venler zor olabilir → **USG rehberliğinde IV** veya mevcut **Port-a-Cath** (steril Huber iğnesi!). Ağır KF (`FEV₁ < %40`, hiperkapni, majör cerrahi) için **invaziv arteriyel kateter** (seri AKG + saatlik kan şekeri!).',
@@ -292,7 +292,7 @@ export const cysticFibrosis: ComorbidityDefinition = {
       ],
       airwayManagement: [
         '**GÖRH/Gastroparezi Sık → Aspirasyon Koruması:** Semptomatik GÖRH’te **RSI** + **kaflı orotrakeal ETT** (erişkinde **≥ 8,0 mm** geniş tüp — aspirasyon & fiberoptik bronkoskopi için!). **Kör nazal entübasyon/NG YASAK!**',
-        'Aktif ısıtılmış nemlendirme (HMEF / ısıtmalı devre), **antikolinerjik kurutma ❌** ve derin düzlemde nazik sekresyon temizliği.',
+        'Aktif ısıtılmış nemlendirme (HMEF / ısıtmalı devre), **antikolinerjik kurutma ✕** ve derin düzlemde nazik sekresyon temizliği.',
       ],
       ventilationFluidPosition: [
         'Ventilasyon: **`VT 6–8 mL/kg PBW`**, **düşük pik/plato basınç (`Pplato < 28 cmH₂O` — bül rüptürü/pnömotoraks önlemi!)**, uzun ekspirasyon (`I:E 1:2,5–1:3`), ılımlı PEEP (`5 cmH₂O`), **bazal kronik `PaCO₂`** (kronik hiperkapnide alkaloz önlemi!) ve **sıfır N₂O**!',

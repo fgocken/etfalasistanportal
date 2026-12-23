@@ -72,8 +72,8 @@ export const centralSleepApnea: ComorbidityDefinition = {
     },
     {
       label: 'Opioid & İmplante Cihaz',
-      value: 'Opioid-Free/Sparing · TPNS/MRI ❌',
-      detail: 'Rejyonal 1. tercih; BZD/bazal PCA ❌; remedē® TPNS’de MRI YASAK, koter/CIED etkileşimi kontrol et!',
+      value: 'Opioid-Free/Sparing · TPNS/MRI ✕',
+      detail: 'Rejyonal 1. tercih; BZD/bazal PCA ✕; remedē® TPNS’de MRI YASAK, koter/CIED etkileşimi kontrol et!',
       tone: 'sky',
     },
   ],
@@ -96,7 +96,7 @@ export const centralSleepApnea: ComorbidityDefinition = {
         stage: 'Opioid / İlaç İndüklü CSA (Kronik Opioid / Metadon / Baklofen / Sodyum Oksibat)',
         criteria: 'Hiperkapnik veya ataksik (**Biot**) düzensiz solunum; sıklıkla OSA ile örtüşür; kronik opioid alanların %20–30’unda mevcuttur',
         anestheticImplication:
-          '**Ekstrem OIRD riski + eş zamanlı opioid toleransı (ağrı kontrolü zor)!** Rejyonal/multimodal (Ketamin, Deksmedetomidin, Lidokain) zorunlu; BZD/gabapentinoid ❌; bazal PCA ❌; post-op **BiPAP-ST (backup rate!)** veya ASV (non-HFrEF’te) + sürekli EtCO₂!',
+          '**Ekstrem OIRD riski + eş zamanlı opioid toleransı (ağrı kontrolü zor)!** Rejyonal/multimodal (Ketamin, Deksmedetomidin, Lidokain) zorunlu; BZD/gabapentinoid ✕; bazal PCA ✕; post-op **BiPAP-ST (backup rate!)** veya ASV (non-HFrEF’te) + sürekli EtCO₂!',
       },
       {
         stage: 'Nörolojik / Yapısal Santral CSA (Beyin Sapı İnmesi, Chiari I, Posterior Fossa, Yüksek Servikal)',
@@ -338,7 +338,7 @@ export const centralSleepApnea: ComorbidityDefinition = {
       monitoringAndDisposition: [
         '**Günübirlik Cerrahi:** Orta-ağır hiperkapnik CSA, opioid-indüklü CSA, HFrEF-CSR ve CCHS hastaları günübirlik gönderilmez! Yalnızca izole, hafif, lokal/rejyonal girişim geçiren ve ev ventilasyon planı kusursuz olan seçilmiş olgular bireyselleştirilir.',
         '**Sürekli Monitörizasyon:** En az **24 saat** (CCHS ve ağır vakalarda **24–72 saat YBÜ/ara YBÜ**) **sürekli kapnografi (EtCO₂ veya TcCO₂) + nabız oksimetresi + EKG telemetri + saatlik sedasyon skoru** izlenir; baş **30–45° yükseltilmiş** tutulur.',
-        '**Solunum Desteği:** Hiperkapnik CSA’da **BiPAP-ST (backup rate!)** veya ev ventilatörü derhal başlatılır; HFrEF-CSR’de hipoksemi varsa düşük akımlı O₂ / onaylı CPAP (ampirik ASV ❌!).',
+        '**Solunum Desteği:** Hiperkapnik CSA’da **BiPAP-ST (backup rate!)** veya ev ventilatörü derhal başlatılır; HFrEF-CSR’de hipoksemi varsa düşük akımlı O₂ / onaylı CPAP (ampirik ASV ✕!).',
       ],
       analgesiaStrategy: [
         'Opioid-free / opioid-sparing multimodal protokol: Saatli **Parasetamol + NSAİİ** (HFrEF/KBY yoksa!) + **rejyonal blok/kateter** + düşük doz **Ketamin/Lidokain**.',

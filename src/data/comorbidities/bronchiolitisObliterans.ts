@@ -41,7 +41,7 @@ export const bronchiolitisObliterans: ComorbidityDefinition = {
   ],
   tags: [
     { label: 'ORPHA:1303 · Sabit (İrreversibl!) Küçük Hava Yolu Fibrozisi', tone: 'indigo' },
-    { label: 'Ağır Hava Hapsi / Oto-PEEP & Barotravma · N₂O KESİNLİKLE ❌!', tone: 'rose' },
+    { label: 'Ağır Hava Hapsi / Oto-PEEP & Barotravma · N₂O KESİNLİKLE ✕!', tone: 'rose' },
     { label: 'Akciğer Nakli (Denerve Akciğer + Katı Sıvı Kısıtlaması + CNI!)', tone: 'amber' },
     { label: 'Allojenik KİT (cGVHD): Işınlanmış Kan · FAM · HPA Steroid!', tone: 'sky' },
   ],
@@ -58,7 +58,7 @@ export const bronchiolitisObliterans: ComorbidityDefinition = {
   cockpitHighlights: [
     {
       label: 'Hava Yolu Mekaniği',
-      value: 'Sabit Fibrozis · N₂O ❌',
+      value: 'Sabit Fibrozis · N₂O ✕',
       detail: 'Bronkodilatöre yanıt zayıf! `VT 6–8`, `SS 8–12`, `I:E 1:3–1:4`, `Pplato < 28–30`, permisif hiperkapni!',
       tone: 'rose',
     },
@@ -71,7 +71,7 @@ export const bronchiolitisObliterans: ComorbidityDefinition = {
     {
       label: 'Allojenik KİT & İmmünosupresyon',
       value: 'Işınlanmış Kan · CNI Devam',
-      detail: 'Takrolimus/Siklosporin atlama (NSAİİ ❌, NMB uzar!) · Steroid stres dozu · Katı asepsi!',
+      detail: 'Takrolimus/Siklosporin atlama (NSAİİ ✕, NMB uzar!) · Steroid stres dozu · Katı asepsi!',
       tone: 'indigo',
     },
     {
@@ -338,7 +338,7 @@ export const bronchiolitisObliterans: ComorbidityDefinition = {
     intraoperative: {
       anesthesiaTechnique: [
         '**Rejyonal Anestezi (Spinal / Epidural / Periferik Blok) 1. Tercih!** Entübasyon, mekanik ventilasyon, Oto-PEEP ve bronş anastomozu travmasından korur (KİT’te PLT/INR ve nöraksiyel katı asepsi; ağır BOS’ta frenik paralizi yapan bloklardan kaçın!).',
-        'Genel anestezi gerekiyorsa **Propofol TIVA + Remifentanil** veya **Sevofluran + Remifentanil** (Desfluran ve N₂O ❌!) + post-op ağrı kontrolü için multimodal / torasik epidural (TEA) veya paravertebral/ESP bloğu ekle!',
+        'Genel anestezi gerekiyorsa **Propofol TIVA + Remifentanil** veya **Sevofluran + Remifentanil** (Desfluran ve N₂O ✕!) + post-op ağrı kontrolü için multimodal / torasik epidural (TEA) veya paravertebral/ESP bloğu ekle!',
       ],
       monitoringAndAccess: [
         'Standart ASA monitörizasyonu + **kantitatif TOF (NMB monitörü — CNI uzaması!)** + **kapnografi (obstrüktif köpekbalığı yüzgeci eğrisi!)** + **akım-zaman spirometri eğrisi (Oto-PEEP takibi!)**.',
@@ -346,7 +346,7 @@ export const bronchiolitisObliterans: ComorbidityDefinition = {
         '**Katı Asepsi & Sıvı Kısıtlaması:** Tüm damar yolları (özellikle arter/SVK) maksimum steril bariyerle açılır; nakil akciğerinde **idrar çıkışı + nabız basıncı değişkenliği (PPV) / ultrason** ile sıvı fazlasından kaçınılır.',
       ],
       airwayManagement: [
-        '**Aspirasyon Riski (Akciğer Nakli / Gastroparezi):** Vagal denervasyon nedeniyle gecikmiş mide boşalması sıktır → yüksek riskte **RSI** (Propofol/Etomidat + Roküronyum 1,2 mg/kg; K⁺ yüksekse Süksinilkolin ❌!) ve krikoid/videolaringoskopi hazırlığı.',
+        '**Aspirasyon Riski (Akciğer Nakli / Gastroparezi):** Vagal denervasyon nedeniyle gecikmiş mide boşalması sıktır → yüksek riskte **RSI** (Propofol/Etomidat + Roküronyum 1,2 mg/kg; K⁺ yüksekse Süksinilkolin ✕!) ve krikoid/videolaringoskopi hazırlığı.',
         '**Bronş Anastomozu Korunması (Akciğer Nakli):** Mümkünse supraglottik hava yolu (LMA — kısa, aspirasyon riski düşük seçilmiş vaka) veya **nazik entübasyonla ETT kafını anastomozun PROKSİMALİNDE (trakeada)** konumlandır! **Çift lümenli tüp (DLT) veya bronşiyal bloker gerekiyorsa ASLA kör yerleştirme — mutlaka FOB kılavuzluğunda ilerlet!**',
         '**Sıcak + Nemli Gaz & Steril Aspirasyon:** Devrede viral-bakteriyel HMEF filtresi kullan; denerve akciğerde öksürük olmadığından sekresyon varsa nazik, travmasız ve **bronş anastomozunu aşmadan** aspire et!',
       ],
@@ -356,7 +356,7 @@ export const bronchiolitisObliterans: ComorbidityDefinition = {
         'İmmünosupresyon: Uzun vakada veya PO alamayacak hastada transplant ekibinin belirlediği saatte **IV CNI / steroid** zamanlamasına birebir uy!',
       ],
       ventilationFluidPosition: [
-        '**Oto-PEEP Önleyici Akciğer Koruyucu Ventilasyon:** `VT 6–8 mL/kg PBW`, **düşük SS `8–12 /dk`**, **uzun ekspiryum `I:E 1:3–1:4`**, `Pplato < 28–30 cmH₂O`, düşük/ılımlı harici PEEP (`0–5 cmH₂O`; end-ekspiratuar akım sıfıra dönmüyorsa SS’yi daha da düşür!), **N₂O KESİNLİKLE ❌**!',
+        '**Oto-PEEP Önleyici Akciğer Koruyucu Ventilasyon:** `VT 6–8 mL/kg PBW`, **düşük SS `8–12 /dk`**, **uzun ekspiryum `I:E 1:3–1:4`**, `Pplato < 28–30 cmH₂O`, düşük/ılımlı harici PEEP (`0–5 cmH₂O`; end-ekspiratuar akım sıfıra dönmüyorsa SS’yi daha da düşür!), **N₂O KESİNLİKLE ✕**!',
         '**Tek Akciğer Nakli (Single Lung Transplant) Özel Uyarısı:** Nativ akciğer (örn. amfizematöz, yüksek kompliyanslı) ile allogreft (BOS/fibrotik, farklı kompliyanslı) arasında **asimetrik dolum/hiperinflasyon** oluşabilir → hava yolu basınçlarını düşük tut, ciddi asimetride bağımsız akciğer ventilasyonu (FOB destekli DLT) gerekebileceğini bil!',
         '**Permisif Hiperkapni:** Kronik hiperkapnik hastada `PaCO₂`’yi normalleştirmek için dakika ventilasyonunu zorlama (barotravma + Oto-PEEP şoku!); `pH ≥ 7,25–7,30` ve bazal `PaCO₂`’yi koru.',
         '**Sıvı Yönetimi (Akciğer Nakli):** **Sıfıra yakın net sıvı dengesi!** Gereksiz bakım kristaloidini kıs (`1–3 mL/kg/sa`), anestezi kaynaklı hipotansiyonu litrelerce sıvı yerine **Norepinefrin / Fenilefrin** ile düzelt!',
@@ -375,7 +375,7 @@ export const bronchiolitisObliterans: ComorbidityDefinition = {
       ],
       analgesiaStrategy: [
         '**Opioid-Koruyucu Multimodal Analjezi:** Rejyonal kateter (**TEA, paravertebral, ESP, TAP**) + **IV/PO Parasetamol** temel direklerdir!',
-        '**CNI Alan Hastalarda NSAİİ KESİNLİKLE YASAK!** Opioid gerekiyorsa kısa etkili, solunum depresyonu izlenebilir küçük titre dozlar (bazal PCA infüzyonu ❌!) kullanılır.',
+        '**CNI Alan Hastalarda NSAİİ KESİNLİKLE YASAK!** Opioid gerekiyorsa kısa etkili, solunum depresyonu izlenebilir küçük titre dozlar (bazal PCA infüzyonu ✕!) kullanılır.',
       ],
       delayedComplicationsAndResumeMeds: [
         '**İmmünosupresyonun Kesintisiz Sürdürülmesi:** PO alım başlar başlamaz **Takrolimus/Siklosporin, MMF, steroid ve FAM rejimi** zamanında verilir; PO gecikirse **IV/NG dönüşüm** ve **CNI dip düzeyi + kreatinin/K⁺/Mg²⁺** günlük izlenir.',

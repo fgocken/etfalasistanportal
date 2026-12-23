@@ -4,7 +4,7 @@ import {
   GitBranch,
   BookOpen,
   Activity,
-  Sparkles
+  Info
 } from 'lucide-react';
 import {
   NephronDiureticsAnimator,
@@ -106,7 +106,7 @@ export const DiureticsNephronInfographic: React.FC<DiureticsNephronInfographicPr
                 ? 'bg-slate-900/70 border-slate-800 text-slate-300'
                 : 'bg-white/90 border-slate-200 text-slate-600'
             }`}>
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+              <Info className="w-3.5 h-3.5 text-amber-500" />
               <span>Klavye ← / → ile sınıf değiştir</span>
             </div>
           )}

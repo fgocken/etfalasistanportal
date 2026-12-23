@@ -603,7 +603,7 @@ export const EcgMonitoringModule: React.FC<EcgMonitoringModuleProps> = ({ isDark
             {/* Bottom Warning */}
             <rect x="394" y="148" width="340" height="32" rx="7" fill="#f43f5e" fillOpacity="0.12" stroke="#f43f5e" strokeOpacity="0.45" />
             <text x="564" y="162" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#f43f5e">
-              ⚠ Monitör modu (0.5 Hz alt kesim) ST segmentini yapay olarak kaydırabilir!
+              Monitör modu (0.5 Hz alt kesim) ST segmentini yapay olarak kaydırabilir!
             </text>
             <text x="564" y="174" textAnchor="middle" fontSize="8.2" fill={isDark ? '#fecdd3' : '#881337'}>
               Şüpheli ST sapmasını daima Diagnostik moda (0.05 Hz) alarak doğrula.

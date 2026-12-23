@@ -20,7 +20,7 @@ import {
   ListChecks,
   ExternalLink,
   Zap,
-  Sparkles
+  Stethoscope
 } from 'lucide-react';
 import { ProcedureDefinition } from '../../types/procedures';
 import { getProcedureIndispensableRules } from '../../utils/procedureRulesParser';
@@ -684,7 +684,7 @@ export const ProcedureDetailView: React.FC<ProcedureDetailViewProps> = ({
                     : 'text-purple-600 dark:text-purple-300'
                 }`}
               >
-                <Sparkles className={`w-3.5 h-3.5 ${isEye ? 'text-cyan-500' : 'text-purple-500'}`} />
+                <Stethoscope className={`w-3.5 h-3.5 ${isEye ? 'text-cyan-500' : 'text-purple-500'}`} />
                 <span>{isEye ? 'Oftalmo-Anestezi Hedef Kokpiti' : 'Nöroanestezi Hedef Kokpiti'}</span>
               </span>
               <span className="text-[10px] text-slate-400">Hızlı salon referansı</span>

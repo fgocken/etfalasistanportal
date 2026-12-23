@@ -9,7 +9,6 @@ import {
   Syringe,
   Droplet,
   Clock,
-  Sparkles,
   ShieldCheck,
   Stethoscope,
   Flame,

@@ -28,7 +28,7 @@ export const obesityHypoventilationSyndrome: ComorbidityDefinition = {
   tags: [
     { label: 'BMI ≥ 30 + Gündüz PaCO₂ > 45 · HCO₃⁻ ≥ 27 mmol/L (ATS 2019)', tone: 'indigo' },
     { label: 'Post-op Solunum Yetmezliği 10,9× · KY 5,4× (vs İzole OSA!)', tone: 'rose' },
-    { label: 'İndüksiyonda %100 O₂+NIV · Post-op SpO₂ %88–92 (Kör O₂ ❌!)', tone: 'amber' },
+    { label: 'İndüksiyonda %100 O₂+NIV · Post-op SpO₂ %88–92 (Kör O₂ ✕!)', tone: 'amber' },
     { label: 'Günübirlik Cerrahi YASAK · Proflaktik Post-Ekstübasyon NIV + YBÜ!', tone: 'sky' },
   ],
   evidenceLevel: 'guideline_rct',
@@ -62,7 +62,7 @@ export const obesityHypoventilationSyndrome: ComorbidityDefinition = {
     },
     {
       label: 'Post-Op Zorunlu Destek',
-      value: 'Günübirlik ❌ · Proflaktik NIV + YBÜ',
+      value: 'Günübirlik ✕ · Proflaktik NIV + YBÜ',
       detail: 'İzole OSA’ya göre 10,9× solunum yetmezliği, 5,4× KY! Ekstübasyon sonrası hemen BiPAP-ST/NIV + EtCO₂!',
       tone: 'sky',
     },
@@ -377,7 +377,7 @@ export const obesityHypoventilationSyndrome: ComorbidityDefinition = {
     'BMI ≥ 30 hastada venöz HCO₃⁻ (≥ 27 mmol/L) + oda havası AKG (bazal PaCO₂!) + EKO (RV/sPAP/LV) tamamlandı',
     'Günübirlik cerrahi kesinlikle dışlandı; post-op 24–72 sa YBÜ/HDU yatağı ve proflaktik BiPAP-ST/AVAPS cihazı hazır',
     'Ramped pozisyon + NIV/CPAP (%100 O₂) preoksijenasyon + apneik O₂ + 1. basamak VL + USG krikotiroid işaret hazır; GLP-1 kullanıyorsa gastrik USG yapıldı',
-    'İndüksiyon öncesi invaziv arteriyel kateter + obezite ilaç skalerleri (LBW/IBW/TBW) + opioid-sparing rejim (BZD & bazal PCA ❌) planlandı',
+    'İndüksiyon öncesi invaziv arteriyel kateter + obezite ilaç skalerleri (LBW/IBW/TBW) + opioid-sparing rejim (BZD & bazal PCA ✕) planlandı',
     'İntraoperatif VT 6–8 mL/kg IBW, PEEP 8–12 cmH₂O (RV’ye göre titre) ve bazal kronik PaCO₂ korunuyor (post-hiperkapnik alkaloz önlemi!)',
     'Kantitatif TOFR ≥ 0,95 (Sugammadeks) + 45° oturur uyanık ekstübasyon + hemen proflaktik NIV + post-op hedef SpO₂ %88–92',
   ],

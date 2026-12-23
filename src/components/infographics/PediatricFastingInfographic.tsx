@@ -6,7 +6,6 @@ import {
   ShieldAlert,
   BookOpen,
   ExternalLink,
-  Sparkles,
   Milk,
   Droplets,
   Apple,
@@ -467,7 +466,7 @@ export const PediatricFastingInfographic: React.FC<PediatricFastingInfographicPr
         isDark ? 'bg-slate-900/80 border-slate-800' : 'bg-white border-slate-200 shadow-2xs'
       }`}>
         <div className="flex items-center gap-2 font-bold text-xs uppercase tracking-wider text-slate-800 dark:text-slate-200">
-          <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
+          <Info className="w-4 h-4 text-amber-500 shrink-0" />
           <span>ESAIC 2022 Ek Klinik Pratik İncileri</span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-[11px] text-slate-600 dark:text-slate-300">

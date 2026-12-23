@@ -276,7 +276,7 @@ export const atrialFibrillation: ComorbidityDefinition = {
       ],
       monitoringAndAccess: [
         '5-Derivasyonlu EKG (DII + V5; **not:** düzensiz AF’de osilometrik NİKB bazen hatalı okuyabilir — büyük vakada veya RVR’de **invaziv arteriyel kateter** paha biçilmezdir!).',
-        '⚠️ **Nabız Basıncı Varyasyonu (PPV / SVV) Kısıtlılığı:** Düzensiz R–R aralıkları nedeniyle **PPV / SVV dinamik sıvı yanıtlılık indeksleri AF’de GEÇERSİZDİR** — sıvı yönetimini pasif bacak kaldırma, EKO/POCUS, laktat ve klinik yanıtla yap!',
+        '**Nabız Basıncı Varyasyonu (PPV / SVV) Kısıtlılığı:** Düzensiz R–R aralıkları nedeniyle **PPV / SVV dinamik sıvı yanıtlılık indeksleri AF’de GEÇERSİZDİR** — sıvı yönetimini pasif bacak kaldırma, EKO/POCUS, laktat ve klinik yanıtla yap!',
       ],
       inductionAndMaintenance: [
         'Övolemiyi koru; indüksiyon hipotansiyonunu Efedrin yerine **Fenilefrin / Noradrenalin** ile tedavi et.',

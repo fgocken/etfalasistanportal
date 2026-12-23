@@ -773,7 +773,7 @@ export const NicardipineProtocol: React.FC<Props> = ({ isDark }) => {
                 </option>
               </select>
               <p className="mt-1.5 text-[11px] text-rose-600 dark:text-rose-400 font-medium">
-                ⚠ Ringer Laktat (LR) ve %8,4 Sodyum Bikarbonat ile ÇÖKELTİ oluşturur — yalnızca %0,9 NaCl (SF) veya %5
+                Ringer Laktat (LR) ve %8,4 Sodyum Bikarbonat ile ÇÖKELTİ oluşturur — yalnızca %0,9 NaCl (SF) veya %5
                 Dekstroz (D5W) kullanın!
               </p>
             </div>

@@ -3595,7 +3595,7 @@ export const PORTAL_SEARCH_ITEMS: PortalSearchItem[] = [
     id: 'treatment-diltiazem-protocol',
     title: 'Diltiazem (Diltizem-L® 25 mg IV · Diltizem-SR® · Altizem-SR®) Antiaritmik & KKB Protokolü',
     category: 'Tedaviler & İlaçlar',
-    badge: 'Sınıf IV KKB · 0,25→0,35 mg/kg · 5–15 mg/sa · HFrEF ❌',
+    badge: 'Sınıf IV KKB · 0,25→0,35 mg/kg · 5–15 mg/sa · HFrEF ✕',
     description: 'Non-dihidropiridin benzotiazepin KKB: LVEF ≥ %40 hızlı AF/flutter/MAT hız kontrolü (Diltizem-L® 5 mg/mL bolus + 1 mg/mL pompa + IV→Oral formülü), KOAH/astımda 1. tercih, KVC radyal arter grefti, HFrEF (< %40) ve Dantrolen yasağı, Ca²⁺+HIET kurtarma.',
     keywords: [
       'diltiazem',

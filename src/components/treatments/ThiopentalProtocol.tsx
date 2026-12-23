@@ -833,7 +833,7 @@ export const ThiopentalProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
               </p>
             </div>
             <div className="mt-3 pt-2 border-t border-slate-200 dark:border-slate-700/60 text-[10px] text-amber-600 dark:text-amber-400 font-medium">
-              ⚠ CPP ≥ 60–70 mmHg · K⁺ şift &amp; rebound riski!
+              CPP ≥ 60–70 mmHg · K⁺ şift &amp; rebound riski!
             </div>
           </div>
 
@@ -865,7 +865,7 @@ export const ThiopentalProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
               </p>
             </div>
             <div className="mt-3 pt-2 border-t border-slate-200 dark:border-slate-700/60 text-[10px] text-rose-600 dark:text-rose-400 font-medium">
-              ⚠ Sıfır-derece kinetik · Santral hat tercihli
+              Sıfır-derece kinetik · Santral hat tercihli
             </div>
           </div>
         </div>

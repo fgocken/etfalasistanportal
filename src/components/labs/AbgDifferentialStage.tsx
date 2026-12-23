@@ -4,7 +4,7 @@ import {
   BookOpen,
   Filter,
   Search,
-  Sparkles,
+  FlaskConical,
   Stethoscope,
   X
 } from 'lucide-react';
@@ -469,7 +469,7 @@ export const AbgDifferentialStage: React.FC<AbgDifferentialStageProps> = ({
             }`}
           >
             <span className={`inline-flex items-center gap-1 font-semibold mr-1 ${isDark ? 'text-teal-400' : 'text-teal-700'}`}>
-              <Sparkles className="w-3.5 h-3.5" />
+              <FlaskConical className="w-3.5 h-3.5" />
               <span>Tabloda öne çıkarılan AKG ipuçları:</span>
             </span>
             {signals.signalLabels.map((lbl, idx) => (
@@ -527,7 +527,7 @@ export const AbgDifferentialStage: React.FC<AbgDifferentialStageProps> = ({
                     : 'bg-teal-50/70 border-teal-200 text-teal-800 hover:bg-teal-100'
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5" />
+              <FlaskConical className="w-3.5 h-3.5" />
               <span>Saptanan ({signals.detectedKeys.size})</span>
             </button>
           )}
@@ -625,7 +625,7 @@ export const AbgDifferentialStage: React.FC<AbgDifferentialStageProps> = ({
                       : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
                 }`}
               >
-                <Sparkles className="w-3.5 h-3.5" />
+                <FlaskConical className="w-3.5 h-3.5" />
                 <span>Sadece AKG ile Uyumlu</span>
               </button>
             )}
@@ -705,7 +705,7 @@ export const AbgDifferentialStage: React.FC<AbgDifferentialStageProps> = ({
                                 : 'bg-teal-50 border-teal-300 text-teal-800'
                             }`}
                           >
-                            <Sparkles className="w-3 h-3" />
+                            <FlaskConical className="w-3 h-3" />
                             <span>AKG ile Öncelikli Grup</span>
                           </span>
                         )}

@@ -15,7 +15,7 @@ import {
   Pill,
   Droplet,
   Clock,
-  Sparkles,
+  SlidersHorizontal,
   ArrowRight,
   ShieldCheck,
   Stethoscope,
@@ -464,7 +464,7 @@ export const LidocaineProtocol: React.FC<Props> = ({ isDark }) => {
 
           <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2">
             <span className="font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4" />
+              <SlidersHorizontal className="w-4 h-4" />
               <span>Anti-enflamatuar &amp; Opioid Sparing</span>
             </span>
             <p className="text-slate-600 dark:text-slate-300">
@@ -813,7 +813,7 @@ export const LidocaineProtocol: React.FC<Props> = ({ isDark }) => {
           <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2">
             <div className="flex items-center justify-between">
               <span className="font-bold text-xs text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-emerald-500" />
+                <SlidersHorizontal className="w-4 h-4 text-emerald-500" />
                 <span>6. Perioperatif IV Analjezi (Opioid Sparing)</span>
               </span>
               <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-bold">
@@ -1078,7 +1078,7 @@ export const LidocaineProtocol: React.FC<Props> = ({ isDark }) => {
         subtitle="Lokal güvenli hacim, ACLS resüsitasyonu, perioperatif infüzyon pompası ve ASRA LAST İntralipid acil kurtarma"
         icon={
           <div className="p-2.5 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
-            <Sparkles className="w-6 h-6" />
+            <SlidersHorizontal className="w-6 h-6" />
           </div>
         }
         badge={
@@ -1172,7 +1172,7 @@ export const LidocaineProtocol: React.FC<Props> = ({ isDark }) => {
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            <Sparkles className="w-4 h-4" />
+            <SlidersHorizontal className="w-4 h-4" />
             <span>3. Perioperatif IV İnfüzyon (Opioid Sparing)</span>
           </button>
 

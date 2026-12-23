@@ -85,7 +85,7 @@ export const pulmonaryArterialHypertension: ComorbidityDefinition = {
     },
     {
       label: 'Ventilasyon & Post-Op Güvenlik',
-      value: 'PEEP ≤ 5 · N₂O ❌ · YBÜ 24–72 sa',
+      value: 'PEEP ≤ 5 · N₂O ✕ · YBÜ 24–72 sa',
       detail: 'Orta-ağır PH’da günübirlik cerrahi YASAK! En sık ölüm ekstübasyon sonrası ilk 48–72 saatte (RV yetmezliği) gelişir.',
       tone: 'sky',
     },

@@ -10,7 +10,6 @@ import {
   CheckCircle2, 
   AlertTriangle, 
   Info, 
-  Sparkles,
   Zap,
   Filter,
   Eye,

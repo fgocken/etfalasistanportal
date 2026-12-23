@@ -372,7 +372,7 @@ export const PotassiumEcgMembraneSimulator: React.FC<SimulatorProps> = ({ isDark
                     : 'bg-slate-50 border-slate-200 text-slate-600'
               }`}
             >
-              ⚡ Akut Değişim
+              Akut Değişim
             </button>
             <button
               type="button"
@@ -387,7 +387,7 @@ export const PotassiumEcgMembraneSimulator: React.FC<SimulatorProps> = ({ isDark
                     : 'bg-slate-50 border-slate-200 text-slate-600'
               }`}
             >
-              🫘 Kronik KBY
+              Kronik KBY
             </button>
           </div>
 
@@ -425,7 +425,7 @@ export const PotassiumEcgMembraneSimulator: React.FC<SimulatorProps> = ({ isDark
           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
             <span className="text-emerald-400 font-bold">MONİTÖR · DII / V3 · 25 mm/sn</span>
             <span className="text-slate-300">
-              {effectiveCalcium ? '🛡️ IV Ca²⁺ Stabilizasyonu (30–60 dk — K⁺ DEĞİŞMEDİ!)' : `K⁺: ${serumK.toFixed(1)} mEq/L`}
+              {effectiveCalcium ? 'IV Ca²⁺ Stabilizasyonu (30–60 dk — K⁺ DEĞİŞMEDİ!)' : `K⁺: ${serumK.toFixed(1)} mEq/L`}
             </span>
           </div>
 
@@ -467,7 +467,7 @@ export const PotassiumEcgMembraneSimulator: React.FC<SimulatorProps> = ({ isDark
             )}
             {serumK >= 8.5 && !effectiveCalcium && (
               <text x="145" y="34" fill="#fb7185" fontSize="12" fontWeight="bold">
-                ⚠ SİNE-WAVE · VF / ASİSTOLİ!
+                SİNE-WAVE · VF / ASİSTOLİ!
               </text>
             )}
           </svg>
@@ -828,7 +828,7 @@ export const PotassiumCompanionBedsideTools: React.FC<SimulatorProps> = ({ isDar
                     : 'bg-slate-50 border-slate-200 text-slate-600'
               }`}
             >
-              {hkEcgChange ? '🔴 EKG Değişikliği / K≥6,5: VAR' : '⚪ EKG Değişikliği: YOK'}
+              {hkEcgChange ? 'EKG Değişikliği / K≥6,5: VAR' : 'EKG Değişikliği: YOK'}
             </button>
             <button
               type="button"
@@ -841,7 +841,7 @@ export const PotassiumCompanionBedsideTools: React.FC<SimulatorProps> = ({ isDar
                     : 'bg-slate-50 border-slate-200 text-slate-600'
               }`}
             >
-              {hkLowEgfr ? '🫘 eGFR < 30 / ABH: EVET' : '🫘 Renal Fonksiyon: Normal'}
+              {hkLowEgfr ? 'eGFR < 30 / ABH: EVET' : 'Renal Fonksiyon: Normal'}
             </button>
           </div>
 
@@ -935,13 +935,13 @@ export const PotassiumCompanionBedsideTools: React.FC<SimulatorProps> = ({ isDar
                     ) : (
                       <>
                         <strong>{targetDexGrams} g Glukoz = %{hkDexConc} Dekstroz {dexVolumeMl} mL IV</strong>
-                        {hkDexConc >= 20 && hkAccess === 'peripheral' ? ' (⚠ %20–30 için geniş/santral ven gerekir!)' : ''}
+                        {hkDexConc >= 20 && hkAccess === 'peripheral' ? ' (%20–30 için geniş/santral ven gerekir!)' : ''}
                       </>
                     )}
                   </li>
                   <li>• <strong>Salbutamol Nebül:</strong> <strong>10–20 mg</strong> (4–8 × 2,5 mg flakon, 10–15 dk’da — insülinle additif).</li>
                   <li className="text-amber-700 dark:text-amber-300 font-semibold">
-                    • ⏱ İnsülin sonrası 1., 2., 3., 4. ve 6. saatlerde KŞ kontrolü ZORUNLUDUR!
+                    • İnsülin sonrası 1., 2., 3., 4. ve 6. saatlerde KŞ kontrolü ZORUNLUDUR!
                   </li>
                 </ul>
               </div>
@@ -1073,7 +1073,7 @@ export const PotassiumCompanionBedsideTools: React.FC<SimulatorProps> = ({ isDar
                 <p>{phNote}</p>
                 {estimatedK740 < 3.0 && (
                   <p className="mt-1.5 font-bold text-rose-600 dark:text-rose-400">
-                    ⚠ GİZLİ AĞIR HİPOKALEMİ UYARISI: Asidemi düzeltildiğinde veya insülin verildiğinde serum K⁺ &lt; 3,0 mEq/L altına düşecektir — erken KCl replasmanı planla!
+                    GİZLİ AĞIR HİPOKALEMİ UYARISI: Asidemi düzeltildiğinde veya insülin verildiğinde serum K⁺ &lt; 3,0 mEq/L altına düşecektir — erken KCl replasmanı planla!
                   </p>
                 )}
               </div>
@@ -1173,7 +1173,7 @@ export const PotassiumCompanionBedsideTools: React.FC<SimulatorProps> = ({ isDar
               >
                 <div>
                   <div className="text-xs font-extrabold">
-                    {isRenalLoss ? '🔴 UYGUNSUZ RENAL K⁺ KAYBI (≥ 13 mEq/g)' : '🟢 EKSTRARENAL KAYIP / ŞİFT (< 13 mEq/g)'}
+                    {isRenalLoss ? 'UYGUNSUZ RENAL K⁺ KAYBI (≥ 13 mEq/g)' : 'EKSTRARENAL KAYIP / ŞİFT (< 13 mEq/g)'}
                   </div>
                   <div className="text-[11px] font-mono mt-0.5 opacity-90">
                     {kCrMeqPerG.toFixed(1)} mEq/g Cr ({kCrMeqPerMmol.toFixed(2)} mEq/mmol Cr)

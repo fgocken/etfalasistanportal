@@ -25,7 +25,6 @@ interface SeverityDetail {
 
 interface SystemData {
   title: string;
-  icon: string;
   LucideIcon: React.ComponentType<{ className?: string }>;
   iconColor: string;
   mild: SeverityDetail;
@@ -39,7 +38,6 @@ export const HypomagnesemiaInfographic: React.FC<Props> = ({ isDark }) => {
   const clinicalData: Record<ClinicalSystemKey, SystemData> = {
     cardio: {
       title: "Kardiyovasküler Sistem",
-      icon: "🫀",
       LucideIcon: Heart,
       iconColor: "text-rose-500",
       mild: {
@@ -66,7 +64,6 @@ export const HypomagnesemiaInfographic: React.FC<Props> = ({ isDark }) => {
     },
     neuromuscular: {
       title: "Nöromusküler Sistem",
-      icon: "⚡",
       LucideIcon: Zap,
       iconColor: "text-amber-500",
       mild: {
@@ -93,7 +90,6 @@ export const HypomagnesemiaInfographic: React.FC<Props> = ({ isDark }) => {
     },
     metabolic: {
       title: "Metabolik Tablo",
-      icon: "🧪",
       LucideIcon: Activity,
       iconColor: "text-purple-500",
       mild: {
@@ -118,7 +114,6 @@ export const HypomagnesemiaInfographic: React.FC<Props> = ({ isDark }) => {
     },
     cns: {
       title: "Santral Sinir Sistemi (SSS)",
-      icon: "🧠",
       LucideIcon: Brain,
       iconColor: "text-sky-500",
       mild: {
@@ -148,6 +143,7 @@ export const HypomagnesemiaInfographic: React.FC<Props> = ({ isDark }) => {
 
   const currentSystem = clinicalData[activeSystem];
   const currentSection = currentSystem[severity];
+  const CurrentSystemIcon = currentSystem.LucideIcon;
 
   return (
     <div className={`p-5 sm:p-6 rounded-2xl shadow-xl border transition-all ${
@@ -157,7 +153,8 @@ export const HypomagnesemiaInfographic: React.FC<Props> = ({ isDark }) => {
       <div className="mb-6 border-b border-slate-200 dark:border-slate-800 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-lg sm:text-xl font-bold text-sky-600 dark:text-sky-400 flex items-center gap-2">
-            <span>📊</span> Hipomagnezemi Klinik Bulgular Matriksi
+            <Activity className="w-5 h-5 shrink-0" />
+            <span>Hipomagnezemi Klinik Bulgular Matriksi</span>
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             Sistemik organ etkileri, patofizyolojik mekanizmalar ve EKG / laboratuvar bulguları
@@ -175,6 +172,7 @@ export const HypomagnesemiaInfographic: React.FC<Props> = ({ isDark }) => {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 mb-6">
         {(Object.entries(clinicalData) as [ClinicalSystemKey, SystemData][]).map(([key, item]) => {
           const isSelected = activeSystem === key;
+          const SystemIcon = item.LucideIcon;
           return (
             <button
               key={key}
@@ -190,7 +188,7 @@ export const HypomagnesemiaInfographic: React.FC<Props> = ({ isDark }) => {
                     : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
               }`}
             >
-              <span className="text-xl shrink-0">{item.icon}</span>
+              <SystemIcon className={`w-4 h-4 shrink-0 ${item.iconColor}`} />
               <span className="text-xs sm:text-sm font-semibold truncate">{item.title}</span>
             </button>
           );
@@ -204,7 +202,7 @@ export const HypomagnesemiaInfographic: React.FC<Props> = ({ isDark }) => {
         <button
           type="button"
           onClick={() => setSeverity('mild')}
-          className={`flex-1 py-2 px-3 text-xs sm:text-sm font-semibold rounded-lg transition-all cursor-pointer text-center ${
+          className={`flex-1 py-2 px-3 text-xs sm:text-sm font-semibold rounded-lg transition-all cursor-pointer inline-flex items-center justify-center gap-2 ${
             severity === 'mild'
               ? isDark
                 ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-xs'
@@ -212,12 +210,13 @@ export const HypomagnesemiaInfographic: React.FC<Props> = ({ isDark }) => {
               : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
           }`}
         >
-          🟡 1,0 – 1,69 mg/dL (&lt; 1,7) • Hafif / Orta Hipomagnezemi
+          <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
+          <span>1,0 – 1,69 mg/dL (&lt; 1,7) • Hafif / Orta Hipomagnezemi</span>
         </button>
         <button
           type="button"
           onClick={() => setSeverity('severe')}
-          className={`flex-1 py-2 px-3 text-xs sm:text-sm font-semibold rounded-lg transition-all cursor-pointer text-center ${
+          className={`flex-1 py-2 px-3 text-xs sm:text-sm font-semibold rounded-lg transition-all cursor-pointer inline-flex items-center justify-center gap-2 ${
             severity === 'severe'
               ? isDark
                 ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40 shadow-xs'
@@ -225,7 +224,8 @@ export const HypomagnesemiaInfographic: React.FC<Props> = ({ isDark }) => {
               : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
           }`}
         >
-          🔴 &lt; 1,0 mg/dL • Şiddetli Hipomagnezemi
+          <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
+          <span>&lt; 1,0 mg/dL • Şiddetli Hipomagnezemi</span>
         </button>
       </div>
 
@@ -236,7 +236,7 @@ export const HypomagnesemiaInfographic: React.FC<Props> = ({ isDark }) => {
         {/* Sistem Başlığı & Şiddet Rozeti */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-700 pb-3">
           <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-            <span>{currentSystem.icon}</span>
+            <CurrentSystemIcon className={`w-5 h-5 shrink-0 ${currentSystem.iconColor}`} />
             <span>{currentSystem.title}</span>
           </h3>
           <span className={`text-xs px-3 py-1 rounded-full font-bold self-start sm:self-auto font-mono ${

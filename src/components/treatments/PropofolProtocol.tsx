@@ -15,7 +15,6 @@ import {
   Pill,
   Droplet,
   Clock,
-  Sparkles,
   ArrowRight,
   ShieldCheck,
   Stethoscope,
@@ -558,7 +557,7 @@ export const PropofolProtocol: React.FC<Props> = ({ isDark }) => {
         isDark={isDark}
         sectionId="sec-endikasyon"
         title="Endikasyonlar ve Klinik Kullanım Alanları"
-        icon={<Sparkles className="w-5 h-5 text-teal-600 dark:text-teal-400" />}
+        icon={<Activity className="w-5 h-5 text-teal-600 dark:text-teal-400" />}
         defaultOpen={false}
       >
 

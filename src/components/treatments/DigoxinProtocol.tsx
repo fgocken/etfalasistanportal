@@ -270,7 +270,7 @@ export const DigoxinProtocol: React.FC<Props> = ({ isDark }) => {
               Antidot &amp; Kritik Yasaklar
             </div>
             <div className="text-sm font-extrabold font-mono mt-0.5 text-slate-900 dark:text-white">
-              DigiFab® · WPW &amp; HOCM ❌
+              DigiFab® · WPW &amp; HOCM ✕
             </div>
             <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
               Amiodaron/Verapamil: Dozu −%50!

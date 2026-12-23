@@ -728,7 +728,7 @@ export const DobutamineProtocol: React.FC<Props> = ({ isDark }) => {
               </p>
             </div>
             <div className="mt-3 pt-2 border-t border-slate-200 dark:border-slate-700/60 text-[10px] text-rose-700 dark:text-rose-300 font-bold">
-              ⚠ Yakın EKG, K⁺ (&gt;4,0 mEq/L) &amp; İskemi Takibi
+              Yakın EKG, K⁺ (&gt;4,0 mEq/L) &amp; İskemi Takibi
             </div>
           </div>
 
@@ -760,7 +760,7 @@ export const DobutamineProtocol: React.FC<Props> = ({ isDark }) => {
               </p>
             </div>
             <div className="mt-3 pt-2 border-t border-slate-200 dark:border-slate-700/60 text-[10px] text-indigo-600 dark:text-indigo-400 font-bold">
-              ⛔ Şokta &gt;20 aşma — MCS / Ek İnotrop Düşün!
+              Şokta &gt;20 aşma — MCS / Ek İnotrop Düşün!
             </div>
           </div>
         </div>

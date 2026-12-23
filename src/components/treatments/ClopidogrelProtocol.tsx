@@ -366,7 +366,7 @@ export const ClopidogrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
               CYP2C19 &amp; Doğru PPI
             </div>
             <div className="text-base font-black text-amber-800 dark:text-amber-200 mt-0.5">
-              Pantoprazol ✅ · Omeprazol ❌
+              Pantoprazol ✓ · Omeprazol ✕
             </div>
             <div className={`text-[11px] mt-0.5 ${mutedText}`}>
               Repaglinid (CYP2C8) = Ağır Hipoglisemi!
@@ -905,11 +905,11 @@ export const ClopidogrelProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =
                   <label className="block text-xs font-bold mb-1.5">1. Eşlik Eden PPI Seçimi (DAPT Gastroproteksiyonu)</label>
                   <div className="grid grid-cols-3 gap-2">
                     {[
-                      { id: 'pantoprazole' as PpiChoice, label: 'Pantoprazol ✅' },
-                      { id: 'rabeprazole' as PpiChoice, label: 'Rabeprazol ✅' },
-                      { id: 'lansoprazole' as PpiChoice, label: 'Lansoprazol ⚠️' },
-                      { id: 'omeprazole' as PpiChoice, label: 'Omeprazol ❌' },
-                      { id: 'esomeprazole' as PpiChoice, label: 'Esomeprazol ❌' },
+                      { id: 'pantoprazole' as PpiChoice, label: 'Pantoprazol ✓' },
+                      { id: 'rabeprazole' as PpiChoice, label: 'Rabeprazol ✓' },
+                      { id: 'lansoprazole' as PpiChoice, label: 'Lansoprazol' },
+                      { id: 'omeprazole' as PpiChoice, label: 'Omeprazol ✕' },
+                      { id: 'esomeprazole' as PpiChoice, label: 'Esomeprazol ✕' },
                       { id: 'none' as PpiChoice, label: 'PPI Yok' },
                     ].map((p) => (
                       <button

@@ -32,7 +32,7 @@ export const asthma: ComorbidityDefinition = {
   ],
   tags: [
     { label: 'İyi Kontrollü Astım: < %2 Risk · Kontrolsüz: 2× Mortalite / 3× Pnömoni!', tone: 'amber' },
-    { label: 'Propofol · Ketamin · Sevofluran ✅ · Desfluran / Histamin / Karboprost ❌', tone: 'rose' },
+    { label: 'Propofol · Ketamin · Sevofluran ✓ · Desfluran / Histamin / Karboprost ✕', tone: 'rose' },
     { label: 'Oto-PEEP’i Önle: Düşük RR (8–12) · Uzun Ekspiryum (I:E 1:3–1:5) · Permisif Hiperkapni', tone: 'indigo' },
     { label: 'GINA 2026 (ICS-Formoterol) · AERD / NSAİİ & HPA Stres Steroid Kuralı', tone: 'sky' },
   ],
@@ -56,7 +56,7 @@ export const asthma: ComorbidityDefinition = {
     {
       label: 'Anestezi & Havayolu',
       value: 'Rejyonal > LMA > Derin ETT',
-      detail: 'Propofol / Ketamin + Sevofluran + IV Lidokain ✅ · Desfluran & hafif düzlemde entübasyon KESİNLİKLE ❌!',
+      detail: 'Propofol / Ketamin + Sevofluran + IV Lidokain ✓ · Desfluran & hafif düzlemde entübasyon KESİNLİKLE ✕!',
       tone: 'indigo',
     },
     {
@@ -67,7 +67,7 @@ export const asthma: ComorbidityDefinition = {
     },
     {
       label: 'Gizli Tuzaklar (AERD & HPA)',
-      value: 'Samter: NSAİİ ❌ · Stres Steroid?',
+      value: 'Samter: NSAİİ ✕ · Stres Steroid?',
       detail: 'Nazal polip + astım = NSAİİ verme! Kronik/sık OCS kullanımı varsa HPA supresyonu için IV Hidrokortizon ekle.',
       tone: 'sky',
     },
@@ -130,7 +130,7 @@ export const asthma: ComorbidityDefinition = {
       number: 4,
       title: 'Bronkodilatör Anestezikleri Seç (Propofol · Ketamin · Sevofluran) — Desfluran & Histamin Ajanlarını Dışla!',
       content:
-        '**Propofol** bronkomotor tonusu mükemmel baskılar (Tiyopentalin aksine!); aktif bronkospazm veya hipotansiyon varsa **Ketamin (1–2 mg/kg)** güçlü bronkodilatör etkisiyle altın tercihtir! İdamede **Sevofluran** (non-irritan güçlü bronkodilatör) 1. seçimdir; **Desfluran** paradoksal bronkokonstriksiyon ve öksürük yapar (KESİNLİKLE YASAK!). NMB için **Roküronyum / Veküronyum / Sisatraküryum** seç (**Atraküryum & Mivaküryum ❌**)!',
+        '**Propofol** bronkomotor tonusu mükemmel baskılar (Tiyopentalin aksine!); aktif bronkospazm veya hipotansiyon varsa **Ketamin (1–2 mg/kg)** güçlü bronkodilatör etkisiyle altın tercihtir! İdamede **Sevofluran** (non-irritan güçlü bronkodilatör) 1. seçimdir; **Desfluran** paradoksal bronkokonstriksiyon ve öksürük yapar (KESİNLİKLE YASAK!). NMB için **Roküronyum / Veküronyum / Sisatraküryum** seç (**Atraküryum & Mivaküryum ✕**)!',
     },
     {
       number: 5,
@@ -297,7 +297,7 @@ export const asthma: ComorbidityDefinition = {
     intraoperative: {
       anesthesiaTechnique: [
         '**1. Tercih:** Rejyonal anestezi (periferik sinir bloğu, lokal, kontrollü nöraksiyel — ancak > T4 yüksek motor bloktan kaçın!).',
-        '**Genel Anestezi Gerekiyorsa:** **LMA > Derin ETT**; **Propofol veya Ketamin** indüksiyonu + **Sevofluran** (veya Propofol TIVA) idame + **IV Lidokain 1,5 mg/kg**; **Desfluran & histamin salgılatan ajanlar ❌!**',
+        '**Genel Anestezi Gerekiyorsa:** **LMA > Derin ETT**; **Propofol veya Ketamin** indüksiyonu + **Sevofluran** (veya Propofol TIVA) idame + **IV Lidokain 1,5 mg/kg**; **Desfluran & histamin salgılatan ajanlar ✕!**',
       ],
       monitoringAndAccess: [
         'Standart ASA monitörizasyonuna ek olarak **sürekli kapnografi dalga formu** (yükselen plato / **köpekbalığı yüzgeci — shark-fin** bronkospazmın en erken işaretidir!), **havayolu basınçları (`Ppeak` vs `Pplato` farkı!)**, **akım–zaman eğrisi** (ekspiratuar akımın sıfıra dönmemesi = **Oto-PEEP!**) ve **kantitatif TOF** izlenir.',
@@ -322,7 +322,7 @@ export const asthma: ComorbidityDefinition = {
         'PACU’da baş **30–45° yükseltilmiş**, nemli kontrollü O₂ (**GINA 2026 hedef `SpO₂ %93–95`** — aşırı hiperoksiden kaçın!), oskültasyon ve solunum işi izlemi yapılır. İntraoperatif ağır bronkospazm geçirenler **YBÜ / ara YBÜ**’de izlenir.',
       ],
       analgesiaStrategy: [
-        'Rejyonal blok / epidural (torasik/üst abdominal cerrahide öksürme ve derin nefes almayı koruyarak atelektazi/pnömoniyi önler!) + **Parasetamol** + dikkatli titre Fentanil/Hidromorfon (**Morfin hızlı bolusu ❌**, **AERD/Samter hastasında NSAİİ KESİNLİKLE ❌!**).',
+        'Rejyonal blok / epidural (torasik/üst abdominal cerrahide öksürme ve derin nefes almayı koruyarak atelektazi/pnömoniyi önler!) + **Parasetamol** + dikkatli titre Fentanil/Hidromorfon (**Morfin hızlı bolusu ✕**, **AERD/Samter hastasında NSAİİ KESİNLİKLE ✕!**).',
       ],
       delayedComplicationsAndResumeMeds: [
         'Tüm kronik astım inhalerleri (ICS-Formoterol / ICS-LABA / LAMA) PACU’dan itibaren kesintisiz sürdürülür; pre-op 5 günlük steroid kürü alanlarda veya intra-op bronkospazm gelişenlerde kısa sistemik steroid tamamlanır ve hipokalemi (yoğun SABA sonrası!) kontrol edilir.',

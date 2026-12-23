@@ -13,7 +13,6 @@ import {
   Dna,
   ChevronRight,
   AlertTriangle,
-  Sparkles,
   BookOpen,
   Pill,
   CalendarClock,
@@ -572,7 +571,7 @@ export const ComorbiditiesWorkspace: React.FC<ComorbiditiesWorkspaceProps> = ({
       <div className="space-y-3 pt-1">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Sparkles className={`w-4 h-4 ${isDark ? 'text-violet-400' : 'text-violet-700'}`} />
+            <BookOpen className={`w-4 h-4 ${isDark ? 'text-violet-400' : 'text-violet-700'}`} />
             <h2 className={`text-sm sm:text-base font-bold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
               Organ Sistemleri &amp; Öksüz Anestezi Kategorileri
             </h2>

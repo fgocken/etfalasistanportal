@@ -10,7 +10,6 @@ import {
   Copy, 
   Check, 
   Timer,
-  Sparkles,
   Bookmark,
   BookmarkPlus,
   Trash2,
@@ -559,7 +558,7 @@ export const InfusionRateCalculator: React.FC<InfusionRateCalculatorProps> = ({ 
           <div className="mt-3 pt-3 border-t border-dashed border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
             <span>Sık kullandığınız ilaç, çözücü ve hız ayarlarını tekrar tekrar yazmamak için sağ üstteki butondan şablon olarak kaydedebilirsiniz.</span>
             <span className="font-mono text-[11px] font-medium text-teal-700 dark:text-teal-400 shrink-0 inline-flex items-center gap-1">
-              <Sparkles className="w-3 h-3 text-teal-500 shrink-0" />
+              <Info className="w-3 h-3 text-teal-500 shrink-0" />
               Sayı girdi formatı: 1.423,52 şeklindedir
             </span>
           </div>

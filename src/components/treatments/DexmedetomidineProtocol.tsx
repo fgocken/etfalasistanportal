@@ -15,7 +15,6 @@ import {
   Pill,
   Droplet,
   Clock,
-  Sparkles,
   ArrowRight,
   ShieldCheck,
   Stethoscope,
@@ -658,7 +657,7 @@ export const DexmedetomidineProtocol: React.FC<Props> = ({ isDark }) => {
         subtitle="Hasta ağırlığına ve çözelti hacmine göre hassas mL/saat debi, opsiyonel bolus ve 24 saatlik tüketim hesabı"
         icon={
           <span className="inline-flex p-2 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400">
-            <Sparkles className="w-5 h-5" />
+            <Activity className="w-5 h-5" />
           </span>
         }
         containerClassName={

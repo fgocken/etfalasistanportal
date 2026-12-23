@@ -7,7 +7,7 @@ import {
   CheckCircle2, 
   RotateCcw, 
   ShieldCheck, 
-  Sparkles,
+  SlidersHorizontal,
   BookOpen,
   ChevronDown,
   ChevronUp,
@@ -330,7 +330,7 @@ export const MagnesiumCalculator: React.FC<Props> = ({ isDark }) => {
           <ShieldAlert className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
           <div className="space-y-1">
             <strong className="text-sm font-bold block text-rose-700 dark:text-rose-300">
-              ⚠️ Kritik Toksisite Uyarısı: Hedef Düzey Gerçekçi Olmayan Şekilde Yüksek!
+              Kritik Toksisite Uyarısı: Hedef Düzey Gerçekçi Olmayan Şekilde Yüksek!
             </strong>
             <p>
               Girdiğiniz hedef serum magnezyum değeri ({targetVal} {unit} = {targetInMgDl.toFixed(2)} mg/dL) aşırı yüksektir ve ölümcül hipermagnezemi riski (şiddetli hipotansiyon, AV tam blok, derin tendon refleks kaybı, solunum paralizisi ve kardiyak asistoli) taşır. Normal serum aralığı <strong>1.7 - 2.4 mg/dL</strong>&apos;dir. Yoğun bakım hedefi ise genellikle <strong>2.0 - 2.4 mg/dL</strong> düzeyidir.
@@ -698,16 +698,16 @@ export const MagnesiumCalculator: React.FC<Props> = ({ isDark }) => {
                 {drainBagVolume ? (
                   isDrainImpossible ? (
                     <span className="text-rose-600 dark:text-rose-400 font-sans font-semibold">
-                      ⚠️ Hata: {safeBagVolume} mL torbadan {ampuleVolumeMl} mL sıvı çekilemez! Torba hacmi yetersiz. Lütfen torba hacmini büyütünüz veya dozu seanslara bölünüz.
+                      Hata: {safeBagVolume} mL torbadan {ampuleVolumeMl} mL sıvı çekilemez! Torba hacmi yetersiz. Lütfen torba hacmini büyütünüz veya dozu seanslara bölünüz.
                     </span>
                   ) : (
                     <span>
-                      💡 <strong>Drenaj Uygulaması:</strong> {safeBagVolume} mL torbadan <strong>{ampuleVolumeMl} mL çekilip atılacak</strong>, kalan torbaya {ampuleVolumeMl} mL MgSO₄ konulacak ➔ <strong>Nihai hacim: {safeBagVolume} mL</strong> sabit kalacak.
+                      <strong>Drenaj Uygulaması:</strong> {safeBagVolume} mL torbadan <strong>{ampuleVolumeMl} mL çekilip atılacak</strong>, kalan torbaya {ampuleVolumeMl} mL MgSO₄ konulacak ➔ <strong>Nihai hacim: {safeBagVolume} mL</strong> sabit kalacak.
                     </span>
                   )
                 ) : (
                   <span>
-                    💡 <strong>Doğrudan Ekleme:</strong> Torbadan sıvı çekilmeyecek ➔ <strong>Nihai hacim: {safeBagVolume} mL + {ampuleVolumeMl} mL = {totalSolutionVolumeMl} mL</strong> olacak.
+                    <strong>Doğrudan Ekleme:</strong> Torbadan sıvı çekilmeyecek ➔ <strong>Nihai hacim: {safeBagVolume} mL + {ampuleVolumeMl} mL = {totalSolutionVolumeMl} mL</strong> olacak.
                   </span>
                 )}
               </div>
@@ -753,7 +753,7 @@ export const MagnesiumCalculator: React.FC<Props> = ({ isDark }) => {
           <div>
             <div className="flex items-center justify-between pb-3 border-b border-teal-200 dark:border-teal-800/60">
               <span className="text-xs font-bold text-teal-800 dark:text-teal-300 uppercase tracking-wider flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-teal-500" />
+                <SlidersHorizontal className="w-4 h-4 text-teal-500" />
                 Doz &amp; Replasman Protokolü
               </span>
               <span className="text-xs font-mono font-bold text-teal-700 dark:text-teal-400">
@@ -773,7 +773,7 @@ export const MagnesiumCalculator: React.FC<Props> = ({ isDark }) => {
               <div className="p-4 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-900 dark:text-rose-200 text-xs mt-4 flex items-start gap-2">
                 <ShieldAlert className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                 <div>
-                  <strong className="block font-bold mb-0.5">⛔ HİPERMAGNEZEMİ UYARISI (Mevcut: {currentVal} {unit} / {currentInMgDl.toFixed(2)} mg/dL &gt; 2.5):</strong>
+                  <strong className="block font-bold mb-0.5">HİPERMAGNEZEMİ UYARISI (Mevcut: {currentVal} {unit} / {currentInMgDl.toFixed(2)} mg/dL &gt; 2.5):</strong>
                   Parenteral magnezyum replasmanı kontrendikedir (0 Ampul). Magnezyum içeren tüm infüzyonları durdurunuz; DTR, solunum ve EKG takibi yapınız.
                 </div>
               </div>
@@ -812,7 +812,7 @@ export const MagnesiumCalculator: React.FC<Props> = ({ isDark }) => {
                   <div className="p-3 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-950 dark:text-rose-200 text-xs flex items-start gap-2">
                     <ShieldAlert className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                     <div>
-                      <strong className="block font-bold">⚠️ İmkansız Sıvı Drenajı:</strong>
+                      <strong className="block font-bold">İmkansız Sıvı Drenajı:</strong>
                       {safeBagVolume} mL torbadan {ampuleVolumeMl} mL sıvı çekilemez. Lütfen torba hacmini büyütünüz (örn: 250, 500 veya 1000 cc) ya da sıvı boşaltma seçeneğini kapatınız.
                     </div>
                   </div>
@@ -820,7 +820,7 @@ export const MagnesiumCalculator: React.FC<Props> = ({ isDark }) => {
                   <div className="p-3 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-950 dark:text-amber-200 text-xs flex items-start gap-2">
                     <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                     <div>
-                      <strong className="block font-bold">⚠️ Hacim Uyuşmazlığı Uyarısı:</strong>
+                      <strong className="block font-bold">Hacim Uyuşmazlığı Uyarısı:</strong>
                       Eklenen ampul hacmi (<strong>{ampuleVolumeMl} mL</strong>), seçtiğiniz taşıyıcı torba hacminden (<strong>{safeBagVolume} mL</strong>) büyüktür. Bu miktar seçilen tek bir torbaya sığmayacaktır; lütfen daha büyük hacimli bir torba seçiniz veya dozu ayrı gün/seanslara bölünüz.
                     </div>
                   </div>
@@ -831,7 +831,7 @@ export const MagnesiumCalculator: React.FC<Props> = ({ isDark }) => {
                   <div className="p-3 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-950 dark:text-rose-200 text-xs flex items-start gap-2">
                     <ShieldAlert className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                     <div>
-                      <strong className="block font-bold mb-0.5">⚠️ Ağır KBY (eGFR &lt; 30) Tek Doz Tavanı Uyarısı:</strong>
+                      <strong className="block font-bold mb-0.5">Ağır KBY (eGFR &lt; 30) Tek Doz Tavanı Uyarısı:</strong>
                       Ağır böbrek yetmezliğinde rutin replasman dozu <strong>%50 azaltılmalıdır</strong>. Hesaplanan {recommendedAmpules} ampul ({totalGramsMgSo4} g) yerine tek seferde <strong>en fazla 1 ampul (1.5 g)</strong> verip DTR muayenesi ve kontrol serum Mg²⁺ sonucuna göre tekrar doz planlayınız (Mathews et al. eGFR &lt; 30 alt grubu n=2).
                     </div>
                   </div>
@@ -843,7 +843,7 @@ export const MagnesiumCalculator: React.FC<Props> = ({ isDark }) => {
                     <div className="flex items-start gap-2">
                       <ShieldAlert className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                       <div>
-                        <strong className="block font-bold mb-0.5">⚠️ Güvenli Replasman Tavanı Aşıldı:</strong>
+                        <strong className="block font-bold mb-0.5">Güvenli Replasman Tavanı Aşıldı:</strong>
                         {egfrTier === 'severe' ? (
                           <>Ağır böbrek yetmezliğinde (eGFR &lt; 30) {recommendedAmpules} ampul ({totalGramsMgSo4} g) tek seferde uygulanmamalıdır! Dozu <strong>1 ampul (1.5 g)</strong> test/ilk seans ile sınırlayıp DTR ve kontrol serum Mg²⁺ ile titre ediniz.</>
                         ) : (
@@ -1059,7 +1059,7 @@ export const MagnesiumCalculator: React.FC<Props> = ({ isDark }) => {
         {/* YÜKSEK VERİMLİ ACİL / YBÜ ENDİKASYONLARI & HİPERMAGNEZEMİ KURTARMA */}
         <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-3">
           <h4 className="text-xs font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400 flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5" />
+            <SlidersHorizontal className="w-3.5 h-3.5" />
             <span>Özel Klinik Endikasyonlar, Anestezi/Pediatri Dozları &amp; Hipermagnezemi Antidotu</span>
           </h4>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-[11px] leading-relaxed">

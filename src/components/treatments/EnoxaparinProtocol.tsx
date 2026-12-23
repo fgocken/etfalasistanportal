@@ -432,7 +432,7 @@ export const EnoxaparinProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
               4.sa Anti-Xa · Protamin ~%60
             </div>
             <div className={`text-[11px] mt-0.5 ${mutedText}`}>
-              aPTT güvenilmez · Plasenta &amp; süt ❌
+              aPTT güvenilmez · Plasenta &amp; süt ✕
             </div>
           </div>
         </div>
@@ -989,7 +989,7 @@ export const EnoxaparinProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
                   </tr>
                   <tr>
                     <td className="p-2.5 font-bold">Laboratuvar İzlemi</td>
-                    <td className="p-2.5">Rutin yok (özelde 4.sa pik Anti-Xa · aPTT ❌)</td>
+                    <td className="p-2.5">Rutin yok (özelde 4.sa pik Anti-Xa · aPTT ✕)</td>
                     <td className="p-2.5">Zorunlu (aPTT 6 saatte bir / ACT / Anti-Xa)</td>
                   </tr>
                   <tr>

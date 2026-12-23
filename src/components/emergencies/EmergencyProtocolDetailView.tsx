@@ -10,7 +10,6 @@ import {
   Activity,
   Zap,
   PhoneCall,
-  Sparkles,
   BookOpen,
   Info,
   Layers,
@@ -1901,7 +1900,7 @@ export const EmergencyProtocolDetailView: React.FC<EmergencyProtocolDetailViewPr
                 }`}>
                   <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
                     <div className="flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-purple-500" />
+                      <Activity className="w-4 h-4 text-purple-500" />
                       <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                         {protocol.crisisManagement.vaeProtocols.hyperbaricOxygenGuideline.title}
                       </h3>
@@ -2062,7 +2061,7 @@ export const EmergencyProtocolDetailView: React.FC<EmergencyProtocolDetailViewPr
                     isDark ? 'bg-slate-800/30 border-slate-800 text-slate-300' : 'bg-slate-50 border-slate-200 text-slate-700'
                   }`}>
                     <div className="font-bold text-xs flex items-center gap-2 text-slate-900 dark:text-white">
-                      <Sparkles className="w-4 h-4 text-purple-500 shrink-0" />
+                      <Activity className="w-4 h-4 text-purple-500 shrink-0" />
                       <span>Lipid Sink (Çökelti) & Mitokondriyal Enerji Kurtarma Mekanizması:</span>
                     </div>
                     <p className="text-[11px] leading-relaxed">
@@ -2477,7 +2476,7 @@ export const EmergencyProtocolDetailView: React.FC<EmergencyProtocolDetailViewPr
                 }`}>
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-800">
                     <div className="flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-purple-500" />
+                      <Activity className="w-4 h-4 text-purple-500" />
                       <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                         {protocol.crisisManagement.anaphylaxisProtocols.tryptaseAndInvestigationProtocol.title}
                       </h3>
@@ -2561,7 +2560,7 @@ export const EmergencyProtocolDetailView: React.FC<EmergencyProtocolDetailViewPr
                       isDark ? 'bg-emerald-950/20 border-emerald-500/40 text-emerald-200' : 'bg-emerald-50 border-emerald-300 text-emerald-900'
                     }`}>
                       <span className="font-bold block flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300">
-                        <Sparkles className="w-4 h-4" />
+                        <Activity className="w-4 h-4" />
                         Rokuronyum Anafilaksisinde Sugammadeks 16 mg/kg Kurtarma Rolü
                       </span>
                       <p className="text-[11px] leading-relaxed opacity-95">
@@ -3974,12 +3973,12 @@ export const EmergencyProtocolDetailView: React.FC<EmergencyProtocolDetailViewPr
                         : 'bg-sky-500/10 border-sky-500/30 text-sky-600 dark:text-sky-400'
                     }`}>
                       {protocol.pathophysiology.flowType === 'vicious-cycle' 
-                        ? '🔄 KISIR DÖNGÜ (FEEDBACK LOOP)'
+                        ? 'KISIR DÖNGÜ (FEEDBACK LOOP)'
                         : protocol.pathophysiology.flowType === 'biphasic'
-                        ? '⚡ BİFAZİK MEKANİZMA'
+                        ? 'BİFAZİK MEKANİZMA'
                         : protocol.pathophysiology.flowType === 'cellular-systemic'
-                        ? '🔬 HÜCRESEL & SİSTEMİK EKSEN'
-                        : '🧬 DOĞAL PATOLOJİK KASKAT'}
+                        ? 'HÜCRESEL & SİSTEMİK EKSEN'
+                        : 'DOĞAL PATOLOJİK KASKAT'}
                     </span>
                   )}
                 </div>
@@ -4459,7 +4458,7 @@ export const EmergencyProtocolDetailView: React.FC<EmergencyProtocolDetailViewPr
         >
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-xl bg-amber-500/10 text-amber-500">
-              <Sparkles className="w-5 h-5" />
+              <Activity className="w-5 h-5" />
             </div>
             <div>
               <h2 className={`text-base font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>

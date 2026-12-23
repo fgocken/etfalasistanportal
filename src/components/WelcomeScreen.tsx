@@ -65,8 +65,8 @@ const CLINIC_ALBUM: ClinicPhoto[] = [
     id: 5,
     src: '/assets/aistudio/Gemini_Generated_Image_qp07isqp07isqp07_016f594f.jpg',
     title: 'Ameliyathane Ekibi (Salon 8 & 9)',
-    subtitle: 'I ❤️ people (under general anesthesia) - Ortopedi Salonları',
-    alt: 'Şişli Etfal Ameliyathane Ekibi - I ❤️ people (under general anesthesia) - Salon 8 ve 9 Ortopedi'
+    subtitle: 'I ♥ people (under general anesthesia) - Ortopedi Salonları',
+    alt: 'Şişli Etfal Ameliyathane Ekibi - I ♥ people (under general anesthesia) - Salon 8 ve 9 Ortopedi'
   },
   {
     id: 6,

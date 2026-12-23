@@ -832,9 +832,9 @@ export const SodiumCalculator: React.FC<Props> = ({ isDark, hideReferences = fal
                 {!hasValidNa
                   ? 'Geçerli Mevcut ve Hedef Na⁺ Giriniz'
                   : isWrongDirectionFluid
-                    ? '⛔ Uyumsuz Sıvı: Hedefin Ters Yönünde Etkiler!'
+                    ? 'Uyumsuz Sıvı: Hedefin Ters Yönünde Etkiler!'
                     : isTargetUnreachableFluid
-                      ? '⛔ Seçilen Sıvı Hedef Sodyuma Ulaşamaz!'
+                      ? 'Seçilen Sıvı Hedef Sodyuma Ulaşamaz!'
                       : isNoChangeRequested
                         ? 'Mevcut ve Hedef Sodyum Eşit (Düzeltme Yok)'
                         : isOdsHazard

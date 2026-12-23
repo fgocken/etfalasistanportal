@@ -31,7 +31,7 @@ export const bronchiectasis: ComorbidityDefinition = {
   tags: [
     { label: 'ERS 2025 · Sabah Fizyoterapi/Drenaj Sonrası (Geç Sabah/Öğle Vakası!)', tone: 'amber' },
     { label: 'Masif Hemoptizi = Asfiksi Riski! (Kanayan Akciğer AŞAĞI + Akciğer İzolasyonu)', tone: 'rose' },
-    { label: 'Geniş ETT (≥ 8,0 mm) / DLT · Antikolinerjik Kurutma & N₂O ❌', tone: 'indigo' },
+    { label: 'Geniş ETT (≥ 8,0 mm) / DLT · Antikolinerjik Kurutma & N₂O ✕', tone: 'indigo' },
     { label: 'Pseudomonas / Azitromisin (QTc) / İnhale Aminoglikozid (NMB↑) · Kartagener!', tone: 'sky' },
   ],
   evidenceLevel: 'guideline_rct',
@@ -66,7 +66,7 @@ export const bronchiectasis: ComorbidityDefinition = {
     {
       label: 'İlaç & Mikrobiyoloji Tuzakları',
       value: 'Azitromisin (QTc) · İnh. Tobra (NMB↑)',
-      detail: 'Pseudomonas kültürü gör; inhale aminoglikozid/kolistin NMB’yi uzatır (TOF/Sugammadeks!); antikolinerjik kurutma ❌!',
+      detail: 'Pseudomonas kültürü gör; inhale aminoglikozid/kolistin NMB’yi uzatır (TOF/Sugammadeks!); antikolinerjik kurutma ✕!',
       tone: 'sky',
     },
   ],
@@ -89,7 +89,7 @@ export const bronchiectasis: ComorbidityDefinition = {
         stage: 'Orta–Ağır Yaygın Supüratif Bronşektazi (Bol Pürülan Balgam · P. aeruginosa / NTM)',
         criteria: 'Çoklu lob tutulumu, günlük bol pürülan balgam (> 30 mL/gün), sık alevlenmeler, kronik makrolid / inhale antibiyotik, obstrüktif SFT (`FEV₁ < %50–70`)',
         anestheticImplication:
-          '**Yüksek post-op pnömoni & mukus tıkacı riski!** **Geç sabah/öğle vakası**, kültür-uyumlu antibiyotik, **geniş ETT (≥ 8,0 mm)** + fiberoptik bronkoskop odada hazır, **antikolinerjik kurutma ❌**, **torasik epidural / rejyonal**, erken post-op göğüs fizyoterapisi!',
+          '**Yüksek post-op pnömoni & mukus tıkacı riski!** **Geç sabah/öğle vakası**, kültür-uyumlu antibiyotik, **geniş ETT (≥ 8,0 mm)** + fiberoptik bronkoskop odada hazır, **antikolinerjik kurutma ✕**, **torasik epidural / rejyonal**, erken post-op göğüs fizyoterapisi!',
       },
       {
         stage: 'Cerrahi Rezeksiyon (Bronşektazi Lobektomisi) veya Aktif Hemoptizi / Akut Alevlenme',
@@ -271,7 +271,7 @@ export const bronchiectasis: ComorbidityDefinition = {
     intraoperative: {
       anesthesiaTechnique: [
         '**1. Tercih (Uygun Cerrahide):** Rejyonal anestezi (periferik sinir bloğu, spinal/epidural — öksürüğü ve sekresyon temizliğini korur!).',
-        '**Genel Anestezide:** **Sevofluran** (veya Propofol TIVA), **N₂O & Desfluran ❌**, **antikolinerjik kurutma ❌**. Torasik/üst batın vakasında **TEA / Paravertebral blok** ekle!',
+        '**Genel Anestezide:** **Sevofluran** (veya Propofol TIVA), **N₂O & Desfluran ✕**, **antikolinerjik kurutma ✕**. Torasik/üst batın vakasında **TEA / Paravertebral blok** ekle!',
       ],
       airwayManagement: [
         'Non-torasik genel anestezide: **Geniş iç çaplı kaflı ETT (≥ 8,0 mm)** seç (kalın aspirasyon kateteri ve fiberoptik bronkoskop rahat geçsin!); **bol sekresyonlu hastada LMA kullanma!**',

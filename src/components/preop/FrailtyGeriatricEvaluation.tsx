@@ -14,7 +14,7 @@ import {
   ShieldAlert,
   Pill,
   ArrowRight,
-  Sparkles,
+  ClipboardCheck,
   UserCheck,
   Clock,
 } from 'lucide-react';
@@ -622,7 +622,7 @@ Anestezi & Önleme Planı: Benzodiazepin ve antikolinerjiklerden kaçın; işlen
               {/* Kırılganlık Neden Önemli? Klinik Etki Özeti */}
               <div className={`p-4 rounded-2xl border space-y-2.5 ${isDark ? 'bg-slate-800/40 border-slate-700/80' : 'bg-slate-50 border-slate-200'}`}>
                 <div className="text-xs font-bold flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-violet-500" />
+                  <ClipboardCheck className="w-4 h-4 text-violet-500" />
                   <span>Kırılganlığın Perioperatif Etkisi (Neden Kronolojik Yaştan Önemli?)</span>
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-[11px]">

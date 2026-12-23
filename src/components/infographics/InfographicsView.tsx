@@ -9,7 +9,6 @@ import {
   Heart,
   Activity,
   Layers,
-  Sparkles,
   ShieldCheck,
   PlusCircle
 } from 'lucide-react';
@@ -1008,7 +1007,7 @@ export const InfographicsView: React.FC<InfographicsViewProps> = ({ isDark, init
                 <div className={`p-2.5 rounded-lg mb-3 text-[11px] leading-relaxed border ${
                   isDark ? 'bg-amber-950/40 border-amber-800/40 text-amber-200' : 'bg-amber-50 border-amber-200 text-amber-900 font-medium'
                 }`}>
-                  ⚠️ ≥65 yaş, KV risk faktörü veya bilinen KVH varsa: <strong>12-derivasyon EKG (Class I)</strong>, <strong>hs-cTn preop + postop 24. ve 48. saat (PMI taraması · Class I)</strong> ve <strong>BNP/NT-proBNP (Class IIa)</strong>.
+                  ≥65 yaş, KV risk faktörü veya bilinen KVH varsa: <strong>12-derivasyon EKG (Class I)</strong>, <strong>hs-cTn preop + postop 24. ve 48. saat (PMI taraması · Class I)</strong> ve <strong>BNP/NT-proBNP (Class IIa)</strong>.
                 </div>
 
                 {/* Procedure List */}
@@ -1121,7 +1120,7 @@ export const InfographicsView: React.FC<InfographicsViewProps> = ({ isDark, init
                 <div className={`p-2.5 rounded-lg mb-3 text-[11px] leading-relaxed border ${
                   isDark ? 'bg-rose-950/40 border-rose-900/40 text-rose-200' : 'bg-rose-50 border-rose-200 text-rose-900 font-medium'
                 }`}>
-                  🚨 Multidisipliner değerlendirme: <strong>12-derivasyon EKG (Class I)</strong>, <strong>hs-cTn preop + postop 24–48. sa (PMI · Class I)</strong>, <strong>BNP/NT-proBNP (Class IIa)</strong>. İnvaziv hemodinami hasta/cerrahiye göre seçilir; <strong>rutin PAC önerilmez (Class III)</strong>.
+                  Multidisipliner değerlendirme: <strong>12-derivasyon EKG (Class I)</strong>, <strong>hs-cTn preop + postop 24–48. sa (PMI · Class I)</strong>, <strong>BNP/NT-proBNP (Class IIa)</strong>. İnvaziv hemodinami hasta/cerrahiye göre seçilir; <strong>rutin PAC önerilmez (Class III)</strong>.
                 </div>
 
                 {/* Procedure List */}

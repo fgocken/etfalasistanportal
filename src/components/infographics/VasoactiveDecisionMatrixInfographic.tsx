@@ -12,7 +12,6 @@ import {
   AlertTriangle,
   GitBranch,
   Search,
-  Sparkles,
   BookOpen
 } from 'lucide-react';
 
@@ -750,7 +749,7 @@ export const VasoactiveDecisionMatrixInfographic: React.FC<VasoactiveDecisionMat
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
-              <Sparkles className="w-3 h-3 text-indigo-500" />
+              <Activity className="w-3 h-3 text-indigo-500" />
               KLİNİK KARAR MATRİKSİ
             </span>
             <span className="text-xs text-slate-400">·</span>

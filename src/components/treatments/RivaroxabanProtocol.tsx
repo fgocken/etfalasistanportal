@@ -110,7 +110,7 @@ export const RivaroxabanProtocol: React.FC<RivaroxabanProtocolProps> = ({ isDark
       return {
         tone: renalBand === '15_29' ? 'amber' : 'emerald',
         doseHeadline: reduced ? '15 mg PO q24sa (Renal İndirgenmiş NVAF Dozu)' : '20 mg PO q24sa (Standart NVAF Dozu — ROCKET-AF)',
-        foodRule: '🍽️ ZORUNLU: AKŞAM YEMEĞİ İLE BİRLİKTE ALINIR! (Aç alınırsa emilim %66’ya düşer!)',
+        foodRule: 'ZORUNLU: AKŞAM YEMEĞİ İLE BİRLİKTE ALINIR! (Aç alınırsa emilim %66’ya düşer!)',
         detail: reduced
           ? `CrCl <50 mL/dk (${renalBand === '15_29' ? '15–29 mL/dk — çok dikkatli kullanım!' : '30–49 mL/dk'}) → doğrudan 15 mg PO q24sa! (Apiksaban’daki gibi yaş/kilo ABC kuralı yoktur; tek kriter CrCl <50’dir).`
           : 'CrCl ≥50 mL/dk → tam 20 mg PO günde TEK doz (akşam yemeğiyle).',
@@ -122,7 +122,7 @@ export const RivaroxabanProtocol: React.FC<RivaroxabanProtocolProps> = ({ isDark
       return {
         tone: renalBand === '15_29' ? 'amber' : 'emerald',
         doseHeadline: 'İlk 21 Gün: 15 mg PO q12sa → 22. Günden İtibaren: 20 mg PO q24sa',
-        foodRule: '🍽️ ZORUNLU: HER İKİ FAZDA DA (15 mg ve 20 mg) YEMEKLE BİRLİKTE ALINIR!',
+        foodRule: 'ZORUNLU: HER İKİ FAZDA DA (15 mg ve 20 mg) YEMEKLE BİRLİKTE ALINIR!',
         detail:
           renalBand === '15_29'
             ? 'EMA KÜB (CrCl 15–29 mL/dk): İlk 21 gün 15 mg q12sa; 22. günden itibaren kanama riski tromboz riskinden ağır basıyorsa 15 mg q24sa düşünülebilir (FDA ise CrCl <30’da akut VTE’de kaçınılmasını önerir — çok yakın izlem veya UFH/Apiksaban!).'
@@ -364,7 +364,7 @@ export const RivaroxabanProtocol: React.FC<RivaroxabanProtocolProps> = ({ isDark
             {
               label: 'NVAF (ROCKET-AF)',
               value: '20 mg q24sa · CrCl <50: 15 mg',
-              sub: '🍽️ YEMEKLE ZORUNLU (akşam)!',
+              sub: 'YEMEKLE ZORUNLU (akşam)!',
               tone: isDark ? 'border-rose-500/30 bg-rose-950/30 text-rose-200' : 'border-rose-200 bg-rose-50 text-rose-900',
             },
             {
@@ -1053,7 +1053,7 @@ export const RivaroxabanProtocol: React.FC<RivaroxabanProtocolProps> = ({ isDark
                 </p>
                 <p className={`text-xs leading-relaxed ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
                   {reversalCalc.charcoalEligible
-                    ? '✅ Son doz ≤4 saat önce: 50 g ORAL/NG AKTİF KÖMÜR verin (emilimi belirgin azaltır)!'
+                    ? 'Son doz ≤4 saat önce: 50 g ORAL/NG AKTİF KÖMÜR verin (emilimi belirgin azaltır)!'
                     : 'Son doz >4 saat önce alındığı için Aktif Kömür genellikle rutin fayda sağlamaz.'}
                 </p>
               </div>

@@ -10,7 +10,6 @@ import {
   Info,
   BookOpen,
   Layers,
-  Sparkles,
   ArrowRight,
 } from 'lucide-react';
 import { PortalLink } from '../common/PortalLink';
@@ -773,7 +772,7 @@ export const AsaClassification: React.FC<AsaClassificationProps> = ({ isDark }) 
                       <div className={`text-[11px] pt-3 border-t flex items-center gap-1.5 ${
                         isDark ? 'border-slate-800 text-slate-400' : 'border-slate-100 text-slate-500'
                       }`}>
-                        <Sparkles className="w-3.5 h-3.5 text-teal-500 shrink-0" />
+                        <Info className="w-3.5 h-3.5 text-teal-500 shrink-0" />
                         <span className="font-semibold text-slate-400">Klinik Not:</span>
                         <span>{item.clinicalNotes}</span>
                       </div>
@@ -816,9 +815,9 @@ export const AsaClassification: React.FC<AsaClassificationProps> = ({ isDark }) 
                 <tr className={`border-b ${isDark ? 'bg-slate-950/80 border-slate-800 text-slate-300' : 'bg-slate-50 border-slate-200 text-slate-700'}`}>
                   <th className="p-3 font-bold w-28 shrink-0">Sınıf (PS)</th>
                   <th className="p-3 font-bold min-w-[200px]">Tanım</th>
-                  <th className="p-3 font-bold min-w-[240px]">🧑 Erişkin Örnekleri</th>
-                  <th className="p-3 font-bold min-w-[240px]">👶 Pediatrik Örnekler</th>
-                  <th className="p-3 font-bold min-w-[240px]">🤰 Obstetrik Örnekler</th>
+                  <th className="p-3 font-bold min-w-[240px]">Erişkin Örnekleri</th>
+                  <th className="p-3 font-bold min-w-[240px]">Pediatrik Örnekler</th>
+                  <th className="p-3 font-bold min-w-[240px]">Obstetrik Örnekler</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800">

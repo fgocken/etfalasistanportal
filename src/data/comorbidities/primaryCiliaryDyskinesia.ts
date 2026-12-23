@@ -34,7 +34,7 @@ export const primaryCiliaryDyskinesia: ComorbidityDefinition = {
   tags: [
     { label: 'ORPHA:244 · OrphanAnesthesia · %50 Kartagener (Situs İnversus!)', tone: 'indigo' },
     { label: 'Ayna Anatomi: Sol Ana Bronş Entübasyonu · Ters EKG/Defib · Sol IJV!', tone: 'rose' },
-    { label: '%12 Heterotaksi / KKH Taraması (EKO!) · Nazal Entübasyon & Kurutma ❌', tone: 'amber' },
+    { label: '%12 Heterotaksi / KKH Taraması (EKO!) · Nazal Entübasyon & Kurutma ✕', tone: 'amber' },
     { label: 'ERS/ATS 2025 · Sabah Fizyoterapi Sonrası · Rejyonal & Nemli Gaz!', tone: 'sky' },
   ],
   evidenceLevel: 'orphan_consensus',
@@ -62,8 +62,8 @@ export const primaryCiliaryDyskinesia: ComorbidityDefinition = {
     },
     {
       label: 'Mukosiliyer Koruma',
-      value: 'Geç Sabah · Nemli Gaz · Kurutma ❌',
-      detail: 'Sabah fizyoterapi (ACT) sonrası al! Antikolinerjik kurutma, nazal entübasyon ve Desfluran ❌!',
+      value: 'Geç Sabah · Nemli Gaz · Kurutma ✕',
+      detail: 'Sabah fizyoterapi (ACT) sonrası al! Antikolinerjik kurutma, nazal entübasyon ve Desfluran ✕!',
       tone: 'amber',
     },
     {
@@ -131,7 +131,7 @@ export const primaryCiliaryDyskinesia: ComorbidityDefinition = {
       number: 5,
       title: 'Rejyonal Anestezi 1. Tercihtir (Spinal Anomali Dışlandıysa!) — Genel Anestezide Geniş ETT + Sugammadeks!',
       content:
-        'OrphanAnesthesia uyarınca infra-umbilikal ve ekstremite cerrahilerinde (spinal disrafizm dışlandıktan sonra) **rejyonal/nöraksiyel anestezi** solunum kaslarını ve öksürüğü koruduğu için idealdir (torasik/üst batında **TEA / paravertebral blok** — Kartagener’de plöritik ağrı %21 sıktır!). Genel anestezide **Sevofluran** veya **Propofol TIVA**, **geniş ETT (`≥ 8,0 mm`)**, **Desfluran ❌**, **N₂O ❌** (KKH şant / bül / orta kulak efüzyonu!) ve **Sugammadeks (`TOFR ≥ 0,95`)** uygula!',
+        'OrphanAnesthesia uyarınca infra-umbilikal ve ekstremite cerrahilerinde (spinal disrafizm dışlandıktan sonra) **rejyonal/nöraksiyel anestezi** solunum kaslarını ve öksürüğü koruduğu için idealdir (torasik/üst batında **TEA / paravertebral blok** — Kartagener’de plöritik ağrı %21 sıktır!). Genel anestezide **Sevofluran** veya **Propofol TIVA**, **geniş ETT (`≥ 8,0 mm`)**, **Desfluran ✕**, **N₂O ✕** (KKH şant / bül / orta kulak efüzyonu!) ve **Sugammadeks (`TOFR ≥ 0,95`)** uygula!',
     },
     {
       number: 6,
@@ -244,14 +244,14 @@ export const primaryCiliaryDyskinesia: ComorbidityDefinition = {
     intraoperative: {
       anesthesiaTechnique: [
         '**1. Tercih:** Rejyonal anestezi (spinal disrafizm dışlandıysa!) — solunum kaslarını ve öksürüğü korur.',
-        '**Genel Anestezide:** **Sevofluran** veya **Propofol TIVA**, **Desfluran ❌**, **N₂O ❌** (orta kulak/bül/KKH şant!), **antikolinerjik kurutma ❌**.',
+        '**Genel Anestezide:** **Sevofluran** veya **Propofol TIVA**, **Desfluran ✕**, **N₂O ✕** (orta kulak/bül/KKH şant!), **antikolinerjik kurutma ✕**.',
       ],
       monitoringAndAccess: [
         'Situs İnversusta **EKG elektrotlarını (RA↔LA + V1–V6R)** ve **defibrilatör pedlerini (sol üst sternum + sağ alt lateral)** indüksiyondan önce **ayna görüntüde** yerleştir!',
         'SVK gerekiyorsa **USG ile SOL internal juguler veni** seç (heterotakside bilateral SVC / kesintili IVC olasılığına dikkat!). Şantlı KKH varsa tüm IV hatlara **hava kabarcığı filtresi** tak! **Kantitatif TOF** zorunludur.',
       ],
       airwayManagement: [
-        '**Orotrakeal geniş kaflı ETT (≥ 8,0 mm)** seç (**nazal entübasyon/NG ❌**, bol sekresyonluda LMA ❌); fiberoptik bronkoskop odada hazır olsun!',
+        '**Orotrakeal geniş kaflı ETT (≥ 8,0 mm)** seç (**nazal entübasyon/NG ✕**, bol sekresyonluda LMA ✕); fiberoptik bronkoskop odada hazır olsun!',
         '**Situs İnversus Entübasyon Kuralı:** Tüp derine itilirse **SOL ana bronşa** girer — tüp derinliğini ve bilateral solunum seslerini dikkatle doğrula! OLV gerekiyorsa **Sağ DLT** veya **Bronşiyal Bloker** + zorunlu FOB!',
       ],
       ventilationFluidPosition: [

@@ -5,7 +5,6 @@ import {
   CheckCircle, 
   ShieldCheck, 
   Activity, 
-  Sparkles,
   Layers,
   ArrowRight
 } from 'lucide-react';

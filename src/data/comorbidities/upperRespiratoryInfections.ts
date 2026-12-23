@@ -34,7 +34,7 @@ export const upperRespiratoryInfections: ComorbidityDefinition = {
   tags: [
     { label: 'Laringospazm & Bronkospazm Riski 2–7× ↑ (İlk ≤ 2 Hafta En Yüksek!)', tone: 'rose' },
     { label: 'COLDS Skoru (5–25) · Hafif Berrak Rinore ≠ Rutin İptal!', tone: 'amber' },
-    { label: 'ETT Yerine LMA/Maske · IV Propofol > Sevofluran · Desfluran ❌', tone: 'indigo' },
+    { label: 'ETT Yerine LMA/Maske · IV Propofol > Sevofluran · Desfluran ✕', tone: 'indigo' },
     { label: 'Ağır ÜSYE: 2–4 Hf · Alt Solunum/RSV/Pnömoni: 4–6 Hf · COVID: ≥ 2–7 Hf', tone: 'sky' },
   ],
   evidenceLevel: 'guideline_rct',
@@ -62,14 +62,14 @@ export const upperRespiratoryInfections: ComorbidityDefinition = {
     },
     {
       label: 'İndüksiyon & İdame',
-      value: 'IV Propofol > Sevofluran · Desfluran ❌',
+      value: 'IV Propofol > Sevofluran · Desfluran ✕',
       detail: 'Ramgolam 2018 RKÇ: IV Propofol indüksiyonu PRAE’yi %43 → %26 düşürür! Pre-op Salbutamol bronkospazmı azaltır.',
       tone: 'indigo',
     },
     {
       label: 'Risk Skoru & Viral Güncelleme',
       value: 'COLDS (5–25) · COVID ≥ 2–7 Hf',
-      detail: 'COLDS ≥ 12–15 yüksek PRAE riski! SARS-CoV-2’de ilk 2 hf elektif ❌; 2–7 hf bireysel risk analizi (ASA/APSF 2023).',
+      detail: 'COLDS ≥ 12–15 yüksek PRAE riski! SARS-CoV-2’de ilk 2 hf elektif ✕; 2–7 hf bireysel risk analizi (ASA/APSF 2023).',
       tone: 'sky',
     },
   ],
@@ -264,7 +264,7 @@ export const upperRespiratoryInfections: ComorbidityDefinition = {
     {
       condition: 'Doğrulanmış SARS-CoV-2 (COVID-19) Enfeksiyonu (ASA / APSF 2023 Ortak Bildirisi)',
       decision: 'individualize',
-      decisionLabel: '0–2 HAFTA ERTELE ❌ · 2–7 HAFTA BİREYSEL · ≥ 7 HAFTA AĞIR/SEMPTOMATİK!',
+      decisionLabel: '0–2 HAFTA ERTELE ✕ · 2–7 HAFTA BİREYSEL · ≥ 7 HAFTA AĞIR/SEMPTOMATİK!',
       detail:
         'İlk **14 günde** tüm elektif cerrahiler ertelenir (bulaşıcılık + mortalite/PPC). **2–7 hafta** arası yalnızca aşılı, asemptomatik, düşük riskli hasta/cerrahide risk-yarar analiziyle düşünülebilir; semptomu süren veya orta-ağır/pnömoni geçiren hastada **≥ 7 hafta** beklenir.',
     },

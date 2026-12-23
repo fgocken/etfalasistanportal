@@ -19,7 +19,6 @@ import {
   Stethoscope,
   Syringe,
   HeartPulse,
-  Sparkles,
   ExternalLink,
   Maximize2,
   Minimize2,
@@ -229,7 +228,7 @@ function buildDutySummaryText(disease: ComorbidityDefinition): string {
     '',
   ];
   if (disease.redFlagBanner) {
-    lines.push(`⚠️ ${disease.redFlagBanner.title}: ${disease.redFlagBanner.message}`, '');
+    lines.push(`${disease.redFlagBanner.title}: ${disease.redFlagBanner.message}`, '');
   }
   lines.push('--- KOKPİT ÖZETİ ---');
   disease.cockpitHighlights.forEach((h) => {
@@ -1205,7 +1204,7 @@ export const ComorbidityDetailView: React.FC<ComorbidityDetailViewProps> = ({
             disease.specialFocusBlocks.length === 1
               ? disease.specialFocusBlocks[0].title
               : 'Hastalığa Özgü Özel Klinik Odaklar & Kanıtlar',
-            Sparkles,
+            BookOpen,
             isDark ? 'bg-violet-500/20 border-violet-500/40 text-violet-300' : 'bg-violet-50 border-violet-200 text-violet-700',
             disease.specialFocusBlocks[0]?.badge
           )}

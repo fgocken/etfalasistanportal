@@ -9,7 +9,6 @@ import {
   Droplets,
   Zap, 
   Layers, 
-  Sparkles, 
   BookOpen,
   ArrowLeft,
   ChevronRight,
@@ -1684,7 +1683,7 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
       {
         label: 'TR Ampul Tuzağı (2 mL!)',
         value: '3 mg/mL (6 mg) vs 5 mg/mL (10 mg)',
-        subtext: '6 mg = 2,0 mL vs 1,2 mL! · Soğutma ❌',
+        subtext: '6 mg = 2,0 mL vs 1,2 mL! · Soğutma ✕',
         tooltip: 'Türkiye’de Adozin/Adenotek 6 mg/2 mL ile Adenosin-L.M./Adozin 10 mg/2 mL aynı 2 mL hacimdedir; buzdolabında kristalleşir!',
         colorClass: 'text-amber-700 dark:text-amber-300',
         bgClass: 'bg-amber-500/10',
@@ -1693,7 +1692,7 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
       {
         label: 'Yarı Doz (3 mg) & Yasaklar',
         value: 'SVK · Dipiridamol · Nakil: ≤ 3 mg',
-        subtext: 'Pre-Eksite WPW AF & Astım ❌',
+        subtext: 'Pre-Eksite WPW AF & Astım ✕',
         tooltip: 'Pre-eksite AF (“FBI”) VF yapar; aktif bronkospazmda kaçın; kalp naklinde denervasyon hipersensitivitesi uzun asistol yapar!',
         colorClass: 'text-indigo-700 dark:text-indigo-300',
         bgClass: 'bg-indigo-500/10',
@@ -1735,7 +1734,7 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
       {
         label: 'Seyreltici & Damar Yolu',
         value: 'SADECE %5 Dekstroz · > 2 mg/mL SVK',
-        subtext: '%0,9 NaCl ❌ Çökelir · 0,22 µm filtre',
+        subtext: '%0,9 NaCl ✕ Çökelir · 0,22 µm filtre',
         tooltip: 'SF ile geçimsizdir! >2 saatte cam/poliolefin + DEHP-free set; >2 mg/mL veya >1 saatte zorunlu santral ven (vezikan flebit riski)',
         colorClass: 'text-amber-700 dark:text-amber-300',
         bgClass: 'bg-amber-500/10',
@@ -1743,7 +1742,7 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
       },
       {
         label: 'Perioperatif & Yasaklar',
-        value: 'Pre-Eksite WPW AF ❌ · FiO₂ En Düşük',
+        value: 'Pre-Eksite WPW AF ✕ · FiO₂ En Düşük',
         subtext: 't½ 40–55 gün · Atropine dirençli KH↓',
         tooltip: 'Pre-eksite AF’de VF tetikler; kronik kullanıcıda yüksek FiO₂ ARDS yapabilir; intraop bradikardide pacing hazırlığı şarttır',
         colorClass: 'text-indigo-700 dark:text-indigo-300',
@@ -1752,7 +1751,7 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
       },
       {
         label: 'Organ & Kritik Etkileşim',
-        value: 'Renal/Diyaliz %100 · KC Child C ❌',
+        value: 'Renal/Diyaliz %100 · KC Child C ✕',
         subtext: 'Varfarin −%30–50 · Digoksin −%50',
         tooltip: 'Böbrekten <%1 atılır ve diyaliz/CRRT ile temizlenmez; akut IV hepatit (Polisorbat 80) için AST/ALT izleyin; Sofosbuvir kontrendike!',
         colorClass: 'text-emerald-700 dark:text-emerald-300',
@@ -1785,8 +1784,8 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
       },
       {
         label: 'POISE & COMMIT Kuralı',
-        value: 'Kronik: DEVAM · De Novo ❌',
-        subtext: 'Killip ≥ II · SKB < 110 · WPW AF ❌',
+        value: 'Kronik: DEVAM · De Novo ✕',
+        subtext: 'Killip ≥ II · SKB < 110 · WPW AF ✕',
         tooltip: 'Ameliyat günü yüksek doz başlama inme/mortaliteyi artırır (POISE); akut MI’da Killip ≥ II’de kardiyojenik şoku %30 artırır (COMMIT)',
         colorClass: 'text-rose-700 dark:text-rose-300',
         bgClass: 'bg-rose-500/10',
@@ -1837,7 +1836,7 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
       {
         label: '3 Mutlak Yasak',
         value: 'HFrEF (< %40) · WPW · Dantrolen',
-        subtext: 'IV β-Blokerle Eşzamanlı ❌ (Asistol)',
+        subtext: 'IV β-Blokerle Eşzamanlı ✕ (Asistol)',
         tooltip: 'HFrEF’te kardiyojenik şok (Sınıf III Zararlı); pre-eksite WPW AF’de VF; Malign Hipertermide Dantrolen ile fatal hiperkalemi!',
         colorClass: 'text-rose-700 dark:text-rose-300',
         bgClass: 'bg-rose-500/10',
@@ -1906,7 +1905,7 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
       {
         label: 'Spesifik Antidot & Anestezi',
         value: 'DigiFab®: (ng/mL × kg) / 100',
-        subtext: 'Süksinilkolin & Hiperventilasyon ❌',
+        subtext: 'Süksinilkolin & Hiperventilasyon ✕',
         tooltip: '1 flakon DigiFab = 0,5 mg digoksin bağlar (arrestte 5–10 flakon); intraop hiperventilasyon K⁺ düşürüp toksisite yapar!',
         colorClass: 'text-emerald-700 dark:text-emerald-300',
         bgClass: 'bg-emerald-500/10',
@@ -2508,7 +2507,7 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
       },
       {
         label: 'CYP2C19 & Doğru PPI',
-        value: 'Pantoprazol ✅ · Omeprazol ❌',
+        value: 'Pantoprazol ✓ · Omeprazol ✕',
         subtext: 'Repaglinid (CYP2C8) = Ağır Hipoglisemi',
         tooltip: 'Omeprazol/Esomeprazol CYP2C19’u bloke ederek stent trombozu riskini artırır — DAPT’ta daima Pantoprazol 40 mg/gün seçin!',
         colorClass: 'text-amber-700 dark:text-amber-300',
@@ -2611,7 +2610,7 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
       {
         label: 'CYP3A4 & İKK Kırmızı Çizgileri',
         value: 'İKK · CYP3A4 İnh. YASAK',
-        subtext: 'Simvastatin >40 mg & Child-Pugh C ❌',
+        subtext: 'Simvastatin >40 mg & Child-Pugh C ✕',
         tooltip: 'Geçmiş İKK, Child-Pugh C ve güçlü CYP3A4 inhibitörleri (Klaritromisin, Vorikonazol, Paxlovid) mutlak kontrendikedir; Simvastatin >40 mg rabdomiyoliz yapar!',
         colorClass: 'text-amber-700 dark:text-amber-300',
         bgClass: 'bg-amber-500/10',
@@ -2661,7 +2660,7 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
       },
       {
         label: 'KBY/ABH & Gebelik Avantajı',
-        value: 'eGFR <30 1. Tercih · Plasenta ❌',
+        value: 'eGFR <30 1. Tercih · Plasenta ✕',
         subtext: 'Diyalizlenmez · 36. hf doğum geçişi',
         tooltip: 'DMAH’tan farklı olarak ağır böbrek yetmezliğinde birikmez, Protaminle anında nötralize olur, plasentaya ve anne sütüne geçmez!',
         colorClass: 'text-indigo-700 dark:text-indigo-300',
@@ -2704,7 +2703,7 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
       {
         label: 'ASRA 2018 Nöraksiyel Kuralı',
         value: 'Prof: 12 sa · Tedavi: 24 sa',
-        subtext: 'Kateter çekimi +4 sa · Kateterde q12sa ❌',
+        subtext: 'Kateter çekimi +4 sa · Kateterde q12sa ✕',
         tooltip: 'Profilaktik (≤40 mg q24sa) ponksiyon ve kateter çekiminden 12 saat, terapötik 24 saat önce kesilir; kalıcı epidural kateterde q12sa/terapötik DMAH YASAK!',
         colorClass: 'text-rose-700 dark:text-rose-300',
         bgClass: 'bg-rose-500/10',
@@ -2746,7 +2745,7 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
       {
         label: 'Günde Tek Doz (t½ 17–21 sa)',
         value: 'Prof: 2,5 mg · DVT/PE: 5 / 7,5 / 10 mg',
-        subtext: 'Postop EN ERKEN 6–8. saat · <50 kg prof. ❌',
+        subtext: 'Postop EN ERKEN 6–8. saat · <50 kg prof. ✕',
         tooltip: 'VTE profilaksisi 2,5 mg SC q24sa (hemostazdan ≥6–8 sa sonra, <50 kg’da FDA kontrendike); DVT/PE kilo basamaklı (<50 kg: 5 mg, 50–100: 7,5 mg, >100: 10 mg).',
         colorClass: 'text-cyan-700 dark:text-cyan-300',
         bgClass: 'bg-cyan-500/10',
@@ -2764,7 +2763,7 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
       {
         label: 'NSTE-AKS (OASIS-5) & PKG Kuralı',
         value: '2,5 mg q24sa + PKG’de IV UFH!',
-        subtext: 'PKG: 70–85 IU/kg UFH · STEMI pPKG ❌',
+        subtext: 'PKG: 70–85 IU/kg UFH · STEMI pPKG ✕',
         tooltip: 'OASIS-5: NSTE-AKS’de majör kanamayı yarıya indirir; ancak PKG sırasında kateter trombozunu önlemek için tam doz IV UFH (70–85 IU/kg) eklemek ZORUNLUDUR!',
         colorClass: 'text-amber-700 dark:text-amber-300',
         bgClass: 'bg-amber-500/10',
@@ -2773,7 +2772,7 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
       {
         label: 'Nöraksiyel (ESAIC) & HIT Rolü',
         value: '36–42 sa / 3–4g · HIT Güvenli',
-        subtext: 'Epidural kateter ❌ · ASH 2018 HIT',
+        subtext: 'Epidural kateter ✕ · ASH 2018 HIT',
         tooltip: 'En uzun nöraksiyel bekleme (profilaksi 36–42 sa, tedavi 72–96 sa; kalıcı epidural kateter YASAK). Anti-PF4 çapraz reaksiyonu yapmadığı için stabil HIT’te (CrCl ≥30) kullanılır.',
         colorClass: 'text-emerald-700 dark:text-emerald-300',
         bgClass: 'bg-emerald-500/10',
@@ -2823,7 +2822,7 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
       },
       {
         label: 'Gebelik, Laktasyon & Renal',
-        value: 'Gebelik ❌ · Emzirme ✅',
+        value: 'Gebelik ✕ · Emzirme ✓',
         subtext: 'IHD’de doz ayarı yok · Kalsifilaksi uyarısı',
         tooltip: '6–12. haftalarda teratojen (Fetal Varfarin Sendromu); anne sütüne GEÇMEZ (emzirme tamamen güvenli). Hemodiyalizle temizlenmez.',
         colorClass: 'text-indigo-700 dark:text-indigo-300',
@@ -2866,7 +2865,7 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
       {
         label: 'PAUSE & ASRA Nöraksiyel',
         value: 'Cerrahi 1–2g · Blok 72 sa',
-        subtext: 'Perioperatif köprüleme YOK · Kateter ❌',
+        subtext: 'Perioperatif köprüleme YOK · Kateter ✕',
         tooltip: 'PAUSE: Düşük risk cerrahi 1 gün, yüksek risk 2 gün kes (köprüleme yapılmaz!). ASRA/ESAIC: Terapötik blok öncesi 72 saat bekle; normal PT/aPTT ilacı dışlamaz!',
         colorClass: 'text-amber-700 dark:text-amber-300',
         bgClass: 'bg-amber-500/10',
@@ -2875,7 +2874,7 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
       {
         label: 'Acil Reversal & Renal (%27)',
         value: '4F-PCC 50 IU/kg / Andeksanet',
-        subtext: 'Protamin & K1 %0 · Mekanik kapak ❌',
+        subtext: 'Protamin & K1 %0 · Mekanik kapak ✕',
         tooltip: 'Majör kanamada Andeksanet Alfa veya TR 1. basamak 4F-PCC (50 IU/kg / sabit 2.000 IU) + ≤4 sa aktif kömür 50 g. Mekanik kapak, mitral darlık ve APS’de kontrendike!',
         colorClass: 'text-rose-700 dark:text-rose-300',
         bgClass: 'bg-rose-500/10',
@@ -2899,7 +2898,7 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
       {
         label: 'NVAF & Yemek Zorunluluğu',
         value: '20 mg · CrCl <50: 15 mg q24sa',
-        subtext: '🍽️ 15 & 20 mg MUTLAKA YEMEKLE! (Aç %66)',
+        subtext: '15 & 20 mg MUTLAKA YEMEKLE! (Aç %66)',
         tooltip: 'ROCKET-AF: Tek azaltım kriteri CrCl <50 mL/dk! 15 mg ve 20 mg tabletler yemekle alınmazsa emilim %39 düşer; 2,5 ve 10 mg aç/tok alınabilir.',
         colorClass: 'text-rose-700 dark:text-rose-300',
         bgClass: 'bg-rose-500/10',
@@ -2926,7 +2925,7 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
       {
         label: 'PAUSE · ASRA · Reversal',
         value: 'Cerrahi 1–2g · Blok 72 sa',
-        subtext: '4F-PCC 50 IU/kg · Child-Pugh B–C ❌',
+        subtext: '4F-PCC 50 IU/kg · Child-Pugh B–C ✕',
         tooltip: 'PAUSE: Köprüleme yapılmaz! Terapötik blok öncesi 72 sa bekle; normal PT ilacı dışlamaz! Child-Pugh B–C, mekanik kapak, APS ve jejunostomide kullanılmaz.',
         colorClass: 'text-amber-700 dark:text-amber-300',
         bgClass: 'bg-amber-500/10',

@@ -16,7 +16,7 @@ import {
   Layers,
   Play,
   ShieldAlert,
-  Sparkles,
+  FlaskConical,
   Stethoscope,
   Syringe,
   Table2,
@@ -1002,7 +1002,7 @@ export const NephronDiureticsClinicalMatrix: React.FC<NephronDiureticsClinicalMa
                         : 'bg-amber-50 border-amber-200 text-amber-700'
                     }`}
                   >
-                    <Sparkles className="w-4 h-4" />
+                    <FlaskConical className="w-4 h-4" />
                   </div>
                   <div>
                     <div

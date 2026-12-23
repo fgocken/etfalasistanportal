@@ -159,7 +159,7 @@ export const PotassiumProtocolsAndAgentsPanel: React.FC<PanelProps> = ({ isDark 
                   isDark ? 'bg-rose-950/25 border-rose-900/50 text-rose-200' : 'bg-rose-50 border-rose-200 text-rose-900'
                 }`}
               >
-                <strong>⚠ Anestezi/YBÜ Uyarısı:</strong> {agent.anesthesiaWarning}
+                <strong>Anestezi/YBÜ Uyarısı:</strong> {agent.anesthesiaWarning}
               </div>
             </div>
           ))}
@@ -531,7 +531,7 @@ export const PotassiumCaseSimulatorPanel: React.FC<CasesPanelProps> = ({ isDark,
                     : 'bg-rose-50 border-rose-300 text-rose-950'
               }`}
             >
-              <strong>{chosenOption.isCorrect ? '✅ Doğru Yaklaşım:' : '❌ Klinik Uyarı:'}</strong> {chosenOption.feedback}
+              <strong>{chosenOption.isCorrect ? 'Doğru Yaklaşım:' : '✕ Klinik Uyarı:'}</strong> {chosenOption.feedback}
             </div>
 
             <div
@@ -539,7 +539,7 @@ export const PotassiumCaseSimulatorPanel: React.FC<CasesPanelProps> = ({ isDark,
                 isDark ? 'bg-teal-950/25 border-teal-800/70 text-teal-200' : 'bg-teal-50 border-teal-200 text-teal-950'
               }`}
             >
-              <strong>🎯 Eve Götürülecek Mesaj:</strong> {activeCase.takeaway}
+              <strong>Eve Götürülecek Mesaj:</strong> {activeCase.takeaway}
             </div>
           </div>
         )}

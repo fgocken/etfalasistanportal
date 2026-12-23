@@ -11,7 +11,6 @@ import {
   BookOpen, 
   ExternalLink, 
   RotateCcw, 
-  Sparkles, 
   UserCheck, 
   FileText, 
   PhoneCall, 
@@ -320,7 +319,7 @@ export const PADSSInfographic: React.FC<PADSSInfographicProps> = ({ isDark, onBa
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
           <div>
             <div className="flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-teal-500" />
+              <CheckCircle2 className="w-5 h-5 text-teal-500" />
               <h4 className={`text-base font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
                 Canlı İnteraktif PADSS Taburculuk Değerlendirici
               </h4>

@@ -112,7 +112,7 @@ const ADULT_FASTING_ITEMS: FastingItem[] = [
     examples: [
       'Şekersiz veya şekerli sakız çiğneme (YUTULMADAN)',
       'Nikotin sakızı (yalnızca yutulmamış sakız formu)',
-      '⚠️ Sert şeker / nane şekeri ve tütün çiğneme bu muafiyette DEĞİLDİR!'
+      'Sert şeker / nane şekeri ve tütün çiğneme bu muafiyette DEĞİLDİR!'
     ],
     clinicalRule: 'ASA 2023 (Joshi, PMID 36629465): Sağlıklı erişkinlerde YALNIZCA yutulmamış sakız çiğnemek elektif cerrahiyi erteleme veya iptal gerekçesi değildir.',
     aspirationRisk: 'Düşük',
@@ -415,7 +415,7 @@ export const AdultFastingInfographic: React.FC<AdultFastingInfographicProps> = (
             </div>
           </div>
           <div className="mt-3 pt-2 border-t border-purple-500/20 text-[11px] text-purple-700 dark:text-purple-300 font-semibold">
-            ⚠️ 8 saatlik standart açlık dolu mideyi ekarte ettirmez — Şüphede Gastrik POCUS veya RSI/erteleme!
+            8 saatlik standart açlık dolu mideyi ekarte ettirmez — Şüphede Gastrik POCUS veya RSI/erteleme!
           </div>
         </div>
 

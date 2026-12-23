@@ -275,7 +275,7 @@ export const PotassiumDisordersInfographic: React.FC<PotassiumDisordersInfograph
                     : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
-                🔴 Hiperkalemi (&gt; 5,0 mEq/L) · 6 Adım
+                Hiperkalemi (&gt; 5,0 mEq/L) · 6 Adım
               </button>
               <button
                 type="button"
@@ -288,7 +288,7 @@ export const PotassiumDisordersInfographic: React.FC<PotassiumDisordersInfograph
                     : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
-                🟡 Hipokalemi (&lt; 3,5 mEq/L) · 6 Adım
+                Hipokalemi (&lt; 3,5 mEq/L) · 6 Adım
               </button>
             </div>
 
@@ -392,7 +392,7 @@ export const PotassiumDisordersInfographic: React.FC<PotassiumDisordersInfograph
                       : 'bg-teal-50 border-teal-200 text-teal-950'
                   }`}
                 >
-                  <div className="font-bold text-teal-700 dark:text-teal-300 mb-1">💡 Anestezi &amp; YBÜ İncisi</div>
+                  <div className="font-bold text-teal-700 dark:text-teal-300 mb-1">Anestezi &amp; YBÜ İncisi</div>
                   <p className="leading-relaxed">{activeStep.criticalPearl}</p>
                 </div>
                 <div
@@ -402,7 +402,7 @@ export const PotassiumDisordersInfographic: React.FC<PotassiumDisordersInfograph
                       : 'bg-rose-50 border-rose-200 text-rose-950'
                   }`}
                 >
-                  <div className="font-bold text-rose-700 dark:text-rose-300 mb-1">⚠ Kritik Tuzak</div>
+                  <div className="font-bold text-rose-700 dark:text-rose-300 mb-1">Kritik Tuzak</div>
                   <p className="leading-relaxed">{activeStep.pitfall}</p>
                 </div>
               </div>
@@ -587,7 +587,7 @@ export const PotassiumDisordersInfographic: React.FC<PotassiumDisordersInfograph
                 isDark ? 'bg-purple-950/25 border-purple-800/60 text-purple-200' : 'bg-purple-50 border-purple-200 text-purple-950'
               }`}
             >
-              <strong>🎭 Maskelenme Notu:</strong> {activeProfile.awakeVsAnesthetizedNote}
+              <strong>Maskelenme Notu:</strong> {activeProfile.awakeVsAnesthetizedNote}
             </div>
 
             {/* Mobile Stacked Cards (< md) */}

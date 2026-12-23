@@ -27,7 +27,6 @@ import {
   Search,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
   Stethoscope,
   Syringe,
   Wind,
@@ -1937,7 +1936,7 @@ export const PONVInfographic: React.FC<PONVInfographicProps> = ({ isDark }) => {
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
             <div className="flex items-center gap-2">
-              <Sparkles className={`w-4 h-4 ${isDark ? 'text-teal-400' : 'text-teal-600'}`} />
+              <ShieldCheck className={`w-4 h-4 ${isDark ? 'text-teal-400' : 'text-teal-600'}`} />
               <h4 className={`text-sm sm:text-base font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
                 İnteraktif Erişkin Apfel Risk Skoru Hesaplayıcısı
               </h4>
@@ -2857,7 +2856,7 @@ export const PONVInfographic: React.FC<PONVInfographicProps> = ({ isDark }) => {
             <div className={`rounded-xl border p-3.5 flex flex-col justify-between ${mutedSurface}`}>
               <div>
                 <div className="flex items-center gap-2 mb-2">
-                  <Sparkles className={`w-4 h-4 ${isDark ? 'text-amber-400' : 'text-amber-600'}`} />
+                  <ShieldCheck className={`w-4 h-4 ${isDark ? 'text-amber-400' : 'text-amber-600'}`} />
                   <h4 className={`text-xs font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
                     Postoperatif Sakız Çiğneme
                   </h4>

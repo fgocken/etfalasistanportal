@@ -777,7 +777,7 @@ export const DexamethasoneProtocol: React.FC<Props> = ({ isDark }) => {
               </p>
             </div>
             <div className="mt-3 pt-2 border-t border-slate-200 dark:border-slate-700/60 text-[10px] text-amber-600 dark:text-amber-400 font-medium">
-              ⚠ Travmatik Beyin Hasarında (TBH) YASAK!
+              Travmatik Beyin Hasarında (TBH) YASAK!
             </div>
           </div>
 

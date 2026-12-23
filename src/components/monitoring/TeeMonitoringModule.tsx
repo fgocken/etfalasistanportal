@@ -647,7 +647,7 @@ export const TeeMonitoringModule: React.FC<TeeMonitoringModuleProps> = ({ isDark
               >
                 {dopplerAngle <= 20
                   ? `✓ KABUL EDİLEBİLİR (θ ≤ 20°): Hız kaybı yalnızca %${angleErrorPct} (DTG LAX / TG LAX paralel!)`
-                  : `⚠ AÇI HATASI (θ > 20°): Hız %${angleErrorPct} DÜŞÜK ölçülür → CO ve AS/TR gradienti küçümsenir!`}
+                  : `AÇI HATASI (θ > 20°): Hız %${angleErrorPct} DÜŞÜK ölçülür → CO ve AS/TR gradienti küçümsenir!`}
               </text>
             </svg>
           </div>

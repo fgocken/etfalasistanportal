@@ -1577,7 +1577,7 @@ export const ImvSupportModule: React.FC<ImvSupportModuleProps> = ({ isDark }) =>
                         <div>{pickedOption.feedback}</div>
                       </div>
                       <div className="pt-2 border-t border-current/15 font-bold">
-                        📌 Klinik Çıkarım: {activeCase.takeaway}
+                        Klinik Çıkarım: {activeCase.takeaway}
                       </div>
                     </div>
                   )}

@@ -14,7 +14,6 @@ import {
   Baby,
   Activity,
   Ear,
-  Sparkles,
   Eye,
   LayoutGrid,
   Droplet,
@@ -1268,7 +1267,7 @@ function renderProcedureCard(
                 ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30' 
                 : 'bg-amber-100 text-amber-900 border border-amber-200'
             }`}>
-              <Sparkles className="w-2.5 h-2.5 text-amber-500" />
+              <Stethoscope className="w-2.5 h-2.5 text-amber-500" />
               <span>Altın Standart</span>
             </span>
             <span 

@@ -15,7 +15,6 @@ import {
   BookOpen, 
   Info, 
   RotateCcw,
-  Sparkles,
   ArrowRight,
   Clock,
   Layers,
@@ -312,7 +311,7 @@ export const ModifiedAldreteInfographic: React.FC<ModifiedAldreteInfographicProp
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
           <div>
             <div className="flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-emerald-500" />
+              <CheckCircle2 className="w-5 h-5 text-emerald-500" />
               <h4 className={`text-base font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
                 Canlı İnteraktif Aldrete Değerlendirici
               </h4>
@@ -566,7 +565,7 @@ export const ModifiedAldreteInfographic: React.FC<ModifiedAldreteInfographicProp
           </div>
 
           <div className="mt-4 pt-3 border-t border-amber-500/20 text-[11px] text-amber-700 dark:text-amber-300 font-semibold">
-            ⏳ Derlenme devam ediyor (PACU'da kalış)
+            Derlenme devam ediyor (PACU'da kalış)
           </div>
         </div>
 
@@ -609,7 +608,7 @@ export const ModifiedAldreteInfographic: React.FC<ModifiedAldreteInfographicProp
           </div>
 
           <div className="mt-4 pt-3 border-t border-rose-500/20 text-[11px] text-rose-700 dark:text-rose-300 font-semibold">
-            🚨 Yoğun bakım veya acil re-entübasyon adayı
+            Yoğun bakım veya acil re-entübasyon adayı
           </div>
         </div>
       </div>

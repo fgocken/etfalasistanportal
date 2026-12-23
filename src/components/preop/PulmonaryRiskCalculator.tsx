@@ -18,7 +18,6 @@ import {
   Scissors,
   Heart,
   ArrowRight,
-  Sparkles,
 } from 'lucide-react';
 import { PortalLink } from '../common/PortalLink';
 import { buildHashHref, copyToClipboard, updateHashRoute } from '../../utils/deepLink';
@@ -849,7 +848,7 @@ Pulmoner Risk Sınıfı: ${thoracicTier.label}
               isDark ? 'bg-indigo-500/10 border-indigo-500/25 text-indigo-200' : 'bg-indigo-50 border-indigo-200 text-indigo-900'
             }`}
           >
-            <Sparkles className="w-4 h-4 shrink-0 mt-0.5 text-indigo-500" />
+            <Stethoscope className="w-4 h-4 shrink-0 mt-0.5 text-indigo-500" />
             <div>
               <strong>Göğüs Cerrahisinde Neden Farklı Yaklaşım?</strong> Akciğer rezeksiyonunda fonksiyonel parankim kalıcı olarak çıkarılır. <strong>ACCP 2013</strong> ve <strong>ERS/ESTS 2025 Kılavuzu</strong> (<em>Eur Respir J. 2025;66(5):2500156</em>) 3 ayaklı değerlendirme zorunlu kılar: <strong>(1) Kardiyak Risk (ThRCRI)</strong>, <strong>(2) Akciğer Mekaniği &amp; Gaz Değişimi (<code>ppoFEV₁</code> + <code>ppoDLCO</code>)</strong> ve <strong>(3) Egzersiz / CPET Rezervi (<code>peak VO₂</code> + <code>VE/VCO₂</code>)</strong>!
             </div>

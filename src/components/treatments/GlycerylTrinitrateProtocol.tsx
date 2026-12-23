@@ -617,7 +617,7 @@ export const GlycerylTrinitrateProtocol: React.FC<Props> = ({ isDark }) => {
               </p>
             </div>
             <div className="mt-2.5 pt-2 border-t border-slate-200 dark:border-slate-700/60 text-[10px] text-amber-700 dark:text-amber-300 font-bold">
-              ⚠ &gt;7 mcg/kg/dk’da MetHb İzlemi!
+              &gt;7 mcg/kg/dk’da MetHb İzlemi!
             </div>
           </div>
 

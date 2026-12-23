@@ -1035,7 +1035,7 @@ export const CapnographyModule: React.FC<CapnographyModuleProps> = ({ isDark }) 
               ✓ Gecikme yok (0 sn) · Gaz çekmez · Tıkanmaz
             </text>
             <text x="609" y="156" textAnchor="middle" fontSize="8.3" fill="#f43f5e">
-              ⚠ Ağır (ETT kıvrılma/ekstübasyon), cilt yanığı riski
+              Ağır (ETT kıvrılma/ekstübasyon), cilt yanığı riski
             </text>
           </svg>
         </div>

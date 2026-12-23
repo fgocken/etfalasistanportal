@@ -15,7 +15,6 @@ import {
   Pill,
   Droplet,
   Clock,
-  Sparkles,
   ArrowRight,
   ShieldCheck,
   Stethoscope,
@@ -677,7 +676,7 @@ export const RemifentanilProtocol: React.FC<Props> = ({ isDark }) => {
         subtitle="Türkiye formları (1 mg, 2 mg ve 5 mg flakon), mcg/kg/dk idame hesabı ve tahmini bolus infüzyon hızı (kronometreli geçiş)"
         icon={
           <span className="inline-flex p-2 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400">
-            <Sparkles className="w-5 h-5" />
+            <Activity className="w-5 h-5" />
           </span>
         }
         containerClassName={

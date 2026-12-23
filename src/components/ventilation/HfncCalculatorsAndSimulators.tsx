@@ -251,7 +251,7 @@ export const HfncPhysiologySimulator: React.FC<ToolProps> = ({ isDark }) => {
               }`}
             >
               {sim.entrained > 0
-                ? `⚠ Cihaz akımı yetersiz: ${sim.entrained} L/dk (%21 O₂) oda havası sürükleniyor → Gerçek FiO₂ %${setFio2} yerine %${fmtTr(sim.actualFio2, 1)}’e seyreliyor!`
+                ? `Cihaz akımı yetersiz: ${sim.entrained} L/dk (%21 O₂) oda havası sürükleniyor → Gerçek FiO₂ %${setFio2} yerine %${fmtTr(sim.actualFio2, 1)}’e seyreliyor!`
                 : `✓ PIFR tam karşılandı: Oda havası sürüklenmesi YOK (Trakeal FiO₂ = %${setFio2}).`}
             </div>
           </div>

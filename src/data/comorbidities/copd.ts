@@ -32,7 +32,7 @@ export const copd: ComorbidityDefinition = {
   tags: [
     { label: 'GOLD 2026 (FEV₁/FVC < 0,70) · PPC Riski 2–4× ↑ (ARISCAT!)', tone: 'amber' },
     { label: 'Hedef SpO₂ %88–92 (Kör O₂ = Mortalite ↑!) · Bazal PaCO₂ Koru', tone: 'rose' },
-    { label: 'N₂O (Bül Rüptürü!) & Ağır KOAH’ta İnterskalen Blok (Frenik Felç!) ❌', tone: 'indigo' },
+    { label: 'N₂O (Bül Rüptürü!) & Ağır KOAH’ta İnterskalen Blok (Frenik Felç!) ✕', tone: 'indigo' },
     { label: 'RR 8–12 · I:E 1:3–1:4 · Sugammadeks (TOFR ≥ 0,95) · Post-Op NIV!', tone: 'sky' },
   ],
   evidenceLevel: 'guideline_rct',
@@ -60,8 +60,8 @@ export const copd: ComorbidityDefinition = {
     },
     {
       label: 'Rejyonal & İlaç Yasakları',
-      value: 'TEA ✅ · İnterskalen ❌ · N₂O ❌',
-      detail: 'Üst batın/toraksta torasik epidural PPC’yi azaltır; GOLD 3–4’te interskalen blok (frenik felç!) ve Desfluran ❌.',
+      value: 'TEA ✓ · İnterskalen ✕ · N₂O ✕',
+      detail: 'Üst batın/toraksta torasik epidural PPC’yi azaltır; GOLD 3–4’te interskalen blok (frenik felç!) ve Desfluran ✕.',
       tone: 'indigo',
     },
     {
@@ -90,7 +90,7 @@ export const copd: ComorbidityDefinition = {
         stage: 'GOLD 3 (Ağır · FEV₁ %30–49 · Grup B–E)',
         criteria: 'Belirgin hava akımı kısıtlanması, sık alevlenmeler (Grup E: yılda ≥ 1–2 orta veya ≥ 1 hastaneye yatış!), sıklıkla üçlü inhaler (`ICS/LABA/LAMA`) ± biyolojik (Dupilumab/Mepolizumab)',
         anestheticImplication:
-          '**Yüksek PPC riski!** Mümkünse **rejyonal/torasik epidural** (**interskalen blok ❌**), **N₂O & Desfluran ❌**, invaziv arteriyel hat (majör cerrahide), **Sugammadeks (`TOFR ≥ 0,95`)** ve post-op **HDU/YBÜ + erken NIV** hazır!',
+          '**Yüksek PPC riski!** Mümkünse **rejyonal/torasik epidural** (**interskalen blok ✕**), **N₂O & Desfluran ✕**, invaziv arteriyel hat (majör cerrahide), **Sugammadeks (`TOFR ≥ 0,95`)** ve post-op **HDU/YBÜ + erken NIV** hazır!',
       },
       {
         stage: 'GOLD 4 (Çok Ağır · FEV₁ < %30 · Kronik Hiperkapni / Ev O₂ / Kor Pulmonale)',
@@ -296,8 +296,8 @@ export const copd: ComorbidityDefinition = {
     },
     intraoperative: {
       anesthesiaTechnique: [
-        '**1. Tercih:** Periferik sinir bloğu (**GOLD 3–4’te interskalen blok ❌!**), lokal veya nöraksiyel anestezi (hipoventilasyonsuz hafif sedasyon + `EtCO₂`!).',
-        'Üst abdominal / torasik majör cerrahide: **Genel Anestezi + Torasik Epidural Analjezi (TEA)** kombinasyonu altın standarttır! Genel anestezide **Sevofluran** (veya Propofol TIVA), **N₂O & Desfluran KESİNLİKLE ❌!**',
+        '**1. Tercih:** Periferik sinir bloğu (**GOLD 3–4’te interskalen blok ✕!**), lokal veya nöraksiyel anestezi (hipoventilasyonsuz hafif sedasyon + `EtCO₂`!).',
+        'Üst abdominal / torasik majör cerrahide: **Genel Anestezi + Torasik Epidural Analjezi (TEA)** kombinasyonu altın standarttır! Genel anestezide **Sevofluran** (veya Propofol TIVA), **N₂O & Desfluran KESİNLİKLE ✕!**',
       ],
       monitoringAndAccess: [
         'Sürekli kapnografi (**köpekbalığı yüzgeci** ve artmış `PaCO₂ − EtCO₂` gradientine dikkat — KOAH’ta `EtCO₂`, gerçek `PaCO₂`’yi **10–15 mmHg düşük** gösterebilir!), akım–zaman eğrisi (**Oto-PEEP takibi!**) ve **kantitatif TOF** zorunludur.',

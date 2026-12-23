@@ -327,7 +327,7 @@ export const AmiodaroneProtocol: React.FC<Props> = ({ isDark }) => {
               SADECE D5W · &gt; 2 mg/mL SVK!
             </div>
             <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-              %0,9 NaCl ❌ Çökelir · 0,22 µm filtre
+              %0,9 NaCl ✕ Çökelir · 0,22 µm filtre
             </div>
           </div>
 

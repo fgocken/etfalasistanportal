@@ -19,7 +19,7 @@ import {
   Search,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
+  ClipboardList,
   Stethoscope,
   X,
   XCircle
@@ -651,7 +651,7 @@ export const SurgicalCancellationMatrixInfographic: React.FC<
           }`}
         >
           <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 inline-flex items-center gap-1">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+            <ClipboardList className="w-3.5 h-3.5 text-amber-500" />
             Çoklu Vaka Örneği Dene:
           </span>
           {CLINICAL_SCENARIO_PRESETS.map((preset) => (

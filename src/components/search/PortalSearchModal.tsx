@@ -3,7 +3,7 @@ import {
   Search, 
   X, 
   ArrowRight, 
-  Sparkles, 
+  Compass, 
   Calculator, 
   BookOpen, 
   BarChart3, 
@@ -259,7 +259,7 @@ export const PortalSearchModal: React.FC<PortalSearchModalProps> = ({
           <div className="flex items-center gap-1.5">
             {!query.trim() ? (
               <>
-                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                <Compass className="w-3.5 h-3.5 text-amber-500" />
                 <span>Sık Kullanılan İçerikler &amp; Hızlı Başlangıç</span>
               </>
             ) : (

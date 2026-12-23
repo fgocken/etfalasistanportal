@@ -8,7 +8,6 @@ import {
   Calendar, 
   FileSpreadsheet, 
   Loader2, 
-  Sparkles, 
   Building2,
   ChevronDown,
   ChevronUp,
@@ -348,7 +347,7 @@ export const WeeklyScheduleUploadModal: React.FC<WeeklyScheduleUploadModalProps>
           }`}>
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-teal-700 dark:text-teal-300 flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-teal-500" />
+                <FileSpreadsheet className="w-4 h-4 text-teal-500" />
                 Algılanan Haftalık Program Önizlemesi
               </span>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-teal-500/20 text-teal-700 dark:text-teal-300 border border-teal-500/30 uppercase">

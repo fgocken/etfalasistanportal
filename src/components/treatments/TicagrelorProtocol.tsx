@@ -677,7 +677,7 @@ export const TicagrelorProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
                                 : 'bg-slate-50 border-slate-200 text-slate-700'
                           }`}
                         >
-                          {mg} mg {mg > 100 ? '❌' : '✅'}
+                          {mg} mg {mg > 100 ? '✕' : '✓'}
                         </button>
                       ))}
                     </div>
@@ -960,13 +960,13 @@ export const TicagrelorProtocol: React.FC<{ isDark: boolean }> = ({ isDark }) =>
                     <td className="p-2.5 font-bold">Doz &amp; ASA Kuralı</td>
                     <td className="p-2.5">90 / 60 mg q12sa · <strong>ASA ≤100 mg!</strong></td>
                     <td className="p-2.5">10 / 5 mg q24sa</td>
-                    <td className="p-2.5">75 mg q24sa (Omeprazol ❌)</td>
+                    <td className="p-2.5">75 mg q24sa (Omeprazol ✕)</td>
                   </tr>
                   <tr>
                     <td className="p-2.5 font-bold">İnme / Medikal AKS</td>
-                    <td className="p-2.5">İskemik inme &amp; medikal AKS ✅ (İKK ❌)</td>
-                    <td className="p-2.5 text-rose-600 dark:text-rose-400">İnme/TIA ❌ · Sadece PCI!</td>
-                    <td className="p-2.5">Minör inme · Fibrinoliz · AF+DOAC ✅</td>
+                    <td className="p-2.5">İskemik inme &amp; medikal AKS ✓ (İKK ✕)</td>
+                    <td className="p-2.5 text-rose-600 dark:text-rose-400">İnme/TIA ✕ · Sadece PCI!</td>
+                    <td className="p-2.5">Minör inme · Fibrinoliz · AF+DOAC ✓</td>
                   </tr>
                   <tr>
                     <td className="p-2.5 font-bold">Özel Yan Etki</td>

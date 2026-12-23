@@ -478,7 +478,7 @@ export const RSIvsElectiveInfographic: React.FC<RSIvsElectiveInfographicProps> =
               Önceden hesaplanmış ve anında ulaşılabilir bulundurulur (TBW).
             </p>
             <div className="mt-1.5 text-[10px] font-semibold text-rose-700 dark:text-rose-300 bg-rose-500/10 p-1.5 rounded border border-rose-500/25 leading-snug">
-              ⚠️ DAS 2015/2025: Sugammadeks CICO’yu veya mekanik obstrüksiyonu ÇÖZMEZ; Plan D (eFONA) ASLA geciktirilmemelidir!
+              DAS 2015/2025: Sugammadeks CICO’yu veya mekanik obstrüksiyonu ÇÖZMEZ; Plan D (eFONA) ASLA geciktirilmemelidir!
             </div>
           </div>
         </div>
@@ -521,7 +521,7 @@ export const RSIvsElectiveInfographic: React.FC<RSIvsElectiveInfographicProps> =
               <strong>Neden?</strong> Endojen katekolamin salgısını uyararak SVR ve kan basıncını korur, bronkodilatördür.
             </p>
             <div className="mt-2 text-[10px] text-amber-700 dark:text-amber-300 bg-amber-500/10 p-1.5 rounded border border-amber-500/20">
-              ⚠️ Uzamış derin şokta (katekolamin depoları tükenmişse) doğrudan miyokard depresyonu yapabilir; doz <strong>0.5 – 1.0 mg/kg</strong>’a indirilir.
+              Uzamış derin şokta (katekolamin depoları tükenmişse) doğrudan miyokard depresyonu yapabilir; doz <strong>0.5 – 1.0 mg/kg</strong>’a indirilir.
             </div>
           </div>
 
@@ -545,7 +545,7 @@ export const RSIvsElectiveInfographic: React.FC<RSIvsElectiveInfographicProps> =
               <strong>Neden?</strong> Hemodinamik profili en stabil ajandır; miyokardiyal kontraktiliteyi ve vasküler tonusu etkilemez.
             </p>
             <div className="mt-2 text-[10px] text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-900 p-1.5 rounded border border-slate-200 dark:border-slate-800">
-              ℹ️ Geçici adrenal kortizol süpresyonu tartışmalıdır; ancak tek doz acil RSI indüksiyonunda hemodinamik yararı tartışmasızdır.
+              ℹ Geçici adrenal kortizol süpresyonu tartışmalıdır; ancak tek doz acil RSI indüksiyonunda hemodinamik yararı tartışmasızdır.
             </div>
           </div>
 
@@ -569,7 +569,7 @@ export const RSIvsElectiveInfographic: React.FC<RSIvsElectiveInfographicProps> =
               <strong>Dikkat:</strong> Standart 2.0–2.5 mg/kg dozu şoktaki hastada vazodilatasyonla ölümcül kardiyovasküler çöküşe yol açar (morbid obezitede LBW/titre doz).
             </p>
             <div className="mt-2 text-[10px] text-rose-700 dark:text-rose-300 bg-rose-500/10 p-1.5 rounded border border-rose-500/20">
-              🚨 Mümkünse Ketamin/Etomidat tercih edilmeli; Propofol zorunluysa doz en az %50–70 azaltılmalıdır.
+              Mümkünse Ketamin/Etomidat tercih edilmeli; Propofol zorunluysa doz en az %50–70 azaltılmalıdır.
             </div>
           </div>
         </div>

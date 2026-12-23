@@ -1203,7 +1203,7 @@ export const ApixabanProtocol: React.FC<ApixabanProtocolProps> = ({ isDark }) =>
                 </p>
                 <p className={`text-xs leading-relaxed ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
                   {reversalCalc.charcoalEligible
-                    ? '✅ Son doz ≤4 saat önce: 50 g ORAL/NG AKTİF KÖMÜR verin (emilimi %50’ye kadar azaltır)!'
+                    ? 'Son doz ≤4 saat önce: 50 g ORAL/NG AKTİF KÖMÜR verin (emilimi %50’ye kadar azaltır)!'
                     : 'Son doz >4 saat önce alındığı için Aktif Kömür genellikle rutin fayda sağlamaz.'}
                 </p>
               </div>

@@ -15,7 +15,6 @@ import {
   Pill,
   Droplet,
   Clock,
-  Sparkles,
   ArrowRight,
   ShieldCheck,
   Stethoscope,
@@ -708,7 +707,7 @@ export const KetamineProtocol: React.FC<Props> = ({ isDark }) => {
           <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2">
             <div className="flex items-center justify-between">
               <span className="font-bold text-xs text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-purple-500" />
+                <Activity className="w-4 h-4 text-purple-500" />
                 <span>4. Ketofol (Ketamin + Propofol)</span>
               </span>
               <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-700 dark:text-purple-300 font-bold">
@@ -945,7 +944,7 @@ export const KetamineProtocol: React.FC<Props> = ({ isDark }) => {
         subtitle="RSI şok indüksiyonu, Ketofol karışım oranı, sub-dissosiyatif ağrı infüzyonu ve acil IM sedasyon"
         icon={
           <div className="p-2.5 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30">
-            <Sparkles className="w-6 h-6" />
+            <Activity className="w-6 h-6" />
           </div>
         }
         badge={
@@ -1001,7 +1000,7 @@ export const KetamineProtocol: React.FC<Props> = ({ isDark }) => {
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            <Sparkles className="w-4 h-4" />
+            <Activity className="w-4 h-4" />
             <span>2. Ketofol (Ketamin + Propofol) Karışımı</span>
           </button>
 
@@ -1232,7 +1231,7 @@ export const KetamineProtocol: React.FC<Props> = ({ isDark }) => {
         {activeCalcTool === 'ketofol_mix' && (
           <div className="space-y-6 animate-in fade-in duration-200">
             <div className="p-4 rounded-xl bg-purple-500/10 border border-purple-500/30 flex items-start gap-3">
-              <Sparkles className="w-6 h-6 text-purple-600 shrink-0 mt-0.5" />
+              <Activity className="w-6 h-6 text-purple-600 shrink-0 mt-0.5" />
               <div className="space-y-1 text-xs">
                 <span className="font-bold text-purple-700 dark:text-purple-300 block text-sm">
                   Ketofol Sinerjisi &amp; Karşılıklı Yan Etki Eliminasyonu

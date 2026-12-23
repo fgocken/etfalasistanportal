@@ -235,7 +235,7 @@ export const MetoprololProtocol: React.FC<Props> = ({ isDark }) => {
               POISE &amp; COMMIT Kuralı
             </div>
             <div className="text-sm font-extrabold font-mono mt-0.5 text-slate-900 dark:text-white">
-              Kronik: DEVAM · De Novo ❌
+              Kronik: DEVAM · De Novo ✕
             </div>
             <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
               Killip ≥ II &amp; WPW AF’de VERME!

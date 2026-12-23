@@ -10,7 +10,7 @@ import {
   ExternalLink,
   ClipboardCheck,
   ShieldAlert,
-  Sparkles,
+  Stethoscope,
   XCircle,
   Activity,
   Wind,
@@ -863,7 +863,7 @@ export const EmergencyTroubleshootingDetailView: React.FC<EmergencyTroubleshooti
           }`}
         >
           <div className="flex items-center gap-2 font-bold text-xs text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
-            <Sparkles className="w-4 h-4 shrink-0" />
+            <Stethoscope className="w-4 h-4 shrink-0" />
             <span>Klinik İnciler (Pearls)</span>
           </div>
           <ul className="space-y-2 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">

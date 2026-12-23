@@ -482,17 +482,17 @@ export const SurgicalUrgency2024Infographic: React.FC<SurgicalUrgency2024Infogra
                     <td className="py-3 px-4 text-[11px]">
                       {tier.id === 'emergency' && (
                         <span className="font-bold text-rose-600 dark:text-rose-400">
-                          🚨 Tetkik için ertelenemez
+                          Tetkik için ertelenemez
                         </span>
                       )}
                       {tier.id === 'urgent' && (
                         <span className="font-bold text-amber-600 dark:text-amber-400">
-                          ⚠️ Odaklanmış hızlı stabilizasyon
+                          Odaklanmış hızlı stabilizasyon
                         </span>
                       )}
                       {tier.id === 'time-sensitive' && (
                         <span className="font-bold text-sky-600 dark:text-sky-400">
-                          📅 Kapsamlı tetkik (≤ 3 ay)
+                          Kapsamlı tetkik (≤ 3 ay)
                         </span>
                       )}
                       {tier.id === 'elective' && (

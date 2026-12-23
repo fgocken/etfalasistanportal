@@ -15,7 +15,6 @@ import {
   Pill,
   Droplet,
   Clock,
-  Sparkles,
   ArrowRight,
   ShieldCheck,
   Stethoscope,
@@ -673,7 +672,7 @@ export const FentanylProtocol: React.FC<Props> = ({ isDark }) => {
                 • <strong>Ağır Apne, Solunum Durması veya Kardiyak Arrest:</strong> <strong>0.4 – 2.0 mg IV</strong> (veya IM/IO) hızlı puşe uygulanır. 2-3 dakikada bir yanıt alınıncaya dek tekrarlanır (maksimum 10 mg&apos;a kadar).
               </p>
               <p className="text-xs leading-relaxed font-semibold text-rose-900 dark:text-rose-100">
-                ⚠️ <strong>Kritik Re-Narkotizasyon Uyarısı:</strong> Naloksonun eliminasyon yarı ömrü kısadır (t½ ~30-90 dk); fentanilin etkisi ve doku redistribüsyonu ise çok daha uzun sürer (t½ ~2-4 saat, uzamış infüzyonda doku kümülasyonu ile daha da uzar). Nalokson etkisi bittiğinde hasta tekrar apne ve komaya girebilir! Hasta <strong>en az 2 – 4 saat yakın monitörizasyonda tutulmalı</strong>, gerekirse sürekli nalokson IV infüzyonu (saatte uyanmayı sağlayan başlangıç dozunun 2/3&apos;ü) başlanmalıdır.
+                <strong>Kritik Re-Narkotizasyon Uyarısı:</strong> Naloksonun eliminasyon yarı ömrü kısadır (t½ ~30-90 dk); fentanilin etkisi ve doku redistribüsyonu ise çok daha uzun sürer (t½ ~2-4 saat, uzamış infüzyonda doku kümülasyonu ile daha da uzar). Nalokson etkisi bittiğinde hasta tekrar apne ve komaya girebilir! Hasta <strong>en az 2 – 4 saat yakın monitörizasyonda tutulmalı</strong>, gerekirse sürekli nalokson IV infüzyonu (saatte uyanmayı sağlayan başlangıç dozunun 2/3&apos;ü) başlanmalıdır.
               </p>
             </div>
           </div>
@@ -840,7 +839,7 @@ export const FentanylProtocol: React.FC<Props> = ({ isDark }) => {
                     </div>
                   </div>
                   <div className="mt-2 p-2 rounded bg-rose-500/10 border border-rose-500/30 text-[11px] text-rose-800 dark:text-rose-200 font-semibold leading-relaxed">
-                    🛡️ <strong>KORUYUCU İÇERMEYEN (PF) SOLÜSYON ŞARTI:</strong> Nöroaksiyel (epidural ve intratekal) uygulamalarda MUTLAKA koruyucu madde içermeyen formülasyon (örn. FENTANYL-PF veya koruyucusuz ampul) kullanılmalıdır. Benzil alkol veya paraben gibi koruyucular nörotoksiktir ve kalıcı araknoidite yol açar!
+                    <strong>KORUYUCU İÇERMEYEN (PF) SOLÜSYON ŞARTI:</strong> Nöroaksiyel (epidural ve intratekal) uygulamalarda MUTLAKA koruyucu madde içermeyen formülasyon (örn. FENTANYL-PF veya koruyucusuz ampul) kullanılmalıdır. Benzil alkol veya paraben gibi koruyucular nörotoksiktir ve kalıcı araknoidite yol açar!
                   </div>
                 </div>
               </div>

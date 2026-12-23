@@ -18,7 +18,6 @@ import {
   Zap,
   ArrowRight,
   Clock,
-  Sparkles,
   HeartPulse,
 } from 'lucide-react';
 import { PortalLink } from '../common/PortalLink';
@@ -1009,7 +1008,7 @@ Bekleyen / Kontrol Edilecekler: ${pendingList.length > 0 ? pendingList.join('; '
       {activeTab === 'cardiac-surgery' && (
         <div className="p-5 sm:p-6 space-y-6">
           <div className={`p-4 rounded-xl border text-xs flex items-start gap-2.5 ${isDark ? 'bg-indigo-500/10 border-indigo-500/30 text-indigo-200' : 'bg-indigo-50 border-indigo-200 text-indigo-900'}`}>
-            <Sparkles className="w-4 h-4 shrink-0 mt-0.5 text-indigo-500" />
+            <HeartPulse className="w-4 h-4 shrink-0 mt-0.5 text-indigo-500" />
             <div>
               <strong>Açık Kalp Cerrahisi Preoperatif Rehberleri (2024–2025):</strong> Kalp dışı cerrahiden farklı olarak <strong>2024 EACTS Perioperative Medication</strong> (<em>ezae355</em>), <strong>2024 EACTS/EACTAIC/EBCP Patient Blood Management</strong> (<em>ezae352</em>), <strong>2024 ERAS Cardiac/STS Konsensüsü</strong> ve <strong>EuroSCORE II / STS-PROM</strong> esas alınır.
             </div>
@@ -1150,8 +1149,8 @@ Bekleyen / Kontrol Edilecekler: ${pendingList.length > 0 ? pendingList.join('; '
                 <thead>
                   <tr className={isDark ? 'bg-slate-800/90 text-slate-200' : 'bg-slate-100 text-slate-800'}>
                     <th className="p-3 font-bold border-b border-slate-200 dark:border-slate-700 w-40">Tetkik</th>
-                    <th className="p-3 font-bold border-b border-slate-200 dark:border-slate-700">Ne Zaman İSTENİR (✅)</th>
-                    <th className="p-3 font-bold border-b border-slate-200 dark:border-slate-700">Ne Zaman İSTENMEZ (❌)</th>
+                    <th className="p-3 font-bold border-b border-slate-200 dark:border-slate-700">Ne Zaman İSTENİR (✓)</th>
+                    <th className="p-3 font-bold border-b border-slate-200 dark:border-slate-700">Ne Zaman İSTENMEZ (✕)</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -1239,7 +1238,7 @@ Bekleyen / Kontrol Edilecekler: ${pendingList.length > 0 ? pendingList.join('; '
                 },
                 {
                   title: 'Kronik KAH — Güncel İlaç Salınımlı Stent (DES)',
-                  wait: '≥ 3–6 Ay (< 30 Gün KESİN ❌)',
+                  wait: '≥ 3–6 Ay (< 30 Gün KESİN ✕)',
                   tone: 'amber' as const,
                   detail: 'AHA/ACC 2024: Elektifte ≥ 3–6 ay (zamana duyarlı cerrahide multidisipliner kararla ≥ 3 ay; ESC 2022 seçilmiş olguda ≥ 1–3 ay). İlk 30 günde elektif KESİNLİKLE ertelenir!',
                 },

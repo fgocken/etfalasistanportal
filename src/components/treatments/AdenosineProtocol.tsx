@@ -695,7 +695,7 @@ export const AdenosineProtocol: React.FC<Props> = ({ isDark }) => {
                   </div>
                   <div className="text-[11px] opacity-80 mt-1">Adenosin-L.M.® · Adozin® 10 mg · Adesan®</div>
                   <div className="text-[10.5px] font-semibold mt-0.5 text-amber-700 dark:text-amber-300">
-                    ⚠️ 6 mg = 1,2 mL (2 mL = 10 mg!)
+                    6 mg = 1,2 mL (2 mL = 10 mg!)
                   </div>
                 </button>
               </div>

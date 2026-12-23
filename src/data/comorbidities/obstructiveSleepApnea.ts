@@ -32,7 +32,7 @@ export const obstructiveSleepApnea: ComorbidityDefinition = {
   tags: [
     { label: 'Cerrahi Hastalarda %10–25 · ~%80 Tanısız!', tone: 'amber' },
     { label: 'Zor Maske (3–4×) & Zor Entübasyon (2–3×)', tone: 'rose' },
-    { label: 'Opioid-Sparing · BZD & Bazal PCA ❌ · TOFR ≥ 0,95', tone: 'indigo' },
+    { label: 'Opioid-Sparing · BZD & Bazal PCA ✕ · TOFR ≥ 0,95', tone: 'indigo' },
     { label: 'Ev CPAP’ını Hemen Tak · Post-op 2.–4. Gece REM Rebound!', tone: 'sky' },
   ],
   evidenceLevel: 'guideline_rct',
@@ -61,7 +61,7 @@ export const obstructiveSleepApnea: ComorbidityDefinition = {
     {
       label: 'Opioid & NMB Güvenliği',
       value: 'Opioid-Sparing · TOFR ≥ 0,95',
-      detail: 'Rejyonal/multimodal ilk tercih; BZD & bazal PCA ❌; Sugammadeks rezidüel faringeal güçsüzlüğü ve PPC’yi azaltır!',
+      detail: 'Rejyonal/multimodal ilk tercih; BZD & bazal PCA ✕; Sugammadeks rezidüel faringeal güçsüzlüğü ve PPC’yi azaltır!',
       tone: 'indigo',
     },
     {

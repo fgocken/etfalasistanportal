@@ -448,7 +448,7 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
                 }`}
               >
                 <div className="font-bold text-xs flex items-center justify-between">
-                  <span>Evet (Sıvı Kısıtlı ⚠️)</span>
+                  <span>Evet (Sıvı Kısıtlı)</span>
                   <span className="text-[10px] font-mono px-1 py-0.2 rounded bg-indigo-500/20">400 mEq/L</span>
                 </div>
                 <div className="text-[10px] opacity-75 mt-0.5">Enjektör perfüzörü (50–100cc)</div>
@@ -498,7 +498,7 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
                         : isDark ? 'bg-slate-800/60 border-slate-700 text-slate-400' : 'bg-slate-50 border-slate-200 text-slate-600'
                     }`}
                   >
-                    %0.9 NaCl (SF) ✅
+                    %0.9 NaCl (SF) ✓
                   </button>
                   <button
                     type="button"
@@ -509,7 +509,7 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
                         : isDark ? 'bg-slate-800/60 border-slate-700 text-slate-400' : 'bg-slate-50 border-slate-200 text-slate-600'
                     }`}
                   >
-                    %5 Dekstroz ⚠️
+                    %5 Dekstroz
                   </button>
                 </div>
               </div>
@@ -768,7 +768,7 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
                 </div>
                 <div className="text-[10px] text-slate-500 dark:text-slate-400">
                   {fluidRestriction 
-                    ? '⚡ Sıvı Kısıtlaması Aktif: SVK ile ≤ 400 mEq/L güvenlidir (periferik yolda kısıtlama yapılamaz).'
+                    ? 'Sıvı Kısıtlaması Aktif: SVK ile ≤ 400 mEq/L güvenlidir (periferik yolda kısıtlama yapılamaz).'
                     : 'Standart Sınırlar: Periferik ≤ 40 mEq/L · SVK ≤ 80–100 mEq/L'}
                 </div>
               </div>
@@ -821,7 +821,7 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
               <div className="p-4 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-900 dark:text-rose-200 text-xs flex items-start gap-2.5">
                 <ShieldAlert className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                 <div className="space-y-1">
-                  <strong className="block font-bold text-sm">⛔ HİPERKALEMİ UYARISI (Mevcut K⁺: {curK.toFixed(1)} mEq/L &gt; 5.0)</strong>
+                  <strong className="block font-bold text-sm">HİPERKALEMİ UYARISI (Mevcut K⁺: {curK.toFixed(1)} mEq/L &gt; 5.0)</strong>
                   <p className="leading-relaxed">
                     Potasyum replasmanı <strong>KESİNLİKLE KONTRENDİKEDİR</strong> (0 Ampul). Tüm potasyum içeren infüzyonları durdurunuz, acil 12 derivasyonlu EKG çekiniz ve hiperkalemi tedavi protokolünü (IV Kalsiyum glukonat, İnsülin+Dekstroz, beta-2 agonist, diüretik/diyaliz) değerlendiriniz.
                   </p>
@@ -883,7 +883,7 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
                 activeHoverTooltip === 'ampul' ? 'block' : 'hidden group-hover:block'
               }`}>
                 <div className="font-bold text-teal-400 mb-1 flex items-center justify-between">
-                  <span>📐 Ampul ve Doz Formülü:</span>
+                  <span>Ampul ve Doz Formülü:</span>
                   <span className="text-[10px] text-slate-400">Hesap Detayı</span>
                 </div>
                 <div>• ΔK = ({tarK} - {curK}) = {deltaK.toFixed(1)} mEq/L → Total Açık = ~{estimatedDeficitTotal} mEq</div>
@@ -924,7 +924,7 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
                 <div className={`mt-2 p-2.5 rounded-lg text-[11px] bg-slate-900 text-slate-200 border border-slate-700 shadow-xl transition-all ${
                   activeHoverTooltip === 'kaliphos' ? 'block' : 'hidden group-hover:block'
                 }`}>
-                  <div className="font-bold text-purple-300 mb-0.5">📐 Kaliphos Fosfat Hesabı:</div>
+                  <div className="font-bold text-purple-300 mb-0.5">Kaliphos Fosfat Hesabı:</div>
                   <div>• 1 Ampul (10 mL) = 30 mEq K⁺ + <strong>60 mEq Fosfat</strong> (~20 mmol P)</div>
                   <div>• {suggestedAmpCount} Ampul × 60 mEq = <strong>{totalPDeliveredMeq} mEq Fosfat</strong> (~{(totalPDeliveredMeq / 3).toFixed(1)} mmol P)</div>
                 </div>
@@ -968,28 +968,28 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
                 {isPeripheral ? (
                   fluidRestriction ? (
                     concentrationMeqL <= 40 ? (
-                      `✅ Periferik damar yolu için derişim güvenli (≤ 40 mEq/L). Ancak sıvı kısıtlaması nedeniyle torba hacmi artırılamıyor ve daha fazla K⁺ gerekiyorsa Santral Venöz Kateter (SVK) açılmalıdır.`
+                      `Periferik damar yolu için derişim güvenli (≤ 40 mEq/L). Ancak sıvı kısıtlaması nedeniyle torba hacmi artırılamıyor ve daha fazla K⁺ gerekiyorsa Santral Venöz Kateter (SVK) açılmalıdır.`
                     ) : (
-                      `⛔ SIVI KISITLAMASI PERİFERİK YOLDAN YAPILAMAZ! Periferik damarda derişim > 40–60 mEq/L olduğunda şiddetli flebit ve kimyasal nekroz riski vardır (${concentrationMeqL.toFixed(1)} mEq/L kontrendikedir). Sıvı kısıtlı hastada konsantre replasman için Santral Venöz Kateter (SVK) açılmalıdır.`
+                      `SIVI KISITLAMASI PERİFERİK YOLDAN YAPILAMAZ! Periferik damarda derişim > 40–60 mEq/L olduğunda şiddetli flebit ve kimyasal nekroz riski vardır (${concentrationMeqL.toFixed(1)} mEq/L kontrendikedir). Sıvı kısıtlı hastada konsantre replasman için Santral Venöz Kateter (SVK) açılmalıdır.`
                     )
                   ) : (
                     isConcentrationSafe 
-                      ? `✅ Periferik damar yolu için GÜVENLİ (≤ 40 mEq/L sınırı altında). Toplam sıvı hacmi: ${finalVolumeMl} mL.`
+                      ? `Periferik damar yolu için GÜVENLİ (≤ 40 mEq/L sınırı altında). Toplam sıvı hacmi: ${finalVolumeMl} mL.`
                       : isConcentrationBorderline
-                        ? `⚠️ Sınırda derişim (40–60 mEq/L). Periferik damarda venöz yanma ve flebit yapabilir. Sıvı hacmini artırmanız veya infüzyon hızını yavaşlatmanız önerilir.`
-                        : `⛔ YÜKSEK FLEBİT RİSKİ (> 60 mEq/L). Periferik yoldan verilmesi kontrendikedir! Torba hacmini artırın (örn. 500cc veya 1000cc) ya da Santral Venöz Kateter (SVK) kullanın.`
+                        ? `Sınırda derişim (40–60 mEq/L). Periferik damarda venöz yanma ve flebit yapabilir. Sıvı hacmini artırmanız veya infüzyon hızını yavaşlatmanız önerilir.`
+                        : `YÜKSEK FLEBİT RİSKİ (> 60 mEq/L). Periferik yoldan verilmesi kontrendikedir! Torba hacmini artırın (örn. 500cc veya 1000cc) ya da Santral Venöz Kateter (SVK) kullanın.`
                   )
                 ) : (
                   fluidRestriction ? (
                     isCentralFluidRestrictedSafe
-                      ? `⚡ SIVI KISITLAMASI PROTOKOLÜ (SVK + PERFÜZÖR) ONAYLI: Santral yoldan sıvı kısıtlaması olan kritik hastada 400 mEq/L'ye kadar konsantre çözeltiler (toplam sıvı: ${finalVolumeMl} mL) güvenle verilebilir. Kural: Yalnızca elektronik enjektör perfüzörü ile, saatte ≤ 20 mEq K⁺ hızında ve devamlı kardiyak (EKG) monitörizasyonla uygulanmalıdır.`
-                      : `⛔ AŞIRI DERİŞİM (> 400 mEq/L). Sıvı kısıtlamasında dahi santral yoldan 400 mEq/L üzeri önerilmez; en az 50 mL veya 100 mL'ye seyreltiniz.`
+                      ? `SIVI KISITLAMASI PROTOKOLÜ (SVK + PERFÜZÖR) ONAYLI: Santral yoldan sıvı kısıtlaması olan kritik hastada 400 mEq/L'ye kadar konsantre çözeltiler (toplam sıvı: ${finalVolumeMl} mL) güvenle verilebilir. Kural: Yalnızca elektronik enjektör perfüzörü ile, saatte ≤ 20 mEq K⁺ hızında ve devamlı kardiyak (EKG) monitörizasyonla uygulanmalıdır.`
+                      : `AŞIRI DERİŞİM (> 400 mEq/L). Sıvı kısıtlamasında dahi santral yoldan 400 mEq/L üzeri önerilmez; en az 50 mL veya 100 mL'ye seyreltiniz.`
                   ) : (
                     isCentralStandardSafe
-                      ? `✅ Santral Venöz Kateter (SVK) için GÜVENLİ (≤ 80 mEq/L standart torba sınırı altında). Toplam sıvı hacmi: ${finalVolumeMl} mL.`
+                      ? `Santral Venöz Kateter (SVK) için GÜVENLİ (≤ 80 mEq/L standart torba sınırı altında). Toplam sıvı hacmi: ${finalVolumeMl} mL.`
                       : isCentralStandardBorderline
-                        ? `ℹ️ Standart santral torba sınırı (80–100 mEq/L). SVK ve infüzyon pompası ile kontrollü uygulanmalıdır.`
-                        : `⚠️ Santral yolda standart torba sınırı (> 80–100 mEq/L) aşıldı (${concentrationMeqL.toFixed(1)} mEq/L). Torba hacmini artırınız veya hastada kalp yetmezliği / oligüri nedeniyle sıvı kısıtlaması gerekiyorsa sol taraftan 'Sıvı Kısıtlaması' seçeneğini aktif ediniz (400 mEq/L protokolü).`
+                        ? `ℹ Standart santral torba sınırı (80–100 mEq/L). SVK ve infüzyon pompası ile kontrollü uygulanmalıdır.`
+                        : `Santral yolda standart torba sınırı (> 80–100 mEq/L) aşıldı (${concentrationMeqL.toFixed(1)} mEq/L). Torba hacmini artırınız veya hastada kalp yetmezliği / oligüri nedeniyle sıvı kısıtlaması gerekiyorsa sol taraftan 'Sıvı Kısıtlaması' seçeneğini aktif ediniz (400 mEq/L protokolü).`
                   )
                 )}
               </div>
@@ -998,7 +998,7 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
               <div className={`mt-2 p-2.5 rounded-lg text-[11px] bg-slate-900 text-slate-200 border border-slate-700 shadow-xl transition-all ${
                 activeHoverTooltip === 'concentration' ? 'block' : 'hidden group-hover:block'
               }`}>
-                <div className="font-bold text-teal-400 mb-1">📐 Derişim Formülü:</div>
+                <div className="font-bold text-teal-400 mb-1">Derişim Formülü:</div>
                 <div>• Derişim (mEq/L) = (Toplam K⁺ / Toplam Sıvı Hacmi) × 1000</div>
                 <div>• ({totalKDeliveredMeq} mEq / {finalVolumeMl} mL) × 1000 = <strong>{concentrationMeqL.toFixed(1)} mEq/L</strong></div>
                 <div className="mt-1 pt-1 border-t border-slate-700 text-[10px] text-slate-300">
@@ -1046,7 +1046,7 @@ export const PotassiumCalculator: React.FC<Props> = ({ isDark }) => {
               <div className={`mt-2 p-2.5 rounded-lg text-[11px] bg-slate-900 text-slate-200 border border-slate-700 shadow-xl transition-all ${
                 activeHoverTooltip === 'speed' ? 'block' : 'hidden group-hover:block'
               }`}>
-                <div className="font-bold text-teal-400 mb-1">📐 Süre ve Pompa Hızı Formülü:</div>
+                <div className="font-bold text-teal-400 mb-1">Süre ve Pompa Hızı Formülü:</div>
                 <div>• Güvenli Saatlik Üst Sınır: {isPeripheral ? 'Periferik ≤ 10 mEq/saat' : 'Santral ≤ 20 mEq/saat'}</div>
                 <div>• Minimum Süre = Toplam K⁺ ({totalKDeliveredMeq} mEq) / Hız Sınırı ({maxSafeInfusionRateMeqHr} mEq/saat) = <strong>{minInfusionHours.toFixed(2)} saat (En az {suggestedInfusionHoursRounded} saat)</strong></div>
                 <div>• Perfüzör / Pompa Hızı = Toplam Hacim ({finalVolumeMl} mL) / Süre ({suggestedInfusionHoursRounded} sa) = <strong>{pumpRateMlHr} mL/saat</strong></div>

@@ -12,7 +12,6 @@ import {
   Activity,
   ArrowRight,
   Sliders,
-  Sparkles,
   Copy,
   Check
 } from 'lucide-react';

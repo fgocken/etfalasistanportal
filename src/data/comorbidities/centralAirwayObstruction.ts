@@ -45,7 +45,7 @@ export const centralAirwayObstruction: ComorbidityDefinition = {
   evidenceLabel:
     'CHEST Central Airway Obstruction Guideline 2025 · Blank & de Souza Mediastinal Mass CPD · Myer-Cotton Sınıflaması · Stoelting’s 8. Baskı · Miller’s 9. Baskı',
   summary:
-    'Santral Hava Yolu Obstrüksiyonu (**CAO**), **trakea, karina, ana bronşlar veya bronkus intermedius** lümeninin malign tümörler, post-entübasyon/post-trakeostomi stenozları, **anterior mediastinal kitle / retrosternal guatr** dış basısı, yabancı cisim veya **trakeobronkomalazi (TBM)** nedeniyle daralmasıdır (**lümen kesit alanı > %50 daraldığında semptom**, **trakea çapı < 4–5 mm’ye indiğinde istirahat stridoru** gelişir!). Poiseuille/Reynolds fiziği gereği dar bir segmentteki **1 mm’lik mukozal ödem veya kanama** direnci katlayarak saniyeler içinde tam tıkanmaya yol açar. Anestezide kader belirleyen 4 kural vardır: **(1) Darlığın seviyesi kurtarma stratejisini belirler** — ekstratorasik/subglottik darlıkta **FONA / uyanık trakeostomi** hayat kurtarırken, **distal trakeal/karinal/mediastinal basıda krikotiroidotomi veya standart ETT darlığı AŞAMAZ** → **rijit bronkoskopi**, pre-op belirlenen **kurtarma pozisyonu (lateral/prone)** veya **indüksiyon ÖNCESİ uyanık femoral VV/VA-ECMO** hazırlığı şarttır! **(2) “Güvensiz” mediastinal kitlede (sırtüstü yatamama/ortopne, SVC sendromu, trakea kesit alanı < %50) sırtüstü kör genel anestezi + kas gevşetici ölümcül hava yolu/kardiyovasküler kollaps yapabilir!** **(3) CHEST 2025 kılavuzu semptomatik CAO girişimlerinde genel anestezi altında rijit bronkoskopiyi** altın standart olarak önerir (**TIVA** zorunlu, termal ablasyonda **`FiO₂ < %40` + `N₂O` ❌**, jet ventilasyonda **mutlak ekspiratuar çıkış yolu**!). **(4) Fibrotik darlıktan büyük ETT’yi ASLA zorlama** (ince çaplı MLT 4,5–6,0 mm hazırla!).',
+    'Santral Hava Yolu Obstrüksiyonu (**CAO**), **trakea, karina, ana bronşlar veya bronkus intermedius** lümeninin malign tümörler, post-entübasyon/post-trakeostomi stenozları, **anterior mediastinal kitle / retrosternal guatr** dış basısı, yabancı cisim veya **trakeobronkomalazi (TBM)** nedeniyle daralmasıdır (**lümen kesit alanı > %50 daraldığında semptom**, **trakea çapı < 4–5 mm’ye indiğinde istirahat stridoru** gelişir!). Poiseuille/Reynolds fiziği gereği dar bir segmentteki **1 mm’lik mukozal ödem veya kanama** direnci katlayarak saniyeler içinde tam tıkanmaya yol açar. Anestezide kader belirleyen 4 kural vardır: **(1) Darlığın seviyesi kurtarma stratejisini belirler** — ekstratorasik/subglottik darlıkta **FONA / uyanık trakeostomi** hayat kurtarırken, **distal trakeal/karinal/mediastinal basıda krikotiroidotomi veya standart ETT darlığı AŞAMAZ** → **rijit bronkoskopi**, pre-op belirlenen **kurtarma pozisyonu (lateral/prone)** veya **indüksiyon ÖNCESİ uyanık femoral VV/VA-ECMO** hazırlığı şarttır! **(2) “Güvensiz” mediastinal kitlede (sırtüstü yatamama/ortopne, SVC sendromu, trakea kesit alanı < %50) sırtüstü kör genel anestezi + kas gevşetici ölümcül hava yolu/kardiyovasküler kollaps yapabilir!** **(3) CHEST 2025 kılavuzu semptomatik CAO girişimlerinde genel anestezi altında rijit bronkoskopiyi** altın standart olarak önerir (**TIVA** zorunlu, termal ablasyonda **`FiO₂ < %40` + `N₂O` ✕**, jet ventilasyonda **mutlak ekspiratuar çıkış yolu**!). **(4) Fibrotik darlıktan büyük ETT’yi ASLA zorlama** (ince çaplı MLT 4,5–6,0 mm hazırla!).',
   redFlagBanner: {
     title: 'KRİTİK GÜVENLİK KURALLARI — DİSTAL DARLIKTA FONA KURTARMAZ · KÖR KAS GEVŞETİCİ & LAZER YANGINI!',
     message:
@@ -67,13 +67,13 @@ export const centralAirwayObstruction: ComorbidityDefinition = {
     {
       label: 'Ortak Hava Yolu (CHEST 2025)',
       value: 'TIVA · Lazer FiO₂ < %40',
-      detail: 'Rijit bronkoskopide TIVA (Propofol+Remi) şart! Termal ablasyonda FiO₂ < %40 & N₂O ❌ · Jet’te açık çıkış!',
+      detail: 'Rijit bronkoskopide TIVA (Propofol+Remi) şart! Termal ablasyonda FiO₂ < %40 & N₂O ✕ · Jet’te açık çıkış!',
       tone: 'indigo',
     },
     {
       label: 'Mediastinal Kitle & SVC',
       value: 'Alt Ekstremite IV · Uyanık AFOI',
-      detail: 'SVC basısında üst ekstremite IV çalışmaz! Pre-op “rahat/kurtarma pozisyonu” belirle, kör paralizi ❌!',
+      detail: 'SVC basısında üst ekstremite IV çalışmaz! Pre-op “rahat/kurtarma pozisyonu” belirle, kör paralizi ✕!',
       tone: 'sky',
     },
   ],
@@ -305,7 +305,7 @@ export const centralAirwayObstruction: ComorbidityDefinition = {
       ],
       airwayManagement: [
         '**Tam Ekipman Masası:** İnce çaplı **MLT (4,5–5,0–5,5–6,0 mm)**, videolaringoskop, **ince pediatrik + erişkin FOB**, farklı boyutlarda **rijit bronkoskoplar** (göğüs cerrahisi/pulmonoloji hazır!), **LMA**, **Airway Exchange Kateteri (AEC)** ve proksimal darlıkta **cerrahi trakeostomi seti**.',
-        '**Uyanık Fiberoptik Entübasyon (AFOI):** Kritik üst/mid trakeal darlıkta topikal Lidokain + Deksmedetomidin ile hastanın spontan solunumu korunarak darlık görülür; **FOB ile darlık zorlanmaz**, uygun ince ETT görerek yerleştirilir (tümörlü/kanamalı darlıkta kör geçiş ❌!).',
+        '**Uyanık Fiberoptik Entübasyon (AFOI):** Kritik üst/mid trakeal darlıkta topikal Lidokain + Deksmedetomidin ile hastanın spontan solunumu korunarak darlık görülür; **FOB ile darlık zorlanmaz**, uygun ince ETT görerek yerleştirilir (tümörlü/kanamalı darlıkta kör geçiş ✕!).',
         '**Lazer / APC / Elektrokoter Yangın Güvenliği:** Cerrahla sesli teyit → **`FiO₂ < %40` (≤ %30 ideal) + `N₂O` SIFIR + 60 sn yıkama** → atış izni! Lazer-uyumlu ETT (veya metal rijit bronkoskop), kafın **metilen mavili salinle** şişirilmesi ve masada **50 mL steril salin şırıngası** hazır!',
       ],
       inductionAndMaintenance: [
@@ -389,7 +389,7 @@ export const centralAirwayObstruction: ComorbidityDefinition = {
     '“Güvensiz” anterior mediastinal kitlede **kurtarma pozisyonu**, **alt ekstremite IV’leri** ve **uyanık femoral ECMO hazırlığı** tamam mı?',
     'Masada **ince MLT (`4,5–6,0 mm`)**, videolaringoskop, **FOB**, **rijit bronkoskop**, **AEC** ve (gerekirse) **Heliox** hazır mı?',
     'Rijit bronkoskopide **TIVA (Propofol + Remifentanil)** + **BIS** + seri AKG planlandı mı?',
-    'Termal ablasyon (Lazer/APC/Koter) varsa **`FiO₂ < %40` + `N₂O` ❌ + 60 sn yıkama + steril salin** yangın protokolü teyit edildi mi?',
+    'Termal ablasyon (Lazer/APC/Koter) varsa **`FiO₂ < %40` + `N₂O` ✕ + 60 sn yıkama + steril salin** yangın protokolü teyit edildi mi?',
     'Ekstübasyon için **IV Deksametazon 8–10 mg**, **Sugammadeks (`TOFR ≥ 0,95`)**, **kaf kaçak testi** ve **nebülize Adrenalin + YBÜ** hazır mı?',
   ],
   contextualLinks: [

@@ -617,7 +617,7 @@ export const DopamineProtocol: React.FC<Props> = ({ isDark }) => {
               </p>
             </div>
             <div className="mt-3 pt-2 border-t border-slate-200 dark:border-slate-700/60 text-[10px] text-teal-600 dark:text-teal-400 font-medium">
-              ⚠ ABH koruma amacıyla kullanılmaz
+              ABH koruma amacıyla kullanılmaz
             </div>
           </div>
 
@@ -681,7 +681,7 @@ export const DopamineProtocol: React.FC<Props> = ({ isDark }) => {
               </p>
             </div>
             <div className="mt-3 pt-2 border-t border-slate-200 dark:border-slate-700/60 text-[10px] text-rose-700 dark:text-rose-300 font-bold">
-              ⚠ Yakın EKG &amp; İskemi Takibi Şart
+              Yakın EKG &amp; İskemi Takibi Şart
             </div>
           </div>
 
@@ -712,7 +712,7 @@ export const DopamineProtocol: React.FC<Props> = ({ isDark }) => {
               </p>
             </div>
             <div className="mt-3 pt-2 border-t border-slate-200 dark:border-slate-700/60 text-[10px] text-rose-600 dark:text-rose-400 font-bold">
-              ⛔ Artırma — Noradrenaline Geç!
+              Artırma — Noradrenaline Geç!
             </div>
           </div>
         </div>

@@ -297,7 +297,7 @@ export const ventricularFibrillation: ComorbidityDefinition = {
     immediateSteps: [
       '1) **0. SANİYE — ÇAĞIR & ŞOKLA:** Cerrahiyi durdur, acil yardım & defibrilatör çağır, **VOLATİLLERİ KAPAT + %100 O₂** aç, **SYNC KAPALI 200 J BIFAZİK DEFİBRİLASYON** uygula! (Pedler bağlı değilse pedler gelene kadar anında göğüs kompresyonuna başla; pedler halihazırda bağlı tanıklı VF’de ilk 3 ardışık şok denenebilir — ERC ALS!).',
       '2) **KESİNTİSİZ YÜKSEK KALİTELİ KPR (2 dk Döngüler):** 100–120/dk hız, 5–6 cm derinlik, tam göğüs geri çekilmesi, her 2 dk’da kurtarıcı değişimi; entübe hastada **10 soluk/dk (hiperventile ETME!)**; **EtCO₂ > 10–20 mmHg** hedefle!',
-      '3) **2. ŞOK SONRASI — ADRENALİN:** **1 mg IV Adrenalin** (her 3–5 dk’da bir). *(⚠️ Bupivakain/LAST kaynaklı VF’de 1 mg yerine **≤ 1 mcg/kg** küçük doz + derhal **%20 Lipid Emülsiyonu 1,5 mL/kg bolus → 0,25 mL/kg/dk**!)*',
+      '3) **2. ŞOK SONRASI — ADRENALİN:** **1 mg IV Adrenalin** (her 3–5 dk’da bir). *(Bupivakain/LAST kaynaklı VF’de 1 mg yerine **≤ 1 mcg/kg** küçük doz + derhal **%20 Lipid Emülsiyonu 1,5 mL/kg bolus → 0,25 mL/kg/dk**!)*',
       '4) **3. ŞOK SONRASI — ANTİARİTMİK & VEKTÖR DEĞİŞİMİ:** **IV Amiodaron 300 mg bolus** (5. şokta **150 mg**) VEYA **IV Lidokain 1–1,5 mg/kg**; şoka dirençli **refrakter VF’de** pedleri **anteroposterior** konuma taşı (**Vektör Değişimi**) veya çift defibrilatörle **DSED** uygula (DOSE-VF)!',
       '5) **ANESTEZİYE ÖZGÜ 5H / 5T & POST-ROSC:** Hiperkalemi (**CaCl₂ 1 g + İnsülin/Dekstroz**), Malign Hipertermi (**Dantrolen**), Pnömotoraks/Tamponad (**POCUS/dekompresyon**), Masif Kanama, Akut MI (acil anjiyo) / ECPR değerlendir; **EtCO₂ ani > 35–40 mmHg sıçrarsa** nabız & ROSC kontrol et → YBÜ post-arrest bakım!',
     ],

@@ -15,7 +15,7 @@ import {
   Pill,
   Droplet,
   Clock,
-  Sparkles,
+  SlidersHorizontal,
   ArrowRight,
   ShieldCheck,
   Stethoscope,
@@ -424,7 +424,7 @@ export const MidazolamProtocol: React.FC<Props> = ({ isDark }) => {
 
           <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-800/60 border-slate-700' : 'bg-indigo-50/50 border-indigo-100'}`}>
             <div className="flex items-center gap-2 text-indigo-700 dark:text-indigo-300 font-semibold text-xs sm:text-sm mb-1.5">
-              <Sparkles className="w-4 h-4" />
+              <SlidersHorizontal className="w-4 h-4" />
               <span>pH-Bağımlı İmidazol Halkası Açılması</span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -586,7 +586,7 @@ export const MidazolamProtocol: React.FC<Props> = ({ isDark }) => {
         isDark={isDark}
         sectionId="sec-endikasyon"
         title="Endikasyonlar ve Klinik Kullanım Alanları"
-        icon={<Sparkles className="w-5 h-5 text-purple-600 dark:text-purple-400" />}
+        icon={<SlidersHorizontal className="w-5 h-5 text-purple-600 dark:text-purple-400" />}
         defaultOpen={false}
       >
 

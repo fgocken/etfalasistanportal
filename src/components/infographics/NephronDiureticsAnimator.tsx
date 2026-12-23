@@ -16,7 +16,6 @@ import {
   BookOpen,
   Lock,
   Filter,
-  Sparkles,
   Table2,
 } from 'lucide-react';
 
@@ -4328,7 +4327,7 @@ const IonsAbbreviationsTable: React.FC<{
             className="hidden sm:inline-flex items-center gap-1 text-[10.5px] font-extrabold px-2 py-0.5 rounded-full text-white"
             style={{ backgroundColor: theme.hex }}
           >
-            <Sparkles className="w-2.5 h-2.5" />
+            <Activity className="w-2.5 h-2.5" />
             {drug.pillLabel}: {activeCount}
           </span>
           <span
@@ -4508,7 +4507,7 @@ const IonsAbbreviationsTable: React.FC<{
                               className="inline-flex items-center gap-0.5 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full text-white"
                               style={{ backgroundColor: theme.hex }}
                             >
-                              <Sparkles className="w-2.5 h-2.5" />
+                              <Activity className="w-2.5 h-2.5" />
                               Aktif Grup
                             </span>
                           )}
