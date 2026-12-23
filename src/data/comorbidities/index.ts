@@ -66,6 +66,7 @@ import { primaryCiliaryDyskinesia } from './primaryCiliaryDyskinesia';
 import { bronchiolitisObliterans } from './bronchiolitisObliterans';
 import { centralAirwayObstruction } from './centralAirwayObstruction';
 import { pulmonaryEdema } from './pulmonaryEdema';
+import { chemicalPneumonitis } from './chemicalPneumonitis';
 import { diabetesMellitus } from './diabetesMellitus';
 import { pheochromocytoma } from './pheochromocytoma';
 
@@ -187,6 +188,7 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   bronchiolitisObliterans,
   centralAirwayObstruction,
   pulmonaryEdema,
+  chemicalPneumonitis,
   diabetesMellitus,
   pheochromocytoma,
 ];
@@ -251,3 +253,209 @@ export function searchComorbidities(query: string): ComorbidityDefinition[] {
     return searchableChunks.some((chunk) => normalizeTr(chunk).includes(q));
   });
 }
+
+export interface ComorbiditySubgroupMeta {
+  id: string;
+  category: Exclude<ComorbidityCategory, 'oksuz_hastaliklar'>;
+  label: string;
+  shortLabel: string;
+  diseaseIds: string[];
+}
+
+export interface ComorbiditySubgroupBucket {
+  id: string;
+  label: string;
+  shortLabel: string;
+  isCrossSystem?: boolean;
+  items: ComorbidityDefinition[];
+}
+
+/**
+ * Kalabalık organ sistemlerinde (Kardiyovasküler, Solunum vb.) klinik zihin haritasına göre
+ * hızlı erişim sağlayan alt gruplar. Yeni eklenen bir hastalık burada yer almasa bile
+ * otomatik olarak "Diğer" grubuna düşer; hiçbir hastalık gizlenmez.
+ */
+export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
+  // Kardiyovasküler Sistem
+  {
+    id: 'kv-ht-kah',
+    category: 'kardiyovaskuler',
+    label: 'Hipertansiyon ve İskemik Kalp Hastalığı',
+    shortLabel: 'HT & KAH',
+    diseaseIds: ['hypertension', 'coronary-artery-disease'],
+  },
+  {
+    id: 'kv-kapak',
+    category: 'kardiyovaskuler',
+    label: 'Kalp Kapak Hastalıkları ve Protezler',
+    shortLabel: 'Kapak',
+    diseaseIds: [
+      'aortic-stenosis',
+      'aortic-regurgitation',
+      'mitral-stenosis',
+      'mitral-regurgitation',
+      'tricuspid-stenosis',
+      'tricuspid-regurgitation',
+      'pulmonic-stenosis',
+      'pulmonic-regurgitation',
+      'prosthetic-heart-valves',
+    ],
+  },
+  {
+    id: 'kv-konjenital',
+    category: 'kardiyovaskuler',
+    label: 'Konjenital Kalp Hastalıkları',
+    shortLabel: 'Konjenital',
+    diseaseIds: [
+      'atrial-septal-defect',
+      'ventricular-septal-defect',
+      'patent-ductus-arteriosus',
+      'coarctation-of-the-aorta',
+      'ebstein-anomaly',
+      'tetralogy-of-fallot',
+      'eisenmenger-syndrome',
+      'tricuspid-atresia',
+      'transposition-of-great-arteries',
+    ],
+  },
+  {
+    id: 'kv-aritmi',
+    category: 'kardiyovaskuler',
+    label: 'Aritmiler, İletim Blokları ve Kanalopatiler',
+    shortLabel: 'Aritmi & İletim',
+    diseaseIds: [
+      'first-degree-av-block',
+      'second-degree-av-block',
+      'third-degree-av-block',
+      'left-bundle-branch-block',
+      'right-bundle-branch-block',
+      'sinus-tachycardia',
+      'premature-atrial-contractions',
+      'supraventricular-tachycardia',
+      'wolff-parkinson-white',
+      'multifocal-atrial-tachycardia',
+      'atrial-fibrillation',
+      'atrial-flutter',
+      'premature-ventricular-complexes',
+      'ventricular-tachycardia',
+      'ventricular-fibrillation',
+      'sinus-bradycardia',
+      'sick-sinus-syndrome',
+      'long-qt-syndrome',
+      'brugada-syndrome',
+    ],
+  },
+  {
+    id: 'kv-cihaz-ph',
+    category: 'kardiyovaskuler',
+    label: 'CIED (Kalp Pili / ICD) ve Pulmoner Hipertansiyon',
+    shortLabel: 'CIED & PH',
+    diseaseIds: ['cardiac-implantable-electronic-devices', 'pulmonary-arterial-hypertension'],
+  },
+  // Solunum Sistemi
+  {
+    id: 'sol-uyku',
+    category: 'solunum',
+    label: 'Uyku ve Hipoventilasyon Sendromları',
+    shortLabel: 'Uyku & Hipoventilasyon',
+    diseaseIds: [
+      'obstructive-sleep-apnea',
+      'central-sleep-apnea',
+      'obesity-hypoventilation-syndrome',
+    ],
+  },
+  {
+    id: 'sol-havayolu',
+    category: 'solunum',
+    label: 'Hava Yolu ve Obstrüktif / Süpüratif Hastalıklar',
+    shortLabel: 'Hava Yolu & Obstrüktif',
+    diseaseIds: [
+      'upper-respiratory-infections',
+      'asthma',
+      'copd',
+      'bronchiectasis',
+      'cystic-fibrosis',
+      'primary-ciliary-dyskinesia',
+      'bronchiolitis-obliterans',
+      'central-airway-obstruction',
+    ],
+  },
+  {
+    id: 'sol-akut-parankim',
+    category: 'solunum',
+    label: 'Akut Parankimal ve Alveoler Aciller',
+    shortLabel: 'Akut Parankimal',
+    diseaseIds: ['pulmonary-edema', 'chemical-pneumonitis'],
+  },
+];
+
+/**
+ * Seçili organ sistemindeki hastalıkları tanımlı klinik alt gruplara ayırır.
+ * İkincil kategoriden gelen çapraz sistem hastalıkları ayrı "İlişkili" grubunda toplanır.
+ */
+export function getSubgroupBucketsForCategory(
+  category: ComorbidityCategory,
+  diseases: ComorbidityDefinition[]
+): ComorbiditySubgroupBucket[] {
+  if (category === 'oksuz_hastaliklar') {
+    return diseases.length > 0
+      ? [
+          {
+            id: 'oksuz-all',
+            label: 'Öksüz (Nadir) Hastalıklar · OrphanAnesthesia',
+            shortLabel: 'Öksüz',
+            items: diseases,
+          },
+        ]
+      : [];
+  }
+
+  const definedGroups = COMORBIDITY_SUBGROUPS.filter((g) => g.category === category);
+  const byId = new Map(diseases.map((d) => [d.id, d]));
+  const assigned = new Set<string>();
+  const buckets: ComorbiditySubgroupBucket[] = [];
+
+  for (const group of definedGroups) {
+    const items: ComorbidityDefinition[] = [];
+    for (const id of group.diseaseIds) {
+      const item = byId.get(id);
+      if (item && item.category === category) {
+        items.push(item);
+        assigned.add(id);
+      }
+    }
+    if (items.length > 0) {
+      buckets.push({
+        id: group.id,
+        label: group.label,
+        shortLabel: group.shortLabel,
+        items,
+      });
+    }
+  }
+
+  const remainingPrimary = diseases.filter((d) => !assigned.has(d.id) && d.category === category);
+  if (remainingPrimary.length > 0) {
+    const catMeta = COMORBIDITY_CATEGORIES.find((c) => c.id === category);
+    buckets.push({
+      id: `${category}-primary`,
+      label: buckets.length === 0 ? catMeta?.name || 'Hastalıklar' : 'Diğer',
+      shortLabel: buckets.length === 0 ? catMeta?.shortName || 'Tümü' : 'Diğer',
+      items: remainingPrimary,
+    });
+  }
+
+  const crossSystem = diseases.filter((d) => !assigned.has(d.id) && d.category !== category);
+  if (crossSystem.length > 0) {
+    buckets.push({
+      id: `${category}-iliskili`,
+      label: 'Diğer Sistemlerden İlişkili (Çapraz Sistem)',
+      shortLabel: 'İlişkili',
+      isCrossSystem: true,
+      items: crossSystem,
+    });
+  }
+
+  return buckets;
+}
+
