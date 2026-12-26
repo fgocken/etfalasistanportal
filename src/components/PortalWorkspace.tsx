@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   ArrowLeft, 
   Activity, 
@@ -34,10 +34,12 @@ import {
   HeartPulse,
   BookOpenCheck,
   Bug,
-  Stethoscope
+  Stethoscope,
+  PanelLeft
 } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
 import { LiveClock } from './LiveClock';
+import { PortalNavigationDrawer, DRAWER_SHORT_LABELS } from './layout/PortalNavigationDrawer';
 import { DutyRosterModal } from './roster/DutyRosterModal'; /* [MODULAR_DUTY_ROSTER] */
 import { PortalSearchModal } from './search/PortalSearchModal';
 import { DashboardSearchBar } from './search/DashboardSearchBar';
@@ -955,13 +957,49 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
     };
   }, []);
 
-  // Global keyboard shortcuts: ⌘K / Ctrl+K / '/' quick search + ESC one-step back (stops at dashboard)
+  const [isNavDrawerOpen, setIsNavDrawerOpen] = useState(false);
+  const [recentTools, setRecentTools] = useState<ToolTabId[]>(() => {
+    try {
+      const saved = localStorage.getItem('etfal_recent_tools_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          return parsed.filter((id): id is ToolTabId => id in ALL_CLINICAL_TOOLS).slice(0, 4);
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return [];
+  });
+
+  useEffect(() => {
+    if (activeTab === 'tools') return;
+    setRecentTools((prev) => {
+      const next = [activeTab, ...prev.filter((id) => id !== activeTab)].slice(0, 4);
+      try {
+        localStorage.setItem('etfal_recent_tools_v1', JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, [activeTab]);
+
+  // Global keyboard shortcuts: ⌘K / Ctrl+K / '/' quick search, ⌘B / Ctrl+B drawer toggle + ESC one-step back
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
+        setIsNavDrawerOpen(false);
         setIsSearchModalOpen(prev => !prev);
-      } else if (e.key === '/' && !isSearchModalOpen) {
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
+        const target = e.target as HTMLElement;
+        if (!target || (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA' && !target.isContentEditable)) {
+          e.preventDefault();
+          setIsNavDrawerOpen(prev => !prev);
+        }
+      } else if (e.key === '/' && !isSearchModalOpen && !isNavDrawerOpen) {
         const target = e.target as HTMLElement;
         if (target && target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA') {
           e.preventDefault();
@@ -969,7 +1007,12 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
         }
       } else if (e.key === 'Escape') {
         if (e.defaultPrevented) return;
-        // 1. Önce açık modal / arama / lightbox varsa onları kapat
+        // 1. Önce açık çekmece / modal / arama / lightbox varsa onları kapat
+        if (isNavDrawerOpen) {
+          e.preventDefault();
+          setIsNavDrawerOpen(false);
+          return;
+        }
         if (isSearchModalOpen) {
           e.preventDefault();
           setIsSearchModalOpen(false);
@@ -1011,7 +1054,7 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isSearchModalOpen, isRosterModalOpen, activeTab]);
+  }, [isNavDrawerOpen, isSearchModalOpen, isRosterModalOpen, activeTab]);
 
   // Declarative deep-link dispatcher: driven directly by item.tabId + item.subId
   const handleSelectSearchResult = (item: PortalSearchItem) => {
@@ -1151,90 +1194,73 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
 
   const isCustomOrder = JSON.stringify(toolOrder) !== JSON.stringify(DEFAULT_TOOL_ORDER);
 
-  // Top navigation bar scroll & drag states
-  const navTabsRef = useRef<HTMLDivElement>(null);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(false);
-  const [isJustDragged, setIsJustDragged] = useState(false);
-
-  const checkNavScroll = () => {
-    const el = navTabsRef.current;
-    if (!el) return;
-    setCanScrollLeft(el.scrollLeft > 6);
-    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 6);
-  };
-
-  useEffect(() => {
-    checkNavScroll();
-    const el = navTabsRef.current;
-    if (!el) return;
-    el.addEventListener('scroll', checkNavScroll, { passive: true });
-    window.addEventListener('resize', checkNavScroll);
-    return () => {
-      el.removeEventListener('scroll', checkNavScroll);
-      window.removeEventListener('resize', checkNavScroll);
-    };
-  }, [toolOrder]);
-
-  const handleNavScroll = (direction: 'left' | 'right') => {
-    const el = navTabsRef.current;
-    if (!el) return;
-    const scrollAmount = 240;
-    el.scrollBy({
-      left: direction === 'left' ? -scrollAmount : scrollAmount,
-      behavior: 'smooth'
-    });
-  };
-
-  const handleNavWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    const el = navTabsRef.current;
-    if (!el) return;
-    if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && el.scrollWidth > el.clientWidth) {
-      el.scrollLeft += e.deltaY;
-    }
-  };
-
   return (
     <div className={`min-h-screen flex flex-col font-sans transition-colors duration-200 bg-transparent ${
       isDark ? 'text-slate-100' : 'text-slate-900'
     }`}>
       {/* Top Header */}
       <header className={`border-b sticky top-0 z-30 transition-colors ${
-        isDark ? 'bg-slate-900/95 border-slate-800 backdrop-blur' : 'bg-white border-slate-200'
+        isDark ? 'bg-slate-900/95 border-slate-800 backdrop-blur' : 'bg-white/95 border-slate-200 backdrop-blur'
       }`}>
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
             <button
-              onClick={onBackToWelcome}
-              className={`flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer ${
-                isDark 
-                  ? 'text-slate-300 hover:text-white hover:bg-slate-800' 
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              type="button"
+              onClick={() => setIsNavDrawerOpen(true)}
+              aria-label="Klinik navigasyon menüsünü aç"
+              aria-expanded={isNavDrawerOpen}
+              title="Klinik Menü (Kısayol: ⌘B veya Ctrl+B)"
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
+                isDark
+                  ? 'bg-slate-800/80 hover:bg-slate-800 border-slate-700 text-slate-200 hover:text-white'
+                  : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700 hover:text-slate-950'
               }`}
             >
-              <ArrowLeft className="w-4 h-4 text-teal-500" />
-              <span className="hidden sm:inline">Karşılama Sayfası</span>
+              <PanelLeft className="w-4 h-4 text-teal-500" />
+              <span className="hidden sm:inline">Menü</span>
             </button>
-            <div className={`h-4 w-px hidden sm:block ${isDark ? 'bg-slate-800' : 'bg-slate-200'}`} />
-            <h1 className={`text-sm font-bold tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
-              <a
-                href="#arac=dashboard"
-                onClick={(e) => {
-                  if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
-                    e.preventDefault();
-                    handleSelectTab('tools');
-                  }
-                }}
-                title="Dashboard (Yeni sekmede açmak için sağ tıklayın)"
-                className="hover:text-teal-500 transition-colors cursor-pointer"
-              >
-                DASHBOARD
-              </a>
-            </h1>
+
+            <div className={`h-4 w-px shrink-0 ${isDark ? 'bg-slate-800' : 'bg-slate-200'}`} />
+
+            <div className="flex items-center gap-1.5 min-w-0">
+              <h1 className={`text-sm font-bold tracking-tight shrink-0 ${
+                activeTab === 'tools'
+                  ? isDark ? 'text-white' : 'text-slate-900'
+                  : isDark ? 'text-slate-400' : 'text-slate-500'
+              }`}>
+                <a
+                  href="#arac=dashboard"
+                  onClick={(e) => {
+                    if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
+                      e.preventDefault();
+                      handleSelectTab('tools');
+                    }
+                  }}
+                  title="Dashboard (Yeni sekmede açmak için sağ tıklayın)"
+                  className="hover:text-teal-500 transition-colors cursor-pointer"
+                >
+                  DASHBOARD
+                </a>
+              </h1>
+
+              {activeTab !== 'tools' && (
+                <>
+                  <ChevronRight className={`w-3.5 h-3.5 shrink-0 ${isDark ? 'text-slate-600' : 'text-slate-300'}`} />
+                  <span
+                    title={ALL_CLINICAL_TOOLS[activeTab]?.title}
+                    className={`text-xs sm:text-sm font-semibold truncate max-w-[130px] sm:max-w-[210px] md:max-w-[260px] ${
+                      isDark ? 'text-slate-100' : 'text-slate-900'
+                    }`}
+                  >
+                    {DRAWER_SHORT_LABELS[activeTab] || ALL_CLINICAL_TOOLS[activeTab]?.title}
+                  </span>
+                </>
+              )}
+            </div>
           </div>
 
           {/* Top-Right: Search, Duty Roster, Live Clock & Theme Switch */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => setIsSearchModalOpen(true)}
@@ -1268,7 +1294,7 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
               }`}
             >
               <Calendar className="w-3.5 h-3.5 text-teal-500" />
-              <span className="hidden sm:inline">Haftalık Mesai Programı</span>
+              <span className="hidden lg:inline">Mesai Programı</span>
             </a>
 
             <a
@@ -1289,7 +1315,7 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
               }`}
             >
               <FileSpreadsheet className="w-3.5 h-3.5 text-teal-500" />
-              <span className="hidden sm:inline">Asistan Nöbet Çizelgesi</span>
+              <span className="hidden lg:inline">Nöbet Çizelgesi</span>
             </a>
             <LiveClock isDark={isDark} />
             <ThemeToggle isDark={isDark} onToggle={onToggleTheme} />
@@ -1299,201 +1325,6 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
 
       {/* Top Campus Weather & Distance Bar [MODULAR_CAMPUS_WIDGET] */}
       <CampusWeatherBar isDark={isDark} />
-
-      {/* Navigation Sub-bar (Follows custom tool ordering, draggable & scrollable) */}
-      <div className={`border-b transition-colors relative ${
-        isDark ? 'bg-slate-900/60 border-slate-800' : 'bg-white border-slate-200'
-      }`}>
-        <div className="max-w-5xl mx-auto px-2 sm:px-6 relative flex items-center">
-          {/* Scroll Left Button */}
-          {canScrollLeft && (
-            <div className={`absolute left-0 top-0 bottom-0 z-20 flex items-center pl-1 sm:pl-2 pr-3 bg-gradient-to-r pointer-events-auto ${
-              isDark ? 'from-slate-900 via-slate-900/90 to-transparent' : 'from-white via-white/90 to-transparent'
-            }`}>
-              <button
-                type="button"
-                onClick={() => handleNavScroll('left')}
-                className={`p-1.5 rounded-lg border transition-all cursor-pointer shadow-xs ${
-                  isDark 
-                    ? 'bg-slate-800 text-slate-200 border-slate-700 hover:bg-slate-700 hover:text-white' 
-                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
-                }`}
-                title="Sola kaydır"
-                aria-label="Sola kaydır"
-              >
-                <ChevronLeft className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          )}
-
-          {/* Scrolling Tabs Container */}
-          <div 
-            ref={navTabsRef}
-            onWheel={handleNavWheel}
-            className="flex-1 flex items-center gap-1 overflow-x-auto py-2 no-scrollbar scroll-smooth"
-          >
-            {/* Fixed First Tab: Genel Bakış */}
-            <a
-              key="tools"
-              href="#arac=dashboard"
-              onClick={(e) => {
-                if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
-                  e.preventDefault();
-                  if (isJustDragged) return;
-                  handleSelectTab('tools');
-                }
-              }}
-              onDragOver={(e) => {
-                if (draggedToolId) {
-                  e.preventDefault();
-                  e.dataTransfer.dropEffect = 'move';
-                  if (dragOverToolId !== ('tools' as any)) {
-                    setDragOverToolId('tools' as any);
-                  }
-                }
-              }}
-              onDragLeave={() => {
-                if (dragOverToolId === ('tools' as any)) {
-                  setDragOverToolId(null);
-                }
-              }}
-              onDrop={(e) => {
-                if (draggedToolId) {
-                  e.preventDefault();
-                  setDragOverToolId(null);
-                  const fromIdx = toolOrder.indexOf(draggedToolId);
-                  if (fromIdx !== -1) {
-                    moveTool(fromIdx, 0);
-                  }
-                  setDraggedToolId(null);
-                }
-              }}
-              title="Genel Bakış paneli"
-              className={`flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 transition-all cursor-pointer border ${
-                dragOverToolId === ('tools' as any)
-                  ? 'ring-2 ring-teal-500 ring-offset-1 bg-teal-500/10 border-teal-500 text-teal-600 dark:text-teal-400'
-                  : activeTab === 'tools'
-                    ? isDark 
-                      ? 'bg-slate-800 text-teal-300 font-semibold border-teal-500/30' 
-                      : 'bg-teal-50 text-teal-800 font-semibold border-teal-200/80 shadow-xs'
-                    : isDark
-                      ? 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
-                      : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-              }`}
-            >
-              <Activity className={`w-3.5 h-3.5 shrink-0 ${
-                activeTab === 'tools' 
-                  ? isDark ? 'text-teal-400' : 'text-teal-700' 
-                  : isDark ? 'text-slate-500' : 'text-slate-400'
-              }`} />
-              <span>Genel Bakış</span>
-            </a>
-
-            {/* Draggable & Reorderable Tool Tabs */}
-            {toolOrder.map((toolId) => {
-              const t = ALL_CLINICAL_TOOLS[toolId];
-              if (!t) return null;
-              const Icon = t.icon;
-              const isActive = activeTab === t.id;
-              const isDragging = draggedToolId === t.id;
-              const isOver = dragOverToolId === t.id;
-
-              return (
-                <a
-                  key={t.id}
-                  href={`#arac=${t.id}`}
-                  draggable
-                  onDragStart={(e) => {
-                    setIsJustDragged(true);
-                    setDraggedToolId(t.id);
-                    e.dataTransfer.setData('text/plain', t.id);
-                    e.dataTransfer.effectAllowed = 'move';
-                  }}
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    e.dataTransfer.dropEffect = 'move';
-                    if (dragOverToolId !== t.id) {
-                      setDragOverToolId(t.id);
-                    }
-                  }}
-                  onDragLeave={() => {
-                    if (dragOverToolId === t.id) {
-                      setDragOverToolId(null);
-                    }
-                  }}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    setDragOverToolId(null);
-                    if (draggedToolId && draggedToolId !== t.id) {
-                      const fromIdx = toolOrder.indexOf(draggedToolId);
-                      const toIdx = toolOrder.indexOf(t.id);
-                      if (fromIdx !== -1 && toIdx !== -1) {
-                        moveTool(fromIdx, toIdx);
-                      }
-                    }
-                    setDraggedToolId(null);
-                  }}
-                  onDragEnd={() => {
-                    setDraggedToolId(null);
-                    setDragOverToolId(null);
-                    setTimeout(() => setIsJustDragged(false), 150);
-                  }}
-                  onClick={(e) => {
-                    if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
-                      e.preventDefault();
-                      if (isJustDragged) return;
-                      handleSelectTab(t.id as any);
-                    }
-                  }}
-                  title={`${t.title} — Yeni sekmede açmak için sağ tıklayın veya sırasını değiştirmek için sürükleyin`}
-                  className={`group flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 transition-all cursor-pointer active:cursor-grabbing select-none border ${
-                    isDragging
-                      ? 'opacity-30 scale-95 border-dashed border-teal-500 bg-teal-500/5'
-                      : isOver
-                        ? 'ring-2 ring-teal-500 ring-offset-1 scale-[1.02] border-teal-500 bg-teal-500/10 text-teal-600 dark:text-teal-400'
-                        : isActive
-                          ? isDark 
-                            ? 'bg-slate-800 text-teal-300 font-semibold border-teal-500/30' 
-                            : 'bg-teal-50 text-teal-800 font-semibold border-teal-200/80 shadow-xs'
-                          : isDark
-                            ? 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
-                            : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                  }`}
-                >
-                  <GripVertical className="w-3 h-3 text-slate-400/60 group-hover:text-slate-400 opacity-40 group-hover:opacity-100 transition-opacity shrink-0 -mr-0.5" />
-                  <Icon className={`w-3.5 h-3.5 shrink-0 ${
-                    isActive 
-                      ? isDark ? 'text-teal-400' : 'text-teal-700' 
-                      : isDark ? 'text-slate-500' : 'text-slate-400'
-                  }`} />
-                  <span>{t.title}</span>
-                </a>
-              );
-            })}
-          </div>
-
-          {/* Scroll Right Button */}
-          {canScrollRight && (
-            <div className={`absolute right-0 top-0 bottom-0 z-20 flex items-center pr-1 sm:pr-2 pl-3 bg-gradient-to-l pointer-events-auto ${
-              isDark ? 'from-slate-900 via-slate-900/90 to-transparent' : 'from-white via-white/90 to-transparent'
-            }`}>
-              <button
-                type="button"
-                onClick={() => handleNavScroll('right')}
-                className={`p-1.5 rounded-lg border transition-all cursor-pointer shadow-xs ${
-                  isDark 
-                    ? 'bg-slate-800 text-slate-200 border-slate-700 hover:bg-slate-700 hover:text-white' 
-                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
-                }`}
-                title="Sağa kaydır"
-                aria-label="Sağa kaydır"
-              >
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
 
       {/* Main Container */}
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6">
@@ -2705,6 +2536,24 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
           />
         );
       })()}
+
+      {/* Slide-Over Clinical Navigation Drawer (Option A + Alternative 1: Perioperative Chronology) */}
+      <PortalNavigationDrawer
+        isOpen={isNavDrawerOpen}
+        onClose={() => setIsNavDrawerOpen(false)}
+        activeTab={activeTab}
+        onSelectTab={(tabId) => handleSelectTab(tabId)}
+        allTools={ALL_CLINICAL_TOOLS}
+        recentTools={recentTools}
+        onOpenGlobalSearch={() => setIsSearchModalOpen(true)}
+        onBackToWelcome={onBackToWelcome}
+        onOpenBugReport={() => setIsBugReportOpen(true)}
+        isDark={isDark}
+        onToggleTheme={onToggleTheme}
+        emergencyCount={EMERGENCY_TOTAL_COUNT}
+        comorbidityCount={COMORBIDITY_TOTAL_COUNT}
+        procedureCount={PROCEDURE_TOTAL_COUNT}
+      />
     </div>
   );
 };
