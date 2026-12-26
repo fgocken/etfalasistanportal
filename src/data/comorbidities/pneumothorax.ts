@@ -389,6 +389,11 @@ export const pneumothorax: ComorbidityDefinition = {
       badge: 'Komorbidite',
     },
     {
+      label: 'Pnömomediastinum (Macklin · Boerhaave · Trakea Yırtığı · Kapnomediastinum)',
+      href: '#arac=comorbidities&sub=pneumomediastinum',
+      badge: 'Komorbidite',
+    },
+    {
       label: 'Akciğer Ödemi — Reekspansiyon Akciğer Ödemi (REPE)',
       href: '#arac=comorbidities&sub=pulmonary-edema',
       badge: 'Komorbidite',

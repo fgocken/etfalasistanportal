@@ -453,6 +453,11 @@ export const interstitialLungDisease: ComorbidityDefinition = {
       badge: 'Komorbidite',
     },
     {
+      label: 'Hipersensitivite Pnömoniti (HP · Üç Dansite · Hava Hapsi)',
+      href: '#arac=comorbidities&sub=hypersensitivity-pneumonitis',
+      badge: 'Komorbidite',
+    },
+    {
       label: 'Pulmoner Hipertansiyon (WHO Grup 3 PH ve RV Koruma)',
       href: '#arac=comorbidities&sub=pulmonary-arterial-hypertension',
       badge: 'Komorbidite',

@@ -399,6 +399,11 @@ export const centralAirwayObstruction: ComorbidityDefinition = {
       badge: 'Acil',
     },
     {
+      label: 'Mediastinal Kitleler (Ön Mediasten Sendromu · AMMS)',
+      href: '#arac=comorbidities&sub=mediastinal-masses',
+      badge: 'Komorbidite',
+    },
+    {
       label: 'Acil: Hava Yolu Krizi (CICO)',
       href: '#arac=emergencies&sub=airway-crisis',
       badge: 'Acil',

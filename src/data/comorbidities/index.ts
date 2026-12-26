@@ -76,6 +76,12 @@ import { kyphoscoliosis } from './kyphoscoliosis';
 import { pectusDeformities } from './pectusDeformities';
 import { pleuralEffusion } from './pleuralEffusion';
 import { pneumothorax } from './pneumothorax';
+import { pleuralFibrosis } from './pleuralFibrosis';
+import { hypersensitivityPneumonitis } from './hypersensitivityPneumonitis';
+import { pulmonaryLangerhansCellHistiocytosis } from './pulmonaryLangerhansCellHistiocytosis';
+import { lymphangioleiomyomatosis } from './lymphangioleiomyomatosis';
+import { pneumomediastinum } from './pneumomediastinum';
+import { mediastinalMasses } from './mediastinalMasses';
 import { diabetesMellitus } from './diabetesMellitus';
 import { pheochromocytoma } from './pheochromocytoma';
 
@@ -207,6 +213,12 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   pectusDeformities,
   pleuralEffusion,
   pneumothorax,
+  pleuralFibrosis,
+  hypersensitivityPneumonitis,
+  pulmonaryLangerhansCellHistiocytosis,
+  lymphangioleiomyomatosis,
+  pneumomediastinum,
+  mediastinalMasses,
   diabetesMellitus,
   pheochromocytoma,
 ];
@@ -408,15 +420,21 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
   {
     id: 'sol-interstisyel-restriktif',
     category: 'solunum',
-    label: 'İnterstisyel, Restriktif ve Plevral Hastalıklar',
-    shortLabel: 'İnterstisyel & Restriktif',
+    label: 'İnterstisyel, Restriktif, Plevral ve Mediastinal Hastalıklar',
+    shortLabel: 'İnterstisyel, Plevral & Mediasten',
     diseaseIds: [
       'interstitial-lung-disease',
       'sarcoidosis',
+      'hypersensitivity-pneumonitis',
+      'pulmonary-langerhans-cell-histiocytosis',
+      'lymphangioleiomyomatosis',
       'kyphoscoliosis',
       'pectus-deformities',
       'pleural-effusion',
       'pneumothorax',
+      'pneumomediastinum',
+      'mediastinal-masses',
+      'pleural-fibrosis',
     ],
   },
 ];

@@ -430,6 +430,11 @@ export const pleuralEffusion: ComorbidityDefinition = {
       badge: 'Komorbidite',
     },
     {
+      label: 'Plevral Fibrozis ve Fibrotoraks (Tuzak Akciğer · Dekortikasyon)',
+      href: '#arac=comorbidities&sub=pleural-fibrosis',
+      badge: 'Komorbidite',
+    },
+    {
       label: 'Akut Solunum Yetmezliği (Tip I Şant ve POCUS BLUE)',
       href: '#arac=comorbidities&sub=acute-respiratory-failure',
       badge: 'Komorbidite',
