@@ -72,7 +72,10 @@ import { acuteRespiratoryFailure } from './acuteRespiratoryFailure';
 import { ards } from './ards';
 import { interstitialLungDisease } from './interstitialLungDisease';
 import { sarcoidosis } from './sarcoidosis';
-import { costovertebralDeformities } from './costovertebralDeformities';
+import { kyphoscoliosis } from './kyphoscoliosis';
+import { pectusDeformities } from './pectusDeformities';
+import { pleuralEffusion } from './pleuralEffusion';
+import { pneumothorax } from './pneumothorax';
 import { diabetesMellitus } from './diabetesMellitus';
 import { pheochromocytoma } from './pheochromocytoma';
 
@@ -200,7 +203,10 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   ards,
   interstitialLungDisease,
   sarcoidosis,
-  costovertebralDeformities,
+  kyphoscoliosis,
+  pectusDeformities,
+  pleuralEffusion,
+  pneumothorax,
   diabetesMellitus,
   pheochromocytoma,
 ];
@@ -404,7 +410,14 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
     category: 'solunum',
     label: 'İnterstisyel, Restriktif ve Plevral Hastalıklar',
     shortLabel: 'İnterstisyel & Restriktif',
-    diseaseIds: ['interstitial-lung-disease', 'sarcoidosis', 'costovertebral-deformities'],
+    diseaseIds: [
+      'interstitial-lung-disease',
+      'sarcoidosis',
+      'kyphoscoliosis',
+      'pectus-deformities',
+      'pleural-effusion',
+      'pneumothorax',
+    ],
   },
 ];
 
