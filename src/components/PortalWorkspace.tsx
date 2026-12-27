@@ -1199,34 +1199,34 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
       isDark ? 'text-slate-100' : 'text-slate-900'
     }`}>
       {/* Top Header */}
-      <header className={`border-b sticky top-0 z-30 transition-colors ${
+      <header className={`border-b sticky top-0 z-30 overflow-x-clip transition-colors ${
         isDark ? 'bg-slate-900/95 border-slate-800 backdrop-blur' : 'bg-white/95 border-slate-200 backdrop-blur'
       }`}>
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <div className="max-w-5xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 overflow-hidden">
             <button
               type="button"
               onClick={() => setIsNavDrawerOpen(true)}
               aria-label="Klinik navigasyon menüsünü aç"
               aria-expanded={isNavDrawerOpen}
               title="Klinik Menü (Kısayol: ⌘B veya Ctrl+B)"
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
+              className={`inline-flex items-center justify-center gap-1.5 h-8 sm:h-9 px-2 sm:px-2.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
                 isDark
                   ? 'bg-slate-800/80 hover:bg-slate-800 border-slate-700 text-slate-200 hover:text-white'
                   : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700 hover:text-slate-950'
               }`}
             >
-              <PanelLeft className="w-4 h-4 text-teal-500" />
+              <PanelLeft className="w-4 h-4 text-teal-500 shrink-0" />
               <span className="hidden sm:inline">Menü</span>
             </button>
 
-            <div className={`h-4 w-px shrink-0 ${isDark ? 'bg-slate-800' : 'bg-slate-200'}`} />
+            <div className={`hidden sm:block h-4 w-px shrink-0 ${isDark ? 'bg-slate-800' : 'bg-slate-200'}`} />
 
-            <div className="flex items-center gap-1.5 min-w-0">
-              <h1 className={`text-sm font-bold tracking-tight shrink-0 ${
+            <div className="flex items-center gap-1.5 min-w-0 flex-1">
+              <h1 className={`text-xs sm:text-sm font-bold tracking-tight ${
                 activeTab === 'tools'
-                  ? isDark ? 'text-white' : 'text-slate-900'
-                  : isDark ? 'text-slate-400' : 'text-slate-500'
+                  ? `truncate ${isDark ? 'text-white' : 'text-slate-900'}`
+                  : `hidden sm:block shrink-0 ${isDark ? 'text-slate-400' : 'text-slate-500'}`
               }`}>
                 <a
                   href="#arac=dashboard"
@@ -1245,10 +1245,10 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
 
               {activeTab !== 'tools' && (
                 <>
-                  <ChevronRight className={`w-3.5 h-3.5 shrink-0 ${isDark ? 'text-slate-600' : 'text-slate-300'}`} />
+                  <ChevronRight className={`hidden sm:block w-3.5 h-3.5 shrink-0 ${isDark ? 'text-slate-600' : 'text-slate-300'}`} />
                   <span
                     title={ALL_CLINICAL_TOOLS[activeTab]?.title}
-                    className={`text-xs sm:text-sm font-semibold truncate max-w-[130px] sm:max-w-[210px] md:max-w-[260px] ${
+                    className={`text-xs sm:text-sm font-semibold truncate min-w-0 flex-1 ${
                       isDark ? 'text-slate-100' : 'text-slate-900'
                     }`}
                   >
@@ -1260,18 +1260,19 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
           </div>
 
           {/* Top-Right: Search, Duty Roster, Live Clock & Theme Switch */}
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setIsSearchModalOpen(true)}
+              aria-label="Hızlı ara"
               title="Hızlı ara (Kısayol: ⌘K veya Ctrl+K)"
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold transition-all cursor-pointer shadow-2xs ${
+              className={`inline-flex items-center justify-center gap-1.5 h-8 sm:h-9 px-2 sm:px-2.5 rounded-lg border text-xs font-semibold transition-all cursor-pointer shadow-2xs ${
                 isDark 
                   ? 'bg-slate-800/80 hover:bg-slate-800 border-slate-700 text-slate-300 hover:text-white' 
                   : 'bg-slate-100/90 hover:bg-slate-200/90 border-slate-200 text-slate-600 hover:text-slate-900'
               }`}
             >
-              <Search className="w-3.5 h-3.5 text-teal-500" />
+              <Search className="w-3.5 h-3.5 text-teal-500 shrink-0" />
               <span className="hidden md:inline">Ara</span>
               <kbd className="hidden lg:inline text-[9px] font-mono opacity-60">⌘K</kbd>
             </button>
@@ -1284,8 +1285,9 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
                   handleSelectTab('schedule');
                 }
               }}
+              aria-label="Haftalık Mesai Programı"
               title="Haftalık Mesai Programı ve Salon Dağılımlarını Aç"
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-bold transition-all cursor-pointer shadow-2xs ${
+              className={`inline-flex items-center justify-center gap-1.5 h-8 sm:h-9 px-2 sm:px-2.5 rounded-lg border text-xs font-bold transition-all cursor-pointer shadow-2xs ${
                 activeTab === 'schedule'
                   ? 'bg-teal-600 text-white border-teal-600 shadow-teal-500/20'
                   : isDark 
@@ -1293,8 +1295,8 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
                     : 'bg-teal-50 hover:bg-teal-100 border-teal-200 text-teal-800'
               }`}
             >
-              <Calendar className="w-3.5 h-3.5 text-teal-500" />
-              <span className="hidden lg:inline">Mesai Programı</span>
+              <Calendar className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'schedule' ? 'text-white' : 'text-teal-500'}`} />
+              <span className="hidden lg:inline">Mesai</span>
             </a>
 
             <a
@@ -1305,8 +1307,9 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
                   handleSelectTab('roster');
                 }
               }}
+              aria-label="Asistan Nöbet Çizelgesi"
               title="Asistan Nöbet Çizelgesi Aracını Aç"
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-bold transition-all cursor-pointer shadow-2xs ${
+              className={`inline-flex items-center justify-center gap-1.5 h-8 sm:h-9 px-2 sm:px-2.5 rounded-lg border text-xs font-bold transition-all cursor-pointer shadow-2xs ${
                 activeTab === 'roster'
                   ? 'bg-teal-600 text-white border-teal-600 shadow-teal-500/20'
                   : isDark 
@@ -1314,11 +1317,15 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
                     : 'bg-teal-50 hover:bg-teal-100 border-teal-200 text-teal-800'
               }`}
             >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-teal-500" />
-              <span className="hidden lg:inline">Nöbet Çizelgesi</span>
+              <FileSpreadsheet className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'roster' ? 'text-white' : 'text-teal-500'}`} />
+              <span className="hidden lg:inline">Nöbet</span>
             </a>
-            <LiveClock isDark={isDark} />
-            <ThemeToggle isDark={isDark} onToggle={onToggleTheme} />
+
+            <div className="hidden md:flex shrink-0">
+              <LiveClock isDark={isDark} hideDateBelow="lg" className="h-8 sm:h-9" />
+            </div>
+
+            <ThemeToggle isDark={isDark} onToggle={onToggleTheme} className="h-8 sm:h-9" />
           </div>
         </div>
       </header>

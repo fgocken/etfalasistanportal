@@ -4,12 +4,14 @@ import { Clock } from 'lucide-react';
 interface LiveClockProps {
   isDark: boolean;
   showDate?: boolean;
+  hideDateBelow?: 'none' | 'sm' | 'md' | 'lg' | 'xl';
   className?: string;
 }
 
 export const LiveClock: React.FC<LiveClockProps> = ({ 
   isDark, 
   showDate = true,
+  hideDateBelow = 'none',
   className = '' 
 }) => {
   const [time, setTime] = useState<Date>(() => new Date());
@@ -82,9 +84,21 @@ export const LiveClock: React.FC<LiveClockProps> = ({
         </span>
       </div>
 
-      {/* Date badge: Always visible on all screens (mobile, tablet, desktop) */}
+      {/* Date badge */}
       {showDate && (
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div
+          className={`${
+            hideDateBelow === 'sm'
+              ? 'hidden sm:flex'
+              : hideDateBelow === 'md'
+                ? 'hidden md:flex'
+                : hideDateBelow === 'lg'
+                  ? 'hidden lg:flex'
+                  : hideDateBelow === 'xl'
+                    ? 'hidden xl:flex'
+                    : 'flex'
+          } items-center gap-1.5 shrink-0`}
+        >
           <span className={`w-px h-3.5 ${isDark ? 'bg-slate-700' : 'bg-slate-200'}`} />
           <span className={`text-[11px] font-medium tracking-normal whitespace-nowrap ${
             isDark ? 'text-slate-300' : 'text-slate-700'
