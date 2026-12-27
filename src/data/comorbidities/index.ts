@@ -19,12 +19,15 @@ import { heartFailureHfref } from './heartFailureHfref';
 import { heartFailureHfpef } from './heartFailureHfpef';
 import { acuteDecompensatedHeartFailure } from './acuteDecompensatedHeartFailure';
 import { rightHeartFailure } from './rightHeartFailure';
+import { lvadNoncardiacSurgery } from './lvadNoncardiacSurgery';
+import { postHeartTransplant } from './postHeartTransplant';
 import { dilatedCardiomyopathy } from './dilatedCardiomyopathy';
 import { hypertrophicCardiomyopathy } from './hypertrophicCardiomyopathy';
 import { restrictiveCardiomyopathy } from './restrictiveCardiomyopathy';
 import { cardiacTamponadePericarditis } from './cardiacTamponadePericarditis';
 import { takotsuboCardiomyopathy } from './takotsuboCardiomyopathy';
 import { peripartumCardiomyopathy } from './peripartumCardiomyopathy';
+import { arrhythmogenicCardiomyopathy } from './arrhythmogenicCardiomyopathy';
 import { aorticStenosis } from './aorticStenosis';
 import { aorticRegurgitation } from './aorticRegurgitation';
 import { mitralStenosis } from './mitralStenosis';
@@ -181,12 +184,15 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   heartFailureHfpef,
   acuteDecompensatedHeartFailure,
   rightHeartFailure,
+  lvadNoncardiacSurgery,
+  postHeartTransplant,
   dilatedCardiomyopathy,
   hypertrophicCardiomyopathy,
   restrictiveCardiomyopathy,
   cardiacTamponadePericarditis,
   takotsuboCardiomyopathy,
   peripartumCardiomyopathy,
+  arrhythmogenicCardiomyopathy,
   aorticStenosis,
   aorticRegurgitation,
   mitralStenosis,
@@ -374,6 +380,8 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'heart-failure-hfpef',
       'acute-decompensated-heart-failure',
       'right-heart-failure',
+      'lvad-noncardiac-surgery',
+      'post-heart-transplant',
     ],
   },
   {
@@ -388,6 +396,7 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'cardiac-tamponade-pericarditis',
       'takotsubo-cardiomyopathy',
       'peripartum-cardiomyopathy',
+      'arrhythmogenic-cardiomyopathy',
     ],
   },
   {

@@ -586,6 +586,21 @@ export const heartFailureHfref: ComorbidityDefinition = {
       badge: 'İlaç',
     },
     {
+      label: 'Milrinon (Beta-Bloker Altında PDE-3 İnodilatör)',
+      href: '#tedavi=milrinone',
+      badge: 'İlaç',
+    },
+    {
+      label: 'Levosimendan (Ca²⁺ Duyarlaştırıcı · 24 sa / 7–9 Gün)',
+      href: '#tedavi=levosimendan',
+      badge: 'İlaç',
+    },
+    {
+      label: 'Vazopresin (ARNI / ACEi Dirençli Vazopleji)',
+      href: '#tedavi=vasopressin',
+      badge: 'İlaç',
+    },
+    {
       label: 'Furosemid & Nitrogliserin (Akut Konjesyon / Afterload)',
       href: '#tedavi=furosemide',
       badge: 'İlaç',

@@ -461,6 +461,11 @@ export const hypertrophicCardiomyopathy: ComorbidityDefinition = {
       badge: 'İlaç',
     },
     {
+      label: 'Vazopresin (Saf Afterload · İnotropsuz SAM Kurtarma)',
+      href: '#tedavi=vasopressin',
+      badge: 'İlaç',
+    },
+    {
       label: 'Amiodaron (HCM AF / VT Yönetimi)',
       href: '#tedavi=amiodarone',
       badge: 'İlaç',

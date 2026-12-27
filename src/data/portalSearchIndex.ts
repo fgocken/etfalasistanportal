@@ -3197,6 +3197,78 @@ export const PORTAL_SEARCH_ITEMS: PortalSearchItem[] = [
     popular: true
   },
   {
+    id: 'treatment-milrinone-protocol',
+    title: 'Milrinon Laktat (Corotrope® · Primacor®) PDE-3 İnodilatör, Renal (CrCl) & İnhale PH/RV Protokolü',
+    category: 'Tedaviler & İlaçlar',
+    badge: 'İnodilatör (PDE-3) · Katekolamin Dışı',
+    description: 'Beta-reseptörden bağımsız selektif PDE-3 inodilatör; kronik Beta-bloker altındaki HFrEF/ADHF, sağ kalp yetmezliği / PH (IV 0,25–0,75 mcg/kg/dk & inhale 2–5 mg), CrCl zorunlu doz tavanı ve Furosemid Y-hattı çökelti uyarısı.',
+    keywords: [
+      'milrinon',
+      'milrinone',
+      'corotrope',
+      'primacor',
+      'milriven',
+      'pde-3',
+      'inodilatör',
+      'inotrop',
+      'sağ kalp yetmezliği',
+      'pulmoner hipertansiyon',
+      'doremi',
+      'furosemid çökelti',
+      '10 mg/10 ml'
+    ],
+    tabId: 'treatments',
+    subId: 'milrinone',
+    popular: true
+  },
+  {
+    id: 'treatment-levosimendan-protocol',
+    title: 'Levosimendan (Simdax® · Levosim®) Ca²⁺ Duyarlaştırıcı, 24 Saatlik İnfüzyon & OR-1896 (7–9 Gün) Protokolü',
+    category: 'Tedaviler & İlaçlar',
+    badge: 'Ca²⁺ Duyarlaştırıcı · K-ATP Açıcı',
+    description: 'MVO2 artırmadan Troponin C duyarlaştırma + K-ATP vazodilatasyonu; LVOT dışlanmış Takotsubo şokunda 1. seçenek inotrop, Beta-bloker altında HFrEF/ADHF, 0,05–0,20 mcg/kg/dk (24 sa · yalnız %5 Dekstroz) ve 7–9 günlük OR-1896 etkisi.',
+    keywords: [
+      'levosimendan',
+      'simdax',
+      'levosim',
+      'or-1896',
+      'kalsiyum duyarlaştırıcı',
+      'inodilatör',
+      'takotsubo',
+      'kardiyojenik şok',
+      'levo-cts',
+      '12,5 mg/5 ml'
+    ],
+    tabId: 'treatments',
+    subId: 'levosimendan',
+    popular: true
+  },
+  {
+    id: 'treatment-vasopressin-protocol',
+    title: 'Vazopresin (AVP · Empressin® · Vasostrict®) Sabit Ü/dk Vazopresör, RHF/PVR, ARNI/KPB & Septik Şok Protokolü',
+    category: 'Tedaviler & İlaçlar',
+    badge: 'Vazopresör (V₁a/V₂) · Kilo Bağımsız',
+    description: 'Kilo bağımsız sabit 0,01–0,04 Ü/dk katekolamin dışı vazopresör; septik şok (SSC 2021 · 0,03 Ü/dk), RHF/PH/LVAD (PVR nötr!), ARNI/KPB vazoplejisi (VANCS), HOCM/SAM ve santral hat / Fentolamin etkisizliği uyarısı.',
+    keywords: [
+      'vazopresin',
+      'vazopressin',
+      'vasopressin',
+      'avp',
+      'empressin',
+      'vasostrict',
+      'pitressin',
+      'vazopleji',
+      'vancs',
+      'vasst',
+      'sağ kalp yetmezliği',
+      'pvr',
+      '0,03 ü/dk'
+    ],
+    tabId: 'treatments',
+    subId: 'vasopressin',
+    popular: true
+  },
+  {
     id: 'treatment-sugammadex-protocol',
     title: 'Sugammadeks Sodyum (SUGAMMADEX · Bridion) TOF / PTC / CICO (16 mg/kg) NMB Reversal & Antidot Protokolü',
     category: 'Tedaviler & İlaçlar',

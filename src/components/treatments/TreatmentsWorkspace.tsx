@@ -44,6 +44,9 @@ import { NaloxoneProtocol } from './NaloxoneProtocol';
 import { FlumazenilProtocol } from './FlumazenilProtocol';
 import { DopamineProtocol } from './DopamineProtocol';
 import { DobutamineProtocol } from './DobutamineProtocol';
+import { MilrinoneProtocol } from './MilrinoneProtocol';
+import { LevosimendanProtocol } from './LevosimendanProtocol';
+import { VasopressinProtocol } from './VasopressinProtocol';
 import { SugammadexProtocol } from './SugammadexProtocol';
 import { DantroleneProtocol } from './DantroleneProtocol';
 import { IntralipidProtocol } from './IntralipidProtocol';
@@ -1197,6 +1200,159 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
         colorClass: 'text-rose-700 dark:text-rose-300',
         bgClass: 'bg-rose-500/10',
         borderClass: 'border-rose-500/30'
+      }
+    ]
+  },
+  {
+    id: 'milrinone',
+    category: 'vasoactive',
+    categories: ['vasoactive', 'medications'],
+    categoryLabel: 'İnodilatör (PDE-3) · Katekolamin Dışı',
+    badge: '0,25–0,75 mcg/kg/dk · CrCl Ayarlı',
+    title: 'Milrinon Laktat (Corotrope® · Primacor®)',
+    shortDesc: 'Beta-reseptörden bağımsız selektif PDE-3 inodilatör; kronik Beta-bloker altındaki HFrEF/ADHF (DOREMI), sağ kalp yetmezliği / PH (IV & inhale 2–5 mg), zorunlu CrCl renal doz tavanı ve Furosemid Y-hattı çökelti koruması.',
+    status: 'active',
+    hasStandaloneHeader: true,
+    accentColor: 'purple',
+    highlightsHeader: 'Protokol Temel Parametreleri:',
+    highlights: [
+      {
+        label: 'TR Ampul & Standart Enjektör',
+        value: '10 mg / 10 mL (1 mg/mL)',
+        subtext: '50 mL’de 200 veya 400 mcg/mL',
+        tooltip: '1 ampul (10 mg/10 mL) + 40 mL SF/%5 Dekstroz = 200 mcg/mL; sıvı kısıtlıda 2 ampul (20 mg) + 30 mL = 400 mcg/mL',
+        colorClass: 'text-indigo-700 dark:text-indigo-300',
+        bgClass: 'bg-indigo-500/10',
+        borderClass: 'border-indigo-500/30'
+      },
+      {
+        label: 'İdame & Yükleme Kuralı',
+        value: '0,25–0,75 mcg/kg/dk',
+        subtext: 'Şokta yükleme ATLA! · İnhale 2–5 mg',
+        tooltip: '50 mcg/kg yükleme bolusu ağır hipotansiyon yapar — şok/ameliyathanede yüklemesiz başla + Noradrenalin/Vazopresin',
+        colorClass: 'text-emerald-700 dark:text-emerald-300',
+        bgClass: 'bg-emerald-500/10',
+        borderClass: 'border-emerald-500/30'
+      },
+      {
+        label: 'Renal Atılım (%80–85)',
+        value: 'CrCl < 50 → Doz Azalt!',
+        subtext: 'CrCl 30: ≤0,33 · CrCl 10: ≤0,23',
+        tooltip: 'Böbrek yetmezliğinde yarı ömür 2,3 saatten 4–6+ saate uzar — zorunlu doz tavanı uygulanır',
+        colorClass: 'text-amber-700 dark:text-amber-300',
+        bgClass: 'bg-amber-500/10',
+        borderClass: 'border-amber-500/30'
+      },
+      {
+        label: 'Kritik Geçimsizlik & Yasak',
+        value: 'Furosemid Y-Hattı ✕ · HOCM ✕',
+        subtext: 'Furosemid ile ANİ BEYAZ ÇÖKELTİ!',
+        tooltip: 'Furosemid/Bumetanid ile aynı Y-hattında anında çökelir; HOCM / dinamik LVOT obstrüksiyonunda kontrendikedir',
+        colorClass: 'text-rose-700 dark:text-rose-300',
+        bgClass: 'bg-rose-500/10',
+        borderClass: 'border-rose-500/30'
+      }
+    ]
+  },
+  {
+    id: 'levosimendan',
+    category: 'vasoactive',
+    categories: ['vasoactive', 'medications'],
+    categoryLabel: 'Ca²⁺ Duyarlaştırıcı & K-ATP Açıcı',
+    badge: '0,05–0,20 mcg/kg/dk · 24 sa (7–9 Gün Etki)',
+    title: 'Levosimendan (Simdax® · Levosim®)',
+    shortDesc: 'Miyokard O₂ tüketimini artırmadan Troponin C duyarlaştıran katekolamin dışı inodilatör; LVOT dışlanmış Takotsubo şoku (1. seçenek!), Beta-bloker altında HFrEF/ADHF, 24 saatlik %5 Dekstroz infüzyonu ve 7–9 günlük OR-1896 metaboliti.',
+    status: 'active',
+    hasStandaloneHeader: true,
+    accentColor: 'teal',
+    highlightsHeader: 'Protokol Temel Parametreleri:',
+    highlights: [
+      {
+        label: 'TR Flakon & Tek Seyreltici',
+        value: '12,5 mg / 5 mL (2–8 °C)',
+        subtext: 'YALNIZCA %5 Dekstroz (50–250 mcg/mL)',
+        tooltip: '1 flakon (12,5 mg/5 mL) + 245 mL %5 Dekstroz = 50 mcg/mL (santral sıvı kısıtlı: + 45 mL = 250 mcg/mL). Buzdolabında saklanır',
+        colorClass: 'text-teal-700 dark:text-teal-300',
+        bgClass: 'bg-teal-500/10',
+        borderClass: 'border-teal-500/30'
+      },
+      {
+        label: '24 Saat İdame & Yükleme',
+        value: '0,05 – 0,20 mcg/kg/dk',
+        subtext: 'SKB < 100 / Şokta Yükleme ATLA!',
+        tooltip: 'ESC 2021 / LEVO-CTS: 6–12 mcg/kg yükleme bolusu ağır hipotansiyon yaptığından klinik pratikte çoğunlukla atlanır',
+        colorClass: 'text-emerald-700 dark:text-emerald-300',
+        bgClass: 'bg-emerald-500/10',
+        borderClass: 'border-emerald-500/30'
+      },
+      {
+        label: 'Aktif Metabolit (OR-1896)',
+        value: '7 – 9 Gün Süren Etki!',
+        subtext: 't½ 70–80 sa · Takotsubo 1. Seçenek',
+        tooltip: '24 saatlik infüzyon sonrası etki 1 haftadan uzun sürer; LVOT dışlanmış Takotsubo şokunda katekolamin dışı 1. seçenektir',
+        colorClass: 'text-amber-700 dark:text-amber-300',
+        bgClass: 'bg-amber-500/10',
+        borderClass: 'border-amber-500/30'
+      },
+      {
+        label: 'Kontrendikasyon & Elektrolit',
+        value: 'LVOTO ✕ · CrCl < 30 ✕ · K⁺ ≥ 4,0',
+        subtext: 'Torsades / QTc & Child-Pugh C ✕!',
+        tooltip: 'HOCM/Takotsubo LVOTO, Torsades öyküsü, CrCl < 30 ve Child-Pugh C’de kontrendikedir; başlamadan önce K⁺ ≥ 4,0 yap',
+        colorClass: 'text-rose-700 dark:text-rose-300',
+        bgClass: 'bg-rose-500/10',
+        borderClass: 'border-rose-500/30'
+      }
+    ]
+  },
+  {
+    id: 'vasopressin',
+    category: 'vasoactive',
+    categories: ['vasoactive', 'medications'],
+    categoryLabel: 'Vazopresör (V₁a / V₂) · Katekolamin Dışı',
+    badge: 'Kilo Bağımsız Sabit 0,01–0,04 Ü/dk',
+    title: 'Vazopresin (AVP · Empressin® · Vasostrict®)',
+    shortDesc: 'Kilo bağımsız sabit Ü/dk katekolamin dışı vazopresör; septik şok (SSC 2021 · 0,03 Ü/dk), sağ kalp yetmezliği/PH/LVAD (PVR nötr!), ARNI/KPB vazoplejisi (VANCS), HOCM/SAM ve santral hat / Fentolamin etkisizliği güvenliği.',
+    status: 'active',
+    hasStandaloneHeader: true,
+    accentColor: 'rose',
+    highlightsHeader: 'Protokol Temel Parametreleri:',
+    highlights: [
+      {
+        label: 'Ampul & Standart Enjektör',
+        value: '20 Ü/1 mL · 40 Ü/2 mL',
+        subtext: '20 Ü / 50 mL → 0,03 Ü/dk = 4,5 mL/sa',
+        tooltip: '20 Ü + 49 mL SF/%5 Dekstroz = 0,4 Ü/mL (0,03 Ü/dk = 4,5 mL/sa; 0,04 Ü/dk = 6,0 mL/sa); Empressin® 40 IU/2 mL + 38 mL = 1 Ü/mL',
+        colorClass: 'text-rose-700 dark:text-rose-300',
+        bgClass: 'bg-rose-500/10',
+        borderClass: 'border-rose-500/30'
+      },
+      {
+        label: 'Sabit Doz (Kilo Bağımsız!)',
+        value: '0,01 – 0,04 Ü/dk',
+        subtext: 'Septik Şok: 0,03 Ü/dk · Tavan 0,04!',
+        tooltip: 'SSC 2021 / VANCS: Kilo bazlı değildir! > 0,04 Ü/dk üzerinde dijital nekroz ve mezenterik iskemi riski hızla artar',
+        colorClass: 'text-emerald-700 dark:text-emerald-300',
+        bgClass: 'bg-emerald-500/10',
+        borderClass: 'border-emerald-500/30'
+      },
+      {
+        label: 'RHF / PH / ARNI Üstünlüğü',
+        value: 'PVR Nötr · Sıfır β₁ Taşikardi',
+        subtext: 'MAP > PAB · ARNI & KPB Vazoplejisi!',
+        tooltip: 'Pulmoner yatakta NO salınımıyla PVR’yi artırmadan SVR’yi yükseltir; VANCS’ta KPB vazoplejisinde daha az AF ve ABH sağlamıştır',
+        colorClass: 'text-indigo-700 dark:text-indigo-300',
+        bgClass: 'bg-indigo-500/10',
+        borderClass: 'border-indigo-500/30'
+      },
+      {
+        label: 'Ekstravazasyon & LAST Yasağı',
+        value: 'Santral Hat! · LAST’ta ✕!',
+        subtext: 'Fentolamin ETKİSİZ (V₁a) · Ani Kesme!',
+        tooltip: 'V₁a aracılı olduğu için Fentolamin ekstravazasyonu geri çevirmez → zorunlu santral hat! LAST arrestinde kesinlikle yasaktır',
+        colorClass: 'text-amber-700 dark:text-amber-300',
+        bgClass: 'bg-amber-500/10',
+        borderClass: 'border-amber-500/30'
       }
     ]
   },
@@ -3128,6 +3284,18 @@ export const TreatmentsWorkspace: React.FC<Props> = ({ isDark, initialProtocolId
     dobutamin: 'dobutamine',
     dobutasel: 'dobutamine',
     dobuthaver: 'dobutamine',
+    milrinon: 'milrinone',
+    corotrope: 'milrinone',
+    primacor: 'milrinone',
+    milriven: 'milrinone',
+    simdax: 'levosimendan',
+    levosim: 'levosimendan',
+    vazopresin: 'vasopressin',
+    vazopressin: 'vasopressin',
+    avp: 'vasopressin',
+    empressin: 'vasopressin',
+    vasostrict: 'vasopressin',
+    pitressin: 'vasopressin',
     sugammadeks: 'sugammadex',
     bridion: 'sugammadex',
     brimadeks: 'sugammadex',
@@ -4006,6 +4174,21 @@ export const TreatmentsWorkspace: React.FC<Props> = ({ isDark, initialProtocolId
       {/* GÖRÜNÜM 23: DOBUTAMİN HİDROKLORÜR MONOGRAFİSİ & İNODİLATÖR (β1 >> β2) İNFÜZYON HESAPLAYICISI */}
       {normalizedProtocolId === 'dobutamine' && (
         <DobutamineProtocol isDark={isDark} />
+      )}
+
+      {/* MİLRİNON LAKTAT MONOGRAFİSİ & RENAL AYARLI (CrCl) İNFÜZYON HESAPLAYICISI */}
+      {normalizedProtocolId === 'milrinone' && (
+        <MilrinoneProtocol isDark={isDark} />
+      )}
+
+      {/* LEVOSİMENDAN (Simdax®) MONOGRAFİSİ & 24 SAATLİK %5 DEKSTROZ İNFÜZYON HESAPLAYICISI */}
+      {normalizedProtocolId === 'levosimendan' && (
+        <LevosimendanProtocol isDark={isDark} />
+      )}
+
+      {/* VAZOPRESİN (AVP · Empressin® / Vasostrict®) MONOGRAFİSİ & SABİT Ü/DK HESAPLAYICISI */}
+      {normalizedProtocolId === 'vasopressin' && (
+        <VasopressinProtocol isDark={isDark} />
       )}
 
       {/* GÖRÜNÜM 24: SUGAMMADEKS SODYUM MONOGRAFİSİ & TOF / PTC / CICO FLAKON HESAPLAYICISI */}

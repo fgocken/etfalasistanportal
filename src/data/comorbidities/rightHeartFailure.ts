@@ -450,6 +450,11 @@ export const rightHeartFailure: ComorbidityDefinition = {
       badge: 'Kardiyovasküler',
     },
     {
+      label: 'LVAD (Sol Ventrikül Destek Cihazı) — Non-Kardiyak Cerrahi (LVAD Sonrası RV Yetmezliği)',
+      href: '#arac=comorbidities&sub=lvad-noncardiac-surgery',
+      badge: 'Kardiyovasküler',
+    },
+    {
       label: 'Düşük EF’li Kalp Yetmezliği — HFrEF (Grup 2 PH & Biventriküler KY)',
       href: '#arac=comorbidities&sub=heart-failure-hfref',
       badge: 'Kardiyovasküler',
@@ -472,6 +477,21 @@ export const rightHeartFailure: ComorbidityDefinition = {
     {
       label: 'Norepinefrin (MAP > PAB Koroner Perfüzyonu)',
       href: '#tedavi=norepinephrine',
+      badge: 'İlaç',
+    },
+    {
+      label: 'Vazopresin (PVR-Nötr MAP > PAB · 0,01–0,04 Ü/dk)',
+      href: '#tedavi=vasopressin',
+      badge: 'İlaç',
+    },
+    {
+      label: 'Milrinon (IV & İnhale PVR Düşürücü İnodilatör)',
+      href: '#tedavi=milrinone',
+      badge: 'İlaç',
+    },
+    {
+      label: 'Levosimendan (RV İnodilatasyon · Yüklemesiz)',
+      href: '#tedavi=levosimendan',
       badge: 'İlaç',
     },
     {

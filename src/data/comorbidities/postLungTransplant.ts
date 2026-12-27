@@ -558,6 +558,11 @@ export const postLungTransplant: ComorbidityDefinition = {
   ],
   contextualLinks: [
     {
+      label: 'Kalp Nakli Sonrası Hasta — Non-Kardiyak Cerrahi (HLT Denerve Kalp & İmmünosupresyon Kardeşi)',
+      href: '#arac=comorbidities&sub=post-heart-transplant',
+      badge: 'Kardiyovasküler · Nakil',
+    },
+    {
       label: 'Bronşiyolitis Obliterans — CLAD / BOS (ORPHA:1303 · Kronik Allogreft Disfonksiyonu)',
       href: '#arac=comorbidities&sub=bronchiolitis-obliterans',
       badge: 'Öksüz · Solunum',

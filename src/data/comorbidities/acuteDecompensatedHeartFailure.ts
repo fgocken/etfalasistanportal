@@ -506,6 +506,21 @@ export const acuteDecompensatedHeartFailure: ComorbidityDefinition = {
       badge: 'İlaç',
     },
     {
+      label: 'Milrinon (DOREMI · Beta-Bloker / PH İnodilatör)',
+      href: '#tedavi=milrinone',
+      badge: 'İlaç',
+    },
+    {
+      label: 'Levosimendan (Katekolamin Dışı Ca²⁺ Duyarlaştırıcı)',
+      href: '#tedavi=levosimendan',
+      badge: 'İlaç',
+    },
+    {
+      label: 'Vazopresin (Refrakter Vazopleji · 0,01–0,04 Ü/dk)',
+      href: '#tedavi=vasopressin',
+      badge: 'İlaç',
+    },
+    {
       label: 'Epinefrin (Refrakter Şok / Kurtarma)',
       href: '#tedavi=epinephrine',
       badge: 'İlaç',

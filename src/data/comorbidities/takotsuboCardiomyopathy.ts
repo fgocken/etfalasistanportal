@@ -380,6 +380,16 @@ export const takotsuboCardiomyopathy: ComorbidityDefinition = {
       badge: 'İlaç',
     },
     {
+      label: 'Levosimendan (LVOT’suz Takotsubo Şoku 1. Seçenek İnotrop)',
+      href: '#tedavi=levosimendan',
+      badge: 'İlaç',
+    },
+    {
+      label: 'Vazopresin (LVOT/SAM Saf Afterload Desteği)',
+      href: '#tedavi=vasopressin',
+      badge: 'İlaç',
+    },
+    {
       label: 'Propofol (QT-Nötr TIVA)',
       href: '#tedavi=propofol',
       badge: 'İlaç',
