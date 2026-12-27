@@ -90,6 +90,11 @@ import { pheochromocytoma } from './pheochromocytoma';
 import { guillainBarreSyndrome } from './guillainBarreSyndrome';
 import { myastheniaGravis } from './myastheniaGravis';
 import { duchenneMuscularDystrophy } from './duchenneMuscularDystrophy';
+import { beckerMuscularDystrophy } from './beckerMuscularDystrophy';
+import { myotonicDystrophy } from './myotonicDystrophy';
+import { limbGirdleMuscularDystrophy } from './limbGirdleMuscularDystrophy';
+import { facioscapulohumeralDystrophy } from './facioscapulohumeralDystrophy';
+import { congenitalMuscularDystrophy } from './congenitalMuscularDystrophy';
 
 export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
   {
@@ -233,6 +238,11 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   guillainBarreSyndrome,
   myastheniaGravis,
   duchenneMuscularDystrophy,
+  beckerMuscularDystrophy,
+  myotonicDystrophy,
+  limbGirdleMuscularDystrophy,
+  facioscapulohumeralDystrophy,
+  congenitalMuscularDystrophy,
 ];
 
 export const COMORBIDITY_TOTAL_COUNT = REGISTERED_COMORBIDITIES.length;

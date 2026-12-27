@@ -439,6 +439,11 @@ export const duchenneMuscularDystrophy: ComorbidityDefinition = {
       badge: 'Komorbidite',
     },
     {
+      label: 'Becker Musküler Distrofi — BMD (ORPHA:98895 · Kardiyak Paradoks)',
+      href: '#arac=comorbidities&sub=becker-muscular-dystrophy',
+      badge: 'Öksüz · Nöromusküler',
+    },
+    {
       label: 'Malign Hipertermi Acil Protokolü (AIR vs MH Ayırıcı Tanı)',
       href: '#arac=emergencies&sub=mh',
       badge: 'Acil Kriz',
