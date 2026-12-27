@@ -19,6 +19,12 @@ import { heartFailureHfref } from './heartFailureHfref';
 import { heartFailureHfpef } from './heartFailureHfpef';
 import { acuteDecompensatedHeartFailure } from './acuteDecompensatedHeartFailure';
 import { rightHeartFailure } from './rightHeartFailure';
+import { dilatedCardiomyopathy } from './dilatedCardiomyopathy';
+import { hypertrophicCardiomyopathy } from './hypertrophicCardiomyopathy';
+import { restrictiveCardiomyopathy } from './restrictiveCardiomyopathy';
+import { cardiacTamponadePericarditis } from './cardiacTamponadePericarditis';
+import { takotsuboCardiomyopathy } from './takotsuboCardiomyopathy';
+import { peripartumCardiomyopathy } from './peripartumCardiomyopathy';
 import { aorticStenosis } from './aorticStenosis';
 import { aorticRegurgitation } from './aorticRegurgitation';
 import { mitralStenosis } from './mitralStenosis';
@@ -175,6 +181,12 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   heartFailureHfpef,
   acuteDecompensatedHeartFailure,
   rightHeartFailure,
+  dilatedCardiomyopathy,
+  hypertrophicCardiomyopathy,
+  restrictiveCardiomyopathy,
+  cardiacTamponadePericarditis,
+  takotsuboCardiomyopathy,
+  peripartumCardiomyopathy,
   aorticStenosis,
   aorticRegurgitation,
   mitralStenosis,
@@ -362,6 +374,20 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'heart-failure-hfpef',
       'acute-decompensated-heart-failure',
       'right-heart-failure',
+    ],
+  },
+  {
+    id: 'kv-kardiyomiyopati',
+    category: 'kardiyovaskuler',
+    label: 'Kardiyomiyopatiler ve Perikardiyal Hastalıklar',
+    shortLabel: 'Kardiyomiyopatiler & Perikard',
+    diseaseIds: [
+      'dilated-cardiomyopathy',
+      'hypertrophic-cardiomyopathy',
+      'restrictive-cardiomyopathy',
+      'cardiac-tamponade-pericarditis',
+      'takotsubo-cardiomyopathy',
+      'peripartum-cardiomyopathy',
     ],
   },
   {

@@ -483,6 +483,16 @@ export const heartFailureHfpef: ComorbidityDefinition = {
       badge: 'Kardiyovasküler',
     },
     {
+      label: 'Restriktif KMP & Kardiyak Amiloidoz (Evre III Kırmızı Bayrağı · Digoksin/CCB ✕)',
+      href: '#arac=comorbidities&sub=restrictive-cardiomyopathy',
+      badge: 'Öksüz · KMP',
+    },
+    {
+      label: 'Hipertrofik Kardiyomiyopati — HCM / HOCM (LVOT/SAM & Dolu-Yavaş-Sıkı)',
+      href: '#arac=comorbidities&sub=hypertrophic-cardiomyopathy',
+      badge: 'Öksüz · KMP',
+    },
+    {
       label: 'Akciğer Ödemi (SCAPE / Flash Pulmoner Ödem Protokolü)',
       href: '#arac=comorbidities&sub=pulmonary-edema',
       badge: 'Solunum',

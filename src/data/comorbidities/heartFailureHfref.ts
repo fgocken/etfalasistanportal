@@ -521,6 +521,16 @@ export const heartFailureHfref: ComorbidityDefinition = {
       badge: 'Kardiyovasküler',
     },
     {
+      label: 'Dilate Kardiyomiyopati — DCM (Genetik LMNA/FLNC, Kemoterapi & Mural Trombüs)',
+      href: '#arac=comorbidities&sub=dilated-cardiomyopathy',
+      badge: 'Kardiyovasküler',
+    },
+    {
+      label: 'Hipertrofik Kardiyomiyopati — HCM / HOCM (Tam Zıt Hemodinami: Dolu-Yavaş-Sıkı)',
+      href: '#arac=comorbidities&sub=hypertrophic-cardiomyopathy',
+      badge: 'Öksüz · KMP',
+    },
+    {
       label: 'Koroner Arter Hastalığı — KAH & Stent (İskemik Etiyoloji & MINS)',
       href: '#arac=comorbidities&sub=coronary-artery-disease',
       badge: 'Kardiyovasküler',
