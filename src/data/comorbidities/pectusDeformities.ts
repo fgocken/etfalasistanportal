@@ -352,6 +352,16 @@ export const pectusDeformities: ComorbidityDefinition = {
       badge: 'Komorbidite',
     },
     {
+      label: 'Asfiksiyan Torasik Distrofi — Jeune Sendromu (ORPHA:474)',
+      href: '#arac=comorbidities&sub=jeune-syndrome',
+      badge: 'Öksüz · Toraks',
+    },
+    {
+      label: 'Poland Sendromu (ORPHA:2911 · Pektoralis & Kosta Defekti)',
+      href: '#arac=comorbidities&sub=poland-syndrome',
+      badge: 'Öksüz · Toraks',
+    },
+    {
       label: 'Preoperatif Pulmoner Risk & SFT Değerlendirmesi',
       href: '#arac=preop&sub=pulmonary-risk',
       badge: 'Pre-Op',

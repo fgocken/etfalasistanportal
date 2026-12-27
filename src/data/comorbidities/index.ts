@@ -82,8 +82,14 @@ import { pulmonaryLangerhansCellHistiocytosis } from './pulmonaryLangerhansCellH
 import { lymphangioleiomyomatosis } from './lymphangioleiomyomatosis';
 import { pneumomediastinum } from './pneumomediastinum';
 import { mediastinalMasses } from './mediastinalMasses';
+import { jeuneSyndrome } from './jeuneSyndrome';
+import { fibrodysplasiaOssificansProgressiva } from './fibrodysplasiaOssificansProgressiva';
+import { polandSyndrome } from './polandSyndrome';
 import { diabetesMellitus } from './diabetesMellitus';
 import { pheochromocytoma } from './pheochromocytoma';
+import { guillainBarreSyndrome } from './guillainBarreSyndrome';
+import { myastheniaGravis } from './myastheniaGravis';
+import { duchenneMuscularDystrophy } from './duchenneMuscularDystrophy';
 
 export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
   {
@@ -219,8 +225,14 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   lymphangioleiomyomatosis,
   pneumomediastinum,
   mediastinalMasses,
+  jeuneSyndrome,
+  fibrodysplasiaOssificansProgressiva,
+  polandSyndrome,
   diabetesMellitus,
   pheochromocytoma,
+  guillainBarreSyndrome,
+  myastheniaGravis,
+  duchenneMuscularDystrophy,
 ];
 
 export const COMORBIDITY_TOTAL_COUNT = REGISTERED_COMORBIDITIES.length;
@@ -430,6 +442,9 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'lymphangioleiomyomatosis',
       'kyphoscoliosis',
       'pectus-deformities',
+      'jeune-syndrome',
+      'fibrodysplasia-ossificans-progressiva',
+      'poland-syndrome',
       'pleural-effusion',
       'pneumothorax',
       'pneumomediastinum',

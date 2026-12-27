@@ -441,6 +441,11 @@ export const mediastinalMasses: ComorbidityDefinition = {
       badge: 'Hava Yolu',
     },
     {
+      label: 'Miyastenia Gravis (Timoma %30–50 Birlikteliği & NMB Duyarlılığı)',
+      href: '#arac=comorbidities&sub=myasthenia-gravis',
+      badge: 'Öksüz · Nöromusküler',
+    },
+    {
       label: 'Hava Yolu Obstrüksiyonu — Acil Kriz Protokolü',
       href: '#arac=emergencies&sub=airway-obstruction',
       badge: 'Acil Kriz',
