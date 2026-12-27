@@ -457,6 +457,11 @@ export const pulmonaryArterialHypertension: ComorbidityDefinition = {
       badge: 'Grup 3 / ACP',
     },
     {
+      label: 'Perikardiyal Efüzyon (PAH’ta Efüzyon Drenaj Yasağı & Pre-Op Triyaj)',
+      href: '#arac=comorbidities&sub=pericardial-effusion',
+      badge: 'Kritik Tuzak',
+    },
+    {
       label: 'Eisenmenger Sendromu (Grup 1 PAH-CHD)',
       href: '#arac=comorbidities&sub=eisenmenger-syndrome',
       badge: 'ORPHA:97214',

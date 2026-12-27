@@ -402,9 +402,9 @@ export const restrictiveCardiomyopathy: ComorbidityDefinition = {
   ],
   contextualLinks: [
     {
-      label: 'Kardiyak Tamponad & Konstriktif Perikardit (RCM vs CP Ayrımı & Perikardiyektomi)',
-      href: '#arac=comorbidities&sub=cardiac-tamponade-pericarditis',
-      badge: 'Kardiyovasküler',
+      label: 'Konstriktif Perikardit & Perikardiyektomi (RCM vs CP Ayrımı · Annulus Reversus)',
+      href: '#arac=comorbidities&sub=constrictive-pericarditis',
+      badge: 'Perikard',
     },
     {
       label: 'Korunmuş EF’li KY (HFpEF) & Diyastolik Disfonksiyon (Evre III Amiloidoz Kırmızı Bayrağı)',

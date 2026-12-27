@@ -26,7 +26,10 @@ import { dilatedCardiomyopathy } from './dilatedCardiomyopathy';
 import { hypertrophicCardiomyopathy } from './hypertrophicCardiomyopathy';
 import { restrictiveCardiomyopathy } from './restrictiveCardiomyopathy';
 import { acutePericarditis } from './acutePericarditis';
-import { cardiacTamponadePericarditis } from './cardiacTamponadePericarditis';
+import { dresslerSyndrome } from './dresslerSyndrome';
+import { pericardialEffusion } from './pericardialEffusion';
+import { cardiacTamponade } from './cardiacTamponade';
+import { constrictivePericarditis } from './constrictivePericarditis';
 import { takotsuboCardiomyopathy } from './takotsuboCardiomyopathy';
 import { peripartumCardiomyopathy } from './peripartumCardiomyopathy';
 import { arrhythmogenicCardiomyopathy } from './arrhythmogenicCardiomyopathy';
@@ -193,7 +196,10 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   hypertrophicCardiomyopathy,
   restrictiveCardiomyopathy,
   acutePericarditis,
-  cardiacTamponadePericarditis,
+  dresslerSyndrome,
+  pericardialEffusion,
+  cardiacTamponade,
+  constrictivePericarditis,
   takotsuboCardiomyopathy,
   peripartumCardiomyopathy,
   arrhythmogenicCardiomyopathy,
@@ -399,7 +405,10 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'hypertrophic-cardiomyopathy',
       'restrictive-cardiomyopathy',
       'acute-pericarditis',
-      'cardiac-tamponade-pericarditis',
+      'dressler-syndrome',
+      'pericardial-effusion',
+      'cardiac-tamponade',
+      'constrictive-pericarditis',
       'takotsubo-cardiomyopathy',
       'peripartum-cardiomyopathy',
       'arrhythmogenic-cardiomyopathy',

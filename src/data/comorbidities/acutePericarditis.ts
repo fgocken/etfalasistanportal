@@ -432,8 +432,18 @@ export const acutePericarditis: ComorbidityDefinition = {
   ],
   contextualLinks: [
     {
-      label: 'Kardiyak Tamponad & Konstriktif Perikardit (Efüzyon Basısı & “Full-Fast-Tight”)',
-      href: '#arac=comorbidities&sub=cardiac-tamponade-pericarditis',
+      label: 'Kardiyak Tamponad (Akut, Düşük Basınçlı, Loküle & “Full-Fast-Tight”)',
+      href: '#arac=comorbidities&sub=cardiac-tamponade',
+      badge: 'Perikard',
+    },
+    {
+      label: 'Konstriktif Perikardit & Efüzif-Konstriktif (Geçici CP & Perikardiyektomi)',
+      href: '#arac=comorbidities&sub=constrictive-pericarditis',
+      badge: 'Perikard',
+    },
+    {
+      label: 'Dressler Sendromu & PCIS (Post-Mİ NSAİİ Yasağı, DAPT & Plevral Efüzyon)',
+      href: '#arac=comorbidities&sub=dressler-syndrome',
       badge: 'Perikard',
     },
     {

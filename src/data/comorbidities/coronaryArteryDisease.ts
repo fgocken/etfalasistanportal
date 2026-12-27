@@ -397,6 +397,7 @@ export const coronaryArteryDisease: ComorbidityDefinition = {
   ],
   contextualLinks: [
     { label: 'Düşük EF’li Kalp Yetmezliği — HFrEF (İskemik KY & GDMT)', href: '#arac=comorbidities&sub=heart-failure-hfref', badge: 'Kardiyovasküler' },
+    { label: 'Dressler Sendromu & PCIS (Post-Mİ Geç Perikardit & NSAİİ Yasağı)', href: '#arac=comorbidities&sub=dressler-syndrome', badge: 'Post-Mİ' },
     { label: 'İntraoperatif MI & AKS Krizi (10 Aşama)', href: '#arac=emergencies&sub=intraop-mi', badge: 'Acil' },
     { label: 'MACE Risk Hesaplayıcı (RCRI / Gupta)', href: '#arac=preop&sub=mace', badge: 'Skor' },
     { label: 'Antitrombotik & Rejyonal Matris (ASRA 2025)', href: '#arac=preop&sub=antithrombotic-matrix', badge: 'DAPT' },
