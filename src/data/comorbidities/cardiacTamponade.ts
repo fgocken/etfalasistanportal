@@ -381,6 +381,11 @@ export const cardiacTamponade: ComorbidityDefinition = {
       badge: 'Perikard',
     },
     {
+      label: 'Hemoperikardiyum (Tip A Diseksiyon, Travma, Perforasyon & Antidotlar)',
+      href: '#arac=comorbidities&sub=hemopericardium',
+      badge: 'Acil · Perikard',
+    },
+    {
       label: 'Konstriktif Perikardit & Efüzif-Konstriktif Perikardit (Perikardiyektomi & ECP)',
       href: '#arac=comorbidities&sub=constrictive-pericarditis',
       badge: 'Perikard',

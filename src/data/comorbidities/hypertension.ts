@@ -401,6 +401,8 @@ export const hypertension: ComorbidityDefinition = {
     'Post-op ara verilen antihipertansiflerin 24–48 saat içinde yeniden başlanma planı not edildi.',
   ],
   contextualLinks: [
+    { label: 'Aort Diseksiyonu (Anti-İmpuls: Önce KH < 60, Sonra SKB)', href: '#arac=comorbidities&sub=aortic-dissection', badge: 'Aort' },
+    { label: 'Aort Anevrizması (Laplace Duvar Gerilimi & TEVAR MAP ≥ 75)', href: '#arac=comorbidities&sub=aortic-aneurysm', badge: 'Aort' },
     { label: 'İntraoperatif Hipertansiyon & Kriz', href: '#arac=emergencies&sub=hypertension', badge: 'Acil' },
     { label: 'İntraoperatif Hipotansiyon (IOH)', href: '#arac=emergencies&sub=hypotension', badge: 'Acil' },
     { label: 'Pre-op Erteleme Karar Matrisi', href: '#arac=preop&sub=cancellation-matrix', badge: 'Pre-op' },

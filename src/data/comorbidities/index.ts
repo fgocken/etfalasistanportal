@@ -29,6 +29,7 @@ import { acutePericarditis } from './acutePericarditis';
 import { dresslerSyndrome } from './dresslerSyndrome';
 import { pericardialEffusion } from './pericardialEffusion';
 import { cardiacTamponade } from './cardiacTamponade';
+import { hemopericardium } from './hemopericardium';
 import { constrictivePericarditis } from './constrictivePericarditis';
 import { takotsuboCardiomyopathy } from './takotsuboCardiomyopathy';
 import { peripartumCardiomyopathy } from './peripartumCardiomyopathy';
@@ -72,6 +73,8 @@ import { longQtSyndrome } from './longQtSyndrome';
 import { brugadaSyndrome } from './brugadaSyndrome';
 import { cardiacImplantableElectronicDevices } from './cardiacImplantableElectronicDevices';
 import { pulmonaryArterialHypertension } from './pulmonaryArterialHypertension';
+import { aorticAneurysm } from './aorticAneurysm';
+import { aorticDissection } from './aorticDissection';
 import { obstructiveSleepApnea } from './obstructiveSleepApnea';
 import { centralSleepApnea } from './centralSleepApnea';
 import { obesityHypoventilationSyndrome } from './obesityHypoventilationSyndrome';
@@ -199,6 +202,7 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   dresslerSyndrome,
   pericardialEffusion,
   cardiacTamponade,
+  hemopericardium,
   constrictivePericarditis,
   takotsuboCardiomyopathy,
   peripartumCardiomyopathy,
@@ -242,6 +246,8 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   brugadaSyndrome,
   cardiacImplantableElectronicDevices,
   pulmonaryArterialHypertension,
+  aorticAneurysm,
+  aorticDissection,
   obstructiveSleepApnea,
   centralSleepApnea,
   obesityHypoventilationSyndrome,
@@ -408,6 +414,7 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'dressler-syndrome',
       'pericardial-effusion',
       'cardiac-tamponade',
+      'hemopericardium',
       'constrictive-pericarditis',
       'takotsubo-cardiomyopathy',
       'peripartum-cardiomyopathy',
@@ -481,6 +488,13 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
     label: 'CIED (Kalp Pili / ICD) ve Pulmoner Hipertansiyon',
     shortLabel: 'CIED & PH',
     diseaseIds: ['cardiac-implantable-electronic-devices', 'pulmonary-arterial-hypertension'],
+  },
+  {
+    id: 'kv-vaskuler',
+    category: 'kardiyovaskuler',
+    label: 'Aort ve Vasküler Hastalıklar',
+    shortLabel: 'Aort & Vasküler',
+    diseaseIds: ['aortic-aneurysm', 'aortic-dissection'],
   },
   // Solunum Sistemi
   {

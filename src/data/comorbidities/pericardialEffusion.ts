@@ -359,6 +359,11 @@ export const pericardialEffusion: ComorbidityDefinition = {
       badge: 'Perikard',
     },
     {
+      label: 'Hemoperikardiyum (Aktif Kanama, Antidot Tersine Çevirme & Acil KVC)',
+      href: '#arac=comorbidities&sub=hemopericardium',
+      badge: 'Acil · Perikard',
+    },
+    {
       label: 'Akut Perikardit (İnflamatuvar Efüzyon, Kolşisin & Miyoperikardit)',
       href: '#arac=comorbidities&sub=acute-pericarditis',
       badge: 'Perikard',
