@@ -25,6 +25,7 @@ import { postHeartTransplant } from './postHeartTransplant';
 import { dilatedCardiomyopathy } from './dilatedCardiomyopathy';
 import { hypertrophicCardiomyopathy } from './hypertrophicCardiomyopathy';
 import { restrictiveCardiomyopathy } from './restrictiveCardiomyopathy';
+import { acutePericarditis } from './acutePericarditis';
 import { cardiacTamponadePericarditis } from './cardiacTamponadePericarditis';
 import { takotsuboCardiomyopathy } from './takotsuboCardiomyopathy';
 import { peripartumCardiomyopathy } from './peripartumCardiomyopathy';
@@ -191,6 +192,7 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   dilatedCardiomyopathy,
   hypertrophicCardiomyopathy,
   restrictiveCardiomyopathy,
+  acutePericarditis,
   cardiacTamponadePericarditis,
   takotsuboCardiomyopathy,
   peripartumCardiomyopathy,
@@ -396,6 +398,7 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'dilated-cardiomyopathy',
       'hypertrophic-cardiomyopathy',
       'restrictive-cardiomyopathy',
+      'acute-pericarditis',
       'cardiac-tamponade-pericarditis',
       'takotsubo-cardiomyopathy',
       'peripartum-cardiomyopathy',

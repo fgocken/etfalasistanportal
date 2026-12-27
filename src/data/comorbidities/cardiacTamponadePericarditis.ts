@@ -395,6 +395,11 @@ export const cardiacTamponadePericarditis: ComorbidityDefinition = {
   ],
   contextualLinks: [
     {
+      label: 'Akut Perikardit (İdiyopatik, Rekürren, Üremik, Dressler & Miyoperikardit)',
+      href: '#arac=comorbidities&sub=acute-pericarditis',
+      badge: 'Perikard',
+    },
+    {
       label: 'Restriktif Kardiyomiyopati & Amiloidoz (RCM vs Konstriktif Perikardit Ayrımı)',
       href: '#arac=comorbidities&sub=restrictive-cardiomyopathy',
       badge: 'Öksüz · KMP',
