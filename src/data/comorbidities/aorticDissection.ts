@@ -376,6 +376,11 @@ export const aorticDissection: ComorbidityDefinition = {
       badge: 'Aort',
     },
     {
+      label: 'Karotis Arter Hastalığı (Serebral Otoregülasyon & İnme Koruması)',
+      href: '#arac=comorbidities&sub=carotid-artery-disease',
+      badge: 'Vasküler',
+    },
+    {
       label: 'Hemoperikardiyum (Tip A Diseksiyon Tamponadında İğne Yasağı & Acil KVC)',
       href: '#arac=comorbidities&sub=hemopericardium',
       badge: 'Acil · Perikard',

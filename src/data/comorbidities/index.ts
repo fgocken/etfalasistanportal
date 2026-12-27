@@ -75,6 +75,7 @@ import { cardiacImplantableElectronicDevices } from './cardiacImplantableElectro
 import { pulmonaryArterialHypertension } from './pulmonaryArterialHypertension';
 import { aorticAneurysm } from './aorticAneurysm';
 import { aorticDissection } from './aorticDissection';
+import { carotidArteryDisease } from './carotidArteryDisease';
 import { obstructiveSleepApnea } from './obstructiveSleepApnea';
 import { centralSleepApnea } from './centralSleepApnea';
 import { obesityHypoventilationSyndrome } from './obesityHypoventilationSyndrome';
@@ -109,6 +110,7 @@ import { polandSyndrome } from './polandSyndrome';
 import { postLungTransplant } from './postLungTransplant';
 import { diabetesMellitus } from './diabetesMellitus';
 import { pheochromocytoma } from './pheochromocytoma';
+import { stroke } from './stroke';
 import { guillainBarreSyndrome } from './guillainBarreSyndrome';
 import { myastheniaGravis } from './myastheniaGravis';
 import { duchenneMuscularDystrophy } from './duchenneMuscularDystrophy';
@@ -248,6 +250,7 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   pulmonaryArterialHypertension,
   aorticAneurysm,
   aorticDissection,
+  carotidArteryDisease,
   obstructiveSleepApnea,
   centralSleepApnea,
   obesityHypoventilationSyndrome,
@@ -282,6 +285,7 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   postLungTransplant,
   diabetesMellitus,
   pheochromocytoma,
+  stroke,
   guillainBarreSyndrome,
   myastheniaGravis,
   duchenneMuscularDystrophy,
@@ -494,7 +498,7 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
     category: 'kardiyovaskuler',
     label: 'Aort ve Vasküler Hastalıklar',
     shortLabel: 'Aort & Vasküler',
-    diseaseIds: ['aortic-aneurysm', 'aortic-dissection'],
+    diseaseIds: ['aortic-aneurysm', 'aortic-dissection', 'carotid-artery-disease'],
   },
   // Solunum Sistemi
   {
@@ -562,6 +566,13 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
     diseaseIds: ['post-lung-transplant'],
   },
   // Nörolojik & Nöromusküler Sistem
+  {
+    id: 'noro-serebrovaskuler',
+    category: 'norolojik_noromuskuler',
+    label: 'Serebrovasküler Hastalıklar ve MSS',
+    shortLabel: 'Serebrovasküler & MSS',
+    diseaseIds: ['stroke'],
+  },
   {
     id: 'noro-kavsak-sinir',
     category: 'norolojik_noromuskuler',

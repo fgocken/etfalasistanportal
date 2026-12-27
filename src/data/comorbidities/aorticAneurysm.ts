@@ -382,6 +382,11 @@ export const aorticAneurysm: ComorbidityDefinition = {
       badge: 'Aort',
     },
     {
+      label: 'Karotis Arter Hastalığı (Serebral Perfüzyon, İnme Erteleme & Beach-Chair)',
+      href: '#arac=comorbidities&sub=carotid-artery-disease',
+      badge: 'Vasküler',
+    },
+    {
       label: 'Hipertansiyon (Perioperatif SKB/dP-dt Kontrolü & Esmolol/Nikardipin)',
       href: '#arac=comorbidities&sub=hypertension',
       badge: 'Kardiyovasküler',
