@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  CheckCircle2,
   GraduationCap,
   Headphones,
   Layers,
@@ -44,7 +45,10 @@ const ACTIVE_CHANNEL_STORAGE_KEY = 'etfal_podcast_active_channel_v1';
 const FEED_CACHE_STORAGE_PREFIX = 'etfal_podcast_feed_cache_v3_';
 const LEGACY_FEED_CACHE_PREFIX_V2 = 'etfal_podcast_feed_cache_v2_';
 const LEGACY_FEED_CACHE_KEY = 'etfal_podcast_feed_cache_v1';
-const TAB_RETURN_REVALIDATE_MS = 60 * 1000;
+const PROXY_AVAIL_SESSION_KEY = 'etfal_podcast_proxy_avail_v1';
+const TAB_RETURN_REVALIDATE_MS = 30 * 1000;
+const PROXY_PROBE_TIMEOUT_MS = 3500;
+const RSS_FETCH_TIMEOUT_MS = 10000;
 
 // Kilit ekranı / medya bildirimi için bölüm kapağı yoksa kullanılacak portal ikonu
 const FALLBACK_ARTWORK: MediaImage[] = [
@@ -62,8 +66,42 @@ function guessImageMime(url: string): string | undefined {
 
 
 // Remember whether Express /api/podcast/feed proxy exists in this deployment
-// (on static Vercel hosting it returns 404/HTML, so skip extra round-trips after first check)
-let backendProxyAvailable: boolean | null = null;
+// (on static Vercel hosting it returns 404/HTML, so skip extra round-trips across reloads in the same session)
+function readProxyAvailable(): boolean | null {
+  try {
+    const saved = sessionStorage.getItem(PROXY_AVAIL_SESSION_KEY);
+    if (saved === '1') return true;
+    if (saved === '0') return false;
+  } catch {
+    // ignore storage read error
+  }
+  return null;
+}
+
+function writeProxyAvailable(available: boolean): void {
+  backendProxyAvailable = available;
+  try {
+    sessionStorage.setItem(PROXY_AVAIL_SESSION_KEY, available ? '1' : '0');
+  } catch {
+    // ignore storage write error
+  }
+}
+
+let backendProxyAvailable: boolean | null = readProxyAvailable();
+
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit,
+  timeoutMs: number
+): Promise<Response> {
+  const controller = new AbortController();
+  const timerId = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    window.clearTimeout(timerId);
+  }
+}
 
 function getChannelDef(channelId: PodcastChannelId): PodcastChannelDefinition {
   return PODCAST_CHANNELS.find((c) => c.id === channelId) || PODCAST_CHANNELS[0];
@@ -174,6 +212,33 @@ function writeLocalFeedCache(channelId: PodcastChannelId, snapshot: CachedFeedSn
   }
 }
 
+async function fetchDirectRssXml(rssBaseUrl: string): Promise<string> {
+  const sep = rssBaseUrl.includes('?') ? '&' : '?';
+  let lastError: unknown = null;
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    if (attempt > 0) {
+      await new Promise((resolve) => window.setTimeout(resolve, 700));
+    }
+    try {
+      const rssUrl = `${rssBaseUrl}${sep}_t=${Date.now()}&r=${attempt}`;
+      const rssRes = await fetchWithTimeout(rssUrl, { cache: 'no-store' }, RSS_FETCH_TIMEOUT_MS);
+      if (!rssRes.ok) {
+        throw new Error(`RSS yanıt kodu: ${rssRes.status}`);
+      }
+      const xmlText = await rssRes.text();
+      if (!/<(rss|channel|feed)\b/i.test(xmlText)) {
+        throw new Error('Geçerli RSS/XML içeriği alınamadı.');
+      }
+      return xmlText;
+    } catch (err) {
+      lastError = err;
+    }
+  }
+
+  throw lastError instanceof Error ? lastError : new Error('RSS yayını alınamadı.');
+}
+
 async function fetchLiveChannelFeed(channelId: PodcastChannelId): Promise<PodcastFeedResponse> {
   const effectiveConfig = getEffectiveChannelConfig(channelId);
   const cacheBust = Date.now();
@@ -182,10 +247,10 @@ async function fetchLiveChannelFeed(channelId: PodcastChannelId): Promise<Podcas
   if (backendProxyAvailable !== false) {
     try {
       const apiUrl = `/api/podcast/feed?channel=${channelId}&refresh=1&_t=${cacheBust}`;
-      const res = await fetch(apiUrl, { cache: 'no-store' });
+      const res = await fetchWithTimeout(apiUrl, { cache: 'no-store' }, PROXY_PROBE_TIMEOUT_MS);
       const contentType = res.headers.get('content-type') || '';
       if (res.ok && contentType.includes('application/json')) {
-        backendProxyAvailable = true;
+        writeProxyAvailable(true);
         const data: PodcastFeedResponse = await res.json();
         if (data.success) {
           if (data.configured && data.show && data.config) {
@@ -204,7 +269,7 @@ async function fetchLiveChannelFeed(channelId: PodcastChannelId): Promise<Podcas
           }
         }
       } else if (res.status === 404 || !contentType.includes('application/json')) {
-        backendProxyAvailable = false;
+        writeProxyAvailable(false);
       }
     } catch {
       // Fall through cleanly to direct browser RSS fetch on static deployments
@@ -224,17 +289,8 @@ async function fetchLiveChannelFeed(channelId: PodcastChannelId): Promise<Podcas
     };
   }
 
-  // 2. Direct browser RSS fetch with unique timestamp cache-busting param
-  const sep = effectiveConfig.rssUrl.includes('?') ? '&' : '?';
-  const rssUrl = `${effectiveConfig.rssUrl}${sep}_t=${cacheBust}`;
-  const rssRes = await fetch(rssUrl, { cache: 'no-store' });
-  if (!rssRes.ok) {
-    throw new Error(`RSS yanıt kodu: ${rssRes.status}`);
-  }
-  const xmlText = await rssRes.text();
-  if (!/<(rss|channel|feed)\b/i.test(xmlText)) {
-    throw new Error('Geçerli RSS/XML içeriği alınamadı.');
-  }
+  // 2. Direct browser RSS fetch with timeout, cache-busting param, and 1x automatic retry
+  const xmlText = await fetchDirectRssXml(effectiveConfig.rssUrl);
 
   const { show: parsedShow, episodes: parsedEpisodes } = parsePodcastRssXml(
     xmlText,
@@ -291,6 +347,10 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({
   const [cachedAt, setCachedAt] = useState<string | null>(null);
   const [staleWarning, setStaleWarning] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [newEpisodesNotice, setNewEpisodesNotice] = useState<{
+    count: number;
+    channelId: PodcastChannelId;
+  } | null>(null);
   const [channelCounts, setChannelCounts] = useState<Partial<Record<PodcastChannelId, number>>>(() => {
     const counts: Partial<Record<PodcastChannelId, number>> = {};
     PODCAST_CHANNELS.forEach((ch) => {
@@ -317,7 +377,10 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({
   const autoPlayPendingRef = useRef<boolean>(false);
   const lastSavedTickRef = useRef<number>(0);
   const lastNetworkSyncMsRef = useRef<number>(0);
+  const fetchSeqRef = useRef<number>(0);
+  const newNoticeTimerRef = useRef<number | null>(null);
   const activeChannelRef = useRef<PodcastChannelId>(activeChannelId);
+  const episodesRef = useRef<PodcastEpisode[]>(episodes);
   const localStateRef = useRef<PodcastLocalState>(localState);
 
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
@@ -343,6 +406,7 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({
   sleepSettingRef.current = sleepSetting;
 
   activeChannelRef.current = activeChannelId;
+  episodesRef.current = episodes;
   localStateRef.current = localState;
 
   const activeChannelDef = getChannelDef(activeChannelId);
@@ -350,6 +414,26 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({
   const isMuted = localState.isMuted ?? false;
   const autoPlayNext = localState.autoPlayNext ?? true;
   const sortOrder: PodcastSortOrder = localState.sortOrder ?? 'newest';
+
+  const showNewEpisodesToast = useCallback((channelId: PodcastChannelId, count: number) => {
+    if (count <= 0) return;
+    if (newNoticeTimerRef.current !== null) {
+      window.clearTimeout(newNoticeTimerRef.current);
+    }
+    setNewEpisodesNotice({ count, channelId });
+    newNoticeTimerRef.current = window.setTimeout(() => {
+      setNewEpisodesNotice(null);
+      newNoticeTimerRef.current = null;
+    }, 12000);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (newNoticeTimerRef.current !== null) {
+        window.clearTimeout(newNoticeTimerRef.current);
+      }
+    };
+  }, []);
 
   const applyFeedData = useCallback((channelId: PodcastChannelId, data: PodcastFeedResponse) => {
     if (activeChannelRef.current !== channelId) return;
@@ -383,10 +467,36 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({
     }
   }, []);
 
+  const refreshInactiveChannels = useCallback((excludeChannelId?: PodcastChannelId) => {
+    const activeId = excludeChannelId ?? activeChannelRef.current;
+    const otherChannels = PODCAST_CHANNELS.filter((ch) => ch.id !== activeId);
+    otherChannels.forEach((ch) => {
+      fetchLiveChannelFeed(ch.id)
+        .then((data) => {
+          if (data.configured) {
+            setChannelCounts((prev) => ({ ...prev, [ch.id]: data.episodes.length }));
+          }
+        })
+        .catch(() => {
+          // ignore silent background prefetch failure
+        });
+    });
+  }, []);
+
   const fetchFeed = useCallback(
     async (channelId: PodcastChannelId, forceRefresh = false) => {
+      const requestSeq = ++fetchSeqRef.current;
       const effectiveConfig = getEffectiveChannelConfig(channelId);
       const cached = readLocalFeedCache(channelId);
+
+      // Snapshot previously known GUIDs before network sync so newly published episodes can be highlighted
+      const previousEpisodes =
+        cached?.episodes && cached.episodes.length > 0
+          ? cached.episodes
+          : activeChannelRef.current === channelId
+            ? episodesRef.current
+            : [];
+      const previousGuids = new Set(previousEpisodes.map((ep) => ep.guid));
 
       // Show cached episodes immediately (stale-while-revalidate) while ALWAYS fetching fresh RSS live
       if (!forceRefresh && cached && effectiveConfig.rssUrl) {
@@ -414,10 +524,23 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({
 
       try {
         const freshData = await fetchLiveChannelFeed(channelId);
+        if (requestSeq !== fetchSeqRef.current || activeChannelRef.current !== channelId) {
+          return;
+        }
         lastNetworkSyncMsRef.current = Date.now();
         applyFeedData(channelId, freshData);
+
+        if (previousGuids.size > 0 && Array.isArray(freshData.episodes)) {
+          const addedCount = freshData.episodes.filter((ep) => !previousGuids.has(ep.guid)).length;
+          if (addedCount > 0) {
+            showNewEpisodesToast(channelId, addedCount);
+          }
+        }
       } catch (err: any) {
-        if (cached && activeChannelRef.current === channelId) {
+        if (requestSeq !== fetchSeqRef.current || activeChannelRef.current !== channelId) {
+          return;
+        }
+        if (cached) {
           applyFeedData(channelId, {
             success: true,
             configured: true,
@@ -429,62 +552,72 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({
             fromCache: true,
             staleWarning: 'Güncel yayın alınamadı; son önbellekteki bölümler gösteriliyor.'
           });
-        } else if (activeChannelRef.current === channelId) {
+        } else {
           setChannelConfigured(true);
           setErrorMsg(err?.message || 'Podcast servisine bağlanılamadı.');
         }
       } finally {
-        if (activeChannelRef.current === channelId) {
+        if (requestSeq === fetchSeqRef.current && activeChannelRef.current === channelId) {
           setLoading(false);
           setRefreshing(false);
         }
       }
     },
-    [applyFeedData]
+    [applyFeedData, showNewEpisodesToast]
   );
 
   // Fetch live feed on every mount and channel switch
   useEffect(() => {
+    setNewEpisodesNotice(null);
     void fetchFeed(activeChannelId, false);
   }, [activeChannelId, fetchFeed]);
 
   // Silently refresh inactive channel(s) in the background on mount so both channel cards show live episode counts
   useEffect(() => {
-    let cancelled = false;
-    const otherChannels = PODCAST_CHANNELS.filter((ch) => ch.id !== activeChannelRef.current);
-    otherChannels.forEach((ch) => {
-      fetchLiveChannelFeed(ch.id)
-        .then((data) => {
-          if (!cancelled && data.configured) {
-            setChannelCounts((prev) => ({ ...prev, [ch.id]: data.episodes.length }));
-          }
-        })
-        .catch(() => {
-          // ignore silent background prefetch failure
-        });
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+    refreshInactiveChannels(activeChannelRef.current);
+  }, [refreshInactiveChannels]);
 
   const isVisibleRef = useRef<boolean>(isVisible);
+  const wasVisibleRef = useRef<boolean>(isVisible);
   isVisibleRef.current = isVisible;
 
-  // Revalidate live feed when user returns to this browser tab after > 60s (only while Podcast tab is open)
+  // Automatically revalidate active & inactive channels whenever user returns to the Podcast tab inside the portal
   useEffect(() => {
-    const handleTabVisible = () => {
-      if (
-        isVisibleRef.current &&
-        document.visibilityState === 'visible' &&
-        Date.now() - lastNetworkSyncMsRef.current > TAB_RETURN_REVALIDATE_MS
-      ) {
+    const justBecameVisible = isVisible && !wasVisibleRef.current;
+    wasVisibleRef.current = isVisible;
+
+    if (
+      justBecameVisible &&
+      Date.now() - lastNetworkSyncMsRef.current > TAB_RETURN_REVALIDATE_MS
+    ) {
+      void fetchFeed(activeChannelRef.current, false);
+      refreshInactiveChannels(activeChannelRef.current);
+    }
+  }, [isVisible, fetchFeed, refreshInactiveChannels]);
+
+  // Revalidate live feed on browser tab return, window focus, or network reconnect while Podcast tab is open
+  useEffect(() => {
+    const revalidateIfStale = (ignoreThrottle = false) => {
+      if (!isVisibleRef.current || document.visibilityState !== 'visible') return;
+      if (ignoreThrottle || Date.now() - lastNetworkSyncMsRef.current > TAB_RETURN_REVALIDATE_MS) {
         void fetchFeed(activeChannelRef.current, false);
+        refreshInactiveChannels(activeChannelRef.current);
       }
     };
-    document.addEventListener('visibilitychange', handleTabVisible);
-    return () => document.removeEventListener('visibilitychange', handleTabVisible);
-  }, [fetchFeed]);
+
+    const handleVisibilityChange = () => revalidateIfStale(false);
+    const handleWindowFocus = () => revalidateIfStale(false);
+    const handleOnline = () => revalidateIfStale(true);
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('focus', handleWindowFocus);
+    window.addEventListener('online', handleOnline);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('focus', handleWindowFocus);
+      window.removeEventListener('online', handleOnline);
+    };
+  }, [fetchFeed, refreshInactiveChannels]);
 
   const activeEpisode = useMemo(
     () => episodes.find((ep) => ep.guid === activeGuid) || null,
@@ -1407,10 +1540,40 @@ export const PodcastWorkspace: React.FC<PodcastWorkspaceProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {newEpisodesNotice && newEpisodesNotice.channelId === activeChannelId && episodes.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setSelectedCategory('Tümü');
+                setStatusFilter('all');
+                if (sortOrder !== 'newest') {
+                  updateLocalPreferences({ sortOrder: 'newest' });
+                }
+                selectEpisode(episodes[0], false);
+                setNewEpisodesNotice(null);
+              }}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                isDark
+                  ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25'
+                  : 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100'
+              }`}
+              title="En yeni bölümü seçmek için tıklayın"
+            >
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                {newEpisodesNotice.count} yeni bölüm eklendi · En yeniyi aç
+              </span>
+            </button>
+          )}
+
           {channelConfigured && (
             <button
               type="button"
-              onClick={() => fetchFeed(activeChannelId, true)}
+              onClick={() => {
+                void fetchFeed(activeChannelId, true);
+                refreshInactiveChannels(activeChannelId);
+              }}
               disabled={refreshing}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 isDark
