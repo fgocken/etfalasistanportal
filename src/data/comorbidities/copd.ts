@@ -412,6 +412,11 @@ export const copd: ComorbidityDefinition = {
       badge: 'Grup 3 PH',
     },
     {
+      label: 'Kor Pulmonale — Akut ve Kronik (Bazal PaCO₂, Polisitemi & Diüretik Alkalozu)',
+      href: '#arac=comorbidities&sub=cor-pulmonale',
+      badge: 'Kardiyovasküler',
+    },
+    {
       label: 'Astım (Bronkospazm & Status Astmatikus Ayırıcı Yönetimi)',
       href: '#arac=comorbidities&sub=asthma',
       badge: 'Komorbidite',

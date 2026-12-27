@@ -19,6 +19,7 @@ import { heartFailureHfref } from './heartFailureHfref';
 import { heartFailureHfpef } from './heartFailureHfpef';
 import { acuteDecompensatedHeartFailure } from './acuteDecompensatedHeartFailure';
 import { rightHeartFailure } from './rightHeartFailure';
+import { corPulmonale } from './corPulmonale';
 import { lvadNoncardiacSurgery } from './lvadNoncardiacSurgery';
 import { postHeartTransplant } from './postHeartTransplant';
 import { dilatedCardiomyopathy } from './dilatedCardiomyopathy';
@@ -184,6 +185,7 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   heartFailureHfpef,
   acuteDecompensatedHeartFailure,
   rightHeartFailure,
+  corPulmonale,
   lvadNoncardiacSurgery,
   postHeartTransplant,
   dilatedCardiomyopathy,
@@ -380,6 +382,7 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'heart-failure-hfpef',
       'acute-decompensated-heart-failure',
       'right-heart-failure',
+      'cor-pulmonale',
       'lvad-noncardiac-surgery',
       'post-heart-transplant',
     ],

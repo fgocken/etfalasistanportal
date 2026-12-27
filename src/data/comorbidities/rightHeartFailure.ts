@@ -445,6 +445,11 @@ export const rightHeartFailure: ComorbidityDefinition = {
       badge: 'Kardiyovasküler',
     },
     {
+      label: 'Kor Pulmonale — Akut ve Kronik (Kronik Hiperkapni, Polisitemi, Grup 3 PH & ACP)',
+      href: '#arac=comorbidities&sub=cor-pulmonale',
+      badge: 'Kardiyovasküler',
+    },
+    {
       label: 'Akut Dekompanse KY & Kardiyojenik Şok (ADHF · SCAI A–E · VA-ECMO)',
       href: '#arac=comorbidities&sub=acute-decompensated-heart-failure',
       badge: 'Kardiyovasküler',

@@ -452,6 +452,11 @@ export const pulmonaryArterialHypertension: ComorbidityDefinition = {
       badge: 'Kardiyovasküler',
     },
     {
+      label: 'Kor Pulmonale — Akut ve Kronik (Grup 3 PH, Bazal PaCO₂, SpO₂ %88–92 & Polisitemi)',
+      href: '#arac=comorbidities&sub=cor-pulmonale',
+      badge: 'Grup 3 / ACP',
+    },
+    {
       label: 'Eisenmenger Sendromu (Grup 1 PAH-CHD)',
       href: '#arac=comorbidities&sub=eisenmenger-syndrome',
       badge: 'ORPHA:97214',
