@@ -396,6 +396,7 @@ export const coronaryArteryDisease: ComorbidityDefinition = {
     'Post-op kesilen P2Y₁₂ inhibitörüne dönüş zamanı (24–72 sa) cerrahla netleştirildi.',
   ],
   contextualLinks: [
+    { label: 'Düşük EF’li Kalp Yetmezliği — HFrEF (İskemik KY & GDMT)', href: '#arac=comorbidities&sub=heart-failure-hfref', badge: 'Kardiyovasküler' },
     { label: 'İntraoperatif MI & AKS Krizi (10 Aşama)', href: '#arac=emergencies&sub=intraop-mi', badge: 'Acil' },
     { label: 'MACE Risk Hesaplayıcı (RCRI / Gupta)', href: '#arac=preop&sub=mace', badge: 'Skor' },
     { label: 'Antitrombotik & Rejyonal Matris (ASRA 2025)', href: '#arac=preop&sub=antithrombotic-matrix', badge: 'DAPT' },

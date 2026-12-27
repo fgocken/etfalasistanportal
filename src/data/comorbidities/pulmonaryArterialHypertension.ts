@@ -447,6 +447,11 @@ export const pulmonaryArterialHypertension: ComorbidityDefinition = {
   ],
   contextualLinks: [
     {
+      label: 'Sağ Kalp Yetmezliği — RHF (RV Ölüm Sarmalı, MAP > PAB & Aşırı Sıvı Tuzağı)',
+      href: '#arac=comorbidities&sub=right-heart-failure',
+      badge: 'Kardiyovasküler',
+    },
+    {
       label: 'Eisenmenger Sendromu (Grup 1 PAH-CHD)',
       href: '#arac=comorbidities&sub=eisenmenger-syndrome',
       badge: 'ORPHA:97214',

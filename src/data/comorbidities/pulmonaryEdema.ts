@@ -575,6 +575,16 @@ export const pulmonaryEdema: ComorbidityDefinition = {
       badge: 'Vazoaktif',
     },
     {
+      label: 'Düşük EF’li Kalp Yetmezliği — HFrEF (LVEF ≤ %40 · Kardiyojenik Ödem & İnotrop)',
+      href: '#arac=comorbidities&sub=heart-failure-hfref',
+      badge: 'Kardiyovasküler',
+    },
+    {
+      label: 'Korunmuş EF’li Kalp Yetmezliği — HFpEF / HFmrEF (SCAPE / Flash Pulmoner Ödem)',
+      href: '#arac=comorbidities&sub=heart-failure-hfpef',
+      badge: 'Kardiyovasküler',
+    },
+    {
       label: 'Pulmoner Hipertansiyon (WHO Grup 1–5 — Grup 2 ve HAPE Bağlamı)',
       href: '#arac=comorbidities&sub=pulmonary-arterial-hypertension',
       badge: 'Komorbidite',

@@ -15,6 +15,10 @@ import {
 } from '../../types/comorbidities';
 import { hypertension } from './hypertension';
 import { coronaryArteryDisease } from './coronaryArteryDisease';
+import { heartFailureHfref } from './heartFailureHfref';
+import { heartFailureHfpef } from './heartFailureHfpef';
+import { acuteDecompensatedHeartFailure } from './acuteDecompensatedHeartFailure';
+import { rightHeartFailure } from './rightHeartFailure';
 import { aorticStenosis } from './aorticStenosis';
 import { aorticRegurgitation } from './aorticRegurgitation';
 import { mitralStenosis } from './mitralStenosis';
@@ -167,6 +171,10 @@ export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
 export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   hypertension,
   coronaryArteryDisease,
+  heartFailureHfref,
+  heartFailureHfpef,
+  acuteDecompensatedHeartFailure,
+  rightHeartFailure,
   aorticStenosis,
   aorticRegurgitation,
   mitralStenosis,
@@ -343,6 +351,18 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
     label: 'Hipertansiyon ve İskemik Kalp Hastalığı',
     shortLabel: 'HT & KAH',
     diseaseIds: ['hypertension', 'coronary-artery-disease'],
+  },
+  {
+    id: 'kv-kalp-yetmezligi',
+    category: 'kardiyovaskuler',
+    label: 'Kalp Yetmezliği ve İleri Destek',
+    shortLabel: 'Kalp Yetmezliği & MCS',
+    diseaseIds: [
+      'heart-failure-hfref',
+      'heart-failure-hfpef',
+      'acute-decompensated-heart-failure',
+      'right-heart-failure',
+    ],
   },
   {
     id: 'kv-kapak',
