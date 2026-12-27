@@ -85,6 +85,7 @@ import { mediastinalMasses } from './mediastinalMasses';
 import { jeuneSyndrome } from './jeuneSyndrome';
 import { fibrodysplasiaOssificansProgressiva } from './fibrodysplasiaOssificansProgressiva';
 import { polandSyndrome } from './polandSyndrome';
+import { postLungTransplant } from './postLungTransplant';
 import { diabetesMellitus } from './diabetesMellitus';
 import { pheochromocytoma } from './pheochromocytoma';
 import { guillainBarreSyndrome } from './guillainBarreSyndrome';
@@ -236,6 +237,7 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   jeuneSyndrome,
   fibrodysplasiaOssificansProgressiva,
   polandSyndrome,
+  postLungTransplant,
   diabetesMellitus,
   pheochromocytoma,
   guillainBarreSyndrome,
@@ -467,6 +469,13 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'mediastinal-masses',
       'pleural-fibrosis',
     ],
+  },
+  {
+    id: 'sol-nakil',
+    category: 'solunum',
+    label: 'Akciğer Nakli ve Allogreft Yönetimi',
+    shortLabel: 'Akciğer Nakli',
+    diseaseIds: ['post-lung-transplant'],
   },
   // Nörolojik & Nöromusküler Sistem
   {

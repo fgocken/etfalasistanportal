@@ -454,6 +454,11 @@ export const bronchiolitisObliterans: ComorbidityDefinition = {
       badge: 'Komorbidite',
     },
     {
+      label: 'Akciğer Nakli Sonrası Hasta — Nakil Dışı Cerrahi (SLT/BLT/HLT, Anastomoz & İmmünosupresyon)',
+      href: '#arac=comorbidities&sub=post-lung-transplant',
+      badge: 'Solunum · Nakil',
+    },
+    {
       label: 'Pulmoner Hipertansiyon (Grup 1–5)',
       href: '#arac=comorbidities&sub=pulmonary-arterial-hypertension',
       badge: 'Komorbidite',
