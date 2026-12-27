@@ -462,6 +462,11 @@ export const myastheniaGravis: ComorbidityDefinition = {
       badge: 'Öksüz · Nöromusküler',
     },
     {
+      label: 'Okülofaringeal MD — OPMD (ORPHA:270 · Pitozis & Disfaji Ayırıcı Tanı)',
+      href: '#arac=comorbidities&sub=oculopharyngeal-muscular-dystrophy',
+      badge: 'Öksüz · Nöromusküler',
+    },
+    {
       label: 'Akut Solunum Yetmezliği (Nöromusküler Hipoventilasyon)',
       href: '#arac=comorbidities&sub=acute-respiratory-failure',
       badge: 'Komorbidite',

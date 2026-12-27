@@ -429,6 +429,16 @@ export const limbGirdleMuscularDystrophy: ComorbidityDefinition = {
       badge: 'Öksüz · Nöromusküler',
     },
     {
+      label: 'Distal Kas Distrofisi — DD (ORPHA:599 · Miyoshi / DES / Ters TOF)',
+      href: '#arac=comorbidities&sub=distal-muscular-dystrophy',
+      badge: 'Öksüz · Nöromusküler',
+    },
+    {
+      label: 'Emery-Dreifuss Musküler Distrofi — EDMD (ORPHA:261 · Ortak LMNA Laminopati, Atriyal Standstill & Rijit Boyun)',
+      href: '#arac=comorbidities&sub=emery-dreifuss-muscular-dystrophy',
+      badge: 'Öksüz · Nöromusküler',
+    },
+    {
       label: 'CIED — Kalp Pili / ICD / CRT-D (LMNA Laminopati Yönetimi)',
       href: '#arac=comorbidities&sub=cardiac-implantable-electronic-devices',
       badge: 'Kardiyovasküler',

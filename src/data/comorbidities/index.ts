@@ -95,6 +95,9 @@ import { myotonicDystrophy } from './myotonicDystrophy';
 import { limbGirdleMuscularDystrophy } from './limbGirdleMuscularDystrophy';
 import { facioscapulohumeralDystrophy } from './facioscapulohumeralDystrophy';
 import { congenitalMuscularDystrophy } from './congenitalMuscularDystrophy';
+import { distalMuscularDystrophy } from './distalMuscularDystrophy';
+import { oculopharyngealMuscularDystrophy } from './oculopharyngealMuscularDystrophy';
+import { emeryDreifussMuscularDystrophy } from './emeryDreifussMuscularDystrophy';
 
 export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
   {
@@ -243,6 +246,9 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   limbGirdleMuscularDystrophy,
   facioscapulohumeralDystrophy,
   congenitalMuscularDystrophy,
+  distalMuscularDystrophy,
+  oculopharyngealMuscularDystrophy,
+  emeryDreifussMuscularDystrophy,
 ];
 
 export const COMORBIDITY_TOTAL_COUNT = REGISTERED_COMORBIDITIES.length;
@@ -460,6 +466,31 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'pneumomediastinum',
       'mediastinal-masses',
       'pleural-fibrosis',
+    ],
+  },
+  // Nörolojik & Nöromusküler Sistem
+  {
+    id: 'noro-kavsak-sinir',
+    category: 'norolojik_noromuskuler',
+    label: 'Nöromusküler Kavşak ve Periferik Sinir Hastalıkları',
+    shortLabel: 'Kavşak & Periferik Sinir',
+    diseaseIds: ['guillain-barre-syndrome', 'myasthenia-gravis'],
+  },
+  {
+    id: 'noro-distrofi-miyopati',
+    category: 'norolojik_noromuskuler',
+    label: 'Musküler Distrofiler ve Miyopatiler',
+    shortLabel: 'Distrofiler & Miyopatiler',
+    diseaseIds: [
+      'duchenne-muscular-dystrophy',
+      'becker-muscular-dystrophy',
+      'myotonic-dystrophy',
+      'limb-girdle-muscular-dystrophy',
+      'facioscapulohumeral-dystrophy',
+      'congenital-muscular-dystrophy',
+      'distal-muscular-dystrophy',
+      'oculopharyngeal-muscular-dystrophy',
+      'emery-dreifuss-muscular-dystrophy',
     ],
   },
 ];
