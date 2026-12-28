@@ -372,6 +372,11 @@ export const peripheralArteryDisease: ComorbidityDefinition = {
       badge: 'Vasküler',
     },
     {
+      label: 'Alt Ekstremite Kronik Venöz Hastalığı — CVI (Karışık Ülser & ABI < 0,5 Kompresyon Yasağı)',
+      href: '#arac=comorbidities&sub=chronic-venous-disease',
+      badge: 'Venöz',
+    },
+    {
       label: 'Koroner Arter Hastalığı — KAH (Gizli KAH %60–80, DAPT & MINS)',
       href: '#arac=comorbidities&sub=coronary-artery-disease',
       badge: 'Kardiyovasküler',

@@ -78,6 +78,16 @@ import { aorticDissection } from './aorticDissection';
 import { carotidArteryDisease } from './carotidArteryDisease';
 import { peripheralArteryDisease } from './peripheralArteryDisease';
 import { subclavianStealSyndrome } from './subclavianStealSyndrome';
+import { venousThromboembolism } from './venousThromboembolism';
+import { superficialThrombophlebitis } from './superficialThrombophlebitis';
+import { chronicVenousDisease } from './chronicVenousDisease';
+import { raynaudPhenomenon } from './raynaudPhenomenon';
+import { buergerDisease } from './buergerDisease';
+import { kawasakiDisease } from './kawasakiDisease';
+import { takayasuArteritis } from './takayasuArteritis';
+import { giantCellArteritis } from './giantCellArteritis';
+import { granulomatosisWithPolyangiitis } from './granulomatosisWithPolyangiitis';
+import { polyarteritisNodosa } from './polyarteritisNodosa';
 import { obstructiveSleepApnea } from './obstructiveSleepApnea';
 import { centralSleepApnea } from './centralSleepApnea';
 import { obesityHypoventilationSyndrome } from './obesityHypoventilationSyndrome';
@@ -255,6 +265,16 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   carotidArteryDisease,
   peripheralArteryDisease,
   subclavianStealSyndrome,
+  venousThromboembolism,
+  superficialThrombophlebitis,
+  chronicVenousDisease,
+  raynaudPhenomenon,
+  buergerDisease,
+  kawasakiDisease,
+  takayasuArteritis,
+  giantCellArteritis,
+  granulomatosisWithPolyangiitis,
+  polyarteritisNodosa,
   obstructiveSleepApnea,
   centralSleepApnea,
   obesityHypoventilationSyndrome,
@@ -508,6 +528,24 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'carotid-artery-disease',
       'peripheral-artery-disease',
       'subclavian-steal-syndrome',
+      'venous-thromboembolism',
+      'superficial-thrombophlebitis',
+      'chronic-venous-disease',
+      'raynaud-phenomenon',
+      'buerger-disease',
+    ],
+  },
+  {
+    id: 'kv-vaskulitler',
+    category: 'kardiyovaskuler',
+    label: 'Sistemik Vaskülitler (Büyük · Orta · Küçük Damar)',
+    shortLabel: 'Vaskülitler',
+    diseaseIds: [
+      'kawasaki-disease',
+      'takayasu-arteritis',
+      'giant-cell-arteritis',
+      'granulomatosis-with-polyangiitis',
+      'polyarteritis-nodosa',
     ],
   },
   // Solunum Sistemi
