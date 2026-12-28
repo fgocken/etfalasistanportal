@@ -123,6 +123,8 @@ import { postLungTransplant } from './postLungTransplant';
 import { diabetesMellitus } from './diabetesMellitus';
 import { pheochromocytoma } from './pheochromocytoma';
 import { stroke } from './stroke';
+import { idiopathicIntracranialHypertension } from './idiopathicIntracranialHypertension';
+import { normalPressureHydrocephalus } from './normalPressureHydrocephalus';
 import { guillainBarreSyndrome } from './guillainBarreSyndrome';
 import { myastheniaGravis } from './myastheniaGravis';
 import { duchenneMuscularDystrophy } from './duchenneMuscularDystrophy';
@@ -310,6 +312,8 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   diabetesMellitus,
   pheochromocytoma,
   stroke,
+  idiopathicIntracranialHypertension,
+  normalPressureHydrocephalus,
   guillainBarreSyndrome,
   myastheniaGravis,
   duchenneMuscularDystrophy,
@@ -619,7 +623,7 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
     category: 'norolojik_noromuskuler',
     label: 'Serebrovasküler Hastalıklar ve MSS',
     shortLabel: 'Serebrovasküler & MSS',
-    diseaseIds: ['stroke'],
+    diseaseIds: ['stroke', 'idiopathic-intracranial-hypertension', 'normal-pressure-hydrocephalus'],
   },
   {
     id: 'noro-kavsak-sinir',
