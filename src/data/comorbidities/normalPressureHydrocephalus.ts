@@ -341,6 +341,11 @@ export const normalPressureHydrocephalus: ComorbidityDefinition = {
       badge: 'Nöroloji',
     },
     {
+      label: 'Spontan İntrakraniyal Hipotansiyon — SIH (BOS Kaçağı & Subdural Hematom)',
+      href: '#arac=comorbidities&sub=spontaneous-intracranial-hypotension',
+      badge: 'Nöroloji',
+    },
+    {
       label: 'İnme / Stroke (Yaşlı Serebral Perfüzyon & Otoregülasyon)',
       href: '#arac=comorbidities&sub=stroke',
       badge: 'Nöroloji',

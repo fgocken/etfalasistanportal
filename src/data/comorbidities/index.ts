@@ -125,6 +125,9 @@ import { pheochromocytoma } from './pheochromocytoma';
 import { stroke } from './stroke';
 import { idiopathicIntracranialHypertension } from './idiopathicIntracranialHypertension';
 import { normalPressureHydrocephalus } from './normalPressureHydrocephalus';
+import { spontaneousIntracranialHypotension } from './spontaneousIntracranialHypotension';
+import { intracranialTumors } from './intracranialTumors';
+import { brainDeathOrganDonation } from './brainDeathOrganDonation';
 import { guillainBarreSyndrome } from './guillainBarreSyndrome';
 import { myastheniaGravis } from './myastheniaGravis';
 import { duchenneMuscularDystrophy } from './duchenneMuscularDystrophy';
@@ -314,6 +317,9 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   stroke,
   idiopathicIntracranialHypertension,
   normalPressureHydrocephalus,
+  spontaneousIntracranialHypotension,
+  intracranialTumors,
+  brainDeathOrganDonation,
   guillainBarreSyndrome,
   myastheniaGravis,
   duchenneMuscularDystrophy,
@@ -623,7 +629,14 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
     category: 'norolojik_noromuskuler',
     label: 'Serebrovasküler Hastalıklar ve MSS',
     shortLabel: 'Serebrovasküler & MSS',
-    diseaseIds: ['stroke', 'idiopathic-intracranial-hypertension', 'normal-pressure-hydrocephalus'],
+    diseaseIds: [
+      'stroke',
+      'idiopathic-intracranial-hypertension',
+      'normal-pressure-hydrocephalus',
+      'spontaneous-intracranial-hypotension',
+      'intracranial-tumors',
+      'brain-death-organ-donation',
+    ],
   },
   {
     id: 'noro-kavsak-sinir',

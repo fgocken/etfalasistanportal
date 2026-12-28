@@ -378,6 +378,11 @@ export const idiopathicIntracranialHypertension: ComorbidityDefinition = {
       badge: 'Nöroloji',
     },
     {
+      label: 'Spontan İntrakraniyal Hipotansiyon — SIH (Spinal Yasağı & Rebound KİB)',
+      href: '#arac=comorbidities&sub=spontaneous-intracranial-hypotension',
+      badge: 'Nöroloji',
+    },
+    {
       label: 'Venöz Tromboembolizm — VTE (Serebral Venöz Sinüs Trombozu & Obezite Profilaksisi)',
       href: '#arac=comorbidities&sub=venous-thromboembolism',
       badge: 'Venöz',
