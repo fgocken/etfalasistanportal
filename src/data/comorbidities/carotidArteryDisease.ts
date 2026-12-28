@@ -413,6 +413,16 @@ export const carotidArteryDisease: ComorbidityDefinition = {
       badge: 'Aort',
     },
     {
+      label: 'Periferik Arter Hastalığı — PAD (Polivasküler Ateroskleroz & Turnike Yasağı)',
+      href: '#arac=comorbidities&sub=peripheral-artery-disease',
+      badge: 'Vasküler',
+    },
+    {
+      label: 'Subklavyen & Koroner-Subklavyen Çalma Sendromu (SSS / CSSS)',
+      href: '#arac=comorbidities&sub=subclavian-steal-syndrome',
+      badge: 'Vasküler',
+    },
+    {
       label: 'Atriyal Fibrilasyon (Kardiyoembolik İnme & Antikoagülasyon)',
       href: '#arac=comorbidities&sub=atrial-fibrillation',
       badge: 'Aritmi',

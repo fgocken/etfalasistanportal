@@ -76,6 +76,8 @@ import { pulmonaryArterialHypertension } from './pulmonaryArterialHypertension';
 import { aorticAneurysm } from './aorticAneurysm';
 import { aorticDissection } from './aorticDissection';
 import { carotidArteryDisease } from './carotidArteryDisease';
+import { peripheralArteryDisease } from './peripheralArteryDisease';
+import { subclavianStealSyndrome } from './subclavianStealSyndrome';
 import { obstructiveSleepApnea } from './obstructiveSleepApnea';
 import { centralSleepApnea } from './centralSleepApnea';
 import { obesityHypoventilationSyndrome } from './obesityHypoventilationSyndrome';
@@ -251,6 +253,8 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   aorticAneurysm,
   aorticDissection,
   carotidArteryDisease,
+  peripheralArteryDisease,
+  subclavianStealSyndrome,
   obstructiveSleepApnea,
   centralSleepApnea,
   obesityHypoventilationSyndrome,
@@ -498,7 +502,13 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
     category: 'kardiyovaskuler',
     label: 'Aort ve Vasküler Hastalıklar',
     shortLabel: 'Aort & Vasküler',
-    diseaseIds: ['aortic-aneurysm', 'aortic-dissection', 'carotid-artery-disease'],
+    diseaseIds: [
+      'aortic-aneurysm',
+      'aortic-dissection',
+      'carotid-artery-disease',
+      'peripheral-artery-disease',
+      'subclavian-steal-syndrome',
+    ],
   },
   // Solunum Sistemi
   {
