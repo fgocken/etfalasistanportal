@@ -148,6 +148,7 @@ import { syringomyelia } from './syringomyelia';
 import { brainDeathOrganDonation } from './brainDeathOrganDonation';
 import { alzheimerDisease } from './alzheimerDisease';
 import { parkinsonsDisease } from './parkinsonsDisease';
+import { multipleSystemAtrophy } from './multipleSystemAtrophy';
 import { huntingtonDisease } from './huntingtonDisease';
 import { torticollis } from './torticollis';
 import { multipleSclerosis } from './multipleSclerosis';
@@ -367,6 +368,7 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   brainDeathOrganDonation,
   alzheimerDisease,
   parkinsonsDisease,
+  multipleSystemAtrophy,
   huntingtonDisease,
   torticollis,
   multipleSclerosis,
@@ -718,6 +720,7 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
     diseaseIds: [
       'alzheimer-disease',
       'parkinsons-disease',
+      'multiple-system-atrophy',
       'huntington-disease',
       'torticollis',
       'multiple-sclerosis',
