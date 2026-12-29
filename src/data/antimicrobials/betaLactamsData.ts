@@ -2824,13 +2824,13 @@ export const BETA_LACTAM_ANTIMICROBIALS: AntimicrobialMonographData[] = [
         note: 'Psödomonas riskli ağır TKP (makrolid/florokinolon ile) ve HAP/VAP tedavisinde 2 g q8sa (3 saat EI; MRSA riskinde Vankomisin/Linezolid ekli) 1. basamak antipsödomonal ajandır. Aspirasyon/akciğer apsesinde Metronidazol eklenir.',
       },
       {
-        title: 'Yüksek Riskli Antipsödomonal / AmpC Cerrahi Profilaksi (Özel)',
-        setting: 'perioperative',
-        badge: 'Seçilmiş Yüksek Risk',
+        title: 'Seçilmiş Yüksek Riskli Antipsödomonal / AmpC Perioperatif Kapsama (Özel)',
+        setting: 'special',
+        badge: 'Rutin Profilaksi Dışı',
         dose: '2 g IV',
         infusionDuration: '30 dk IV',
-        interval: 'q4sa redozaj',
-        note: 'Rutin temiz cerrahi profilaksisi DEĞİLDİR (Sefazolin seçin!). Yalnızca antipsödomonal/AmpC kolonize seçilmiş olgularda insizyondan 30–60 dk önce 2 g IV; intra-abdominalde mutlaka Metronidazol 500 mg IV eklenir.',
+        interval: 'q4sa (intraop)',
+        note: 'Rutin cerrahi profilaksi ajanı DEĞİLDİR (temiz cerrahide Sefazolin seçin!). Yalnızca belgelenmiş MDR/Psödomonas veya AmpC kolonizasyonu olan çok seçilmiş yüksek riskli olgularda Enfeksiyon Hastalıkları onayıyla kullanılır; intra-abdominalde mutlaka Metronidazol 500 mg IV eklenir.',
       },
       {
         title: 'YBÜ Febril Nötropeni / VAP / Septik Şok — Uzamış İnfüzyon',
@@ -2875,18 +2875,16 @@ export const BETA_LACTAM_ANTIMICROBIALS: AntimicrobialMonographData[] = [
       obesityRationale:
         'Sabit erişkin dozları (2 g q8sa) uygulanır; morbid obezitede (≥120 kg) veya ARC’de 3 saatlik uzamış infüzyon önerilir, ancak eGFR düşüşü geliştiği anda CIN riskine karşı doz derhal böbrek fonksiyonuna göre ayarlanmalıdır.',
       perioperative: {
-        applicable: true,
-        summaryTitle: 'Seçilmiş Yüksek Riskli Cerrahi Profilaksi (Rutin Temiz Cerrahide Sefazolin Seçin!)',
-        timingWindow: 'İnsizyondan 30–60 dk önce',
-        standardDoseLabel: '2 g IV (İntra-abdominalde + Metronidazol 500 mg IV)',
-        adultStandardDoseMg: 2000,
-        pediatricMgKg: 50,
-        pediatricMaxMg: 2000,
-        infusionTimeText: '30 dakikada IV infüzyon',
-        redoseHours: 4,
-        bloodLossRedoseMl: 1500,
+        applicable: false,
+        summaryTitle: 'Rutin Cerrahi Profilaksi Ajanı Değildir (4. Kuşak Antipsödomonal / AmpC Rezervi)',
+        timingWindow: 'Uygulanmaz (aktif tedavi sürüyorsa saatinde devam)',
+        standardDoseLabel: 'Rutin profilakside kullanılmaz',
+        adultStandardDoseMg: 0,
+        infusionTimeText: '—',
+        nonProphylaxisReason:
+          'ASHP/IDSA/SIS kılavuzlarında rutin cerrahi profilaksi ajanı değildir (aşırı geniş spektrum, direnç seçilimi ve B. fragilis anaerobik boşluğu). Rutin temiz cerrahide Sefazolin seçilmelidir; Sefepim febril nötropeni, HAP/VAP ve AmpC Enterobacterales tedavisine saklanır.',
         clinicalNote:
-          'Rutin cerrahi profilaksi ajanı DEĞİLDİR (aşırı geniş spektrum + direnç seçilimi). Yalnızca MDR/Psödomonas/AmpC kolonize özel olgularda kullanılır; anaeroblara etkisiz olduğu için GIS/biliyer vakada Metronidazol eklenmesi şarttır.',
+          'Aktif enfeksiyon nedeniyle Sefepim tedavisi altındaki hasta ameliyata alınıyorsa saatlik infüzyon aksatılmaz; intra-abdominal/biliyer cerrahide anaerobik kapsam için mutlaka Metronidazol 500 mg IV eklenir.',
       },
       icu: {
         pkPdTarget: 'Serbest konsantrasyonun %fT>MIC ≥ %60–100; ancak nörotoksisite eşiği vadi (trough) <20 mg/L!',

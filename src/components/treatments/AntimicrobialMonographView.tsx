@@ -601,15 +601,14 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
   const coreCards = useMemo(() => data.regimenCards.filter((c) => c.setting === 'core'), [data.regimenCards]);
   const specialCards = useMemo(() => data.regimenCards.filter((c) => c.setting === 'special'), [data.regimenCards]);
 
+  const effectiveTab: CalcTabId = !perioperative.applicable && activeTab === 'periop' ? 'icu' : activeTab;
+
   // Clinical order copy generator
   const buildOrderText = () => {
-    const effectivePediatric = activeTab === 'periop' && isPediatric;
+    const effectivePediatric = effectiveTab === 'periop' && isPediatric;
     const header = `=== ${data.title.toUpperCase()} — KLİNİK ORDER ÖZETİ ===\nATC: ${data.atcCode} | TR Preparatlar: ${data.tradeNamesTr}\nHasta Ağırlığı: ${weightKg} kg (${effectivePediatric ? 'Pediatrik' : 'Erişkin'} · Önerilen Skaler: ${calculator.weightScalar})\n`;
 
-    if (activeTab === 'periop') {
-      if (!perioperative.applicable || !periopCalc) {
-        return `${header}\n[PERİOPERATİF PROFİLAKSİ]\nBu ajan rutin cerrahi profilaksi ajanı DEĞİLDİR.\nGerekçe: ${perioperative.nonProphylaxisReason || perioperative.clinicalNote}`;
-      }
+    if (effectiveTab === 'periop' && perioperative.applicable && periopCalc) {
       return `${header}\n[PERİOPERATİF CERRAHİ PROFİLAKSİ]\n• Doz: ${formatMgOrG(periopCalc.doseMg)} IV (${periopCalc.doseBasisText})\n• Zamanlama: ${perioperative.timingWindow}\n• İnfüzyon Süresi: ${perioperative.infusionTimeText}\n• İntraop Durum (Süre: ${surgeryHours} sa | Kan Kaybı: ${bloodLossMl} mL): ${
         periopCalc.redoseNeeded
           ? `REDOZAJ GEREKLİ (${formatMgOrG(periopCalc.doseMg)} IV ek doz)`
@@ -617,7 +616,7 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
       }\n• Klinik Not: ${perioperative.clinicalNote}`;
     }
 
-    if (activeTab === 'icu') {
+    if (effectiveTab === 'icu') {
       const colistinTierLine =
         icu.maintenanceMode === 'colistin_cba_miu'
           ? `\n• Seçili eGFR / RRT Kademesi: ${selectedColistinPreset.label} (${selectedColistinPreset.egfr})`
@@ -842,7 +841,11 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
       <MonographAccordionSection
         isDark={isDark}
         sectionId="sec-dozlar"
-        eyebrow="FDA / EMA / TİTCK / IDSA / ASHP · Temel, YBÜ & Perioperatif Doz Rejimleri"
+        eyebrow={
+          perioperative.applicable || periopCards.length > 0
+            ? 'FDA / EMA / TİTCK / IDSA / ASHP · Temel, YBÜ & Perioperatif Doz Rejimleri'
+            : 'FDA / EMA / TİTCK / IDSA · Temel & Yoğun Bakım (YBÜ) Doz Rejimleri'
+        }
         title="Klinik Endikasyonlar ve Doz Rejimleri"
         icon={<Syringe className={`h-5 w-5 ${accent.text}`} />}
         badge={
@@ -855,7 +858,7 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
           {[
             {
               key: 'core',
-              heading: '1. Temel Klinik Endikasyonlar (FDA / EMA / TİTCK / IDSA Standart Tedavi)',
+              heading: 'Temel Klinik Endikasyonlar (FDA / EMA / TİTCK / IDSA Standart Tedavi)',
               badgeCls: isDark
                 ? 'border-emerald-500/30 bg-emerald-950/50 text-emerald-300'
                 : 'border-emerald-200 bg-emerald-50 text-emerald-800',
@@ -863,7 +866,7 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
             },
             {
               key: 'icu',
-              heading: '2. Yoğun Bakım (YBÜ) · Sepsis / Septik Şok & MDR Enfeksiyonlar',
+              heading: 'Yoğun Bakım (YBÜ) · Sepsis / Septik Şok & MDR Enfeksiyonlar',
               badgeCls: isDark
                 ? 'border-sky-500/30 bg-sky-950/50 text-sky-300'
                 : 'border-sky-200 bg-sky-50 text-sky-800',
@@ -871,7 +874,7 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
             },
             {
               key: 'perioperative',
-              heading: '3. Perioperatif Cerrahi Profilaksi & İntraoperatif Yönetim',
+              heading: 'Perioperatif Cerrahi Profilaksi & İntraoperatif Yönetim',
               badgeCls: isDark
                 ? 'border-teal-500/30 bg-teal-950/50 text-teal-300'
                 : 'border-teal-200 bg-teal-50 text-teal-800',
@@ -879,7 +882,7 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
             },
             {
               key: 'special',
-              heading: '4. Özel Klinik Senaryolar, Kurtarma & Kombinasyon Rejimleri',
+              heading: 'Özel Klinik Senaryolar, Kurtarma & Kombinasyon Rejimleri',
               badgeCls: isDark
                 ? 'border-purple-500/30 bg-purple-950/50 text-purple-300'
                 : 'border-purple-200 bg-purple-50 text-purple-800',
@@ -887,14 +890,14 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
             },
           ]
             .filter((grp) => grp.cards.length > 0)
-            .map((grp) => (
+            .map((grp, grpIdx) => (
               <div key={grp.key} className="space-y-2.5">
                 <p
                   className={`text-xs font-bold uppercase tracking-wider ${
                     isDark ? 'text-slate-300' : 'text-slate-700'
                   }`}
                 >
-                  {grp.heading}
+                  {grpIdx + 1}. {grp.heading}
                 </p>
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   {grp.cards.map((card, idx) => (
@@ -956,15 +959,41 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
                 </div>
               </div>
             ))}
+
+          {!perioperative.applicable && (perioperative.nonProphylaxisReason || perioperative.clinicalNote) && (
+            <div
+              className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed ${
+                isDark
+                  ? 'border-slate-800 bg-slate-950/50 text-slate-300'
+                  : 'border-slate-200 bg-slate-50/90 text-slate-700'
+              }`}
+            >
+              <Info className={`mt-0.5 h-4 w-4 shrink-0 ${isDark ? 'text-slate-400' : 'text-slate-500'}`} />
+              <p>
+                <strong className={isDark ? 'text-slate-100' : 'text-slate-900'}>
+                  Rutin Cerrahi Profilaksi Dışı:
+                </strong>{' '}
+                {perioperative.nonProphylaxisReason || perioperative.clinicalNote}
+              </p>
+            </div>
+          )}
         </div>
       </MonographAccordionSection>
 
-      {/* 7. ETKİLEŞİMLİ 3 SEKMELİ ANTIMİKROBİYAL HESAPLAYICI */}
+      {/* 7. ETKİLEŞİMLİ ANTIMİKROBİYAL HESAPLAYICI */}
       <MonographAccordionSection
         isDark={isDark}
         sectionId="sec-hesaplayici"
-        title="Etkileşimli Antimikrobiyal Doz, Redozaj & İnfüzyon Hesaplayıcı"
-        subtitle="Perioperatif profilaksi, YBÜ uzamış infüzyon pompa hızı ve renal/CRRT doz uyarlaması"
+        title={
+          perioperative.applicable
+            ? 'Etkileşimli Antimikrobiyal Doz, Redozaj & İnfüzyon Hesaplayıcı'
+            : 'Etkileşimli YBÜ Antimikrobiyal Doz & İnfüzyon Hesaplayıcı'
+        }
+        subtitle={
+          perioperative.applicable
+            ? 'Perioperatif profilaksi, YBÜ uzamış infüzyon pompa hızı ve renal/CRRT doz uyarlaması'
+            : 'YBÜ yükleme/idame pompa hızı ve renal/CRRT doz uyarlaması'
+        }
         icon={
           <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${accent.iconBg}`}>
             <Calculator className="h-5 w-5" />
@@ -1075,26 +1104,40 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
           />
         </div>
 
-        {/* 3 Sekme Başlığı */}
-        <div className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-3">
-          {[
-            {
-              id: 'periop' as CalcTabId,
-              label: '1. Perioperatif Profilaksi & Redozaj',
-              sub: perioperative.applicable ? 'İnsizyon & İntraop Takip' : 'Rutin Profilaksi Dışı',
-            },
-            {
-              id: 'icu' as CalcTabId,
-              label: '2. YBÜ Sepsis / MDR & Uzamış İnfüzyon',
-              sub: icu.pkPdBadge,
-            },
-            {
-              id: 'renal' as CalcTabId,
-              label: '3. Renal / eGFR / CRRT / HD',
-              sub: `${renalTiers.length} Kademe + RRT`,
-            },
-          ].map((tab) => {
-            const active = activeTab === tab.id;
+        {/* Sekme Başlıkları (Profilaksi ajanlarında 3 sekme, saf YBÜ ajanlarında 2 sekme) */}
+        <div className={`mt-5 grid grid-cols-1 gap-2 ${perioperative.applicable ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
+          {(perioperative.applicable
+            ? [
+                {
+                  id: 'periop' as CalcTabId,
+                  label: '1. Perioperatif Profilaksi & Redozaj',
+                  sub: 'İnsizyon & İntraop Takip',
+                },
+                {
+                  id: 'icu' as CalcTabId,
+                  label: '2. YBÜ Sepsis / MDR & Uzamış İnfüzyon',
+                  sub: icu.pkPdBadge,
+                },
+                {
+                  id: 'renal' as CalcTabId,
+                  label: '3. Renal / eGFR / CRRT / HD',
+                  sub: `${renalTiers.length} Kademe + RRT`,
+                },
+              ]
+            : [
+                {
+                  id: 'icu' as CalcTabId,
+                  label: '1. YBÜ Sepsis / MDR & İnfüzyon',
+                  sub: icu.pkPdBadge,
+                },
+                {
+                  id: 'renal' as CalcTabId,
+                  label: '2. Renal / eGFR / CRRT / HD',
+                  sub: `${renalTiers.length} Kademe + RRT`,
+                },
+              ]
+          ).map((tab) => {
+            const active = effectiveTab === tab.id;
             return (
               <button
                 key={tab.id}
@@ -1117,45 +1160,9 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
           })}
         </div>
 
-        {/* ─── SEKME 1: PERİOPERATİF PROFİLAKSİ & İNTRAOP REDOZAJ ─── */}
-        {activeTab === 'periop' && (
+        {/* ─── SEKME 1: PERİOPERATİF PROFİLAKSİ & İNTRAOP REDOZAJ (YALNIZCA PROFİLAKSİ AJANLARINDA) ─── */}
+        {effectiveTab === 'periop' && perioperative.applicable && periopCalc && (
           <div className="mt-5 space-y-4">
-            {!perioperative.applicable || !periopCalc ? (
-              <div
-                className={`rounded-2xl border p-5 ${
-                  isDark ? 'border-rose-500/40 bg-rose-950/25' : 'border-rose-300 bg-rose-50/80'
-                }`}
-              >
-                <div className="flex items-start gap-3">
-                  <AlertOctagon className={`mt-0.5 h-6 w-6 shrink-0 ${isDark ? 'text-rose-400' : 'text-rose-600'}`} />
-                  <div className="space-y-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={`rounded-md border px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wider ${
-                          isDark
-                            ? 'border-rose-500/40 bg-rose-950/70 text-rose-300'
-                            : 'border-rose-300 bg-white text-rose-800'
-                        }`}
-                      >
-                        Rutin Cerrahi Profilaksi Ajanı Değildir
-                      </span>
-                    </div>
-                    <h4 className={`text-base font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                      {perioperative.summaryTitle}
-                    </h4>
-                    <p className={`text-xs sm:text-sm leading-relaxed ${isDark ? 'text-rose-100' : 'text-rose-950'}`}>
-                      {perioperative.nonProphylaxisReason || perioperative.clinicalNote}
-                    </p>
-                    {perioperative.nonProphylaxisReason && perioperative.clinicalNote && (
-                      <p className={`text-xs leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                        <strong>Perioperatif / Özel Durum Notu:</strong> {perioperative.clinicalNote}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h4 className={`text-sm font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
@@ -1416,13 +1423,11 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
                   <Info className="mt-0.5 h-4 w-4 shrink-0 text-teal-500" />
                   <span>{perioperative.clinicalNote}</span>
                 </div>
-              </>
-            )}
           </div>
         )}
 
         {/* ─── SEKME 2: YBÜ SEPSİS / MDR / YÜKLEME & UZAMIŞ İNFÜZYON ─── */}
-        {activeTab === 'icu' && (
+        {effectiveTab === 'icu' && (
           <div className="mt-5 space-y-4">
             {/* PK/PD Hedef Bandı */}
             <div
@@ -1825,7 +1830,7 @@ export const AntimicrobialMonographView: React.FC<Props> = ({ data, isDark }) =>
         )}
 
         {/* ─── SEKME 3: RENAL / eGFR / CRRT / HEMODİYALİZ ─── */}
-        {activeTab === 'renal' && (
+        {effectiveTab === 'renal' && (
           <div className="mt-5 space-y-4">
             <div>
               <p className={`mb-2 text-xs font-bold uppercase tracking-wider ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>

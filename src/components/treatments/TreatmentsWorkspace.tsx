@@ -3152,7 +3152,9 @@ const PROTOCOL_CARDS: ProtocolCardItem[] = [
     status: 'active',
     hasStandaloneHeader: true,
     accentColor: abx.accentColor,
-    highlightsHeader: 'YBÜ & Perioperatif Temel Parametreler:',
+    highlightsHeader: abx.calculator.perioperative.applicable
+      ? 'YBÜ & Perioperatif Temel Parametreler:'
+      : 'YBÜ & Klinik Temel Parametreler:',
     highlights: abx.cardHighlights
   }))
 ];
