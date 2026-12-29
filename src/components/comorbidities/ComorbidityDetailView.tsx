@@ -9,8 +9,6 @@ import {
   ChevronUp,
   Search,
   X,
-  Copy,
-  Check,
   ListChecks,
   BookOpen,
   Activity,
@@ -39,7 +37,6 @@ import {
   DeferralDecision,
   EvidenceLevel,
 } from '../../types/comorbidities';
-import { copyToClipboard } from '../../utils/deepLink';
 import {
   extractShortEnglishName,
   extractConciseSummary,
@@ -65,10 +62,6 @@ type DetailViewMode = 'all' | 'drugs' | 'deferral' | 'preop' | 'intraop' | 'cris
 
 function escapeRegExp(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function stripInlineMarkdown(text: string): string {
-  return text.replace(/\*\*/g, '').replace(/`/g, '');
 }
 
 function highlightPlainSegment(text: string, query: string, keyPrefix: string): React.ReactNode {
@@ -279,40 +272,6 @@ function getDeferralBadge(decision: DeferralDecision, isDark: boolean) {
   }
 }
 
-function buildDutySummaryText(disease: ComorbidityDefinition): string {
-  const lines: string[] = [
-    `[${disease.name}]${disease.orphaCode ? ` (${disease.orphaCode})` : ''}`,
-    `Kategori: ${disease.categoryName}${disease.isOrphan ? ' · Öksüz Anestezi' : ''}`,
-    `Kanıt: ${disease.evidenceLabel}`,
-    '',
-  ];
-  if (disease.redFlagBanner) {
-    lines.push(`--- ${normalizeShoutingTurkish(disease.redFlagBanner.title)} ---`);
-    const rfItems = parseRedFlagItems(disease.redFlagBanner.message);
-    rfItems.forEach((item, idx) => {
-      lines.push(
-        rfItems.length > 1
-          ? `${idx + 1}. ${normalizeShoutingTurkish(item)}`
-          : normalizeShoutingTurkish(item)
-      );
-    });
-    lines.push('');
-  }
-  lines.push('--- KOKPİT ÖZETİ ---');
-  disease.cockpitHighlights.forEach((h) => {
-    lines.push(`• ${h.label}: ${h.value}${h.detail ? ` (${h.detail})` : ''}`);
-  });
-  lines.push('', '--- TEMEL KURALLAR ---');
-  disease.keyRules.forEach((r) => {
-    lines.push(`${r.number}. ${r.title}`);
-  });
-  if (disease.drugSafety?.avoid && disease.drugSafety.avoid.length > 0) {
-    lines.push('', '--- KAÇINILACAK İLAÇLAR ---');
-    disease.drugSafety.avoid.forEach((d) => lines.push(`• ${d.agent}: ${d.detail}`));
-  }
-  return stripInlineMarkdown(lines.join('\n'));
-}
-
 export const ComorbidityDetailView: React.FC<ComorbidityDetailViewProps> = ({
   disease,
   isDark,
@@ -323,7 +282,6 @@ export const ComorbidityDetailView: React.FC<ComorbidityDetailViewProps> = ({
 }) => {
   const [viewMode, setViewMode] = useState<DetailViewMode>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [copiedSummary, setCopiedSummary] = useState(false);
   const [checklistOpen, setChecklistOpen] = useState(false);
   const [checkedItems, setCheckedItems] = useState<Record<number, boolean>>({});
 
@@ -445,12 +403,6 @@ export const ComorbidityDetailView: React.FC<ComorbidityDetailViewProps> = ({
       updated[k] = nextState;
     });
     setOpenSections(updated);
-  };
-
-  const handleCopySummary = async () => {
-    await copyToClipboard(buildDutySummaryText(disease));
-    setCopiedSummary(true);
-    setTimeout(() => setCopiedSummary(false), 2000);
   };
 
   const showSection = (key: string) => {
@@ -830,23 +782,6 @@ export const ComorbidityDetailView: React.FC<ComorbidityDetailViewProps> = ({
             >
               {allExpanded ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
               <span>{allExpanded ? 'Daralt' : 'Tümünü Aç'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleCopySummary}
-              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer ${
-                copiedSummary
-                  ? isDark
-                    ? 'bg-emerald-950/60 border-emerald-500/50 text-emerald-300'
-                    : 'bg-emerald-50 border-emerald-300 text-emerald-800'
-                  : isDark
-                    ? 'bg-slate-950 border-slate-800 text-slate-300 hover:border-indigo-500/50'
-                    : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-indigo-300'
-              }`}
-            >
-              {copiedSummary ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copiedSummary ? 'Kopyalandı' : 'Nöbet Özeti'}</span>
             </button>
           </div>
         </div>
