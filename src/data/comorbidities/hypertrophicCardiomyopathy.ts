@@ -436,6 +436,11 @@ export const hypertrophicCardiomyopathy: ComorbidityDefinition = {
       badge: 'Kardiyovasküler',
     },
     {
+      label: 'Friedreich Ataksisi — FRDA (ORPHA:95 · %65–90 HKMP, Kifoskolyoz & Süksinilkolin Yasağı)',
+      href: '#arac=comorbidities&sub=friedreich-ataxia',
+      badge: 'Öksüz · Nöroloji',
+    },
+    {
       label: 'Restriktif Kardiyomiyopati & Kardiyak Amiloidoz (HCM Fenokopisi!)',
       href: '#arac=comorbidities&sub=restrictive-cardiomyopathy',
       badge: 'Öksüz · KMP',

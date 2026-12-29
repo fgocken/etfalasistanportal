@@ -151,6 +151,9 @@ import { parkinsonsDisease } from './parkinsonsDisease';
 import { huntingtonDisease } from './huntingtonDisease';
 import { torticollis } from './torticollis';
 import { multipleSclerosis } from './multipleSclerosis';
+import { amyotrophicLateralSclerosis } from './amyotrophicLateralSclerosis';
+import { friedreichAtaxia } from './friedreichAtaxia';
+import { postPolioSyndrome } from './postPolioSyndrome';
 import { guillainBarreSyndrome } from './guillainBarreSyndrome';
 import { myastheniaGravis } from './myastheniaGravis';
 import { duchenneMuscularDystrophy } from './duchenneMuscularDystrophy';
@@ -367,6 +370,9 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   huntingtonDisease,
   torticollis,
   multipleSclerosis,
+  amyotrophicLateralSclerosis,
+  friedreichAtaxia,
+  postPolioSyndrome,
   guillainBarreSyndrome,
   myastheniaGravis,
   duchenneMuscularDystrophy,
@@ -715,6 +721,9 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'huntington-disease',
       'torticollis',
       'multiple-sclerosis',
+      'amyotrophic-lateral-sclerosis',
+      'friedreich-ataxia',
+      'post-polio-syndrome',
     ],
   },
   {
