@@ -124,6 +124,10 @@ import { diabetesMellitus } from './diabetesMellitus';
 import { pheochromocytoma } from './pheochromocytoma';
 import { stroke } from './stroke';
 import { intraparenchymalHemorrhage } from './intraparenchymalHemorrhage';
+import { epiduralHematoma } from './epiduralHematoma';
+import { subduralHematoma } from './subduralHematoma';
+import { subarachnoidHemorrhage } from './subarachnoidHemorrhage';
+import { arteriovenousMalformations } from './arteriovenousMalformations';
 import { idiopathicIntracranialHypertension } from './idiopathicIntracranialHypertension';
 import { normalPressureHydrocephalus } from './normalPressureHydrocephalus';
 import { spontaneousIntracranialHypotension } from './spontaneousIntracranialHypotension';
@@ -317,6 +321,10 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   pheochromocytoma,
   stroke,
   intraparenchymalHemorrhage,
+  epiduralHematoma,
+  subduralHematoma,
+  subarachnoidHemorrhage,
+  arteriovenousMalformations,
   idiopathicIntracranialHypertension,
   normalPressureHydrocephalus,
   spontaneousIntracranialHypotension,
@@ -634,6 +642,10 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
     diseaseIds: [
       'stroke',
       'intraparenchymal-hemorrhage',
+      'epidural-hematoma',
+      'subdural-hematoma',
+      'subarachnoid-hemorrhage',
+      'arteriovenous-malformations',
       'idiopathic-intracranial-hypertension',
       'normal-pressure-hydrocephalus',
       'spontaneous-intracranial-hypotension',
