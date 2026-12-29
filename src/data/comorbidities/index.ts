@@ -141,6 +141,7 @@ import { sturgeWeberSyndrome } from './sturgeWeberSyndrome';
 import { intracranialTumors } from './intracranialTumors';
 import { epilepsy } from './epilepsy';
 import { statusEpilepticus } from './statusEpilepticus';
+import { perioperativeVisualLoss } from './perioperativeVisualLoss';
 import { brainDeathOrganDonation } from './brainDeathOrganDonation';
 import { alzheimerDisease } from './alzheimerDisease';
 import { parkinsonsDisease } from './parkinsonsDisease';
@@ -158,6 +159,7 @@ import { congenitalMuscularDystrophy } from './congenitalMuscularDystrophy';
 import { distalMuscularDystrophy } from './distalMuscularDystrophy';
 import { oculopharyngealMuscularDystrophy } from './oculopharyngealMuscularDystrophy';
 import { emeryDreifussMuscularDystrophy } from './emeryDreifussMuscularDystrophy';
+import { mitochondrialDiseases } from './mitochondrialDiseases';
 
 export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
   {
@@ -352,6 +354,7 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   intracranialTumors,
   epilepsy,
   statusEpilepticus,
+  perioperativeVisualLoss,
   brainDeathOrganDonation,
   alzheimerDisease,
   parkinsonsDisease,
@@ -369,6 +372,7 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   distalMuscularDystrophy,
   oculopharyngealMuscularDystrophy,
   emeryDreifussMuscularDystrophy,
+  mitochondrialDiseases,
 ];
 
 export const COMORBIDITY_TOTAL_COUNT = REGISTERED_COMORBIDITIES.length;
@@ -687,6 +691,7 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'intracranial-tumors',
       'epilepsy',
       'status-epilepticus',
+      'perioperative-visual-loss',
       'brain-death-organ-donation',
     ],
   },
@@ -713,8 +718,8 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
   {
     id: 'noro-distrofi-miyopati',
     category: 'norolojik_noromuskuler',
-    label: 'Musküler Distrofiler ve Miyopatiler',
-    shortLabel: 'Distrofiler & Miyopatiler',
+    label: 'Musküler Distrofiler, Miyopatiler ve Mitokondriyal Hastalıklar',
+    shortLabel: 'Distrofi, Miyopati & Mitokondriyal',
     diseaseIds: [
       'duchenne-muscular-dystrophy',
       'becker-muscular-dystrophy',
@@ -725,6 +730,7 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'distal-muscular-dystrophy',
       'oculopharyngeal-muscular-dystrophy',
       'emery-dreifuss-muscular-dystrophy',
+      'mitochondrial-diseases',
     ],
   },
 ];

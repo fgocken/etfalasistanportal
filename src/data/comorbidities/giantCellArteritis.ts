@@ -352,6 +352,11 @@ export const giantCellArteritis: ComorbidityDefinition = {
       badge: 'İlaç',
     },
     {
+      label: 'Perioperatif Görme Kaybı (POVL) & Nöro-Oftalmolojik Koruma (AION / PION · CRAO · Venöz · Kortikal Körlük)',
+      href: '#arac=comorbidities&sub=perioperative-visual-loss',
+      badge: 'Nöro-Oftalmoloji',
+    },
+    {
       label: 'Norepinefrin Protokolü (Optik Sinir Perfüzyon Koruması)',
       href: '#tedavi=norepinephrine',
       badge: 'İlaç',
