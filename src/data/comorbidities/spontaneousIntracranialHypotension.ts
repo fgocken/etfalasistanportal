@@ -354,6 +354,11 @@ export const spontaneousIntracranialHypotension: ComorbidityDefinition = {
       badge: 'Nöroloji',
     },
     {
+      label: 'Chiari Malformasyonu — Tip I–II & Siringomiyeli (“Pseudo-Chiari” Ayırımı)',
+      href: '#arac=comorbidities&sub=chiari-malformation',
+      badge: 'Nöroloji',
+    },
+    {
       label: 'Normal Basınçlı Hidrosefali — NPH (BOS Dinamiği & Aşırı Drenaj Subdural Hematomu)',
       href: '#arac=comorbidities&sub=normal-pressure-hydrocephalus',
       badge: 'Nöroloji',

@@ -334,6 +334,11 @@ export const epiduralHematoma: ComorbidityDefinition = {
       badge: 'Nöroloji',
     },
     {
+      label: 'Travmatik Beyin Hasarı — TBH / TBI (SIBICC KİBAS, DCO, TRAIN 2024 & PSH)',
+      href: '#arac=comorbidities&sub=traumatic-brain-injury',
+      badge: 'Nöroloji',
+    },
+    {
       label: 'İntrakraniyal Tümörler (KİBAS, Herniasyon & Nöroaksiyel Yasağı)',
       href: '#arac=comorbidities&sub=intracranial-tumors',
       badge: 'Nöroloji',

@@ -357,6 +357,11 @@ export const arteriovenousMalformations: ComorbidityDefinition = {
       badge: 'Nöroloji',
     },
     {
+      label: 'Moyamoya Hastalığı ve Sendromu (Çift Yönlü CO₂/Steal & Post-Bypass)',
+      href: '#arac=comorbidities&sub=moyamoya-disease',
+      badge: 'Nöroloji',
+    },
+    {
       label: 'İntraparankimal Hemoraji — İPH / İKH (AVM Rüptürü Kanama Yönetimi)',
       href: '#arac=comorbidities&sub=intraparenchymal-hemorrhage',
       badge: 'Nöroloji',

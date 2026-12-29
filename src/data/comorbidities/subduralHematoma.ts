@@ -347,6 +347,11 @@ export const subduralHematoma: ComorbidityDefinition = {
       badge: 'Nöroloji',
     },
     {
+      label: 'Travmatik Beyin Hasarı — TBH / TBI (SIBICC KİBAS, DCO, TRAIN 2024 & PSH)',
+      href: '#arac=comorbidities&sub=traumatic-brain-injury',
+      badge: 'Nöroloji',
+    },
+    {
       label: 'İntraparankimal Hemoraji — İPH / İKH (Acil 4F-PCC/DOAC Reversal & PATCH)',
       href: '#arac=comorbidities&sub=intraparenchymal-hemorrhage',
       badge: 'Nöroloji',

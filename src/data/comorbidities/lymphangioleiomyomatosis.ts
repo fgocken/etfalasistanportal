@@ -508,6 +508,11 @@ export const lymphangioleiomyomatosis: ComorbidityDefinition = {
       badge: 'Komorbidite',
     },
     {
+      label: 'Tüberoz Skleroz Kompleksi — TSC (ORPHA:805 · SEGA, Rabdomiyom, AML & TSC-LAM)',
+      href: '#arac=comorbidities&sub=tuberous-sclerosis',
+      badge: 'Öksüz · Nöroloji',
+    },
+    {
       label: 'Pulmoner Langerhans Hücreli Histiyositoz (PLCH — Kistik Ayırıcı Tanı)',
       href: '#arac=comorbidities&sub=pulmonary-langerhans-cell-histiocytosis',
       badge: 'Öksüz · Kistik İAH',

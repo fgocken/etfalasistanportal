@@ -423,6 +423,11 @@ export const centralSleepApnea: ComorbidityDefinition = {
       badge: 'Komorbidite',
     },
     {
+      label: 'Chiari Malformasyonu — Tip I–II & Siringomiyeli (Beyin Sapı CSA & Opioid Hassasiyeti)',
+      href: '#arac=comorbidities&sub=chiari-malformation',
+      badge: 'Nöroloji',
+    },
+    {
       label: 'Non-İnvaziv Ventilasyon (BiPAP-ST / CPAP / AVAPS)',
       href: '#arac=mechanical-ventilation&sub=niv',
       badge: 'Solunum',

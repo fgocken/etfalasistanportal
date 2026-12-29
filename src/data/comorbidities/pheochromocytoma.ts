@@ -396,6 +396,8 @@ export const pheochromocytoma: ComorbidityDefinition = {
     'Post-op YBÜ/HDU yatağı ve 24–48 saatlik rebound hipoglisemi KŞ takip planı (bilateral ise IV Hidrokortizon) ayarlandı.',
   ],
   contextualLinks: [
+    { label: 'Von Hippel-Lindau Hastalığı — VHL (ORPHA:892 · Kalıtsal Feo & SSS/Spinal Hemanjiyoblastom)', href: '#arac=comorbidities&sub=von-hippel-lindau', badge: 'Öksüz · Nöroloji' },
+    { label: 'Nörofibromatozis — NF1 / NF2 (ORPHA:636 · Kalıtsal Feo & Hava Yolu Nörofibromu)', href: '#arac=comorbidities&sub=neurofibromatosis', badge: 'Öksüz · Nöroloji' },
     { label: 'Feokromositoma Krizi (10 Aşamalı Acil)', href: '#arac=emergencies&sub=pheochromocytoma-crisis', badge: 'Acil' },
     { label: 'Nikardipin Protokolü', href: '#tedavi=nicardipine', badge: 'İlaç' },
     { label: 'Sodyum Nitroprussid Protokolü', href: '#tedavi=sodium-nitroprusside', badge: 'İlaç' },

@@ -124,13 +124,20 @@ import { diabetesMellitus } from './diabetesMellitus';
 import { pheochromocytoma } from './pheochromocytoma';
 import { stroke } from './stroke';
 import { intraparenchymalHemorrhage } from './intraparenchymalHemorrhage';
+import { traumaticBrainInjury } from './traumaticBrainInjury';
 import { epiduralHematoma } from './epiduralHematoma';
 import { subduralHematoma } from './subduralHematoma';
 import { subarachnoidHemorrhage } from './subarachnoidHemorrhage';
 import { arteriovenousMalformations } from './arteriovenousMalformations';
+import { moyamoyaDisease } from './moyamoyaDisease';
 import { idiopathicIntracranialHypertension } from './idiopathicIntracranialHypertension';
 import { normalPressureHydrocephalus } from './normalPressureHydrocephalus';
 import { spontaneousIntracranialHypotension } from './spontaneousIntracranialHypotension';
+import { chiariMalformation } from './chiariMalformation';
+import { tuberousSclerosis } from './tuberousSclerosis';
+import { vonHippelLindau } from './vonHippelLindau';
+import { neurofibromatosis } from './neurofibromatosis';
+import { sturgeWeberSyndrome } from './sturgeWeberSyndrome';
 import { intracranialTumors } from './intracranialTumors';
 import { brainDeathOrganDonation } from './brainDeathOrganDonation';
 import { guillainBarreSyndrome } from './guillainBarreSyndrome';
@@ -321,13 +328,20 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   pheochromocytoma,
   stroke,
   intraparenchymalHemorrhage,
+  traumaticBrainInjury,
   epiduralHematoma,
   subduralHematoma,
   subarachnoidHemorrhage,
   arteriovenousMalformations,
+  moyamoyaDisease,
   idiopathicIntracranialHypertension,
   normalPressureHydrocephalus,
   spontaneousIntracranialHypotension,
+  chiariMalformation,
+  tuberousSclerosis,
+  vonHippelLindau,
+  neurofibromatosis,
+  sturgeWeberSyndrome,
   intracranialTumors,
   brainDeathOrganDonation,
   guillainBarreSyndrome,
@@ -642,13 +656,20 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
     diseaseIds: [
       'stroke',
       'intraparenchymal-hemorrhage',
+      'traumatic-brain-injury',
       'epidural-hematoma',
       'subdural-hematoma',
       'subarachnoid-hemorrhage',
       'arteriovenous-malformations',
+      'moyamoya-disease',
       'idiopathic-intracranial-hypertension',
       'normal-pressure-hydrocephalus',
       'spontaneous-intracranial-hypotension',
+      'chiari-malformation',
+      'tuberous-sclerosis',
+      'von-hippel-lindau',
+      'neurofibromatosis',
+      'sturge-weber-syndrome',
       'intracranial-tumors',
       'brain-death-organ-donation',
     ],
