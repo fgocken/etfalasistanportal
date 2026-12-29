@@ -40,6 +40,11 @@ import {
   EvidenceLevel,
 } from '../../types/comorbidities';
 import { copyToClipboard } from '../../utils/deepLink';
+import {
+  extractConciseSummary,
+  parseRedFlagItems,
+  normalizeShoutingTurkish,
+} from '../../utils/comorbidityTextFormat';
 import { PortalLink } from '../common/PortalLink';
 import { ComorbidityEcgStrip } from './ComorbidityEcgStrip';
 
@@ -281,7 +286,16 @@ function buildDutySummaryText(disease: ComorbidityDefinition): string {
     '',
   ];
   if (disease.redFlagBanner) {
-    lines.push(`${disease.redFlagBanner.title}: ${disease.redFlagBanner.message}`, '');
+    lines.push(`--- ${normalizeShoutingTurkish(disease.redFlagBanner.title)} ---`);
+    const rfItems = parseRedFlagItems(disease.redFlagBanner.message);
+    rfItems.forEach((item, idx) => {
+      lines.push(
+        rfItems.length > 1
+          ? `${idx + 1}. ${normalizeShoutingTurkish(item)}`
+          : normalizeShoutingTurkish(item)
+      );
+    });
+    lines.push('');
   }
   lines.push('--- KOKPİT ÖZETİ ---');
   disease.cockpitHighlights.forEach((h) => {
@@ -613,29 +627,78 @@ export const ComorbidityDetailView: React.FC<ComorbidityDetailViewProps> = ({
             )}
           </div>
 
-          <p className={`text-xs sm:text-sm leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-            {renderHighlightedText(disease.summary, searchQuery)}
-          </p>
+          {(() => {
+            const { lead } = extractConciseSummary(disease.summary);
+            const paragraphs = lead
+              .split(/\n+/)
+              .map((p) => p.trim())
+              .filter(Boolean);
+            return (
+              <div className={`space-y-1.5 text-xs sm:text-sm leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+                {paragraphs.map((para, idx) => (
+                  <p key={idx}>{renderHighlightedText(para, searchQuery)}</p>
+                ))}
+              </div>
+            );
+          })()}
         </div>
 
-        {/* Opsiyonel Kırmızı Bayrak Şeridi */}
-        {disease.redFlagBanner && (
-          <div
-            className={`rounded-xl border p-3.5 sm:p-4 flex items-start gap-3 ${
-              isDark
-                ? 'bg-rose-950/35 border-rose-500/40 text-rose-100'
-                : 'bg-rose-50 border-rose-300 text-rose-950'
-            }`}
-          >
-            <ShieldAlert className={`w-5 h-5 shrink-0 mt-0.5 ${isDark ? 'text-rose-400' : 'text-rose-600'}`} />
-            <div className="space-y-1 text-xs sm:text-sm leading-relaxed">
-              <div className={`font-extrabold tracking-wide text-xs ${isDark ? 'text-rose-300' : 'text-rose-700'}`}>
-                {disease.redFlagBanner.title}
+        {/* Opsiyonel Kırmızı Bayrak Şeridi (Satır Başılı & Okunaklı Numaralı Liste) */}
+        {disease.redFlagBanner && (() => {
+          const formattedTitle = normalizeShoutingTurkish(disease.redFlagBanner.title);
+          const redFlagItems = parseRedFlagItems(disease.redFlagBanner.message).map((item) =>
+            normalizeShoutingTurkish(item)
+          );
+          return (
+            <div
+              className={`rounded-xl border p-3.5 sm:p-4 space-y-2.5 ${
+                isDark
+                  ? 'bg-rose-950/35 border-rose-500/40 text-rose-100'
+                  : 'bg-rose-50 border-rose-300 text-rose-950'
+              }`}
+            >
+              <div className="flex items-start gap-2.5">
+                <ShieldAlert className={`w-5 h-5 shrink-0 mt-0.5 ${isDark ? 'text-rose-400' : 'text-rose-600'}`} />
+                <div className={`font-bold text-xs sm:text-sm leading-snug ${isDark ? 'text-rose-200' : 'text-rose-800'}`}>
+                  {renderHighlightedText(formattedTitle, searchQuery)}
+                </div>
               </div>
-              <p>{renderHighlightedText(disease.redFlagBanner.message, searchQuery)}</p>
+
+              {redFlagItems.length > 1 ? (
+                <ol
+                  className={`space-y-2 pt-2 border-t text-xs sm:text-sm leading-relaxed ${
+                    isDark ? 'border-rose-500/25' : 'border-rose-200/90'
+                  }`}
+                >
+                  {redFlagItems.map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-2.5">
+                      <span
+                        className={`w-5 h-5 rounded-md text-[11px] font-extrabold shrink-0 mt-0.5 inline-flex items-center justify-center border ${
+                          isDark
+                            ? 'bg-rose-500/20 border-rose-400/35 text-rose-200'
+                            : 'bg-rose-100 border-rose-300 text-rose-800'
+                        }`}
+                      >
+                        {idx + 1}
+                      </span>
+                      <span className="flex-1">{renderClinicalLine(item, searchQuery, isDark)}</span>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                redFlagItems[0] && (
+                  <p
+                    className={`pt-2 border-t text-xs sm:text-sm leading-relaxed ${
+                      isDark ? 'border-rose-500/25' : 'border-rose-200/90'
+                    }`}
+                  >
+                    {renderClinicalLine(redFlagItems[0], searchQuery, isDark)}
+                  </p>
+                )
+              )}
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         {/* Opsiyonel Kalibreli EKG Ritim Şeridi (Aritmi & İletim Bozuklukları) */}
         {(disease.ecgStrips?.length || disease.ecgStrip) && (
