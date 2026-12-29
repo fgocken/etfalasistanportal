@@ -371,6 +371,11 @@ export const tuberousSclerosis: ComorbidityDefinition = {
       badge: 'Öksüz · Nöroloji',
     },
     {
+      label: 'Epilepsi ve Nöbet Bozuklukları (ASM Köprüleme, Ketojenik Diyet, VNS & Status Epileptikus)',
+      href: '#arac=comorbidities&sub=epilepsy',
+      badge: 'Nöroloji',
+    },
+    {
       label: 'İntrakraniyal Tümörler (SEGA, Obstrüktif Hidrosefali & Antiepileptik TOF Direnci)',
       href: '#arac=comorbidities&sub=intracranial-tumors',
       badge: 'Nöroloji',

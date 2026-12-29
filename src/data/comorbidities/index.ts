@@ -139,10 +139,14 @@ import { vonHippelLindau } from './vonHippelLindau';
 import { neurofibromatosis } from './neurofibromatosis';
 import { sturgeWeberSyndrome } from './sturgeWeberSyndrome';
 import { intracranialTumors } from './intracranialTumors';
+import { epilepsy } from './epilepsy';
+import { statusEpilepticus } from './statusEpilepticus';
 import { brainDeathOrganDonation } from './brainDeathOrganDonation';
 import { alzheimerDisease } from './alzheimerDisease';
 import { parkinsonsDisease } from './parkinsonsDisease';
 import { huntingtonDisease } from './huntingtonDisease';
+import { torticollis } from './torticollis';
+import { multipleSclerosis } from './multipleSclerosis';
 import { guillainBarreSyndrome } from './guillainBarreSyndrome';
 import { myastheniaGravis } from './myastheniaGravis';
 import { duchenneMuscularDystrophy } from './duchenneMuscularDystrophy';
@@ -346,10 +350,14 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   neurofibromatosis,
   sturgeWeberSyndrome,
   intracranialTumors,
+  epilepsy,
+  statusEpilepticus,
   brainDeathOrganDonation,
   alzheimerDisease,
   parkinsonsDisease,
   huntingtonDisease,
+  torticollis,
+  multipleSclerosis,
   guillainBarreSyndrome,
   myastheniaGravis,
   duchenneMuscularDystrophy,
@@ -657,8 +665,8 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
   {
     id: 'noro-serebrovaskuler',
     category: 'norolojik_noromuskuler',
-    label: 'Serebrovasküler Hastalıklar ve MSS',
-    shortLabel: 'Serebrovasküler & MSS',
+    label: 'Serebrovasküler Hastalıklar, MSS ve Epilepsi',
+    shortLabel: 'Serebrovasküler, MSS & Epilepsi',
     diseaseIds: [
       'stroke',
       'intraparenchymal-hemorrhage',
@@ -677,15 +685,23 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'neurofibromatosis',
       'sturge-weber-syndrome',
       'intracranial-tumors',
+      'epilepsy',
+      'status-epilepticus',
       'brain-death-organ-donation',
     ],
   },
   {
     id: 'noro-dejeneratif',
     category: 'norolojik_noromuskuler',
-    label: 'Nörodejeneratif, Demans ve Hareket Bozuklukları',
-    shortLabel: 'Nörodejeneratif & Demans',
-    diseaseIds: ['alzheimer-disease', 'parkinsons-disease', 'huntington-disease'],
+    label: 'Nörodejeneratif, Demiyelinizan ve Hareket Bozuklukları',
+    shortLabel: 'Nörodejeneratif & Demiyelinizan',
+    diseaseIds: [
+      'alzheimer-disease',
+      'parkinsons-disease',
+      'huntington-disease',
+      'torticollis',
+      'multiple-sclerosis',
+    ],
   },
   {
     id: 'noro-kavsak-sinir',

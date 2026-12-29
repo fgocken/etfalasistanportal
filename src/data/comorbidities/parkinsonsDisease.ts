@@ -364,6 +364,11 @@ export const parkinsonsDisease: ComorbidityDefinition = {
       badge: 'Öksüz · Nöroloji',
     },
     {
+      label: 'Tortikolis / Servikal Distoni (Antidopaminerjik Yasağı, BoNT-A & GPi DBS)',
+      href: '#arac=comorbidities&sub=torticollis',
+      badge: 'Nöroloji',
+    },
+    {
       label: 'Normal Basınçlı Hidrosefali — NPH (Parkinsonizm / Yürüme Apraksisi Ayırımı & POD)',
       href: '#arac=comorbidities&sub=normal-pressure-hydrocephalus',
       badge: 'Nöroloji',

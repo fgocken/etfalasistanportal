@@ -382,6 +382,11 @@ export const intracranialTumors: ComorbidityDefinition = {
       badge: 'Nöroloji',
     },
     {
+      label: 'Epilepsi ve Nöbet Bozuklukları (ASM Kesintisizliği, CYP450/NMB Direnci & Status Epileptikus)',
+      href: '#arac=comorbidities&sub=epilepsy',
+      badge: 'Nöroloji',
+    },
+    {
       label: 'İnme / Stroke (Serebral Perfüzyon & Üst Motor Nöron Süksinilkolin Yasağı)',
       href: '#arac=comorbidities&sub=stroke',
       badge: 'Nöroloji',
