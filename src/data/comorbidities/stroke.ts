@@ -415,6 +415,11 @@ export const stroke: ComorbidityDefinition = {
       badge: 'Aort',
     },
     {
+      label: 'İntraparankimal Hemoraji — İPH / İKH (INTERACT3, ATACH-2, PATCH & CAA)',
+      href: '#arac=comorbidities&sub=intraparenchymal-hemorrhage',
+      badge: 'Nöroloji',
+    },
+    {
       label: 'Antitrombotik & Rejyonal Matris (ASRA · DOAK / Warfarin / P2Y₁₂)',
       href: '#arac=preop&sub=antithrombotic-matrix',
       badge: 'Pre-Op',

@@ -123,6 +123,7 @@ import { postLungTransplant } from './postLungTransplant';
 import { diabetesMellitus } from './diabetesMellitus';
 import { pheochromocytoma } from './pheochromocytoma';
 import { stroke } from './stroke';
+import { intraparenchymalHemorrhage } from './intraparenchymalHemorrhage';
 import { idiopathicIntracranialHypertension } from './idiopathicIntracranialHypertension';
 import { normalPressureHydrocephalus } from './normalPressureHydrocephalus';
 import { spontaneousIntracranialHypotension } from './spontaneousIntracranialHypotension';
@@ -315,6 +316,7 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   diabetesMellitus,
   pheochromocytoma,
   stroke,
+  intraparenchymalHemorrhage,
   idiopathicIntracranialHypertension,
   normalPressureHydrocephalus,
   spontaneousIntracranialHypotension,
@@ -631,6 +633,7 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
     shortLabel: 'Serebrovasküler & MSS',
     diseaseIds: [
       'stroke',
+      'intraparenchymal-hemorrhage',
       'idiopathic-intracranial-hypertension',
       'normal-pressure-hydrocephalus',
       'spontaneous-intracranial-hypotension',
