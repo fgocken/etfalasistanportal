@@ -15,6 +15,7 @@ export type AntimicrobialClassTag =
   | 'beta_lactam'
   | 'carbapenem_blbli'
   | 'glycopeptide_lipopeptide'
+  | 'oxazolidinone'
   | 'polymyxin'
   | 'aminoglycoside'
   | 'macrolide'
