@@ -142,6 +142,9 @@ import { intracranialTumors } from './intracranialTumors';
 import { epilepsy } from './epilepsy';
 import { statusEpilepticus } from './statusEpilepticus';
 import { perioperativeVisualLoss } from './perioperativeVisualLoss';
+import { spinalCordInjury } from './spinalCordInjury';
+import { spinalDysraphism } from './spinalDysraphism';
+import { syringomyelia } from './syringomyelia';
 import { brainDeathOrganDonation } from './brainDeathOrganDonation';
 import { alzheimerDisease } from './alzheimerDisease';
 import { parkinsonsDisease } from './parkinsonsDisease';
@@ -355,6 +358,9 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   epilepsy,
   statusEpilepticus,
   perioperativeVisualLoss,
+  spinalCordInjury,
+  spinalDysraphism,
+  syringomyelia,
   brainDeathOrganDonation,
   alzheimerDisease,
   parkinsonsDisease,
@@ -669,8 +675,8 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
   {
     id: 'noro-serebrovaskuler',
     category: 'norolojik_noromuskuler',
-    label: 'Serebrovasküler Hastalıklar, MSS ve Epilepsi',
-    shortLabel: 'Serebrovasküler, MSS & Epilepsi',
+    label: 'Serebrovasküler Hastalıklar, MSS, Epilepsi ve Spinal Kord',
+    shortLabel: 'MSS, Epilepsi & Spinal Kord',
     diseaseIds: [
       'stroke',
       'intraparenchymal-hemorrhage',
@@ -692,6 +698,9 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'epilepsy',
       'status-epilepticus',
       'perioperative-visual-loss',
+      'spinal-cord-injury',
+      'spinal-dysraphism',
+      'syringomyelia',
       'brain-death-organ-donation',
     ],
   },

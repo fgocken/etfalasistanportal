@@ -364,6 +364,16 @@ export const chiariMalformation: ComorbidityDefinition = {
       badge: 'Solunum',
     },
     {
+      label: 'Spinal Disrafizm Spektrumu (Spina Bifida · Miyelomeningosel · Tethered Cord & Lateks)',
+      href: '#arac=comorbidities&sub=spinal-dysraphism',
+      badge: 'Öksüz · Nöroloji',
+    },
+    {
+      label: 'Siringomiyeli ve Siringobulbi (ORPHA:3280 · Sirinks BOS Basıncı & Siringobulbi)',
+      href: '#arac=comorbidities&sub=syringomyelia',
+      badge: 'Öksüz · Nöroloji',
+    },
+    {
       label: 'İdiyopatik İntrakraniyal Hipertansiyon — IIH (BOS Basınç Dinamiği Farkı)',
       href: '#arac=comorbidities&sub=idiopathic-intracranial-hypertension',
       badge: 'Nöroloji',

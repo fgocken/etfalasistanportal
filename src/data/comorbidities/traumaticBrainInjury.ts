@@ -371,6 +371,11 @@ export const traumaticBrainInjury: ComorbidityDefinition = {
       badge: 'Nöroloji',
     },
     {
+      label: 'Spinal Kord Yaralanması — SCI (Çoklu Travma, Servikal MILS, Nörojenik Şok & MAP 85–90)',
+      href: '#arac=comorbidities&sub=spinal-cord-injury',
+      badge: 'Nöroloji',
+    },
+    {
       label: 'Beyin Ölümü ve Organ Donörü Yönetimi (Ağır Refrakter TBH Sonrası Donör Bakımı)',
       href: '#arac=comorbidities&sub=brain-death-organ-donation',
       badge: 'Nöroloji',
