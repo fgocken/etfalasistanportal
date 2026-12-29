@@ -14,6 +14,48 @@ export interface ConciseSummaryResult {
 }
 
 /**
+ * İngilizce alt başlıktaki " — ..." sonrasındaki anahtar kelime listesini ayırarak
+ * ekranda yalnızca sade, tek satırlık uluslararası hastalık adını döndürür.
+ * Arama motoru arka planda tam englishName metnini kullanmaya devam eder.
+ */
+export function extractShortEnglishName(englishName?: string): string {
+  const s = (englishName || '').trim();
+  if (!s) return '';
+
+  let depth = 0;
+  let splitIdx = -1;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (ch === '(') depth++;
+    else if (ch === ')' && depth > 0) depth--;
+    else if (
+      depth === 0 &&
+      (s.startsWith(' — ', i) || s.startsWith(' – ', i) || s.startsWith(' - ', i))
+    ) {
+      splitIdx = i;
+      break;
+    }
+  }
+
+  let base = (splitIdx > 0 ? s.slice(0, splitIdx) : s).trim();
+
+  // Parantez içinde uzun alt konu listesi (> 35 karakter) varsa sadeleştir
+  const longParenMatch = base.match(/^(.*?)(\s*\([^)]{36,}\))\s*$/);
+  if (longParenMatch && longParenMatch[1].trim().length >= 8) {
+    base = longParenMatch[1].trim();
+  }
+
+  if (splitIdx === -1 && base.length > 72) {
+    const parenIdx = base.indexOf(' (');
+    if (parenIdx >= 8) {
+      base = base.slice(0, parenIdx).trim();
+    }
+  }
+
+  return base;
+}
+
+/**
  * Uzun özetlerde "(1) ..." ile başlayan ve Altın Kurallar bölümünde zaten detaylandırılan
  * tekrarlı numaralı listeyi ayırarak yalnızca kısa klinik tanım girişini döndürür.
  */

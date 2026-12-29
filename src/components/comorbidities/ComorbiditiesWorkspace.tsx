@@ -39,6 +39,7 @@ import {
 import { ComorbidityDetailView } from './ComorbidityDetailView';
 import { PortalLink } from '../common/PortalLink';
 import { useHashSubRoute } from '../../hooks/useHashSubRoute';
+import { extractShortEnglishName } from '../../utils/comorbidityTextFormat';
 
 interface ComorbiditiesWorkspaceProps {
   isDark: boolean;
@@ -1037,7 +1038,7 @@ export const ComorbiditiesWorkspace: React.FC<ComorbiditiesWorkspaceProps> = ({
                               </h4>
                               {disease.englishName && (
                                 <p className={`text-[11px] mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                                  {disease.englishName}
+                                  {extractShortEnglishName(disease.englishName)}
                                 </p>
                               )}
                             </div>

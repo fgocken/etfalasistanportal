@@ -41,6 +41,7 @@ import {
 } from '../../types/comorbidities';
 import { copyToClipboard } from '../../utils/deepLink';
 import {
+  extractShortEnglishName,
   extractConciseSummary,
   parseRedFlagItems,
   normalizeShoutingTurkish,
@@ -622,7 +623,7 @@ export const ComorbidityDetailView: React.FC<ComorbidityDetailViewProps> = ({
             </h1>
             {disease.englishName && (
               <p className={`text-xs sm:text-sm font-medium mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                {disease.englishName}
+                {extractShortEnglishName(disease.englishName)}
               </p>
             )}
           </div>
