@@ -351,6 +351,11 @@ export const normalPressureHydrocephalus: ComorbidityDefinition = {
       badge: 'Nöroloji',
     },
     {
+      label: 'Alzheimer Hastalığı ve Demans (ESAIC 2024 POD, Donepezil & Lecanemab/ARIA)',
+      href: '#arac=comorbidities&sub=alzheimer-disease',
+      badge: 'Nöroloji',
+    },
+    {
       label: 'Atriyal Fibrilasyon (Yaşlı Antikoagülasyon · Subdural Hematom & ASRA 2025)',
       href: '#arac=comorbidities&sub=atrial-fibrillation',
       badge: 'Kardiyovasküler',

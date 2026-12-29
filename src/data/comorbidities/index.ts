@@ -140,6 +140,9 @@ import { neurofibromatosis } from './neurofibromatosis';
 import { sturgeWeberSyndrome } from './sturgeWeberSyndrome';
 import { intracranialTumors } from './intracranialTumors';
 import { brainDeathOrganDonation } from './brainDeathOrganDonation';
+import { alzheimerDisease } from './alzheimerDisease';
+import { parkinsonsDisease } from './parkinsonsDisease';
+import { huntingtonDisease } from './huntingtonDisease';
 import { guillainBarreSyndrome } from './guillainBarreSyndrome';
 import { myastheniaGravis } from './myastheniaGravis';
 import { duchenneMuscularDystrophy } from './duchenneMuscularDystrophy';
@@ -344,6 +347,9 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   sturgeWeberSyndrome,
   intracranialTumors,
   brainDeathOrganDonation,
+  alzheimerDisease,
+  parkinsonsDisease,
+  huntingtonDisease,
   guillainBarreSyndrome,
   myastheniaGravis,
   duchenneMuscularDystrophy,
@@ -673,6 +679,13 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'intracranial-tumors',
       'brain-death-organ-donation',
     ],
+  },
+  {
+    id: 'noro-dejeneratif',
+    category: 'norolojik_noromuskuler',
+    label: 'Nörodejeneratif, Demans ve Hareket Bozuklukları',
+    shortLabel: 'Nörodejeneratif & Demans',
+    diseaseIds: ['alzheimer-disease', 'parkinsons-disease', 'huntington-disease'],
   },
   {
     id: 'noro-kavsak-sinir',
