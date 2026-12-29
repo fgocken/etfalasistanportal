@@ -327,7 +327,7 @@ export const ComorbidityDetailView: React.FC<ComorbidityDetailViewProps> = ({
   const [checkedItems, setCheckedItems] = useState<Record<number, boolean>>({});
 
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({
-    patho: false,
+    patho: true,
     rules: true,
     drugs: true,
     deferral: true,
@@ -345,7 +345,7 @@ export const ComorbidityDetailView: React.FC<ComorbidityDetailViewProps> = ({
     setCheckedItems({});
     setChecklistOpen(false);
     setOpenSections({
-      patho: false,
+      patho: true,
       rules: true,
       drugs: true,
       deferral: true,
@@ -899,7 +899,7 @@ export const ComorbidityDetailView: React.FC<ComorbidityDetailViewProps> = ({
         )}
       </div>
 
-      {/* BÖLÜM: Patofizyoloji & Şiddet Evrelemesi (Opsiyonel, Varsayılan Kapalı) */}
+      {/* BÖLÜM: Patofizyoloji & Şiddet Evrelemesi (Opsiyonel, Varsayılan Açık) */}
       {hasPatho && showSection('patho') && (
         <section className={`rounded-2xl border overflow-hidden ${cardBase}`}>
           {renderSectionHeader(
