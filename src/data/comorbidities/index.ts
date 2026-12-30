@@ -153,6 +153,7 @@ import { multipleSystemAtrophy } from './multipleSystemAtrophy';
 import { familialDysautonomia } from './familialDysautonomia';
 import { paroxysmalSympatheticHyperactivity } from './paroxysmalSympatheticHyperactivity';
 import { potsAutonomicDysfunction } from './potsAutonomicDysfunction';
+import { complexRegionalPainSyndrome } from './complexRegionalPainSyndrome';
 import { huntingtonDisease } from './huntingtonDisease';
 import { torticollis } from './torticollis';
 import { multipleSclerosis } from './multipleSclerosis';
@@ -161,6 +162,9 @@ import { friedreichAtaxia } from './friedreichAtaxia';
 import { postPolioSyndrome } from './postPolioSyndrome';
 import { guillainBarreSyndrome } from './guillainBarreSyndrome';
 import { myastheniaGravis } from './myastheniaGravis';
+import { charcotMarieTooth } from './charcotMarieTooth';
+import { glossopharyngealNeuralgia } from './glossopharyngealNeuralgia';
+import { upperExtremityNeuropathies } from './upperExtremityNeuropathies';
 import { duchenneMuscularDystrophy } from './duchenneMuscularDystrophy';
 import { beckerMuscularDystrophy } from './beckerMuscularDystrophy';
 import { myotonicDystrophy } from './myotonicDystrophy';
@@ -377,6 +381,7 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   familialDysautonomia,
   paroxysmalSympatheticHyperactivity,
   potsAutonomicDysfunction,
+  complexRegionalPainSyndrome,
   huntingtonDisease,
   torticollis,
   multipleSclerosis,
@@ -385,6 +390,9 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   postPolioSyndrome,
   guillainBarreSyndrome,
   myastheniaGravis,
+  charcotMarieTooth,
+  glossopharyngealNeuralgia,
+  upperExtremityNeuropathies,
   duchenneMuscularDystrophy,
   beckerMuscularDystrophy,
   myotonicDystrophy,
@@ -747,6 +755,7 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'familial-dysautonomia',
       'pots-autonomic-dysfunction',
       'paroxysmal-sympathetic-hyperactivity',
+      'complex-regional-pain-syndrome',
     ],
   },
   {
@@ -754,7 +763,13 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
     category: 'norolojik_noromuskuler',
     label: 'Nöromusküler Kavşak ve Periferik Sinir Hastalıkları',
     shortLabel: 'Kavşak & Periferik Sinir',
-    diseaseIds: ['guillain-barre-syndrome', 'myasthenia-gravis'],
+    diseaseIds: [
+      'guillain-barre-syndrome',
+      'myasthenia-gravis',
+      'charcot-marie-tooth',
+      'glossopharyngeal-neuralgia',
+      'upper-extremity-neuropathies',
+    ],
   },
   {
     id: 'noro-distrofi-miyopati',
