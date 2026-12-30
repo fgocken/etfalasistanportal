@@ -175,6 +175,8 @@ import { distalMuscularDystrophy } from './distalMuscularDystrophy';
 import { oculopharyngealMuscularDystrophy } from './oculopharyngealMuscularDystrophy';
 import { emeryDreifussMuscularDystrophy } from './emeryDreifussMuscularDystrophy';
 import { mitochondrialDiseases } from './mitochondrialDiseases';
+import { cholelithiasis } from './cholelithiasis';
+import { ugt1a1Hyperbilirubinemias } from './ugt1a1Hyperbilirubinemias';
 
 export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
   {
@@ -211,7 +213,7 @@ export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
     id: 'hepatobilier_gis',
     name: 'Hepatobilier & GİS',
     shortName: 'Hepatobilier',
-    description: 'Siroz, portal hipertansiyon (Child-Pugh / MELD) ve karaciğer transplantasyonlu hasta',
+    description: 'Kolelitiazis/biliyer hastalıklar, siroz, portal hipertansiyon (Child-Pugh / MELD), pankreatit ve GİS patolojileri',
   },
   {
     id: 'hematolojik_onkolojik',
@@ -403,6 +405,8 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   oculopharyngealMuscularDystrophy,
   emeryDreifussMuscularDystrophy,
   mitochondrialDiseases,
+  cholelithiasis,
+  ugt1a1Hyperbilirubinemias,
 ];
 
 export const COMORBIDITY_TOTAL_COUNT = REGISTERED_COMORBIDITIES.length;
@@ -788,6 +792,13 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'emery-dreifuss-muscular-dystrophy',
       'mitochondrial-diseases',
     ],
+  },
+  {
+    id: 'gis-hepatobilier',
+    category: 'hepatobilier_gis',
+    label: 'Karaciğer, Safra Yolları ve Pankreas Hastalıkları',
+    shortLabel: 'Hepatobilier & Pankreas',
+    diseaseIds: ['cholelithiasis', 'ugt1a1-hyperbilirubinemias'],
   },
 ];
 
