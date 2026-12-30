@@ -126,6 +126,8 @@ import { obesity } from './obesity';
 import { pheochromocytoma } from './pheochromocytoma';
 import { porphyria } from './porphyria';
 import { gout } from './gout';
+import { leschNyhanSyndrome } from './leschNyhanSyndrome';
+import { gsdType1 } from './gsdType1';
 import { stroke } from './stroke';
 import { intraparenchymalHemorrhage } from './intraparenchymalHemorrhage';
 import { traumaticBrainInjury } from './traumaticBrainInjury';
@@ -178,6 +180,8 @@ import { distalMuscularDystrophy } from './distalMuscularDystrophy';
 import { oculopharyngealMuscularDystrophy } from './oculopharyngealMuscularDystrophy';
 import { emeryDreifussMuscularDystrophy } from './emeryDreifussMuscularDystrophy';
 import { mitochondrialDiseases } from './mitochondrialDiseases';
+import { pompeDisease } from './pompeDisease';
+import { mcardleDisease } from './mcardleDisease';
 import { cholelithiasis } from './cholelithiasis';
 import { ugt1a1Hyperbilirubinemias } from './ugt1a1Hyperbilirubinemias';
 import { cirrhosis } from './cirrhosis';
@@ -368,6 +372,8 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   pheochromocytoma,
   porphyria,
   gout,
+  leschNyhanSyndrome,
+  gsdType1,
   stroke,
   intraparenchymalHemorrhage,
   traumaticBrainInjury,
@@ -420,6 +426,8 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   oculopharyngealMuscularDystrophy,
   emeryDreifussMuscularDystrophy,
   mitochondrialDiseases,
+  pompeDisease,
+  mcardleDisease,
   cholelithiasis,
   ugt1a1Hyperbilirubinemias,
   cirrhosis,
@@ -815,6 +823,32 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'oculopharyngeal-muscular-dystrophy',
       'emery-dreifuss-muscular-dystrophy',
       'mitochondrial-diseases',
+      'pompe-disease',
+      'mcardle-disease',
+    ],
+  },
+  // Endokrin & Metabolik
+  {
+    id: 'endo-klasik',
+    category: 'endokrin_metabolik',
+    label: 'Endokrin ve Sistemik Metabolik Hastalıklar',
+    shortLabel: 'Endokrin & Metabolik',
+    diseaseIds: [
+      'diabetes-mellitus',
+      'obesity',
+      'pheochromocytoma',
+      'gout',
+    ],
+  },
+  {
+    id: 'endo-kalitsal',
+    category: 'endokrin_metabolik',
+    label: 'Doğuştan Metabolizma Hastalıkları (Öksüz Anestezi)',
+    shortLabel: 'Doğuştan Metabolizma',
+    diseaseIds: [
+      'porphyria',
+      'lesch-nyhan-syndrome',
+      'gsd-type-1',
     ],
   },
   {

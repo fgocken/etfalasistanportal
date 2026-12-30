@@ -349,6 +349,11 @@ export const gout: ComorbidityDefinition = {
   ],
   contextualLinks: [
     {
+      label: 'Lesch-Nyhan Sendromu (ORPHA:510 · HGPRT Eksikliği · Self-Mutilasyon & Distoni)',
+      href: '#arac=comorbidities&sub=lesch-nyhan-syndrome',
+      badge: 'Öksüz Anestezi',
+    },
+    {
       label: 'Obezite & Metabolik Sendrom (Hiperürisemi · İnsülin Direnci · KVS Riski)',
       href: '#arac=comorbidities&sub=obesity',
       badge: 'Endokrin',
