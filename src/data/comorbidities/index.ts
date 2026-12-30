@@ -128,6 +128,9 @@ import { porphyria } from './porphyria';
 import { gout } from './gout';
 import { leschNyhanSyndrome } from './leschNyhanSyndrome';
 import { gsdType1 } from './gsdType1';
+import { pyruvateDehydrogenaseDeficiency } from './pyruvateDehydrogenaseDeficiency';
+import { fbp1Deficiency } from './fbp1Deficiency';
+import { galactosemia } from './galactosemia';
 import { stroke } from './stroke';
 import { intraparenchymalHemorrhage } from './intraparenchymalHemorrhage';
 import { traumaticBrainInjury } from './traumaticBrainInjury';
@@ -374,6 +377,9 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   gout,
   leschNyhanSyndrome,
   gsdType1,
+  pyruvateDehydrogenaseDeficiency,
+  fbp1Deficiency,
+  galactosemia,
   stroke,
   intraparenchymalHemorrhage,
   traumaticBrainInjury,
@@ -849,6 +855,9 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'porphyria',
       'lesch-nyhan-syndrome',
       'gsd-type-1',
+      'pyruvate-dehydrogenase-deficiency',
+      'fbp1-deficiency',
+      'galactosemia',
     ],
   },
   {
