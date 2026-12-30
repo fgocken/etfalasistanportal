@@ -122,7 +122,10 @@ import { fibrodysplasiaOssificansProgressiva } from './fibrodysplasiaOssificansP
 import { polandSyndrome } from './polandSyndrome';
 import { postLungTransplant } from './postLungTransplant';
 import { diabetesMellitus } from './diabetesMellitus';
+import { obesity } from './obesity';
 import { pheochromocytoma } from './pheochromocytoma';
+import { porphyria } from './porphyria';
+import { gout } from './gout';
 import { stroke } from './stroke';
 import { intraparenchymalHemorrhage } from './intraparenchymalHemorrhage';
 import { traumaticBrainInjury } from './traumaticBrainInjury';
@@ -182,6 +185,10 @@ import { acuteLiverFailure } from './acuteLiverFailure';
 import { wilsonDisease } from './wilsonDisease';
 import { alpha1AntitrypsinDeficiency } from './alpha1AntitrypsinDeficiency';
 import { hemochromatosis } from './hemochromatosis';
+import { alcoholAssociatedLiverDisease } from './alcoholAssociatedLiverDisease';
+import { hepatitisAndMasld } from './hepatitisAndMasld';
+import { cholestaticLiverDiseases } from './cholestaticLiverDiseases';
+import { ischemicAndCongestiveHepatopathy } from './ischemicAndCongestiveHepatopathy';
 
 export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
   {
@@ -357,7 +364,10 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   polandSyndrome,
   postLungTransplant,
   diabetesMellitus,
+  obesity,
   pheochromocytoma,
+  porphyria,
+  gout,
   stroke,
   intraparenchymalHemorrhage,
   traumaticBrainInjury,
@@ -417,6 +427,10 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   wilsonDisease,
   alpha1AntitrypsinDeficiency,
   hemochromatosis,
+  alcoholAssociatedLiverDisease,
+  hepatitisAndMasld,
+  cholestaticLiverDiseases,
+  ischemicAndCongestiveHepatopathy,
 ];
 
 export const COMORBIDITY_TOTAL_COUNT = REGISTERED_COMORBIDITIES.length;
@@ -811,6 +825,10 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
     diseaseIds: [
       'cirrhosis',
       'acute-liver-failure',
+      'alcohol-associated-liver-disease',
+      'hepatitis-and-masld',
+      'cholestatic-liver-diseases',
+      'ischemic-and-congestive-hepatopathy',
       'wilson-disease',
       'alpha1-antitrypsin-deficiency',
       'hemochromatosis',
