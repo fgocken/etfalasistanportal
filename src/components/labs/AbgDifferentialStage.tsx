@@ -127,11 +127,11 @@ function buildLiveSignals(analysis: AbgAnalysisResult, inputs: AbgInputValues): 
   if (hasMK && urcl !== null) {
     if (urcl < 20) {
       activeTags.add('cl_responsive');
-      tagBadgeText.cl_responsive = `İdrar Cl⁻ ${formatTr(urcl, 0)} (<20)`;
+      tagBadgeText.cl_responsive = `İdrar Cl⁻: ${formatTr(urcl, 0)} mEq/L (< 20 · Klor-Duyarlı)`;
       signalLabels.push(`İdrar Cl⁻ ${formatTr(urcl, 0)} mEq/L → Klor-Duyarlı`);
     } else {
       activeTags.add('cl_resistant');
-      tagBadgeText.cl_resistant = `İdrar Cl⁻ ${formatTr(urcl, 0)} (≥20)`;
+      tagBadgeText.cl_resistant = `İdrar Cl⁻: ${formatTr(urcl, 0)} mEq/L (≥ 20 · Klor-Dirençli)`;
       signalLabels.push(`İdrar Cl⁻ ${formatTr(urcl, 0)} mEq/L → Klor-Dirençli`);
     }
   }
