@@ -177,6 +177,11 @@ import { emeryDreifussMuscularDystrophy } from './emeryDreifussMuscularDystrophy
 import { mitochondrialDiseases } from './mitochondrialDiseases';
 import { cholelithiasis } from './cholelithiasis';
 import { ugt1a1Hyperbilirubinemias } from './ugt1a1Hyperbilirubinemias';
+import { cirrhosis } from './cirrhosis';
+import { acuteLiverFailure } from './acuteLiverFailure';
+import { wilsonDisease } from './wilsonDisease';
+import { alpha1AntitrypsinDeficiency } from './alpha1AntitrypsinDeficiency';
+import { hemochromatosis } from './hemochromatosis';
 
 export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
   {
@@ -407,6 +412,11 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   mitochondrialDiseases,
   cholelithiasis,
   ugt1a1Hyperbilirubinemias,
+  cirrhosis,
+  acuteLiverFailure,
+  wilsonDisease,
+  alpha1AntitrypsinDeficiency,
+  hemochromatosis,
 ];
 
 export const COMORBIDITY_TOTAL_COUNT = REGISTERED_COMORBIDITIES.length;
@@ -798,7 +808,15 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
     category: 'hepatobilier_gis',
     label: 'Karaciğer, Safra Yolları ve Pankreas Hastalıkları',
     shortLabel: 'Hepatobilier & Pankreas',
-    diseaseIds: ['cholelithiasis', 'ugt1a1-hyperbilirubinemias'],
+    diseaseIds: [
+      'cirrhosis',
+      'acute-liver-failure',
+      'wilson-disease',
+      'alpha1-antitrypsin-deficiency',
+      'hemochromatosis',
+      'ugt1a1-hyperbilirubinemias',
+      'cholelithiasis',
+    ],
   },
 ];
 
