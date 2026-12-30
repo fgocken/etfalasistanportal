@@ -328,97 +328,92 @@ export const ClinicalReflexesModule: React.FC<ClinicalReflexesModuleProps> = ({ 
 
         {/* Visual Eye States SVG */}
         <div className={`rounded-xl border p-4 ${mutedSurface}`}>
-          <div className="w-full overflow-x-auto">
-            <svg
-              viewBox="0 0 880 148"
-              className="w-full min-w-[660px] h-auto"
-              role="img"
-              aria-label="Anestezi derinliğine göre dört karakteristik göz ve pupil görünümü"
-            >
-              {[
-                {
-                  x: 8,
-                  title: '1. Yüzeyel / Eksitasyon',
-                  sub: 'Ekzantrik gezici bakış · Geniş pupil',
-                  note: 'Lakrimasyon (+), kirpik (+/−)',
-                  pupilR: 13,
-                  offsetX: 11,
-                  offsetY: -5,
-                  col: '#f59e0b',
-                },
-                {
-                  x: 226,
-                  title: '2. Cerrahi Anestezi',
-                  sub: 'Santral & sabit bakış · Küçük-orta',
-                  note: 'Kirpik (−), kornea (−), kuru göz',
-                  pupilR: 7,
-                  offsetX: 0,
-                  offsetY: 0,
-                  col: '#10b981',
-                },
-                {
-                  x: 444,
-                  title: '3. Güçlü Opioid Etkisi',
-                  sub: 'Santral · İğne başı (Pinpoint)',
-                  note: 'Fentanil/remifentanil → miyozis',
-                  pupilR: 3.5,
-                  offsetX: 0,
-                  offsetY: 0,
-                  col: '#38bdf8',
-                },
-                {
-                  x: 662,
-                  title: '4. Sabit Midriyazis (ALARM!)',
-                  sub: 'Geniş, ışığa yanıtsız pupil',
-                  note: 'Atropin / Adrenalin / Hipoksi / Aşırı derin',
-                  pupilR: 15,
-                  offsetX: 0,
-                  offsetY: 0,
-                  col: '#f43f5e',
-                },
-              ].map((eye) => (
-                <g key={eye.title} transform={`translate(${eye.x}, 8)`}>
-                  <rect
-                    width="208"
-                    height="132"
-                    rx="10"
-                    fill={isDark ? '#0f172a' : '#ffffff'}
-                    stroke={isDark ? '#1e293b' : '#e2e8f0'}
-                  />
-                  <text x="104" y="22" textAnchor="middle" fontSize="10.5" fontWeight="700" fill={eye.col}>
-                    {eye.title}
-                  </text>
-                  {/* Eye sclera almond */}
-                  <path
-                    d="M 48 62 Q 104 30, 160 62 Q 104 94, 48 62 Z"
-                    fill={isDark ? '#1e293b' : '#f8fafc'}
-                    stroke={isDark ? '#64748b' : '#94a3b8'}
-                    strokeWidth="1.6"
-                  />
-                  {/* Iris */}
-                  <circle
-                    cx={104 + eye.offsetX}
-                    cy={62 + eye.offsetY}
-                    r="18"
-                    fill={eye.col}
-                    fillOpacity="0.24"
-                    stroke={eye.col}
-                    strokeWidth="1.4"
-                  />
-                  {/* Pupil */}
-                  <circle cx={104 + eye.offsetX} cy={62 + eye.offsetY} r={eye.pupilR} fill="#020617" />
-                  {/* Glint */}
-                  <circle cx={104 + eye.offsetX - 3} cy={62 + eye.offsetY - 3} r="1.8" fill="#ffffff" fillOpacity="0.8" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {[
+              {
+                title: '1. Yüzeyel / Eksitasyon',
+                sub: 'Ekzantrik gezici bakış · Geniş pupil',
+                note: 'Lakrimasyon (+), kirpik (+/−)',
+                pupilR: 13,
+                offsetX: 11,
+                offsetY: -5,
+                col: '#f59e0b',
+              },
+              {
+                title: '2. Cerrahi Anestezi',
+                sub: 'Santral & sabit bakış · Küçük-orta',
+                note: 'Kirpik (−), kornea (−), kuru göz',
+                pupilR: 7,
+                offsetX: 0,
+                offsetY: 0,
+                col: '#10b981',
+              },
+              {
+                title: '3. Güçlü Opioid Etkisi',
+                sub: 'Santral · İğne başı (Pinpoint)',
+                note: 'Fentanil/remifentanil → miyozis',
+                pupilR: 3.5,
+                offsetX: 0,
+                offsetY: 0,
+                col: '#38bdf8',
+              },
+              {
+                title: '4. Sabit Midriyazis (ALARM!)',
+                sub: 'Geniş, ışığa yanıtsız pupil',
+                note: 'Atropin / Adrenalin / Hipoksi / Aşırı derin',
+                pupilR: 15,
+                offsetX: 0,
+                offsetY: 0,
+                col: '#f43f5e',
+              },
+            ].map((eye) => (
+              <svg
+                key={eye.title}
+                viewBox="0 0 208 132"
+                className="w-full h-auto"
+                role="img"
+                aria-label={`Göz ve pupil görünümü: ${eye.title}`}
+              >
+                <rect
+                  width="208"
+                  height="132"
+                  rx="10"
+                  fill={isDark ? '#0f172a' : '#ffffff'}
+                  stroke={isDark ? '#1e293b' : '#e2e8f0'}
+                />
+                <text x="104" y="22" textAnchor="middle" fontSize="10.5" fontWeight="700" fill={eye.col}>
+                  {eye.title}
+                </text>
+                {/* Eye sclera almond */}
+                <path
+                  d="M 48 62 Q 104 30, 160 62 Q 104 94, 48 62 Z"
+                  fill={isDark ? '#1e293b' : '#f8fafc'}
+                  stroke={isDark ? '#64748b' : '#94a3b8'}
+                  strokeWidth="1.6"
+                />
+                {/* Iris */}
+                <circle
+                  cx={104 + eye.offsetX}
+                  cy={62 + eye.offsetY}
+                  r="18"
+                  fill={eye.col}
+                  fillOpacity="0.24"
+                  stroke={eye.col}
+                  strokeWidth="1.4"
+                />
+                {/* Pupil */}
+                <circle cx={104 + eye.offsetX} cy={62 + eye.offsetY} r={eye.pupilR} fill="#020617" />
+                {/* Glint */}
+                <circle cx={104 + eye.offsetX - 3} cy={62 + eye.offsetY - 3} r="1.8" fill="#ffffff" fillOpacity="0.8" />
 
-                  <text x="104" y="106" textAnchor="middle" fontSize="9.2" fontWeight="700" fill={isDark ? '#e2e8f0' : '#0f172a'}>
-                    {eye.sub}
-                  </text>
-                  <text x="104" y="121" textAnchor="middle" fontSize="8.5" fill={isDark ? '#94a3b8' : '#475569'}>
-                    {eye.note}
-                  </text>
-                </g>
-              ))}
-            </svg>
+                <text x="104" y="106" textAnchor="middle" fontSize="9.2" fontWeight="700" fill={isDark ? '#e2e8f0' : '#0f172a'}>
+                  {eye.sub}
+                </text>
+                <text x="104" y="121" textAnchor="middle" fontSize="8.5" fill={isDark ? '#94a3b8' : '#475569'}>
+                  {eye.note}
+                </text>
+              </svg>
+            ))}
           </div>
         </div>
 

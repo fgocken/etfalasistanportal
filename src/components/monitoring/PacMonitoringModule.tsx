@@ -1020,10 +1020,8 @@ export const PacMonitoringModule: React.FC<PacMonitoringModuleProps> = ({ isDark
         </div>
 
         {/* Visual 2A: 4-Panel Clinical Role SVG */}
-        <div className="w-full overflow-x-auto pb-1">
-        <svg viewBox="0 0 880 170" className="w-full h-auto rounded-xl min-w-[680px]">
-          <rect x="0" y="0" width="880" height="170" rx="12" fill={isDark ? '#090d16' : '#f8fafc'} />
-
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <svg viewBox="10 10 212 150" className="w-full h-auto" role="img" aria-label="PAC klinik endikasyon ve rolü — Panel 1">
           {/* Panel 1 */}
           <rect x="14" y="14" width="204" height="142" rx="10" fill={isDark ? '#111827' : '#ffffff'} stroke="#d946ef" strokeWidth="1.2" />
           <text x="26" y="34" fill="#d946ef" fontSize="10.5" fontWeight="bold">1. KARDİYOJENİK ŞOK & MCS</text>
@@ -1036,6 +1034,8 @@ export const PacMonitoringModule: React.FC<PacMonitoringModuleProps> = ({ isDark
             Erken PAC → MCS Mortalite ↓
           </text>
 
+          </svg>
+          <svg viewBox="226 10 212 150" className="w-full h-auto" role="img" aria-label="PAC klinik endikasyon ve rolü — Panel 2">
           {/* Panel 2 */}
           <rect x="230" y="14" width="204" height="142" rx="10" fill={isDark ? '#111827' : '#ffffff'} stroke="#f59e0b" strokeWidth="1.2" />
           <text x="242" y="34" fill="#f59e0b" fontSize="10.5" fontWeight="bold">2. KOMPLEKS CERRAHİ</text>
@@ -1048,6 +1048,8 @@ export const PacMonitoringModule: React.FC<PacMonitoringModuleProps> = ({ isDark
             TEE + PAC Birbirini Tamamlar
           </text>
 
+          </svg>
+          <svg viewBox="442 10 212 150" className="w-full h-auto" role="img" aria-label="PAC klinik endikasyon ve rolü — Panel 3">
           {/* Panel 3 */}
           <rect x="446" y="14" width="204" height="142" rx="10" fill={isDark ? '#111827' : '#ffffff'} stroke="#0ea5e9" strokeWidth="1.2" />
           <text x="458" y="34" fill="#0ea5e9" fontSize="10.5" fontWeight="bold">3. PULMONER HİPERTANSİYON</text>
@@ -1060,6 +1062,8 @@ export const PacMonitoringModule: React.FC<PacMonitoringModuleProps> = ({ isDark
             ESC/ERS: Altın Standart Tanı
           </text>
 
+          </svg>
+          <svg viewBox="658 10 212 150" className="w-full h-auto" role="img" aria-label="PAC klinik endikasyon ve rolü — Panel 4">
           {/* Panel 4 */}
           <rect x="662" y="14" width="204" height="142" rx="10" fill={isDark ? '#1f1215' : '#fff1f2'} stroke="#f43f5e" strokeWidth="1.2" />
           <text x="674" y="34" fill="#f43f5e" fontSize="10.5" fontWeight="bold">4. NE ZAMAN TAKILMAZ?</text>
@@ -1071,7 +1075,7 @@ export const PacMonitoringModule: React.FC<PacMonitoringModuleProps> = ({ isDark
           <text x="764" y="135" fill="#fb7185" fontSize="9" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
             PAC-Man / ESCAPE: Rutin Yarar Yok
           </text>
-        </svg>
+          </svg>
         </div>
 
         {/* Shock Differential Matrix */}
@@ -1455,10 +1459,8 @@ export const PacMonitoringModule: React.FC<PacMonitoringModuleProps> = ({ isDark
         </div>
 
         {/* Visual 5A: 3-Zone Pitfall SVG */}
-        <div className="w-full overflow-x-auto pb-1">
-        <svg viewBox="0 0 860 158" className="w-full h-auto rounded-xl min-w-[680px]">
-          <rect x="0" y="0" width="860" height="158" rx="12" fill={isDark ? '#090d16' : '#f8fafc'} />
-
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <svg viewBox="10 10 276 138" className="w-full h-auto" role="img" aria-label="PAC ölçüm tuzakları ve artefaktlar — Panel 1">
           {/* Zone 1: PAOP != LVEDP/LVEDV */}
           <rect x="14" y="14" width="268" height="130" rx="10" fill={isDark ? '#1c1222' : '#fdf4ff'} stroke="#d946ef" strokeWidth="1.2" />
           <text x="26" y="34" fill="#d946ef" fontSize="10.5" fontWeight="bold">1. PAOP ≠ LVEDP / LVEDV</text>
@@ -1469,6 +1471,8 @@ export const PacMonitoringModule: React.FC<PacMonitoringModuleProps> = ({ isDark
           <text x="26" y="118" fill="#fbbf24" fontSize="8.8" fontWeight="bold">★ Statik PAOP sıvı yanıtını tek başına</text>
           <text x="34" y="131" fill="#fbbf24" fontSize="8.8" fontWeight="bold">öngörmez (LV kompliyansı değişken)!</text>
 
+          </svg>
+          <svg viewBox="292 10 276 138" className="w-full h-auto" role="img" aria-label="PAC ölçüm tuzakları ve artefaktlar — Panel 2">
           {/* Zone 2: Thermodilution Errors */}
           <rect x="296" y="14" width="268" height="130" rx="10" fill={isDark ? '#1c1910' : '#fffbeb'} stroke="#f59e0b" strokeWidth="1.2" />
           <text x="308" y="34" fill="#f59e0b" fontSize="10.5" fontWeight="bold">2. TERMODİLÜSYON HATALARI</text>
@@ -1479,6 +1483,8 @@ export const PacMonitoringModule: React.FC<PacMonitoringModuleProps> = ({ isDark
           <text x="308" y="122" fill="#fbbf24" fontSize="8.8" fontWeight="bold">• Şiddetli TY & İntrakardiyak Şant:</text>
           <text x="316" y="135" fill={isDark ? '#cbd5e1' : '#64748b'} fontSize="8.5">Resirkülasyon eğriyi bozar → güvenilmez!</text>
 
+          </svg>
+          <svg viewBox="574 10 276 138" className="w-full h-auto" role="img" aria-label="PAC ölçüm tuzakları ve artefaktlar — Panel 3">
           {/* Zone 3: Mechanical & Respiratory Artifacts */}
           <rect x="578" y="14" width="268" height="130" rx="10" fill={isDark ? '#0f172a' : '#f0f9ff'} stroke="#0ea5e9" strokeWidth="1.2" />
           <text x="590" y="34" fill="#0ea5e9" fontSize="10.5" fontWeight="bold">3. MEKANİK & SOLUNUMSAL</text>
@@ -1488,7 +1494,7 @@ export const PacMonitoringModule: React.FC<PacMonitoringModuleProps> = ({ isDark
           <text x="590" y="99" fill={isDark ? '#bae6fd' : '#0369a1'} fontSize="9.2">• Solunum Fazı & Auto-PEEP:</text>
           <text x="598" y="112" fill={isDark ? '#e2e8f0' : '#475569'} fontSize="8.8">Dijital ortalama yerine ekspiryum sonu oku!</text>
           <text x="590" y="131" fill="#38bdf8" fontSize="8.8" fontWeight="bold">• İntratorasik basınç ↑ → Transmural PAOP↓</text>
-        </svg>
+          </svg>
         </div>
 
         {/* Troubleshooting Table */}
@@ -1570,10 +1576,8 @@ export const PacMonitoringModule: React.FC<PacMonitoringModuleProps> = ({ isDark
         </div>
 
         {/* Visual 6A: 3-Panel Safety SVG */}
-        <div className="w-full overflow-x-auto pb-1">
-        <svg viewBox="0 0 860 175" className="w-full h-auto rounded-xl min-w-[680px]">
-          <rect x="0" y="0" width="860" height="175" rx="12" fill={isDark ? '#090d16' : '#f8fafc'} />
-
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <svg viewBox="10 10 276 155" className="w-full h-auto" role="img" aria-label="PAC komplikasyonları ve güvenlik — Panel 1">
           {/* Panel 1: PA Rupture */}
           <rect x="14" y="14" width="268" height="147" rx="10" fill={isDark ? '#2a1215' : '#fff1f2'} stroke="#f43f5e" strokeWidth="1.4" />
           <text x="26" y="34" fill="#f43f5e" fontSize="10.5" fontWeight="bold">1. PA RÜPTÜRÜ (%0.03–0.2 · MORT. %50–70!)</text>
@@ -1585,6 +1589,8 @@ export const PacMonitoringModule: React.FC<PacMonitoringModuleProps> = ({ isDark
           <text x="26" y="132" fill={isDark ? '#e2e8f0' : '#334155'} fontSize="8.8">• Antikoagülasyonu çevir; koil embolizasyon /</text>
           <text x="34" y="145" fill={isDark ? '#e2e8f0' : '#334155'} fontSize="8.8">acil torakotomi ekibini çağır!</text>
 
+          </svg>
+          <svg viewBox="292 10 276 155" className="w-full h-auto" role="img" aria-label="PAC komplikasyonları ve güvenlik — Panel 2">
           {/* Panel 2: Arrhythmia & LBBB -> CHB */}
           <rect x="296" y="14" width="268" height="147" rx="10" fill={isDark ? '#1f1a0d' : '#fffbeb'} stroke="#f59e0b" strokeWidth="1.4" />
           <text x="308" y="34" fill="#f59e0b" fontSize="10.5" fontWeight="bold">2. ARİTMİ & LBBB → TAM AV BLOK!</text>
@@ -1595,6 +1601,8 @@ export const PacMonitoringModule: React.FC<PacMonitoringModuleProps> = ({ isDark
           <text x="316" y="110" fill={isDark ? '#fecdd3' : '#881337'} fontSize="8.8">RBBB + LBBB = TAM KALP BLOĞU / ASİSTOLİ!</text>
           <text x="308" y="142" fill="#34d399" fontSize="9" fontWeight="bold">✓ Takmadan önce Pacing Pad / Pace-PAC hazırla!</text>
 
+          </svg>
+          <svg viewBox="574 10 276 155" className="w-full h-auto" role="img" aria-label="PAC komplikasyonları ve güvenlik — Panel 3">
           {/* Panel 3: Infarction, Knotting & Mechanical */}
           <rect x="578" y="14" width="268" height="147" rx="10" fill={isDark ? '#111827' : '#ffffff'} stroke="#0ea5e9" strokeWidth="1.2" />
           <text x="590" y="34" fill="#38bdf8" fontSize="10.5" fontWeight="bold">3. İNFARKT · DÜĞÜM · BALON RÜPTÜRÜ</text>
@@ -1605,7 +1613,7 @@ export const PacMonitoringModule: React.FC<PacMonitoringModuleProps> = ({ isDark
           <text x="590" y="118" fill={isDark ? '#e2e8f0' : '#334155'} fontSize="9">• Balon Rüptürü: Dirençsiz enjeksiyon / kan</text>
           <text x="598" y="131" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="8.5">gelirse portu kilitle, bir daha şişirme (emboli!)</text>
           <text x="590" y="149" fill="#e879f9" fontSize="8.8" fontWeight="bold">• KVC’de dikişle tutturulma: CPB sonrası test et!</text>
-        </svg>
+          </svg>
         </div>
 
         {/* Emergency Protocol Box */}

@@ -431,13 +431,9 @@ export const CvpMonitoringModule: React.FC<CvpMonitoringModuleProps> = ({ isDark
             </span>
           </div>
 
-          <div className="w-full overflow-x-auto">
-            <svg
-              viewBox="0 0 880 235"
-              className="w-full min-w-[680px] h-auto"
-              role="img"
-              aria-label="Guyton venöz dönüş denklemi ve EKG ile senkronize CVP a c x v y dalgaları"
-            >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+            <div className="lg:col-span-5">
+              <svg viewBox="4 4 328 226" className="w-full h-auto" role="img" aria-label="Guyton venöz dönüş ve CVP dalga formları — Panel 1">
               {/* Left: Guyton Venous Return Physics */}
               <rect x="8" y="8" width="320" height="218" rx="12" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
               <text x="24" y="29" fontSize="11" fontWeight="700" fill="#3b82f6">
@@ -475,6 +471,10 @@ export const CvpMonitoringModule: React.FC<CvpMonitoringModuleProps> = ({ isDark
                 </text>
               </g>
 
+              </svg>
+            </div>
+            <div className="lg:col-span-7 w-full overflow-x-auto pb-1">
+              <svg viewBox="340 4 536 226" className="w-full h-auto min-w-[460px]" role="img" aria-label="Guyton venöz dönüş ve CVP dalga formları — Panel 2">
               {/* Right: Synchronized ECG + CVP Mechanical Events */}
               <rect x="344" y="8" width="528" height="218" rx="12" fill="#0b1120" stroke={isDark ? '#334155' : '#cbd5e1'} />
               <text x="362" y="29" fontSize="11" fontWeight="700" fill="#e2e8f0">
@@ -538,7 +538,8 @@ export const CvpMonitoringModule: React.FC<CvpMonitoringModuleProps> = ({ isDark
               <text x="608" y="216" textAnchor="middle" fontSize="8.8" fontFamily="monospace" fill="#94a3b8">
                 Mekanik olaylar elektriksel aktiviteyi (EKG) ~40–60 ms gecikmeyle izler
               </text>
-            </svg>
+              </svg>
+            </div>
           </div>
         </div>
 
@@ -743,13 +744,8 @@ export const CvpMonitoringModule: React.FC<CvpMonitoringModuleProps> = ({ isDark
 
         {/* Visual 2: 4-Panel Modern Role of CVP SVG */}
         <div className={`rounded-xl border p-4 ${mutedSurface}`}>
-          <div className="w-full overflow-x-auto">
-            <svg
-              viewBox="0 0 880 182"
-              className="w-full min-w-[680px] h-auto"
-              role="img"
-              aria-label="CVP modern klinik rolü: sıvı yanıtlılığı miti, venöz konjesyon ve sağ kalp izlemi"
-            >
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <svg viewBox="4 4 214 174" className="w-full h-auto" role="img" aria-label="CVP modern klinik rolü — Panel 1">
               {/* Panel 1 */}
               <g transform="translate(8, 8)">
                 <rect width="206" height="166" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#f43f5e" strokeOpacity="0.6" />
@@ -762,6 +758,8 @@ export const CvpMonitoringModule: React.FC<CvpMonitoringModuleProps> = ({ isDark
                 <text x="14" y="148" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#fb7185">CVP 5 ≠ kesin hipovolemi</text>
               </g>
 
+            </svg>
+            <svg viewBox="222 4 214 174" className="w-full h-auto" role="img" aria-label="CVP modern klinik rolü — Panel 2">
               {/* Panel 2 */}
               <g transform="translate(226, 8)">
                 <rect width="206" height="166" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#3b82f6" strokeOpacity="0.6" />
@@ -774,6 +772,8 @@ export const CvpMonitoringModule: React.FC<CvpMonitoringModuleProps> = ({ isDark
                 <text x="14" y="148" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#60a5fa">Düşük CVP = Karaciğer rezeksiyonu</text>
               </g>
 
+            </svg>
+            <svg viewBox="440 4 214 174" className="w-full h-auto" role="img" aria-label="CVP modern klinik rolü — Panel 3">
               {/* Panel 3 */}
               <g transform="translate(444, 8)">
                 <rect width="206" height="166" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#f59e0b" strokeOpacity="0.6" />
@@ -786,6 +786,8 @@ export const CvpMonitoringModule: React.FC<CvpMonitoringModuleProps> = ({ isDark
                 <text x="14" y="148" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#fbbf24">Dalga formu tanı koydurur!</text>
               </g>
 
+            </svg>
+            <svg viewBox="658 4 218 174" className="w-full h-auto" role="img" aria-label="CVP modern klinik rolü — Panel 4">
               {/* Panel 4 */}
               <g transform="translate(662, 8)">
                 <rect width="210" height="166" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#10b981" strokeOpacity="0.6" />
@@ -830,13 +832,8 @@ export const CvpMonitoringModule: React.FC<CvpMonitoringModuleProps> = ({ isDark
             </span>
           </div>
 
-          <div className="w-full overflow-x-auto">
-            <svg
-              viewBox="0 0 880 205"
-              className="w-full min-w-[680px] h-auto"
-              role="img"
-              aria-label="Santral venöz kateter ideal uç konumu ve intrakaviter EKG kılavuzluğu"
-            >
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-stretch">
+            <svg viewBox="4 4 438 196" className="w-full h-auto" role="img" aria-label="SVK uç konumu ve intrakaviter EKG — Panel 1">
               {/* Left: Mediastinal Anatomy & Carina Landmark */}
               <rect x="8" y="8" width="430" height="188" rx="12" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
               <text x="24" y="29" fontSize="11" fontWeight="700" fill={isDark ? '#f8fafc' : '#0f172a'}>
@@ -870,6 +867,8 @@ export const CvpMonitoringModule: React.FC<CvpMonitoringModuleProps> = ({ isDark
                 <text x="0" y="137" fontSize="9" fill={isDark ? '#cbd5e1' : '#334155'}>  CVP daima en distal uçtan ölçülür.</text>
               </g>
 
+            </svg>
+            <svg viewBox="450 4 426 196" className="w-full h-auto" role="img" aria-label="SVK uç konumu ve intrakaviter EKG — Panel 2">
               {/* Right: Intracavitary ECG P-Wave Guidance */}
               <rect x="454" y="8" width="418" height="188" rx="12" fill="#0b1120" stroke={isDark ? '#334155' : '#cbd5e1'} />
               <text x="470" y="29" fontSize="11" fontWeight="700" fill="#e2e8f0">
@@ -1141,13 +1140,8 @@ export const CvpMonitoringModule: React.FC<CvpMonitoringModuleProps> = ({ isDark
             </span>
           </div>
 
-          <div className="w-full overflow-x-auto">
-            <svg
-              viewBox="0 0 880 165"
-              className="w-full min-w-[680px] h-auto"
-              role="img"
-              aria-label="CVP yalancı yüksek, yalancı düşük ve fizyolojik sınırlama nedenleri"
-            >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <svg viewBox="4 4 288 156" className="w-full h-auto" role="img" aria-label="CVP yalancı ölçüm ve sınırlamalar — Panel 1">
               {/* Zone 1 */}
               <g transform="translate(8, 8)">
                 <rect width="280" height="148" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#f43f5e" strokeOpacity="0.6" />
@@ -1159,6 +1153,8 @@ export const CvpMonitoringModule: React.FC<CvpMonitoringModuleProps> = ({ isDark
                 <text x="14" y="115" fontSize="9.5" fill={isDark ? '#cbd5e1' : '#334155'}>• Ölçüm lümeninden hızlı IV infüzyon</text>
               </g>
 
+            </svg>
+            <svg viewBox="296 4 288 156" className="w-full h-auto" role="img" aria-label="CVP yalancı ölçüm ve sınırlamalar — Panel 2">
               {/* Zone 2 */}
               <g transform="translate(300, 8)">
                 <rect width="280" height="148" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#0ea5e9" strokeOpacity="0.6" />
@@ -1170,6 +1166,8 @@ export const CvpMonitoringModule: React.FC<CvpMonitoringModuleProps> = ({ isDark
                 <text x="14" y="115" fontSize="9.5" fill={isDark ? '#cbd5e1' : '#334155'}>• Ters Trendelenburg / oturur pozisyon</text>
               </g>
 
+            </svg>
+            <svg viewBox="588 4 288 156" className="w-full h-auto" role="img" aria-label="CVP yalancı ölçüm ve sınırlamalar — Panel 3">
               {/* Zone 3 */}
               <g transform="translate(592, 8)">
                 <rect width="280" height="148" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#f59e0b" strokeOpacity="0.6" />
@@ -1275,13 +1273,8 @@ export const CvpMonitoringModule: React.FC<CvpMonitoringModuleProps> = ({ isDark
             </span>
           </div>
 
-          <div className="w-full overflow-x-auto">
-            <svg
-              viewBox="0 0 880 185"
-              className="w-full min-w-[680px] h-auto"
-              role="img"
-              aria-label="CVP santral kateter komplikasyonları ve güvenlik önlemleri"
-            >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <svg viewBox="4 4 288 176" className="w-full h-auto" role="img" aria-label="CVP santral kateter güvenliği — Panel 1">
               {/* Panel 1: Mechanical */}
               <g transform="translate(8, 8)">
                 <rect width="280" height="168" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#ef4444" strokeOpacity="0.6" />
@@ -1297,6 +1290,8 @@ export const CvpMonitoringModule: React.FC<CvpMonitoringModuleProps> = ({ isDark
                 </text>
               </g>
 
+            </svg>
+            <svg viewBox="296 4 288 176" className="w-full h-auto" role="img" aria-label="CVP santral kateter güvenliği — Panel 2">
               {/* Panel 2: Air Embolism & Tamponade */}
               <g transform="translate(300, 8)">
                 <rect width="280" height="168" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#f59e0b" strokeOpacity="0.65" />
@@ -1312,6 +1307,8 @@ export const CvpMonitoringModule: React.FC<CvpMonitoringModuleProps> = ({ isDark
                 </text>
               </g>
 
+            </svg>
+            <svg viewBox="588 4 288 176" className="w-full h-auto" role="img" aria-label="CVP santral kateter güvenliği — Panel 3">
               {/* Panel 3: CLABSI & Microshock */}
               <g transform="translate(592, 8)">
                 <rect width="280" height="168" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#3b82f6" strokeOpacity="0.6" />

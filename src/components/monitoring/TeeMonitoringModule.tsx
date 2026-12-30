@@ -868,10 +868,8 @@ export const TeeMonitoringModule: React.FC<TeeMonitoringModuleProps> = ({ isDark
         </div>
 
         {/* Visual 2A: 4-Panel ASA/SCA Indication Infographic */}
-        <div className="w-full overflow-x-auto pb-1">
-        <svg viewBox="0 0 880 170" className="w-full h-auto rounded-xl min-w-[680px]">
-          <rect x="0" y="0" width="880" height="170" rx="12" fill={isDark ? '#090d16' : '#f8fafc'} />
-
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <svg viewBox="10 10 212 150" className="w-full h-auto" role="img" aria-label="TEE klinik endikasyonları — Panel 1">
           {/* Panel 1: Rescue TEE */}
           <rect x="14" y="14" width="204" height="142" rx="10" fill={isDark ? '#2a1215' : '#fff1f2'} stroke="#f43f5e" strokeWidth="1.2" />
           <text x="26" y="34" fill="#f43f5e" fontSize="10.5" fontWeight="bold">1. RESCUE TEE (ACİL ŞOK)</text>
@@ -884,6 +882,8 @@ export const TeeMonitoringModule: React.FC<TeeMonitoringModuleProps> = ({ isDark
             5 dk’da Nedene Yönelik Tanı!
           </text>
 
+          </svg>
+          <svg viewBox="226 10 212 150" className="w-full h-auto" role="img" aria-label="TEE klinik endikasyonları — Panel 2">
           {/* Panel 2: Cardiac & Aortic Surgery */}
           <rect x="230" y="14" width="204" height="142" rx="10" fill={isDark ? '#111827' : '#ffffff'} stroke="#a855f7" strokeWidth="1.2" />
           <text x="242" y="34" fill="#c084fc" fontSize="10.5" fontWeight="bold">2. KVC & AORT CERRAHİSİ</text>
@@ -896,6 +896,8 @@ export const TeeMonitoringModule: React.FC<TeeMonitoringModuleProps> = ({ isDark
             ASA/SCA Sınıf I Endikasyon
           </text>
 
+          </svg>
+          <svg viewBox="442 10 212 150" className="w-full h-auto" role="img" aria-label="TEE klinik endikasyonları — Panel 3">
           {/* Panel 3: Early Ischemia (RWMA) */}
           <rect x="446" y="14" width="204" height="142" rx="10" fill={isDark ? '#111827' : '#ffffff'} stroke="#f59e0b" strokeWidth="1.2" />
           <text x="458" y="34" fill="#f59e0b" fontSize="10.5" fontWeight="bold">3. EN ERKEN İSKEMİ (RWMA)</text>
@@ -908,6 +910,8 @@ export const TeeMonitoringModule: React.FC<TeeMonitoringModuleProps> = ({ isDark
             EKG’den Daha Erken & Hassas
           </text>
 
+          </svg>
+          <svg viewBox="658 10 212 150" className="w-full h-auto" role="img" aria-label="TEE klinik endikasyonları — Panel 4">
           {/* Panel 4: Dynamic Volume & Transplant */}
           <rect x="662" y="14" width="204" height="142" rx="10" fill={isDark ? '#111827' : '#ffffff'} stroke="#0ea5e9" strokeWidth="1.2" />
           <text x="674" y="34" fill="#0ea5e9" fontSize="10.5" fontWeight="bold">4. SIVI & ÖZEL CERRAHİ</text>
@@ -919,7 +923,7 @@ export const TeeMonitoringModule: React.FC<TeeMonitoringModuleProps> = ({ isDark
           <text x="764" y="135" fill="#38bdf8" fontSize="9" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
             Dinamik Ön Yük Değerlendirmesi
           </text>
-        </svg>
+          </svg>
         </div>
       </section>
 
@@ -949,10 +953,8 @@ export const TeeMonitoringModule: React.FC<TeeMonitoringModuleProps> = ({ isDark
             <span className="text-[10px] font-mono text-amber-500 font-bold">Bite Block Zorunlu · Tekerler KİLİTSİZ!</span>
           </div>
 
-          <div className="w-full overflow-x-auto pb-1">
-          <svg viewBox="0 0 860 215" className="w-full h-auto rounded-lg min-w-[680px]">
-            <rect x="0" y="0" width="860" height="215" rx="10" fill={isDark ? '#090d16' : '#f8fafc'} />
-
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-stretch">
+            <svg viewBox="10 10 438 195" className="w-full h-auto" role="img" aria-label="TEE özofagus derinlik ve prob manipülasyonları — Panel 1">
             {/* Left: Esophageal Depth Ladder */}
             <rect x="14" y="14" width="430" height="187" rx="8" fill={isDark ? '#111827' : '#ffffff'} stroke={isDark ? '#334155' : '#cbd5e1'} />
             <text x="28" y="34" fill="#c084fc" fontSize="10" fontWeight="bold">ÖZOFAGUS SEVİYELERİ (DİŞ HİZASINDAN)</text>
@@ -979,6 +981,8 @@ export const TeeMonitoringModule: React.FC<TeeMonitoringModuleProps> = ({ isDark
               </g>
             ))}
 
+            </svg>
+            <svg viewBox="454 10 396 195" className="w-full h-auto" role="img" aria-label="TEE özofagus derinlik ve prob manipülasyonları — Panel 2">
             {/* Right: 6 Probe Manipulations */}
             <rect x="458" y="14" width="388" height="187" rx="8" fill={isDark ? '#111827' : '#ffffff'} stroke="#a855f7" strokeWidth="1.2" />
             <text x="472" y="34" fill="#c084fc" fontSize="10" fontWeight="bold">6 TEMEL PROB HAREKETİ & OMNIPLANE</text>
@@ -1009,7 +1013,7 @@ export const TeeMonitoringModule: React.FC<TeeMonitoringModuleProps> = ({ isDark
                 </text>
               </g>
             ))}
-          </svg>
+            </svg>
           </div>
         </div>
 
@@ -1183,10 +1187,8 @@ export const TeeMonitoringModule: React.FC<TeeMonitoringModuleProps> = ({ isDark
         </div>
 
         {/* Visual 5A: 3-Zone Ultrasound Artifact SVG */}
-        <div className="w-full overflow-x-auto pb-1">
-        <svg viewBox="0 0 860 156" className="w-full h-auto rounded-xl min-w-[680px]">
-          <rect x="0" y="0" width="860" height="156" rx="12" fill={isDark ? '#090d16' : '#f8fafc'} />
-
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <svg viewBox="10 10 276 136" className="w-full h-auto" role="img" aria-label="TEE ultrason artefaktları — Panel 1">
           {/* Zone 1 */}
           <rect x="14" y="14" width="268" height="128" rx="10" fill={isDark ? '#1e1628' : '#faf5ff'} stroke="#a855f7" strokeWidth="1.2" />
           <text x="26" y="34" fill="#c084fc" fontSize="10.5" fontWeight="bold">1. REVERBERASYON & GÖLGELEME</text>
@@ -1196,6 +1198,8 @@ export const TeeMonitoringModule: React.FC<TeeMonitoringModuleProps> = ({ isDark
           <text x="34" y="99" fill={isDark ? '#cbd5e1' : '#475569'} fontSize="8.5">Mekanik kapak / kalsiyum arkası karanlık kalır</text>
           <text x="26" y="122" fill="#34d399" fontSize="8.8" fontWeight="bold">✓ Çözüm: 2 farklı kesit + TG pencereden bak!</text>
 
+          </svg>
+          <svg viewBox="292 10 276 136" className="w-full h-auto" role="img" aria-label="TEE ultrason artefaktları — Panel 2">
           {/* Zone 2 */}
           <rect x="296" y="14" width="268" height="128" rx="10" fill={isDark ? '#1c1910' : '#fffbeb'} stroke="#f59e0b" strokeWidth="1.2" />
           <text x="308" y="34" fill="#f59e0b" fontSize="10.5" fontWeight="bold">2. KÖR NOKTA & DOPPLER TUZAĞI</text>
@@ -1206,6 +1210,8 @@ export const TeeMonitoringModule: React.FC<TeeMonitoringModuleProps> = ({ isDark
           <text x="316" y="111" fill={isDark ? '#cbd5e1' : '#475569'} fontSize="8.5">AS/TR gradienti yalancı düşük çıkar!</text>
           <text x="308" y="130" fill="#fbbf24" fontSize="8.8" fontWeight="bold">✓ Aort akımı için DTG LAX (0°) + CW kullan</text>
 
+          </svg>
+          <svg viewBox="574 10 276 136" className="w-full h-auto" role="img" aria-label="TEE ultrason artefaktları — Panel 3">
           {/* Zone 3 */}
           <rect x="578" y="14" width="268" height="128" rx="10" fill={isDark ? '#0f172a' : '#f0f9ff'} stroke="#0ea5e9" strokeWidth="1.2" />
           <text x="590" y="34" fill="#0ea5e9" fontSize="10.5" fontWeight="bold">3. YALANCI KİTLELER (NORMAL ANATOMİ)</text>
@@ -1214,7 +1220,7 @@ export const TeeMonitoringModule: React.FC<TeeMonitoringModuleProps> = ({ isDark
           <text x="590" y="85" fill={isDark ? '#bae6fd' : '#0369a1'} fontSize="9">• Crista Terminalis · Eustachian · Chiari:</text>
           <text x="598" y="98" fill={isDark ? '#cbd5e1' : '#475569'} fontSize="8.5">RA içi normal yapılar (trombüs/tümör sanma!)</text>
           <text x="590" y="122" fill="#38bdf8" fontSize="8.8" fontWeight="bold">• Operatör bağımlı · Sürekli eller serbest değil</text>
-        </svg>
+          </svg>
         </div>
 
         {/* Troubleshooting Table */}
@@ -1296,10 +1302,8 @@ export const TeeMonitoringModule: React.FC<TeeMonitoringModuleProps> = ({ isDark
         </div>
 
         {/* Visual 6A: 3-Panel TEE Safety SVG */}
-        <div className="w-full overflow-x-auto pb-1">
-        <svg viewBox="0 0 860 172" className="w-full h-auto rounded-xl min-w-[680px]">
-          <rect x="0" y="0" width="860" height="172" rx="12" fill={isDark ? '#090d16' : '#f8fafc'} />
-
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <svg viewBox="10 10 276 152" className="w-full h-auto" role="img" aria-label="TEE güvenlik ve komplikasyonlar — Panel 1">
           {/* Panel 1: Esophageal Perforation */}
           <rect x="14" y="14" width="268" height="144" rx="10" fill={isDark ? '#2a1215' : '#fff1f2'} stroke="#f43f5e" strokeWidth="1.4" />
           <text x="26" y="34" fill="#f43f5e" fontSize="10.5" fontWeight="bold">1. ÖZOFAGUS PERFORASYONU (%0.01–0.09)</text>
@@ -1310,6 +1314,8 @@ export const TeeMonitoringModule: React.FC<TeeMonitoringModuleProps> = ({ isDark
           <text x="26" y="113" fill="#fbbf24" fontSize="9" fontWeight="bold">pnömomediastinum, açıklanamayan sepsis!</text>
           <text x="26" y="138" fill="#34d399" fontSize="8.8" fontWeight="bold">✓ Kural: Direnç varsa dur + laringoskopi ile tak!</text>
 
+          </svg>
+          <svg viewBox="292 10 276 152" className="w-full h-auto" role="img" aria-label="TEE güvenlik ve komplikasyonlar — Panel 2">
           {/* Panel 2: Thermal Injury & Pressure Necrosis */}
           <rect x="296" y="14" width="268" height="144" rx="10" fill={isDark ? '#1f1a0d' : '#fffbeb'} stroke="#f59e0b" strokeWidth="1.4" />
           <text x="308" y="34" fill="#f59e0b" fontSize="10.5" fontWeight="bold">2. TERMAL HASAR & BASI NEKROZU</text>
@@ -1322,6 +1328,8 @@ export const TeeMonitoringModule: React.FC<TeeMonitoringModuleProps> = ({ isDark
           </text>
           <text x="308" y="138" fill="#34d399" fontSize="8.8" fontWeight="bold">✓ CPB’de probu nötrle / üst özofagusa çek</text>
 
+          </svg>
+          <svg viewBox="574 10 276 152" className="w-full h-auto" role="img" aria-label="TEE güvenlik ve komplikasyonlar — Panel 3">
           {/* Panel 3: Airway, Dental & Bleeding */}
           <rect x="578" y="14" width="268" height="144" rx="10" fill={isDark ? '#111827' : '#ffffff'} stroke="#0ea5e9" strokeWidth="1.2" />
           <text x="590" y="34" fill="#38bdf8" fontSize="10.5" fontWeight="bold">3. HAVA YOLU · DENTAL · KANAMA</text>
@@ -1331,7 +1339,7 @@ export const TeeMonitoringModule: React.FC<TeeMonitoringModuleProps> = ({ isDark
           <text x="590" y="99" fill={isDark ? '#e2e8f0' : '#334155'} fontSize="9">• GİS Kanama: Heparinli KVC hastasında</text>
           <text x="598" y="111" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="8.5">çıkarken prob ucunda taze kan kontrolü</text>
           <text x="590" y="138" fill="#c084fc" fontSize="8.8" fontWeight="bold">• Çıkarırken: Tekerler KİLİTSİZ + Nötr!</text>
-        </svg>
+          </svg>
         </div>
 
         {/* Post-Procedure Safety & Cleaning Box */}

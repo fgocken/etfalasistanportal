@@ -463,13 +463,9 @@ export const IbpMonitoringModule: React.FC<IbpMonitoringModuleProps> = ({ isDark
             </span>
           </div>
 
-          <div className="w-full overflow-x-auto">
-            <svg
-              viewBox="0 0 880 210"
-              className="w-full min-w-[680px] h-auto"
-              role="img"
-              aria-label="İnvaziv arter basıncı sıvı dolu sistem ve Wheatstone köprüsü diyagramı"
-            >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+            <div className="lg:col-span-7 w-full overflow-x-auto pb-1">
+              <svg viewBox="4 4 556 202" className="w-full h-auto min-w-[460px]" role="img" aria-label="IBP ölçüm zinciri ve sönümleme fiziği — Panel 1">
               {/* Left & Center: Physical Measurement Chain */}
               <rect x="8" y="8" width="548" height="194" rx="12" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
               <text x="24" y="29" fontSize="11" fontWeight="700" fill={isDark ? '#f8fafc' : '#0f172a'}>
@@ -517,6 +513,10 @@ export const IbpMonitoringModule: React.FC<IbpMonitoringModuleProps> = ({ isDark
               <text x="455" y="164" textAnchor="middle" fontSize="8" fill="#94a3b8">Piezorezistif gerinim ölçer</text>
               <text x="455" y="178" textAnchor="middle" fontSize="8" fontFamily="monospace" fill="#34d399">Dijital filtre → Monitör</text>
 
+              </svg>
+            </div>
+            <div className="lg:col-span-5">
+              <svg viewBox="568 4 308 202" className="w-full h-auto" role="img" aria-label="IBP ölçüm zinciri ve sönümleme fiziği — Panel 2">
               {/* Right Panel: fn & Damping Physics Summary */}
               <rect x="572" y="8" width="300" height="194" rx="12" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
               <text x="588" y="29" fontSize="11" fontWeight="700" fill="#ef4444">
@@ -554,7 +554,8 @@ export const IbpMonitoringModule: React.FC<IbpMonitoringModuleProps> = ({ isDark
                   Altın Kural: Damping hatası MAP’ı BOZMAZ!
                 </text>
               </g>
-            </svg>
+              </svg>
+            </div>
           </div>
         </div>
 
@@ -740,13 +741,8 @@ export const IbpMonitoringModule: React.FC<IbpMonitoringModuleProps> = ({ isDark
 
         {/* Visual 2: 4-Panel Indications & Hidden Physiology SVG */}
         <div className={`rounded-xl border p-4 ${mutedSurface}`}>
-          <div className="w-full overflow-x-auto">
-            <svg
-              viewBox="0 0 880 182"
-              className="w-full min-w-[680px] h-auto"
-              role="img"
-              aria-label="İnvaziv arter basıncı klinik endikasyonları ve dalga formundan okunan fizyolojik veriler"
-            >
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <svg viewBox="4 4 214 174" className="w-full h-auto" role="img" aria-label="IBP klinik endikasyonları — Panel 1">
               {/* Panel 1 */}
               <g transform="translate(8, 8)">
                 <rect width="206" height="166" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#ef4444" strokeOpacity="0.6" />
@@ -759,6 +755,8 @@ export const IbpMonitoringModule: React.FC<IbpMonitoringModuleProps> = ({ isDark
                 <text x="14" y="148" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#f87171">Sıfır kör pencere (Beat-to-Beat)</text>
               </g>
 
+            </svg>
+            <svg viewBox="222 4 214 174" className="w-full h-auto" role="img" aria-label="IBP klinik endikasyonları — Panel 2">
               {/* Panel 2 */}
               <g transform="translate(226, 8)">
                 <rect width="206" height="166" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
@@ -771,6 +769,8 @@ export const IbpMonitoringModule: React.FC<IbpMonitoringModuleProps> = ({ isDark
                 <text x="14" y="148" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#38bdf8">Yüksek riskte uyanıkken tak!</text>
               </g>
 
+            </svg>
+            <svg viewBox="440 4 214 174" className="w-full h-auto" role="img" aria-label="IBP klinik endikasyonları — Panel 3">
               {/* Panel 3 */}
               <g transform="translate(444, 8)">
                 <rect width="206" height="166" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
@@ -783,6 +783,8 @@ export const IbpMonitoringModule: React.FC<IbpMonitoringModuleProps> = ({ isDark
                 <text x="14" y="148" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#fbbf24">Tek girişle sürekli laboratuvar</text>
               </g>
 
+            </svg>
+            <svg viewBox="658 4 218 174" className="w-full h-auto" role="img" aria-label="IBP klinik endikasyonları — Panel 4">
               {/* Panel 4 */}
               <g transform="translate(662, 8)">
                 <rect width="210" height="166" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#10b981" strokeOpacity="0.6" />
@@ -827,13 +829,8 @@ export const IbpMonitoringModule: React.FC<IbpMonitoringModuleProps> = ({ isDark
             </span>
           </div>
 
-          <div className="w-full overflow-x-auto">
-            <svg
-              viewBox="0 0 880 185"
-              className="w-full min-w-[680px] h-auto"
-              role="img"
-              aria-label="Supin flebostatik eksen ve oturur pozisyon tragus seviyelendirme karşılaştırması"
-            >
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-stretch">
+            <svg viewBox="4 4 432 176" className="w-full h-auto" role="img" aria-label="IBP flebostatik eksen ve oturur seviyelendirme — Panel 1">
               {/* Left: Supine Phlebostatic Axis */}
               <rect x="8" y="8" width="424" height="168" rx="12" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
               <text x="24" y="29" fontSize="11" fontWeight="700" fill="#10b981">
@@ -858,6 +855,8 @@ export const IbpMonitoringModule: React.FC<IbpMonitoringModuleProps> = ({ isDark
                 {'  '}masa ile birlikte taşınmalıdır (her 10 cm = 7.4 mmHg hata!).
               </text>
 
+            </svg>
+            <svg viewBox="444 4 432 176" className="w-full h-auto" role="img" aria-label="IBP flebostatik eksen ve oturur seviyelendirme — Panel 2">
               {/* Right: Sitting / Beach-Chair Position */}
               <rect x="448" y="8" width="424" height="168" rx="12" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#f59e0b" strokeOpacity="0.6" />
               <text x="464" y="29" fontSize="11" fontWeight="700" fill="#f59e0b">
@@ -1123,13 +1122,8 @@ export const IbpMonitoringModule: React.FC<IbpMonitoringModuleProps> = ({ isDark
             </span>
           </div>
 
-          <div className="w-full overflow-x-auto">
-            <svg
-              viewBox="0 0 880 168"
-              className="w-full min-w-[680px] h-auto"
-              role="img"
-              aria-label="İnvaziv arter basıncı artefaktları ve sınırlamaları haritası"
-            >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <svg viewBox="4 4 288 160" className="w-full h-auto" role="img" aria-label="IBP artefakt ve sınırlamalar haritası — Panel 1">
               {/* Zone 1 */}
               <g transform="translate(8, 8)">
                 <rect width="280" height="152" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#ef4444" strokeOpacity="0.6" />
@@ -1141,6 +1135,8 @@ export const IbpMonitoringModule: React.FC<IbpMonitoringModuleProps> = ({ isDark
                 <text x="14" y="132" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#10b981">Kural: Dampingde MAP doğru kalır!</text>
               </g>
 
+            </svg>
+            <svg viewBox="296 4 288 160" className="w-full h-auto" role="img" aria-label="IBP artefakt ve sınırlamalar haritası — Panel 2">
               {/* Zone 2 */}
               <g transform="translate(300, 8)">
                 <rect width="280" height="152" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#f59e0b" strokeOpacity="0.6" />
@@ -1152,6 +1148,8 @@ export const IbpMonitoringModule: React.FC<IbpMonitoringModuleProps> = ({ isDark
                 <text x="14" y="132" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#fbbf24">Şüphede femoral / aort kökü doğrula</text>
               </g>
 
+            </svg>
+            <svg viewBox="588 4 288 160" className="w-full h-auto" role="img" aria-label="IBP artefakt ve sınırlamalar haritası — Panel 3">
               {/* Zone 3 */}
               <g transform="translate(592, 8)">
                 <rect width="280" height="152" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#0ea5e9" strokeOpacity="0.6" />
@@ -1264,13 +1262,8 @@ export const IbpMonitoringModule: React.FC<IbpMonitoringModuleProps> = ({ isDark
             </span>
           </div>
 
-          <div className="w-full overflow-x-auto">
-            <svg
-              viewBox="0 0 880 185"
-              className="w-full min-w-[680px] h-auto"
-              role="img"
-              aria-label="İnvaziv arter basıncı komplikasyonları ve güvenlik önlemleri"
-            >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <svg viewBox="4 4 288 176" className="w-full h-auto" role="img" aria-label="IBP komplikasyonları ve güvenlik — Panel 1">
               {/* Panel 1: Thrombosis & Retrograde Cerebral Embolism */}
               <g transform="translate(8, 8)">
                 <rect width="280" height="168" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#ef4444" strokeOpacity="0.6" />
@@ -1285,6 +1278,8 @@ export const IbpMonitoringModule: React.FC<IbpMonitoringModuleProps> = ({ isDark
                 </text>
               </g>
 
+            </svg>
+            <svg viewBox="296 4 288 176" className="w-full h-auto" role="img" aria-label="IBP komplikasyonları ve güvenlik — Panel 2">
               {/* Panel 2: Accidental Intra-Arterial Drug Injection */}
               <g transform="translate(300, 8)">
                 <rect width="280" height="168" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#f59e0b" strokeOpacity="0.7" />
@@ -1302,6 +1297,8 @@ export const IbpMonitoringModule: React.FC<IbpMonitoringModuleProps> = ({ isDark
                 </text>
               </g>
 
+            </svg>
+            <svg viewBox="588 4 288 176" className="w-full h-auto" role="img" aria-label="IBP komplikasyonları ve güvenlik — Panel 3">
               {/* Panel 3: Disconnection Hemorrhage & Infection */}
               <g transform="translate(592, 8)">
                 <rect width="280" height="168" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#0ea5e9" strokeOpacity="0.6" />
