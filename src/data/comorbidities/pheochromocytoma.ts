@@ -24,6 +24,14 @@ export const pheochromocytoma: ComorbidityDefinition = {
     'PRESCRIPT',
     'MEN 2',
     'VHL',
+    'Karotis Cisimciği Tümörü',
+    'Carotid Body Tumor',
+    'Glomus Jugulare',
+    'Glomus Vagale',
+    'Glomus Timpanikum',
+    'Baş-Boyun Paraganglioması',
+    'HNPGL',
+    'Barorefleks Yetmezliği',
     'ORPHA:573163',
     'ORPHA:276621',
     'ORPHA:29072',
@@ -32,16 +40,16 @@ export const pheochromocytoma: ComorbidityDefinition = {
     { label: 'Önce α, Sonra β!', tone: 'rose' },
     { label: '7–14 Gün α-Blokaj', tone: 'amber' },
     { label: 'Bifazik Kriz (Ven Ligasyonu)', tone: 'sky' },
-    { label: 'ORPHA:573163', tone: 'indigo' },
+    { label: 'Baş-Boyun Glomus / HNPGL · ORPHA:573163', tone: 'indigo' },
   ],
   evidenceLevel: 'textbook_guideline',
   evidenceLabel: 'Kılavuz + RKÇ · Endocrine Society · PRESCRIPT (JCEM 2020) · OrphanAnesthesia',
   summary:
-    'Adrenal medulla (feokromositoma) veya ekstra-adrenal kromaffin dokudan (paraganglioma) aşırı katekolamin (adrenalin, noradrenalin, nadiren dopamin) salgılayan nadir nöroendokrin tümördür. Anestezi yönetiminin özü; cerrahi öncesi 7–14 gün etkin α-blokaj ve volüm ekspansiyonu, intraoperatif bifazik hemodinamik fırtınanın (tümör manipülasyonunda hipertansif kriz ↔ adrenal ven ligasyonu sonrası ani vazopleji) ve postoperatif rebound hipogliseminin yönetimidir.',
+    'Adrenal medulla (feokromositoma) veya ekstra-adrenal kromaffin dokudan (sempatik paraganglioma) aşırı katekolamin salgılayan nadir nöroendokrin tümördür; ayrıca %95’i non-sekretuvar seyreden baş-boyun parasempatik paragangliomalarını (karotis cisimciği, glomus jugulare/vagale) kapsar. Anestezi yönetiminin özü; sekretuvar PPGL’de 7–14 gün α-blokaj ve bifazik ven ligasyonu fırtınasının kontrolü, baş-boyun paragangliomalarında ise metanefrin dışlaması, hipervasküler kanama/karotis koruması, kraniyal sinir (IX–XII) ve bilateral rezeksiyon sonrası barorefleks yetmezliği yönetimidir.',
   redFlagBanner: {
     title: 'ÖLÜMCÜL YASAKLAR — ASLA YAPMA',
     message:
-      '1) Etkin α-adrenerjik blokaj sağlanmadan ASLA β-bloker başlama (karşılanmamış α₁-vazokonstriksiyon → fatal hipertansif kriz, akut SV yetmezliği ve pulmoner ödem!). 2) Tek başına Labetalol’ü ilk ajan olarak kullanma (baskın β:α oranı ~7:1 nedeniyle paradoks HT yapabilir). 3) Metoklopramid, Droperidol, Haloperidol (D₂ antagonistleri), Ketamin, Efedrin, Desfluran hızlı artış, Morfin/Atrakuryum (histamin salımı) ve Süksinilkolin’den (fasikülasyon → tümör kompresyonu) KAÇIN!',
+      '1) Etkin α-adrenerjik blokaj sağlanmadan ASLA β-bloker başlama (karşılanmamış α₁-vazokonstriksiyon → fatal hipertansif kriz, akut SV yetmezliği ve pulmoner ödem!). 2) Tek başına Labetalol’ü ilk ajan olarak kullanma (baskın β:α oranı ~7:1 nedeniyle paradoks HT yapabilir). 3) Metoklopramid, Droperidol, Haloperidol (D₂ antagonistleri), Ketamin, Efedrin, Desfluran hızlı artış, Morfin/Atrakuryum (histamin salımı) ve Süksinilkolin’den (fasikülasyon → tümör kompresyonu) KAÇIN! 4) Baş-boyun paragangliomasında (karotis cisimciği / glomus) non-sekretuvar sanıp plazma/idrar metanefrin taramasını asla atlama (~%5 fonksiyonel olabilir!).',
   },
   cockpitHighlights: [
     {
@@ -63,20 +71,21 @@ export const pheochromocytoma: ComorbidityDefinition = {
       tone: 'sky',
     },
     {
-      label: 'Post-op Gizli Tuzak',
-      value: 'Rebound Hipoglisemi & Hipotansiyon',
-      detail: 'Katekolamin (α₂) baskısı kalkınca insülin patlaması olur → ilk 24–48 sa yakın KŞ ve YBÜ/HDU izlemi',
+      label: 'Post-op & Baş-Boyun Glomus',
+      value: 'Hipoglisemi · Kanama · IX–XII & BFS',
+      detail: 'Sekretuvar PPGL’de 24–48 sa rebound hipoglisemi; baş-boyun paragangliomasında masif kanama, IX–XII EMG ve barorefleks kaybı!',
       tone: 'indigo',
     },
   ],
   pathophysiologyPoints: [
     'Kronik Vazokonstriksiyon & Ağır Volüm Kontraksiyonu: Sürekli yüksek katekolaminler yoğun arteriyoler/venöz kasılmaya ve efektif intravasküler plazma hacminde ciddi azalmaya (yüksek hematokrit!) yol açar. Pre-op α-blokaj ve yüksek tuz/sıvı diyeti ile intravasküler hacim genişletilmezse tümör çıkarıldığı anda derin refrakter şok gelişir.',
     'Katekolamin Kardiyomiyopatisi & Reseptör Down-Regülasyonu: Uzun süreli katekolamin maruziyeti konsantrik LVH, dilate veya Takotsubo-benzeri reversibl kardiyomiyopatiye ve β/α reseptör duyarsızlaşmasına (down-regulation) neden olur; bu nedenle rezeksiyon sonrası standart doz katekolaminlere yanıt azalabilir.',
-    'Sekresyon Fenotipine Göre Klinik Fark: Noradrenalin-baskın tümörler (paragangliomalar ve VHL) sürekli hipertansiyon ve ağır vazokonstriksiyona; adrenalin-baskın tümörler (MEN 2) paroksismal hipertansiyon, şiddetli taşiaritmi ve hiperglisemiye daha yatkındır.',
-    'Genetik Sendrom Taraması (%30–40 Kalıtsal): MEN 2A/2B (medüller tiroid Ca, hiperparatiroidizm), Von Hippel-Lindau (VHL — serebellar/spinal hemanjiyoblastom, renal karsinom), Nörofibromatozis Tip 1 (NF1) ve SDHx mutasyonları eşlik eden organ patolojileri açısından mutlaka sorgulanmalıdır.',
+    'Sekresyon Fenotipine Göre Klinik Fark: Noradrenalin-baskın tümörler (sempatik paragangliomalar ve VHL) sürekli hipertansiyon ve ağır vazokonstriksiyona; adrenalin-baskın tümörler (MEN 2) paroksismal hipertansiyon, şiddetli taşiaritmi ve hiperglisemiye daha yatkındır.',
+    'Baş-Boyun Parasempatik Paragangliomaları (HNPGL — Karotis Cisimciği / Glomus Jugulare & Vagale): Vakaların ~%95’i biyokimyasal olarak non-sekretuvardır (~%5 katekolamin salgılayabilir → preop metanefrin şart!). Esas perioperatif tehlikeler hipervasküler masif kanama (Shamblin II–III karotis sarılımı), karotis klempleme/rüptür, kraniyal sinir IX–XII felci (sessiz aspirasyon & vokal kord paralizisi) ve bilateral rezeksiyon sonrası kalıcı Barorefleks Yetmezliği Sendromu (BFS) ile hipoksik solunum dürtüsünün silinmesidir.',
+    'Genetik Sendrom Taraması (%30–40 Kalıtsal): MEN 2A/2B (medüller tiroid Ca, hiperparatiroidizm), Von Hippel-Lindau (VHL — serebellar/spinal hemanjiyoblastom, renal karsinom), Nörofibromatozis Tip 1 (NF1) ve SDHx (SDHB/SDHD — multifokal/baş-boyun paraganglioma!) mutasyonları eşlik eden organ patolojileri açısından mutlaka sorgulanmalıdır.',
   ],
   severityClassification: {
-    title: 'Preoperatif Hazırlık & Blokaj Yeterlilik Kriterleri',
+    title: 'Preoperatif Hazırlık & Blokaj Yeterlilik Kriterleri (Sekretuvar PPGL & Baş-Boyun HNPGL)',
     rows: [
       {
         stage: 'Roizen Kriterleri (1982 — Klasik)',
@@ -87,6 +96,11 @@ export const pheochromocytoma: ComorbidityDefinition = {
         stage: 'Endocrine Society Hedefi (2014 — Modern)',
         criteria: 'Otururken KB < 130/80 mmHg · Ayakta SKB ≥ 90 mmHg · Kalp hızı otururken 60–70, ayakta 70–80 atım/dk',
         anestheticImplication: '7–14 gün α-blokaj + 2–3. günden itibaren yüksek sodyum ve sıvı alımı ile hedeflenir.',
+      },
+      {
+        stage: 'Baş-Boyun Parasempatik Paraganglioması (HNPGL — Karotis Cisimciği / Glomus)',
+        criteria: '~%95 non-sekretuvar (metanefrin negatif), Shamblin I–III karotis sarılımı, kafa tabanı / juguler foramen tutulumu.',
+        anestheticImplication: 'Metanefrin negatifse α-blokaj gerekmez; ancak preop embolizasyon, 2× geniş IV + hazır kan + arter hattı + NIRS, IX–XII EMG (NMB kısıtlaması!) ve bilateral vakada barorefleks/kemoreseptör kaybı izlemi şarttır!',
       },
       {
         stage: 'Hazırlıksız / İnsidental Tespit',
@@ -363,6 +377,20 @@ export const pheochromocytoma: ComorbidityDefinition = {
       ],
       note: 'Klinik çıkarım: Her iki α-bloker de güvenle kullanılabilir. Türkiye pratiğinde ulaşılabilir olan Doksazosin 1. basamak seçenektir; intraoperatif SKB sıçramalarının biraz daha sık olabileceği öngörülerek titre edilebilir IV vazodilatör (Nikardipin/Nitroprussid) hazır tutulmalıdır.',
     },
+    {
+      id: 'pheo-head-neck-paraganglioma',
+      title: 'Baş-Boyun Parasempatik Paragangliomaları (Karotis Cisimciği · Glomus Jugulare / Vagale) — 5 Özel Anestezi Kuralı',
+      badge: 'Baş-Boyun · HNPGL',
+      tone: 'teal',
+      items: [
+        '1) Zorunlu Biyokimyasal Tarama (%5 Gizli Sekresyon): Baş-boyun paragangliomalarının ~%95’i non-sekretuvar olsa da ~%5’i katekolamin salgılar → cerrahi öncesi her hastada plazma/idrar metanefrin bakılır; pozitifse klasik 7–14 gün α-blokaj zorunludur, negatifse α-blokaj gerekmez.',
+        '2) Hipervasküler Masif Kanama & Karotis Koruması (Shamblin I–III): Büyük/Shamblin II–III karotis cisimciği ve glomus jugulare tümörleri arteriyel ağı sarar → preoperatif anjiyografik embolizasyon (24–48 saat önce), 2× geniş IV + hazır çapraz karşılaştırmalı kan, invaziv arter hattı ve olası karotis klempleme/şant için Serebral NIRS + normokapni + yüksek-normal MAP şarttır.',
+        '3) Alt Kraniyal Sinirler (IX, X, XI, XII) & İntraoperatif EMG: Glomus jugulare/vagale ve büyük karotis cisimciği tümörlerinde vagus/hipoglossus EMG monitörizasyonu yapıldığından entübasyon sonrası kas gevşetici (NMB) sürdürülmez (Propofol/Remifentanil TIVA!). Ekstübasyon sonrası vokal kord paralizisi, stridor ve sessiz aspirasyon açısından yüksek uyanıklık ve gerekirse post-op KBB değerlendirmesi gerekir.',
+        '4) İntraoperatif Karotis Sinüs Refleksi: Karotis bifürkasyon diseksiyonu sırasında ani bradikardi/asistoli veya hipotansiyon gelişebilir → traksiyonu durdur, IV Atropin uygula ve cerrahtan karotis sinüse tek taraflı %1 Lidokain infiltrasyonu iste.',
+        '5) Bilateral Rezeksiyon Sonrası İki Kalıcı Sendrom: Bilateral karotis cisimciği tümörü çıkarılan hastalarda (a) Barorefleks Yetmezliği Sendromu (BFS — ekstrem hipertansif krizler ↔ ortostatik şok; Klonidin/Deksmedetomidin!) ve (b) kalıcı periferik kemoreseptör kaybı (hipoksiye karşı ventilatuvar dürtünün silinmesi → opioid/sedatif altında sessiz hipoksemi; ≥ 24–48 saat YBÜ!) gelişir.',
+      ],
+      note: 'SDHx (özellikle SDHD/SDHB) mutasyonlu ailevi paragangliomalarda multifokal (hem baş-boyun hem abdominal) tümörler bir arada bulunabilir.',
+    },
   ],
   crisisProtocol: {
     title: 'İntraoperatif Feokromositoma Krizi (Bifazik: Katekolamin Fırtınası ↔ Vazopleji)',
@@ -396,6 +424,8 @@ export const pheochromocytoma: ComorbidityDefinition = {
     'Post-op YBÜ/HDU yatağı ve 24–48 saatlik rebound hipoglisemi KŞ takip planı (bilateral ise IV Hidrokortizon) ayarlandı.',
   ],
   contextualLinks: [
+    { label: 'Karotis Sinüs Hipersensitivitesi — CSH (Baş-Boyun Paraganglioma & Sinüs Refleksi)', href: '#arac=comorbidities&sub=carotid-sinus-hypersensitivity', badge: 'Kardiyo · Otonomi' },
+    { label: 'Karotis Arter Hastalığı (Karotis Klempleme, NIRS & Bilateral Kemoreseptör Kaybı)', href: '#arac=comorbidities&sub=carotid-artery-disease', badge: 'Vasküler' },
     { label: 'Von Hippel-Lindau Hastalığı — VHL (ORPHA:892 · Kalıtsal Feo & SSS/Spinal Hemanjiyoblastom)', href: '#arac=comorbidities&sub=von-hippel-lindau', badge: 'Öksüz · Nöroloji' },
     { label: 'Nörofibromatozis — NF1 / NF2 (ORPHA:636 · Kalıtsal Feo & Hava Yolu Nörofibromu)', href: '#arac=comorbidities&sub=neurofibromatosis', badge: 'Öksüz · Nöroloji' },
     { label: 'Feokromositoma Krizi (10 Aşamalı Acil)', href: '#arac=emergencies&sub=pheochromocytoma-crisis', badge: 'Acil' },

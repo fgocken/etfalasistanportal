@@ -69,6 +69,7 @@ import { ventricularTachycardia } from './ventricularTachycardia';
 import { ventricularFibrillation } from './ventricularFibrillation';
 import { sinusBradycardia } from './sinusBradycardia';
 import { sickSinusSyndrome } from './sickSinusSyndrome';
+import { carotidSinusHypersensitivity } from './carotidSinusHypersensitivity';
 import { longQtSyndrome } from './longQtSyndrome';
 import { brugadaSyndrome } from './brugadaSyndrome';
 import { cardiacImplantableElectronicDevices } from './cardiacImplantableElectronicDevices';
@@ -149,6 +150,9 @@ import { brainDeathOrganDonation } from './brainDeathOrganDonation';
 import { alzheimerDisease } from './alzheimerDisease';
 import { parkinsonsDisease } from './parkinsonsDisease';
 import { multipleSystemAtrophy } from './multipleSystemAtrophy';
+import { familialDysautonomia } from './familialDysautonomia';
+import { paroxysmalSympatheticHyperactivity } from './paroxysmalSympatheticHyperactivity';
+import { potsAutonomicDysfunction } from './potsAutonomicDysfunction';
 import { huntingtonDisease } from './huntingtonDisease';
 import { torticollis } from './torticollis';
 import { multipleSclerosis } from './multipleSclerosis';
@@ -289,6 +293,7 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   ventricularFibrillation,
   sinusBradycardia,
   sickSinusSyndrome,
+  carotidSinusHypersensitivity,
   longQtSyndrome,
   brugadaSyndrome,
   cardiacImplantableElectronicDevices,
@@ -369,6 +374,9 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   alzheimerDisease,
   parkinsonsDisease,
   multipleSystemAtrophy,
+  familialDysautonomia,
+  paroxysmalSympatheticHyperactivity,
+  potsAutonomicDysfunction,
   huntingtonDisease,
   torticollis,
   multipleSclerosis,
@@ -572,6 +580,7 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'ventricular-fibrillation',
       'sinus-bradycardia',
       'sick-sinus-syndrome',
+      'carotid-sinus-hypersensitivity',
       'long-qt-syndrome',
       'brugada-syndrome',
     ],
@@ -720,13 +729,24 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
     diseaseIds: [
       'alzheimer-disease',
       'parkinsons-disease',
-      'multiple-system-atrophy',
       'huntington-disease',
       'torticollis',
       'multiple-sclerosis',
       'amyotrophic-lateral-sclerosis',
       'friedreich-ataxia',
       'post-polio-syndrome',
+    ],
+  },
+  {
+    id: 'noro-otonom',
+    category: 'norolojik_noromuskuler',
+    label: 'Otonom Sinir Sistemi Hastalıkları ve Disotonomiler',
+    shortLabel: 'Otonom & Disotonomi',
+    diseaseIds: [
+      'multiple-system-atrophy',
+      'familial-dysautonomia',
+      'pots-autonomic-dysfunction',
+      'paroxysmal-sympathetic-hyperactivity',
     ],
   },
   {
