@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -277,6 +277,36 @@ function getDeferralBadge(decision: DeferralDecision, isDark: boolean) {
   }
 }
 
+const SWIPE_EDGE_GUARD_PX = 28;
+const SWIPE_LOCK_PX = 14;
+const SWIPE_TRIGGER_PX = 72;
+const SWIPE_AXIS_RATIO = 1.8;
+
+function isSwipeBlockedTarget(target: EventTarget | null): boolean {
+  let node = target instanceof HTMLElement ? target : null;
+  while (node && node !== document.body) {
+    const tag = node.tagName;
+    if (
+      tag === 'INPUT' ||
+      tag === 'TEXTAREA' ||
+      tag === 'SELECT' ||
+      tag === 'TABLE' ||
+      node.isContentEditable ||
+      node.dataset.swipeIgnore === 'true'
+    ) {
+      return true;
+    }
+    if (typeof window !== 'undefined') {
+      const overflowX = window.getComputedStyle(node).overflowX;
+      if ((overflowX === 'auto' || overflowX === 'scroll') && node.scrollWidth > node.clientWidth + 2) {
+        return true;
+      }
+    }
+    node = node.parentElement;
+  }
+  return false;
+}
+
 export const ComorbidityDetailView: React.FC<ComorbidityDetailViewProps> = ({
   disease,
   isDark,
@@ -289,6 +319,22 @@ export const ComorbidityDetailView: React.FC<ComorbidityDetailViewProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [checklistOpen, setChecklistOpen] = useState(false);
   const [checkedItems, setCheckedItems] = useState<Record<number, boolean>>({});
+  const [swipePreview, setSwipePreview] = useState<{
+    direction: 'prev' | 'next';
+    progress: number;
+    ready: boolean;
+  } | null>(null);
+  const swipeRef = useRef<{
+    startX: number;
+    startY: number;
+    lockedAxis: 'none' | 'x' | 'y';
+    blocked: boolean;
+  }>({
+    startX: 0,
+    startY: 0,
+    lockedAxis: 'none',
+    blocked: true,
+  });
 
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({
     patho: true,
@@ -308,6 +354,8 @@ export const ComorbidityDetailView: React.FC<ComorbidityDetailViewProps> = ({
     setSearchQuery('');
     setCheckedItems({});
     setChecklistOpen(false);
+    setSwipePreview(null);
+    swipeRef.current.blocked = true;
     setOpenSections({
       patho: true,
       rules: true,
@@ -351,6 +399,111 @@ export const ComorbidityDetailView: React.FC<ComorbidityDetailViewProps> = ({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onSelectDisease, adjacentDiseases]);
+
+  // Mobilde yatay swipe ile önceki / sonraki komorbiditeye geçiş
+  const handleTouchStart = useCallback(
+    (e: React.TouchEvent<HTMLDivElement>) => {
+      if (!onSelectDisease || (!adjacentDiseases?.prev && !adjacentDiseases?.next) || e.touches.length !== 1) {
+        swipeRef.current.blocked = true;
+        return;
+      }
+      const touch = e.touches[0];
+      const viewportW = typeof window !== 'undefined' ? window.innerWidth : 0;
+      const nearEdge =
+        touch.clientX < SWIPE_EDGE_GUARD_PX ||
+        (viewportW > 0 && touch.clientX > viewportW - SWIPE_EDGE_GUARD_PX);
+
+      if (nearEdge || isSwipeBlockedTarget(e.target)) {
+        swipeRef.current.blocked = true;
+        return;
+      }
+
+      swipeRef.current = {
+        startX: touch.clientX,
+        startY: touch.clientY,
+        lockedAxis: 'none',
+        blocked: false,
+      };
+    },
+    [onSelectDisease, adjacentDiseases]
+  );
+
+  const handleTouchMove = useCallback(
+    (e: React.TouchEvent<HTMLDivElement>) => {
+      const state = swipeRef.current;
+      if (state.blocked || e.touches.length !== 1) {
+        return;
+      }
+      const touch = e.touches[0];
+      const dx = touch.clientX - state.startX;
+      const dy = touch.clientY - state.startY;
+      const absDx = Math.abs(dx);
+      const absDy = Math.abs(dy);
+
+      if (state.lockedAxis === 'none') {
+        if (absDx < SWIPE_LOCK_PX && absDy < SWIPE_LOCK_PX) return;
+        if (absDx >= absDy * SWIPE_AXIS_RATIO) {
+          state.lockedAxis = 'x';
+        } else {
+          state.lockedAxis = 'y';
+          state.blocked = true;
+          setSwipePreview(null);
+          return;
+        }
+      }
+
+      if (state.lockedAxis === 'x') {
+        if (absDy > absDx / 1.4) {
+          state.blocked = true;
+          setSwipePreview(null);
+          return;
+        }
+        const direction: 'prev' | 'next' = dx > 0 ? 'prev' : 'next';
+        const hasTarget = direction === 'prev' ? Boolean(adjacentDiseases?.prev) : Boolean(adjacentDiseases?.next);
+        if (!hasTarget) {
+          setSwipePreview(null);
+          return;
+        }
+        const progress = Math.min(1, absDx / SWIPE_TRIGGER_PX);
+        setSwipePreview({
+          direction,
+          progress,
+          ready: absDx >= SWIPE_TRIGGER_PX,
+        });
+      }
+    },
+    [adjacentDiseases]
+  );
+
+  const handleTouchEnd = useCallback(
+    (e: React.TouchEvent<HTMLDivElement>) => {
+      const state = swipeRef.current;
+      if (!state.blocked && state.lockedAxis === 'x' && onSelectDisease && e.changedTouches.length > 0) {
+        const touch = e.changedTouches[0];
+        const dx = touch.clientX - state.startX;
+        const dy = touch.clientY - state.startY;
+        const absDx = Math.abs(dx);
+        const absDy = Math.abs(dy);
+        if (absDx >= SWIPE_TRIGGER_PX && absDx >= absDy * SWIPE_AXIS_RATIO) {
+          if (dx > 0 && adjacentDiseases?.prev) {
+            onSelectDisease(adjacentDiseases.prev.id);
+          } else if (dx < 0 && adjacentDiseases?.next) {
+            onSelectDisease(adjacentDiseases.next.id);
+          }
+        }
+      }
+      swipeRef.current.blocked = true;
+      swipeRef.current.lockedAxis = 'none';
+      setSwipePreview(null);
+    },
+    [onSelectDisease, adjacentDiseases]
+  );
+
+  const handleTouchCancel = useCallback(() => {
+    swipeRef.current.blocked = true;
+    swipeRef.current.lockedAxis = 'none';
+    setSwipePreview(null);
+  }, []);
 
   // Var olan modülleri dinamik algıla (sıfır dolgu prensibi)
   const hasPatho = Boolean(
@@ -516,8 +669,47 @@ export const ComorbidityDetailView: React.FC<ComorbidityDetailViewProps> = ({
     );
   };
 
+  const swipeTargetDisease =
+    swipePreview?.direction === 'prev'
+      ? adjacentDiseases?.prev
+      : swipePreview?.direction === 'next'
+        ? adjacentDiseases?.next
+        : undefined;
+
   return (
-    <div className="space-y-4">
+    <div
+      className="space-y-4"
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      onTouchCancel={handleTouchCancel}
+    >
+      {/* Mobil Canlı Swipe Göstergesi (Eşik geçilince bırakıldığında geçiş yapar) */}
+      {swipePreview && swipeTargetDisease && (
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none fixed top-1/2 z-40 flex items-center gap-1.5 px-3 py-2 rounded-2xl border shadow-xl backdrop-blur-md transition-colors text-xs font-semibold ${
+            swipePreview.direction === 'prev' ? 'left-3' : 'right-3'
+          } ${
+            swipePreview.ready
+              ? 'bg-indigo-600/95 border-indigo-400 text-white'
+              : isDark
+                ? 'bg-slate-900/90 border-slate-700 text-slate-200'
+                : 'bg-white/95 border-slate-300 text-slate-800'
+          }`}
+          style={{
+            opacity: 0.35 + swipePreview.progress * 0.65,
+            transform: `translateY(-50%) scale(${0.92 + swipePreview.progress * 0.08})`,
+          }}
+        >
+          {swipePreview.direction === 'prev' && <ChevronLeft className="w-4 h-4 shrink-0" />}
+          <span className="max-w-[150px] truncate">
+            {swipeTargetDisease.shortCode || swipeTargetDisease.name}
+          </span>
+          {swipePreview.direction === 'next' && <ChevronRight className="w-4 h-4 shrink-0" />}
+        </div>
+      )}
+
       {/* Masaüstü Sol / Sağ Kenar Yüzen Önceki & Sonraki Ok Butonları (xl+ boş kenar marjında) */}
       {onSelectDisease && adjacentDiseases?.prev && (
         <div className="hidden xl:flex fixed left-3 2xl:left-6 top-1/2 -translate-y-1/2 z-30 group">
@@ -791,10 +983,12 @@ export const ComorbidityDetailView: React.FC<ComorbidityDetailViewProps> = ({
 
         {/* Opsiyonel Kalibreli EKG Ritim Şeridi (Aritmi & İletim Bozuklukları) */}
         {(disease.ecgStrips?.length || disease.ecgStrip) && (
-          <ComorbidityEcgStrip
-            strips={disease.ecgStrips && disease.ecgStrips.length > 0 ? disease.ecgStrips : [disease.ecgStrip!]}
-            isDark={isDark}
-          />
+          <div data-swipe-ignore="true">
+            <ComorbidityEcgStrip
+              strips={disease.ecgStrips && disease.ecgStrips.length > 0 ? disease.ecgStrips : [disease.ecgStrip!]}
+              isDark={isDark}
+            />
+          </div>
         )}
 
         {/* Dinamik Nöbet Kokpiti */}
@@ -1694,7 +1888,8 @@ export const ComorbidityDetailView: React.FC<ComorbidityDetailViewProps> = ({
                 {adjacentDiseases.currentIndex} / {adjacentDiseases.totalCount}
                 {adjacentDiseases.scopeLabel ? ` · ${adjacentDiseases.scopeLabel}` : ''}
               </span>
-              <span className="hidden sm:inline" aria-hidden="true">·</span>
+              <span aria-hidden="true">·</span>
+              <span className="sm:hidden">Sola / sağa kaydırarak geçiş yapabilirsiniz</span>
               <span className="hidden sm:inline">Klavye sol / sağ ok tuşlarıyla (← / →) hızlı geçiş</span>
             </div>
           )}
