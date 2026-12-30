@@ -358,20 +358,78 @@ export const ComorbiditiesWorkspace: React.FC<ComorbiditiesWorkspaceProps> = ({
     return sections;
   }, [searchQuery, selectedCategory, selectedSubgroup, categorySubgroupBuckets]);
 
-  const flattenedVisibleDiseases = useMemo(
-    () => displaySections.flatMap((section) => section.items),
-    [displaySections]
-  );
+  const allOrderedDiseases = useMemo(() => {
+    const ordered: ComorbidityDefinition[] = [];
+    const seen = new Set<string>();
+    for (const cat of COMORBIDITY_CATEGORIES) {
+      if (cat.isOrphanBucket) continue;
+      const primaryInCat = REGISTERED_COMORBIDITIES.filter((d) => d.category === cat.id);
+      if (primaryInCat.length === 0) continue;
+      const buckets = getSubgroupBucketsForCategory(cat.id, primaryInCat);
+      for (const bucket of buckets) {
+        for (const item of bucket.items) {
+          if (!seen.has(item.id)) {
+            seen.add(item.id);
+            ordered.push(item);
+          }
+        }
+      }
+    }
+    for (const item of REGISTERED_COMORBIDITIES) {
+      if (!seen.has(item.id)) {
+        seen.add(item.id);
+        ordered.push(item);
+      }
+    }
+    return ordered;
+  }, []);
+
+  const flattenedVisibleDiseases = useMemo(() => {
+    const seen = new Set<string>();
+    const list: ComorbidityDefinition[] = [];
+    for (const section of displaySections) {
+      for (const item of section.items) {
+        if (!seen.has(item.id)) {
+          seen.add(item.id);
+          list.push(item);
+        }
+      }
+    }
+    return list;
+  }, [displaySections]);
 
   const adjacentDiseases = useMemo(() => {
-    if (!selectedDisease || flattenedVisibleDiseases.length <= 1) return undefined;
-    const idx = flattenedVisibleDiseases.findIndex((d) => d.id === selectedDisease.id);
-    if (idx === -1) return undefined;
+    if (!selectedDisease) return undefined;
+
+    let navList = flattenedVisibleDiseases;
+    let idx = navList.findIndex((d) => d.id === selectedDisease.id);
+    let scopeLabel: string | undefined;
+
+    if (idx !== -1 && navList.length > 1) {
+      if (searchQuery.trim()) {
+        scopeLabel = 'Arama';
+      } else if (selectedCategory) {
+        const catMeta = COMORBIDITY_CATEGORIES.find((c) => c.id === selectedCategory);
+        scopeLabel = catMeta?.shortName;
+      } else {
+        scopeLabel = 'Tümü';
+      }
+    } else {
+      navList = allOrderedDiseases;
+      idx = navList.findIndex((d) => d.id === selectedDisease.id);
+      scopeLabel = 'Tümü';
+    }
+
+    if (idx === -1 || navList.length <= 1) return undefined;
+
     return {
-      prev: idx > 0 ? flattenedVisibleDiseases[idx - 1] : undefined,
-      next: idx < flattenedVisibleDiseases.length - 1 ? flattenedVisibleDiseases[idx + 1] : undefined,
+      prev: idx > 0 ? navList[idx - 1] : undefined,
+      next: idx < navList.length - 1 ? navList[idx + 1] : undefined,
+      currentIndex: idx + 1,
+      totalCount: navList.length,
+      scopeLabel,
     };
-  }, [selectedDisease, flattenedVisibleDiseases]);
+  }, [selectedDisease, flattenedVisibleDiseases, allOrderedDiseases, searchQuery, selectedCategory]);
 
   const favoriteDiseases = useMemo(
     () => favoriteIds.map((id) => getComorbidityById(id)).filter((d): d is ComorbidityDefinition => Boolean(d)),

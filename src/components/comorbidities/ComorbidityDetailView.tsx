@@ -6,6 +6,8 @@ import {
   ShieldAlert,
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   Search,
   X,
@@ -55,6 +57,9 @@ export interface ComorbidityDetailViewProps {
   adjacentDiseases?: {
     prev?: ComorbidityDefinition;
     next?: ComorbidityDefinition;
+    currentIndex?: number;
+    totalCount?: number;
+    scopeLabel?: string;
   };
 }
 
@@ -315,7 +320,37 @@ export const ComorbidityDetailView: React.FC<ComorbidityDetailViewProps> = ({
       postop: true,
       refs: false,
     });
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
   }, [disease.id]);
+
+  // Klavye Sol / Sağ ok tuşlarıyla önceki / sonraki komorbiditeye geçiş
+  useEffect(() => {
+    if (!onSelectDisease || (!adjacentDiseases?.prev && !adjacentDiseases?.next)) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.key === 'ArrowLeft' && adjacentDiseases.prev) {
+        e.preventDefault();
+        onSelectDisease(adjacentDiseases.prev.id);
+      } else if (e.key === 'ArrowRight' && adjacentDiseases.next) {
+        e.preventDefault();
+        onSelectDisease(adjacentDiseases.next.id);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onSelectDisease, adjacentDiseases]);
 
   // Var olan modülleri dinamik algıla (sıfır dolgu prensibi)
   const hasPatho = Boolean(
@@ -483,6 +518,71 @@ export const ComorbidityDetailView: React.FC<ComorbidityDetailViewProps> = ({
 
   return (
     <div className="space-y-4">
+      {/* Masaüstü Sol / Sağ Kenar Yüzen Önceki & Sonraki Ok Butonları (xl+ boş kenar marjında) */}
+      {onSelectDisease && adjacentDiseases?.prev && (
+        <div className="hidden xl:flex fixed left-3 2xl:left-6 top-1/2 -translate-y-1/2 z-30 group">
+          <button
+            type="button"
+            onClick={() => onSelectDisease(adjacentDiseases.prev!.id)}
+            aria-label={`Önceki komorbidite: ${adjacentDiseases.prev.shortCode || adjacentDiseases.prev.name}`}
+            title={`Önceki (←): ${adjacentDiseases.prev.shortCode || adjacentDiseases.prev.name}`}
+            className={`flex items-center justify-center w-11 h-11 rounded-full border shadow-lg backdrop-blur-md transition-all cursor-pointer opacity-75 hover:opacity-100 hover:scale-105 ${
+              isDark
+                ? 'bg-slate-900/85 border-slate-700/80 text-slate-200 hover:border-indigo-400 hover:text-white'
+                : 'bg-white/90 border-slate-200 text-slate-700 hover:border-indigo-400 hover:text-indigo-700'
+            }`}
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          <div
+            className={`pointer-events-none absolute left-14 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-xl border shadow-lg whitespace-nowrap opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-xs ${
+              isDark
+                ? 'bg-slate-900/95 border-slate-700 text-slate-100'
+                : 'bg-white/95 border-slate-200 text-slate-900'
+            }`}
+          >
+            <div className={`text-[10px] font-semibold uppercase tracking-wide ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+              Önceki (←)
+            </div>
+            <div className="font-bold max-w-[220px] truncate">
+              {adjacentDiseases.prev.shortCode || adjacentDiseases.prev.name}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {onSelectDisease && adjacentDiseases?.next && (
+        <div className="hidden xl:flex fixed right-3 2xl:right-6 top-1/2 -translate-y-1/2 z-30 group">
+          <div
+            className={`pointer-events-none absolute right-14 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-xl border shadow-lg whitespace-nowrap opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-xs text-right ${
+              isDark
+                ? 'bg-slate-900/95 border-slate-700 text-slate-100'
+                : 'bg-white/95 border-slate-200 text-slate-900'
+            }`}
+          >
+            <div className={`text-[10px] font-semibold uppercase tracking-wide ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+              Sonraki (→)
+            </div>
+            <div className="font-bold max-w-[220px] truncate">
+              {adjacentDiseases.next.shortCode || adjacentDiseases.next.name}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => onSelectDisease(adjacentDiseases.next!.id)}
+            aria-label={`Sonraki komorbidite: ${adjacentDiseases.next.shortCode || adjacentDiseases.next.name}`}
+            title={`Sonraki (→): ${adjacentDiseases.next.shortCode || adjacentDiseases.next.name}`}
+            className={`flex items-center justify-center w-11 h-11 rounded-full border shadow-lg backdrop-blur-md transition-all cursor-pointer opacity-75 hover:opacity-100 hover:scale-105 ${
+              isDark
+                ? 'bg-slate-900/85 border-slate-700/80 text-slate-200 hover:border-indigo-400 hover:text-white'
+                : 'bg-white/90 border-slate-200 text-slate-700 hover:border-indigo-400 hover:text-indigo-700'
+            }`}
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        </div>
+      )}
+
       {/* Üst Navigasyon Şeridi */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button
@@ -498,36 +598,72 @@ export const ComorbidityDetailView: React.FC<ComorbidityDetailViewProps> = ({
           <span>{backLabel}</span>
         </button>
 
-        <div className="flex items-center gap-2">
-          {adjacentDiseases?.prev && onSelectDisease && (
+        {onSelectDisease && adjacentDiseases && (adjacentDiseases.prev || adjacentDiseases.next) && (
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
-              onClick={() => onSelectDisease(adjacentDiseases.prev!.id)}
-              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-xs font-medium cursor-pointer ${
-                isDark
-                  ? 'bg-slate-900 border-slate-800 text-slate-300 hover:border-indigo-500/50'
-                  : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300'
+              disabled={!adjacentDiseases.prev}
+              onClick={() => adjacentDiseases.prev && onSelectDisease(adjacentDiseases.prev.id)}
+              title={
+                adjacentDiseases.prev
+                  ? `Önceki (←): ${adjacentDiseases.prev.shortCode || adjacentDiseases.prev.name}`
+                  : 'İlk komorbidite'
+              }
+              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-xs font-medium transition-colors ${
+                adjacentDiseases.prev
+                  ? isDark
+                    ? 'bg-slate-900 border-slate-800 text-slate-200 hover:border-indigo-500/60 hover:text-white cursor-pointer'
+                    : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300 hover:text-indigo-700 cursor-pointer'
+                  : isDark
+                    ? 'bg-slate-900/40 border-slate-800/60 text-slate-600 cursor-not-allowed'
+                    : 'bg-slate-50 border-slate-200/70 text-slate-400 cursor-not-allowed'
               }`}
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span className="max-w-[140px] truncate">{adjacentDiseases.prev.name}</span>
+              <ChevronLeft className="w-4 h-4 shrink-0" />
+              <span className="hidden sm:inline max-w-[130px] truncate">
+                {adjacentDiseases.prev ? adjacentDiseases.prev.shortCode || adjacentDiseases.prev.name : 'Önceki'}
+              </span>
             </button>
-          )}
-          {adjacentDiseases?.next && onSelectDisease && (
+
+            {adjacentDiseases.currentIndex && adjacentDiseases.totalCount && (
+              <span
+                className={`px-2 py-1 rounded-lg text-[11px] font-mono font-semibold tabular-nums border ${
+                  isDark
+                    ? 'bg-slate-900/80 border-slate-800 text-slate-400'
+                    : 'bg-slate-50 border-slate-200 text-slate-600'
+                }`}
+                title={adjacentDiseases.scopeLabel ? `Liste: ${adjacentDiseases.scopeLabel}` : undefined}
+              >
+                {adjacentDiseases.currentIndex} / {adjacentDiseases.totalCount}
+              </span>
+            )}
+
             <button
               type="button"
-              onClick={() => onSelectDisease(adjacentDiseases.next!.id)}
-              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-xs font-medium cursor-pointer ${
-                isDark
-                  ? 'bg-slate-900 border-slate-800 text-slate-300 hover:border-indigo-500/50'
-                  : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300'
+              disabled={!adjacentDiseases.next}
+              onClick={() => adjacentDiseases.next && onSelectDisease(adjacentDiseases.next.id)}
+              title={
+                adjacentDiseases.next
+                  ? `Sonraki (→): ${adjacentDiseases.next.shortCode || adjacentDiseases.next.name}`
+                  : 'Son komorbidite'
+              }
+              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-xs font-medium transition-colors ${
+                adjacentDiseases.next
+                  ? isDark
+                    ? 'bg-slate-900 border-slate-800 text-slate-200 hover:border-indigo-500/60 hover:text-white cursor-pointer'
+                    : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300 hover:text-indigo-700 cursor-pointer'
+                  : isDark
+                    ? 'bg-slate-900/40 border-slate-800/60 text-slate-600 cursor-not-allowed'
+                    : 'bg-slate-50 border-slate-200/70 text-slate-400 cursor-not-allowed'
               }`}
             >
-              <span className="max-w-[140px] truncate">{adjacentDiseases.next.name}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline max-w-[130px] truncate">
+                {adjacentDiseases.next ? adjacentDiseases.next.shortCode || adjacentDiseases.next.name : 'Sonraki'}
+              </span>
+              <ChevronRight className="w-4 h-4 shrink-0" />
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       {/* Hastalık Başlık & Kokpit Kartı */}
@@ -1473,6 +1609,97 @@ export const ComorbidityDetailView: React.FC<ComorbidityDetailViewProps> = ({
           </div>
         )}
       </section>
+
+      {/* Sayfa Altı Önceki / Sonraki Komorbidite Geçiş Kartları */}
+      {onSelectDisease && adjacentDiseases && (adjacentDiseases.prev || adjacentDiseases.next) && (
+        <nav
+          aria-label="Komorbiditeler arası gezinme"
+          className="pt-2 space-y-2.5"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {adjacentDiseases.prev ? (
+              <button
+                type="button"
+                onClick={() => onSelectDisease(adjacentDiseases.prev!.id)}
+                className={`group flex items-center gap-3 rounded-2xl border p-4 text-left transition-all cursor-pointer ${
+                  isDark
+                    ? 'bg-slate-900/90 border-slate-800 hover:border-indigo-500/60 hover:bg-slate-900'
+                    : 'bg-white border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/30 shadow-xs'
+                }`}
+              >
+                <div
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors ${
+                    isDark
+                      ? 'bg-slate-800/80 border-slate-700 text-slate-300 group-hover:border-indigo-500/50 group-hover:text-indigo-300'
+                      : 'bg-slate-50 border-slate-200 text-slate-600 group-hover:border-indigo-300 group-hover:text-indigo-700'
+                  }`}
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className={`text-[10.5px] font-bold uppercase tracking-wider ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                    Önceki Komorbidite
+                  </div>
+                  <div className={`mt-0.5 text-sm font-bold truncate ${isDark ? 'text-slate-100 group-hover:text-white' : 'text-slate-900 group-hover:text-indigo-700'}`}>
+                    {adjacentDiseases.prev.shortCode || adjacentDiseases.prev.name}
+                  </div>
+                  <div className={`text-[11px] truncate ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                    {extractShortEnglishName(adjacentDiseases.prev.englishName)} · {adjacentDiseases.prev.categoryName}
+                  </div>
+                </div>
+              </button>
+            ) : (
+              <div className="hidden sm:block" aria-hidden="true" />
+            )}
+
+            {adjacentDiseases.next ? (
+              <button
+                type="button"
+                onClick={() => onSelectDisease(adjacentDiseases.next!.id)}
+                className={`group flex items-center justify-end gap-3 rounded-2xl border p-4 text-right transition-all cursor-pointer ${
+                  isDark
+                    ? 'bg-slate-900/90 border-slate-800 hover:border-indigo-500/60 hover:bg-slate-900'
+                    : 'bg-white border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/30 shadow-xs'
+                }`}
+              >
+                <div className="min-w-0 flex-1">
+                  <div className={`text-[10.5px] font-bold uppercase tracking-wider ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                    Sonraki Komorbidite
+                  </div>
+                  <div className={`mt-0.5 text-sm font-bold truncate ${isDark ? 'text-slate-100 group-hover:text-white' : 'text-slate-900 group-hover:text-indigo-700'}`}>
+                    {adjacentDiseases.next.shortCode || adjacentDiseases.next.name}
+                  </div>
+                  <div className={`text-[11px] truncate ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                    {extractShortEnglishName(adjacentDiseases.next.englishName)} · {adjacentDiseases.next.categoryName}
+                  </div>
+                </div>
+                <div
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors ${
+                    isDark
+                      ? 'bg-slate-800/80 border-slate-700 text-slate-300 group-hover:border-indigo-500/50 group-hover:text-indigo-300'
+                      : 'bg-slate-50 border-slate-200 text-slate-600 group-hover:border-indigo-300 group-hover:text-indigo-700'
+                  }`}
+                >
+                  <ArrowRight className="w-4 h-4" />
+                </div>
+              </button>
+            ) : (
+              <div className="hidden sm:block" aria-hidden="true" />
+            )}
+          </div>
+
+          {adjacentDiseases.currentIndex && adjacentDiseases.totalCount && (
+            <div className={`flex flex-wrap items-center justify-center gap-2 text-[11px] ${isDark ? 'text-slate-500' : 'text-slate-500'}`}>
+              <span className="font-mono font-semibold tabular-nums">
+                {adjacentDiseases.currentIndex} / {adjacentDiseases.totalCount}
+                {adjacentDiseases.scopeLabel ? ` · ${adjacentDiseases.scopeLabel}` : ''}
+              </span>
+              <span className="hidden sm:inline" aria-hidden="true">·</span>
+              <span className="hidden sm:inline">Klavye sol / sağ ok tuşlarıyla (← / →) hızlı geçiş</span>
+            </div>
+          )}
+        </nav>
+      )}
     </div>
   );
 };
