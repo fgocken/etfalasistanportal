@@ -575,9 +575,10 @@ export const PulseContourAnalysisModule: React.FC<PulseContourAnalysisModuleProp
               </div>
             </div>
 
+            <div className="w-full overflow-x-auto pb-1">
             <svg
               viewBox="0 0 560 245"
-              className="w-full h-auto"
+              className="w-full h-auto min-w-[540px]"
               role="img"
               aria-label="Arteriyel nabız kontur anatomisi ve sistolik alt alan diyagramı"
             >
@@ -746,6 +747,7 @@ export const PulseContourAnalysisModule: React.FC<PulseContourAnalysisModuleProp
                 ← Diyastolik Akım (Windkessel) →
               </text>
             </svg>
+            </div>
 
             <p className={`text-xs leading-relaxed ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
               {anatomyFocus === 'asys' &&
@@ -889,9 +891,10 @@ export const PulseContourAnalysisModule: React.FC<PulseContourAnalysisModuleProp
                 </span>
               </div>
 
+              <div className="w-full overflow-x-auto pb-1">
               <svg
                 viewBox="0 0 560 232"
-                className="w-full h-auto"
+                className="w-full h-auto min-w-[540px]"
                 role="img"
                 aria-label="Pozitif basınçlı ventilasyon ve arteriyel nabız basıncı salınımı simülasyonu"
               >
@@ -986,6 +989,7 @@ export const PulseContourAnalysisModule: React.FC<PulseContourAnalysisModuleProp
                   PPmin (dDown)
                 </text>
               </svg>
+              </div>
             </div>
 
             {/* Graph B: Live Frank-Starling Operating Point */}
@@ -999,9 +1003,10 @@ export const PulseContourAnalysisModule: React.FC<PulseContourAnalysisModuleProp
                 </span>
               </div>
 
+              <div className="w-full overflow-x-auto pb-1">
               <svg
                 viewBox="0 0 560 205"
-                className="w-full h-auto"
+                className="w-full h-auto min-w-[540px]"
                 role="img"
                 aria-label="Frank-Starling eğrisi üzerinde ön yük ve atım hacmi salınımı"
               >
@@ -1099,6 +1104,7 @@ export const PulseContourAnalysisModule: React.FC<PulseContourAnalysisModuleProp
                   strokeWidth="3"
                 />
               </svg>
+              </div>
             </div>
           </div>
 

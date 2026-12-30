@@ -671,7 +671,8 @@ export const IbpMonitoringModule: React.FC<IbpMonitoringModuleProps> = ({ isDark
                 </div>
               </div>
 
-              <svg viewBox="0 0 520 175" className="w-full h-auto">
+              <div className="w-full overflow-x-auto pb-1">
+              <svg viewBox="0 0 520 175" className="w-full h-auto min-w-[500px]">
                 {/* Grid */}
                 {[30, 65, 100, 135, 160].map((gy) => (
                   <line key={gy} x1="6" y1={gy} x2="514" y2={gy} stroke="#1e293b" strokeWidth="1" />
@@ -696,6 +697,7 @@ export const IbpMonitoringModule: React.FC<IbpMonitoringModuleProps> = ({ isDark
                   MAP ({displayedMap})
                 </text>
               </svg>
+              </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] border-t border-slate-800 pt-2.5">
                 <div className="p-2 rounded-lg bg-slate-900 border border-slate-800">

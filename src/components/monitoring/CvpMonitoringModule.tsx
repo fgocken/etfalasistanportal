@@ -677,7 +677,8 @@ export const CvpMonitoringModule: React.FC<CvpMonitoringModuleProps> = ({ isDark
                 </div>
               </div>
 
-              <svg viewBox="0 0 515 162" className="w-full h-auto">
+              <div className="w-full overflow-x-auto pb-1">
+              <svg viewBox="0 0 515 162" className="w-full h-auto min-w-[500px]">
                 {[36, 70, 104, 138].map((gy) => (
                   <line key={gy} x1="8" y1={gy} x2="508" y2={gy} stroke="#1e293b" strokeWidth="1" />
                 ))}
@@ -704,6 +705,7 @@ export const CvpMonitoringModule: React.FC<CvpMonitoringModuleProps> = ({ isDark
                   EKSPİRYUM SONU ({endExpCvp} mmHg)
                 </text>
               </svg>
+              </div>
 
               <div className="text-[11px] leading-relaxed text-slate-300 border-t border-slate-800 pt-2.5 space-y-1">
                 <div>

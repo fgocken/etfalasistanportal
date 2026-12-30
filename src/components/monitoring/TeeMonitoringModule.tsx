@@ -205,7 +205,8 @@ export const TeeMonitoringModule: React.FC<TeeMonitoringModuleProps> = ({ isDark
   const renderUltrasoundSector = (viewId: TeeViewId) => {
     const sectorClipId = 'tee-sector-clip';
     return (
-      <svg viewBox="0 0 420 265" className="w-full h-auto rounded-xl bg-[#04070d]">
+      <div className="w-full overflow-x-auto pb-1">
+      <svg viewBox="0 0 420 265" className="w-full h-auto rounded-xl bg-[#04070d] min-w-[440px]">
         <defs>
           <clipPath id={sectorClipId}>
             <path d="M 210 18 L 36 235 A 255 255 0 0 0 384 235 Z" />
@@ -433,6 +434,7 @@ export const TeeMonitoringModule: React.FC<TeeMonitoringModuleProps> = ({ isDark
           )}
         </g>
       </svg>
+      </div>
     );
   };
 
@@ -520,7 +522,8 @@ export const TeeMonitoringModule: React.FC<TeeMonitoringModuleProps> = ({ isDark
               <span className="text-[10px] font-mono text-purple-500 font-bold">c = 1540 m/s · f ↑ → λ ↓</span>
             </div>
 
-            <svg viewBox="0 0 460 210" className="w-full h-auto rounded-lg">
+            <div className="w-full overflow-x-auto pb-1">
+            <svg viewBox="0 0 460 210" className="w-full h-auto rounded-lg min-w-[440px]">
               <rect x="0" y="0" width="460" height="210" rx="10" fill={isDark ? '#090d16' : '#f8fafc'} />
 
               {/* TTE vs TEE comparison */}
@@ -553,6 +556,7 @@ export const TeeMonitoringModule: React.FC<TeeMonitoringModuleProps> = ({ isDark
                 KRİTİK: Açı θ &gt; 20° hızı düşük ölçer! LVOT çapı karesel etki eder (2 mm hata ≈ %20 SV hatası)!
               </text>
             </svg>
+            </div>
           </div>
 
           {/* Right SVG: Live Doppler Angle Vector Visualization */}
@@ -570,7 +574,8 @@ export const TeeMonitoringModule: React.FC<TeeMonitoringModuleProps> = ({ isDark
               </span>
             </div>
 
-            <svg viewBox="0 0 460 210" className="w-full h-auto rounded-lg">
+            <div className="w-full overflow-x-auto pb-1">
+            <svg viewBox="0 0 460 210" className="w-full h-auto rounded-lg min-w-[440px]">
               <rect x="0" y="0" width="460" height="210" rx="10" fill={isDark ? '#090d16' : '#f8fafc'} />
 
               {/* Vessel / LVOT tube */}
@@ -650,6 +655,7 @@ export const TeeMonitoringModule: React.FC<TeeMonitoringModuleProps> = ({ isDark
                   : `AÇI HATASI (θ > 20°): Hız %${angleErrorPct} DÜŞÜK ölçülür → CO ve AS/TR gradienti küçümsenir!`}
               </text>
             </svg>
+            </div>
           </div>
         </div>
 
@@ -862,7 +868,8 @@ export const TeeMonitoringModule: React.FC<TeeMonitoringModuleProps> = ({ isDark
         </div>
 
         {/* Visual 2A: 4-Panel ASA/SCA Indication Infographic */}
-        <svg viewBox="0 0 880 170" className="w-full h-auto rounded-xl">
+        <div className="w-full overflow-x-auto pb-1">
+        <svg viewBox="0 0 880 170" className="w-full h-auto rounded-xl min-w-[680px]">
           <rect x="0" y="0" width="880" height="170" rx="12" fill={isDark ? '#090d16' : '#f8fafc'} />
 
           {/* Panel 1: Rescue TEE */}
@@ -913,6 +920,7 @@ export const TeeMonitoringModule: React.FC<TeeMonitoringModuleProps> = ({ isDark
             Dinamik Ön Yük Değerlendirmesi
           </text>
         </svg>
+        </div>
       </section>
 
       {/* SECTION 3: TEKNİK KURULUM VE KALİBRASYON */}
@@ -941,7 +949,8 @@ export const TeeMonitoringModule: React.FC<TeeMonitoringModuleProps> = ({ isDark
             <span className="text-[10px] font-mono text-amber-500 font-bold">Bite Block Zorunlu · Tekerler KİLİTSİZ!</span>
           </div>
 
-          <svg viewBox="0 0 860 215" className="w-full h-auto rounded-lg">
+          <div className="w-full overflow-x-auto pb-1">
+          <svg viewBox="0 0 860 215" className="w-full h-auto rounded-lg min-w-[680px]">
             <rect x="0" y="0" width="860" height="215" rx="10" fill={isDark ? '#090d16' : '#f8fafc'} />
 
             {/* Left: Esophageal Depth Ladder */}
@@ -1001,6 +1010,7 @@ export const TeeMonitoringModule: React.FC<TeeMonitoringModuleProps> = ({ isDark
               </g>
             ))}
           </svg>
+          </div>
         </div>
 
         {/* Setup & Contraindications 2-Column */}
@@ -1173,7 +1183,8 @@ export const TeeMonitoringModule: React.FC<TeeMonitoringModuleProps> = ({ isDark
         </div>
 
         {/* Visual 5A: 3-Zone Ultrasound Artifact SVG */}
-        <svg viewBox="0 0 860 156" className="w-full h-auto rounded-xl">
+        <div className="w-full overflow-x-auto pb-1">
+        <svg viewBox="0 0 860 156" className="w-full h-auto rounded-xl min-w-[680px]">
           <rect x="0" y="0" width="860" height="156" rx="12" fill={isDark ? '#090d16' : '#f8fafc'} />
 
           {/* Zone 1 */}
@@ -1204,6 +1215,7 @@ export const TeeMonitoringModule: React.FC<TeeMonitoringModuleProps> = ({ isDark
           <text x="598" y="98" fill={isDark ? '#cbd5e1' : '#475569'} fontSize="8.5">RA içi normal yapılar (trombüs/tümör sanma!)</text>
           <text x="590" y="122" fill="#38bdf8" fontSize="8.8" fontWeight="bold">• Operatör bağımlı · Sürekli eller serbest değil</text>
         </svg>
+        </div>
 
         {/* Troubleshooting Table */}
         <div className="overflow-x-auto">
@@ -1284,7 +1296,8 @@ export const TeeMonitoringModule: React.FC<TeeMonitoringModuleProps> = ({ isDark
         </div>
 
         {/* Visual 6A: 3-Panel TEE Safety SVG */}
-        <svg viewBox="0 0 860 172" className="w-full h-auto rounded-xl">
+        <div className="w-full overflow-x-auto pb-1">
+        <svg viewBox="0 0 860 172" className="w-full h-auto rounded-xl min-w-[680px]">
           <rect x="0" y="0" width="860" height="172" rx="12" fill={isDark ? '#090d16' : '#f8fafc'} />
 
           {/* Panel 1: Esophageal Perforation */}
@@ -1319,6 +1332,7 @@ export const TeeMonitoringModule: React.FC<TeeMonitoringModuleProps> = ({ isDark
           <text x="598" y="111" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="8.5">çıkarken prob ucunda taze kan kontrolü</text>
           <text x="590" y="138" fill="#c084fc" fontSize="8.8" fontWeight="bold">• Çıkarırken: Tekerler KİLİTSİZ + Nötr!</text>
         </svg>
+        </div>
 
         {/* Post-Procedure Safety & Cleaning Box */}
         <div

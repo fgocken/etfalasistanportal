@@ -578,7 +578,8 @@ export const PacMonitoringModule: React.FC<PacMonitoringModuleProps> = ({ isDark
               <span className="text-[10px] font-mono text-fuchsia-500 font-bold">Pa &gt; Pv &gt; PA</span>
             </div>
 
-            <svg viewBox="0 0 460 215" className="w-full h-auto rounded-lg">
+            <div className="w-full overflow-x-auto pb-1">
+            <svg viewBox="0 0 460 215" className="w-full h-auto rounded-lg min-w-[440px]">
               <rect x="0" y="0" width="460" height="215" rx="10" fill={isDark ? '#090d16' : '#f8fafc'} />
 
               {/* Zone I/II Failure Strip (Top) */}
@@ -633,6 +634,7 @@ export const PacMonitoringModule: React.FC<PacMonitoringModuleProps> = ({ isDark
               <text x="401" y="152" fill={isDark ? '#e2e8f0' : '#334155'} fontSize="8.5" textAnchor="middle">Mitral Açık</text>
               <text x="401" y="165" fill="#10b981" fontSize="8.5" fontWeight="bold" textAnchor="middle">≈ LVEDP</text>
             </svg>
+            </div>
           </div>
 
           {/* Right SVG: Stewart-Hamilton Thermodilution & SvO2 Fick */}
@@ -644,7 +646,8 @@ export const PacMonitoringModule: React.FC<PacMonitoringModuleProps> = ({ isDark
               <span className="text-[10px] font-mono text-amber-500 font-bold">CO ∝ 1 / AUC</span>
             </div>
 
-            <svg viewBox="0 0 460 215" className="w-full h-auto rounded-lg">
+            <div className="w-full overflow-x-auto pb-1">
+            <svg viewBox="0 0 460 215" className="w-full h-auto rounded-lg min-w-[440px]">
               <rect x="0" y="0" width="460" height="215" rx="10" fill={isDark ? '#090d16' : '#f8fafc'} />
 
               {/* Equation header */}
@@ -691,6 +694,7 @@ export const PacMonitoringModule: React.FC<PacMonitoringModuleProps> = ({ isDark
                 Eksik volüm (&lt;10 mL) veya ılık enjektat → AUC küçülür → YALANCI YÜKSEK CO!
               </text>
             </svg>
+            </div>
           </div>
         </div>
 
@@ -1016,7 +1020,8 @@ export const PacMonitoringModule: React.FC<PacMonitoringModuleProps> = ({ isDark
         </div>
 
         {/* Visual 2A: 4-Panel Clinical Role SVG */}
-        <svg viewBox="0 0 880 170" className="w-full h-auto rounded-xl">
+        <div className="w-full overflow-x-auto pb-1">
+        <svg viewBox="0 0 880 170" className="w-full h-auto rounded-xl min-w-[680px]">
           <rect x="0" y="0" width="880" height="170" rx="12" fill={isDark ? '#090d16' : '#f8fafc'} />
 
           {/* Panel 1 */}
@@ -1067,6 +1072,7 @@ export const PacMonitoringModule: React.FC<PacMonitoringModuleProps> = ({ isDark
             PAC-Man / ESCAPE: Rutin Yarar Yok
           </text>
         </svg>
+        </div>
 
         {/* Shock Differential Matrix */}
         <div className="overflow-x-auto">
@@ -1131,7 +1137,8 @@ export const PacMonitoringModule: React.FC<PacMonitoringModuleProps> = ({ isDark
             <span className="text-[10px] font-mono text-amber-500 font-bold">8.5 Fr Introducer · 1.5 mL Hava</span>
           </div>
 
-          <svg viewBox="0 0 860 225" className="w-full h-auto rounded-lg">
+          <div className="w-full overflow-x-auto pb-1">
+          <svg viewBox="0 0 860 225" className="w-full h-auto rounded-lg min-w-[680px]">
             <rect x="0" y="0" width="860" height="225" rx="10" fill={isDark ? '#090d16' : '#f8fafc'} />
 
             {/* Proximal hub manifolds (left) */}
@@ -1206,6 +1213,7 @@ export const PacMonitoringModule: React.FC<PacMonitoringModuleProps> = ({ isDark
             <text x="518" y="202" fill="#facc15" fontSize="9.5" fontWeight="bold" fontFamily="monospace">→ 35–45 cm: PA</text>
             <text x="632" y="202" fill="#e879f9" fontSize="9.5" fontWeight="bold" fontFamily="monospace">→ 40–50 cm: PAOP (Söndür!)</text>
           </svg>
+          </div>
         </div>
 
         {/* Setup & Verification Checklists */}
@@ -1341,7 +1349,8 @@ export const PacMonitoringModule: React.FC<PacMonitoringModuleProps> = ({ isDark
           </div>
 
           {/* Synchronized ECG + PAC SVG Trace */}
-          <svg viewBox="0 0 540 190" className="w-full h-auto">
+          <div className="w-full overflow-x-auto pb-1">
+          <svg viewBox="0 0 540 190" className="w-full h-auto min-w-[540px]">
             {/* Monitor grid */}
             {[20, 42, 68, 96, 124, 152, 176].map((y) => (
               <line key={y} x1="8" y1={y} x2="532" y2={y} stroke="#1e293b" strokeWidth="0.8" />
@@ -1402,6 +1411,7 @@ export const PacMonitoringModule: React.FC<PacMonitoringModuleProps> = ({ isDark
               </text>
             ))}
           </svg>
+          </div>
 
           {/* Waveform Clinical Breakdown */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-slate-800 text-xs">
@@ -1445,7 +1455,8 @@ export const PacMonitoringModule: React.FC<PacMonitoringModuleProps> = ({ isDark
         </div>
 
         {/* Visual 5A: 3-Zone Pitfall SVG */}
-        <svg viewBox="0 0 860 158" className="w-full h-auto rounded-xl">
+        <div className="w-full overflow-x-auto pb-1">
+        <svg viewBox="0 0 860 158" className="w-full h-auto rounded-xl min-w-[680px]">
           <rect x="0" y="0" width="860" height="158" rx="12" fill={isDark ? '#090d16' : '#f8fafc'} />
 
           {/* Zone 1: PAOP != LVEDP/LVEDV */}
@@ -1478,6 +1489,7 @@ export const PacMonitoringModule: React.FC<PacMonitoringModuleProps> = ({ isDark
           <text x="598" y="112" fill={isDark ? '#e2e8f0' : '#475569'} fontSize="8.8">Dijital ortalama yerine ekspiryum sonu oku!</text>
           <text x="590" y="131" fill="#38bdf8" fontSize="8.8" fontWeight="bold">• İntratorasik basınç ↑ → Transmural PAOP↓</text>
         </svg>
+        </div>
 
         {/* Troubleshooting Table */}
         <div className="overflow-x-auto">
@@ -1558,7 +1570,8 @@ export const PacMonitoringModule: React.FC<PacMonitoringModuleProps> = ({ isDark
         </div>
 
         {/* Visual 6A: 3-Panel Safety SVG */}
-        <svg viewBox="0 0 860 175" className="w-full h-auto rounded-xl">
+        <div className="w-full overflow-x-auto pb-1">
+        <svg viewBox="0 0 860 175" className="w-full h-auto rounded-xl min-w-[680px]">
           <rect x="0" y="0" width="860" height="175" rx="12" fill={isDark ? '#090d16' : '#f8fafc'} />
 
           {/* Panel 1: PA Rupture */}
@@ -1593,6 +1606,7 @@ export const PacMonitoringModule: React.FC<PacMonitoringModuleProps> = ({ isDark
           <text x="598" y="131" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="8.5">gelirse portu kilitle, bir daha şişirme (emboli!)</text>
           <text x="590" y="149" fill="#e879f9" fontSize="8.8" fontWeight="bold">• KVC’de dikişle tutturulma: CPB sonrası test et!</text>
         </svg>
+        </div>
 
         {/* Emergency Protocol Box */}
         <div

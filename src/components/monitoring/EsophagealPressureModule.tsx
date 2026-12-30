@@ -648,9 +648,10 @@ export const EsophagealPressureModule: React.FC<EsophagealPressureModuleProps> =
                 </span>
               </div>
 
+              <div className="w-full overflow-x-auto pb-1">
               <svg
                 viewBox="0 0 560 226"
-                className="w-full h-auto rounded-lg border border-slate-800 bg-slate-950"
+                className="w-full h-auto rounded-lg border border-slate-800 bg-slate-950 min-w-[540px]"
                 role="img"
                 aria-label="Senkronize hava yolu basıncı, özofageal basınç ve transpulmoner basınç dalgaları"
               >
@@ -699,6 +700,7 @@ export const EsophagealPressureModule: React.FC<EsophagealPressureModuleProps> =
                   strokeLinejoin="round"
                 />
               </svg>
+              </div>
             </div>
           </div>
 
@@ -920,9 +922,10 @@ export const EsophagealPressureModule: React.FC<EsophagealPressureModuleProps> =
               isDark ? 'bg-slate-950/70 border-slate-800' : 'bg-slate-50/70 border-slate-200'
             }`}
           >
+            <div className="w-full overflow-x-auto pb-1">
             <svg
               viewBox="0 0 460 218"
-              className="w-full h-auto"
+              className="w-full h-auto min-w-[440px]"
               role="img"
               aria-label="Alt 1/3 özofagus balon yerleşimi ve Baydur oklüzyon doğrulama testi"
             >
@@ -975,6 +978,7 @@ export const EsophagealPressureModule: React.FC<EsophagealPressureModuleProps> =
                 Geçerli: ΔP<tspan dy="2" fontSize="7">es</tspan><tspan dy="-2"> / ΔP</tspan><tspan dy="2" fontSize="7">aw</tspan><tspan dy="-2"> = 0.8 – 1.2</tspan>
               </text>
             </svg>
+            </div>
           </div>
 
           <div className="lg:col-span-6 space-y-3">

@@ -426,9 +426,10 @@ export const MultigasAgentAnalysisModule: React.FC<MultigasAgentAnalysisModulePr
             </span>
           </div>
 
+          <div className="w-full overflow-x-auto pb-1">
           <svg
             viewBox="0 0 560 198"
-            className="w-full h-auto rounded-lg border border-slate-800 bg-slate-950"
+            className="w-full h-auto rounded-lg border border-slate-800 bg-slate-950 min-w-[540px]"
             role="img"
             aria-label="CO2, N2O ve volatil anesteziklerin 3 ile 13 mikrometre arası kızılötesi soğurma spektrumu"
           >
@@ -490,6 +491,7 @@ export const MultigasAgentAnalysisModule: React.FC<MultigasAgentAnalysisModulePr
               Modern analizörler 5+ dar optik filtreyle 8–12 µm’de her ajanı ayrı tanır · O₂ ayrı paramanyetik hücrede ölçülür
             </text>
           </svg>
+          </div>
         </div>
 
         {/* Sensor Technology Comparison Table */}
@@ -689,9 +691,10 @@ export const MultigasAgentAnalysisModule: React.FC<MultigasAgentAnalysisModulePr
                 </span>
               </div>
 
+              <div className="w-full overflow-x-auto pb-1">
               <svg
                 viewBox="0 0 560 132"
-                className="w-full h-auto rounded-lg border border-slate-800 bg-slate-950"
+                className="w-full h-auto rounded-lg border border-slate-800 bg-slate-950 min-w-[540px]"
                 role="img"
                 aria-label="Volatil anestezik ajan inspiratuvar ve ekspiratuvar dalga formu"
               >
@@ -724,6 +727,7 @@ export const MultigasAgentAnalysisModule: React.FC<MultigasAgentAnalysisModulePr
                   MAC-Awake ≈ %{sim.macAwakeAtAge.toFixed(2)}
                 </text>
               </svg>
+              </div>
             </div>
 
             {/* SVG 2: Nickalls & Mapleson Age-Related Iso-MAC Chart */}
@@ -737,9 +741,10 @@ export const MultigasAgentAnalysisModule: React.FC<MultigasAgentAnalysisModulePr
                 </span>
               </div>
 
+              <div className="w-full overflow-x-auto pb-1">
               <svg
                 viewBox="0 0 560 150"
-                className="w-full h-auto rounded-lg border border-slate-800 bg-slate-950"
+                className="w-full h-auto rounded-lg border border-slate-800 bg-slate-950 min-w-[540px]"
                 role="img"
                 aria-label="Yaşa göre düzeltilmiş iso-MAC eğrisi ve mevcut hasta konumu"
               >
@@ -789,6 +794,7 @@ export const MultigasAgentAnalysisModule: React.FC<MultigasAgentAnalysisModulePr
                   {sim.totalMacAge.toFixed(2)} MAC
                 </text>
               </svg>
+              </div>
             </div>
           </div>
 
@@ -990,9 +996,10 @@ export const MultigasAgentAnalysisModule: React.FC<MultigasAgentAnalysisModulePr
               isDark ? 'bg-slate-950/70 border-slate-800' : 'bg-slate-50/70 border-slate-200'
             }`}
           >
+            <div className="w-full overflow-x-auto pb-1">
             <svg
               viewBox="0 0 460 206"
-              className="w-full h-auto"
+              className="w-full h-auto min-w-[440px]"
               role="img"
               aria-label="HMEF filtre temiz tarafından multigaz örnekleme hattı, su tutucu ve optik tezgah bağlantısı"
             >
@@ -1052,6 +1059,7 @@ export const MultigasAgentAnalysisModule: React.FC<MultigasAgentAnalysisModulePr
                 veya Atık Gaz (Scavenging)
               </text>
             </svg>
+            </div>
           </div>
 
           <div className="lg:col-span-6 space-y-3">

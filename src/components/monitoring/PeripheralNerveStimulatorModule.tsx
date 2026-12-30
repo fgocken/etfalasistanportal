@@ -582,9 +582,10 @@ export const PeripheralNerveStimulatorModule: React.FC<PeripheralNerveStimulator
             </div>
 
             {/* Interactive Quantitative NMB Monitor SVG */}
+            <div className="w-full overflow-x-auto pb-1">
             <svg
               viewBox="0 0 560 198"
-              className="w-full h-auto rounded-lg border border-slate-800 bg-slate-950"
+              className="w-full h-auto rounded-lg border border-slate-800 bg-slate-950 min-w-[540px]"
               role="img"
               aria-label="Canlı TOF, PTC ve DBS periferik sinir stimülatörü yanıt ekranı"
             >
@@ -730,6 +731,7 @@ export const PeripheralNerveStimulatorModule: React.FC<PeripheralNerveStimulator
                 </>
               )}
             </svg>
+            </div>
           </div>
 
           {/* RIGHT CONTROL DECK */}
@@ -885,9 +887,10 @@ export const PeripheralNerveStimulatorModule: React.FC<PeripheralNerveStimulator
               isDark ? 'bg-slate-950/70 border-slate-800' : 'bg-slate-50/70 border-slate-200'
             }`}
           >
+            <div className="w-full overflow-x-auto pb-1">
             <svg
               viewBox="0 0 380 198"
-              className="w-full h-auto"
+              className="w-full h-auto min-w-[400px]"
               role="img"
               aria-label="Ulnar sinir adduktor pollisis siyah distal kırmızı proksimal elektrot yerleşimi"
             >
@@ -928,6 +931,7 @@ export const PeripheralNerveStimulatorModule: React.FC<PeripheralNerveStimulator
                 Kural: Siyah (Katot −) Distalde · AMG’de başparmak TAMAMEN serbest olmalı!
               </text>
             </svg>
+            </div>
           </div>
 
           {/* Muscle Sensitivity Hierarchy */}

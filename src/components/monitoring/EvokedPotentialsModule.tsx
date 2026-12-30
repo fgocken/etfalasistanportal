@@ -501,9 +501,10 @@ export const EvokedPotentialsModule: React.FC<EvokedPotentialsModuleProps> = ({ 
               isDark ? 'bg-slate-950/70 border-slate-800' : 'bg-slate-50/70 border-slate-200'
             }`}
           >
+            <div className="w-full overflow-x-auto pb-1">
             <svg
               viewBox="0 0 380 232"
-              className="w-full h-auto"
+              className="w-full h-auto min-w-[400px]"
               role="img"
               aria-label="Spinal kord enine kesiti: SSEP dorsal kolon ve MEP kortikospinal traktus vasküler haritası"
             >
@@ -575,6 +576,7 @@ export const EvokedPotentialsModule: React.FC<EvokedPotentialsModuleProps> = ({ 
                 İzole ASA iskemisi → SSEP normal, TcMEP KAYIP!
               </text>
             </svg>
+            </div>
           </div>
 
           {/* 3 Core Alarm Threshold Cards */}
@@ -828,9 +830,10 @@ export const EvokedPotentialsModule: React.FC<EvokedPotentialsModuleProps> = ({ 
                 </span>
               </div>
 
+              <div className="w-full overflow-x-auto pb-1">
               <svg
                 viewBox="0 0 560 238"
-                className="w-full h-auto rounded-lg border border-slate-800 bg-slate-950"
+                className="w-full h-auto rounded-lg border border-slate-800 bg-slate-950 min-w-[540px]"
                 role="img"
                 aria-label="Bazal ve canlı SSEP, TcMEP ve epidural D-dalgası osiloskop kaydı"
               >
@@ -899,6 +902,7 @@ export const EvokedPotentialsModule: React.FC<EvokedPotentialsModuleProps> = ({ 
                   strokeLinejoin="round"
                 />
               </svg>
+              </div>
             </div>
           </div>
 

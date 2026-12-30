@@ -717,9 +717,10 @@ export const TranspulmonaryThermodilutionModule: React.FC<TranspulmonaryThermodi
                 </span>
               </div>
 
+              <div className="w-full overflow-x-auto pb-1">
               <svg
                 viewBox="0 0 820 220"
-                className="w-full h-auto"
+                className="w-full h-auto min-w-[680px]"
                 role="img"
                 aria-label="Transpulmoner termodilüsyon anatomik akış ve karışım kompartmanları şeması"
               >
@@ -1037,6 +1038,7 @@ export const TranspulmonaryThermodilutionModule: React.FC<TranspulmonaryThermodi
                   ITTV (CO × MTt) = [Sağ Kalp + Sol Kalp (GEDV)] + [Pulmoner Kan (PBV) + Ekstravasküler Su (EVLW)]
                 </text>
               </svg>
+              </div>
             </div>
 
             {/* PANEL B: Transpulmonary Thermodilution Curve */}
@@ -1054,9 +1056,10 @@ export const TranspulmonaryThermodilutionModule: React.FC<TranspulmonaryThermodi
                 </span>
               </div>
 
+              <div className="w-full overflow-x-auto pb-1">
               <svg
                 viewBox="0 0 820 265"
-                className="w-full h-auto"
+                className="w-full h-auto min-w-[680px]"
                 role="img"
                 aria-label="Transpulmoner termodilüsyon sıcaklık değişimi ve zaman eğrisi"
               >
@@ -1214,6 +1217,7 @@ export const TranspulmonaryThermodilutionModule: React.FC<TranspulmonaryThermodi
                   (CO ile TERS orantılı)
                 </text>
               </svg>
+              </div>
             </div>
           </div>
 

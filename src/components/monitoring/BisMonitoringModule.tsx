@@ -602,9 +602,10 @@ export const BisMonitoringModule: React.FC<BisMonitoringModuleProps> = ({ isDark
                   Kortikal Durum ≈ BIS {sim.trueBis} {ketamineActive ? '· Ketamin Gama (+)' : ''}
                 </span>
               </div>
+              <div className="w-full overflow-x-auto pb-1">
               <svg
                 viewBox="0 0 560 132"
-                className={`w-full h-auto rounded-lg border ${isDark ? 'bg-slate-950 border-slate-800' : 'bg-slate-900 border-slate-800'}`}
+                className={`w-full h-auto rounded-lg border ${isDark ? 'bg-slate-950 border-slate-800' : 'bg-slate-900 border-slate-800'} min-w-[540px]`}
                 role="img"
                 aria-label="Ham frontal EEG dalga formu simülasyonu"
               >
@@ -631,6 +632,7 @@ export const BisMonitoringModule: React.FC<BisMonitoringModuleProps> = ({ isDark
                   strokeLinejoin="round"
                 />
               </svg>
+              </div>
             </div>
 
             {/* Density Spectral Array (DSA) */}

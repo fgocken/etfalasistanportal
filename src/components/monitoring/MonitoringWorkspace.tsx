@@ -38,6 +38,7 @@ import { IntraoperativeUrineOutputModule } from './IntraoperativeUrineOutputModu
 import { IntraoperativeAbgModule } from './IntraoperativeAbgModule';
 import { IntraoperativeBleedingMonitoringModule } from './IntraoperativeBleedingMonitoringModule';
 import { ViscoelasticHemostasisModule } from './ViscoelasticHemostasisModule';
+import { MonitoringDiagramZoomHost } from './MonitoringDiagramZoomHost';
 import { MedicalText } from '../basics/respiratory/MedicalText';
 
 export type MonitoringModuleId = MonitoringCardItem['id'];
@@ -1912,92 +1913,96 @@ export const MonitoringWorkspace: React.FC<MonitoringWorkspaceProps> = ({
       })()}
 
       {/* VIEW 2: Active Module Details */}
-      {activeModuleId === 'asa-basic-monitoring' && (
-        <AsaBasicMonitoringInfographic isDark={isDark} />
-      )}
-      {activeModuleId === 'pulse-oximetry' && (
-        <PulseOximetryModule isDark={isDark} />
-      )}
-      {activeModuleId === 'capnography' && (
-        <CapnographyModule isDark={isDark} />
-      )}
-      {activeModuleId === 'spirometry' && (
-        <SpirometryModule isDark={isDark} />
-      )}
-      {activeModuleId === 'ecg-monitoring' && (
-        <EcgMonitoringModule isDark={isDark} />
-      )}
-      {activeModuleId === 'nibp-oscillometric' && (
-        <NibpMonitoringModule isDark={isDark} />
-      )}
-      {activeModuleId === 'temperature-probes' && (
-        <TemperatureProbesModule isDark={isDark} />
-      )}
-      {activeModuleId === 'clinical-reflexes' && (
-        <ClinicalReflexesModule isDark={isDark} />
-      )}
-      {activeModuleId === 'neuromuscular-clinical' && (
-        <NeuromuscularClinicalModule isDark={isDark} />
-      )}
-      {activeModuleId === 'ibp-monitoring' && (
-        <IbpMonitoringModule isDark={isDark} />
-      )}
-      {activeModuleId === 'cvp-monitoring' && (
-        <CvpMonitoringModule isDark={isDark} />
-      )}
-      {activeModuleId === 'pac-monitoring' && (
-        <PacMonitoringModule isDark={isDark} />
-      )}
-      {activeModuleId === 'tee-monitoring' && (
-        <TeeMonitoringModule isDark={isDark} />
-      )}
-      {activeModuleId === 'pulse-contour-analysis' && (
-        <PulseContourAnalysisModule isDark={isDark} />
-      )}
-      {activeModuleId === 'transpulmonary-thermodilution' && (
-        <TranspulmonaryThermodilutionModule isDark={isDark} />
-      )}
-      {activeModuleId === 'bis-monitoring' && (
-        <BisMonitoringModule isDark={isDark} />
-      )}
-      {activeModuleId === 'sedline-psi' && (
-        <SedlinePsiMonitoringModule isDark={isDark} />
-      )}
-      {activeModuleId === 'nirs-cerebral-oximetry' && (
-        <NirsCerebralOximetryModule isDark={isDark} />
-      )}
-      {activeModuleId === 'multigas-agent-analysis' && (
-        <MultigasAgentAnalysisModule isDark={isDark} />
-      )}
-      {activeModuleId === 'transcutaneous-co2' && (
-        <TranscutaneousCo2Module isDark={isDark} />
-      )}
-      {activeModuleId === 'esophageal-pressure' && (
-        <EsophagealPressureModule isDark={isDark} />
-      )}
-      {activeModuleId === 'evoked-potentials' && (
-        <EvokedPotentialsModule isDark={isDark} />
-      )}
-      {activeModuleId === 'icp-monitoring' && (
-        <IcpMonitoringModule isDark={isDark} />
-      )}
-      {activeModuleId === 'peripheral-nerve-stimulator' && (
-        <PeripheralNerveStimulatorModule isDark={isDark} />
-      )}
-      {activeModuleId === 'quantitative-nmb-monitors' && (
-        <QuantitativeNmbMonitorsModule isDark={isDark} />
-      )}
-      {activeModuleId === 'intraoperative-urine-output' && (
-        <IntraoperativeUrineOutputModule isDark={isDark} />
-      )}
-      {activeModuleId === 'intraoperative-abg' && (
-        <IntraoperativeAbgModule isDark={isDark} />
-      )}
-      {activeModuleId === 'intraoperative-bleeding' && (
-        <IntraoperativeBleedingMonitoringModule isDark={isDark} />
-      )}
-      {activeModuleId === 'viscoelastic-hemostasis' && (
-        <ViscoelasticHemostasisModule isDark={isDark} />
+      {activeModuleId && (
+        <MonitoringDiagramZoomHost isDark={isDark} moduleKey={activeModuleId}>
+          {activeModuleId === 'asa-basic-monitoring' && (
+            <AsaBasicMonitoringInfographic isDark={isDark} />
+          )}
+          {activeModuleId === 'pulse-oximetry' && (
+            <PulseOximetryModule isDark={isDark} />
+          )}
+          {activeModuleId === 'capnography' && (
+            <CapnographyModule isDark={isDark} />
+          )}
+          {activeModuleId === 'spirometry' && (
+            <SpirometryModule isDark={isDark} />
+          )}
+          {activeModuleId === 'ecg-monitoring' && (
+            <EcgMonitoringModule isDark={isDark} />
+          )}
+          {activeModuleId === 'nibp-oscillometric' && (
+            <NibpMonitoringModule isDark={isDark} />
+          )}
+          {activeModuleId === 'temperature-probes' && (
+            <TemperatureProbesModule isDark={isDark} />
+          )}
+          {activeModuleId === 'clinical-reflexes' && (
+            <ClinicalReflexesModule isDark={isDark} />
+          )}
+          {activeModuleId === 'neuromuscular-clinical' && (
+            <NeuromuscularClinicalModule isDark={isDark} />
+          )}
+          {activeModuleId === 'ibp-monitoring' && (
+            <IbpMonitoringModule isDark={isDark} />
+          )}
+          {activeModuleId === 'cvp-monitoring' && (
+            <CvpMonitoringModule isDark={isDark} />
+          )}
+          {activeModuleId === 'pac-monitoring' && (
+            <PacMonitoringModule isDark={isDark} />
+          )}
+          {activeModuleId === 'tee-monitoring' && (
+            <TeeMonitoringModule isDark={isDark} />
+          )}
+          {activeModuleId === 'pulse-contour-analysis' && (
+            <PulseContourAnalysisModule isDark={isDark} />
+          )}
+          {activeModuleId === 'transpulmonary-thermodilution' && (
+            <TranspulmonaryThermodilutionModule isDark={isDark} />
+          )}
+          {activeModuleId === 'bis-monitoring' && (
+            <BisMonitoringModule isDark={isDark} />
+          )}
+          {activeModuleId === 'sedline-psi' && (
+            <SedlinePsiMonitoringModule isDark={isDark} />
+          )}
+          {activeModuleId === 'nirs-cerebral-oximetry' && (
+            <NirsCerebralOximetryModule isDark={isDark} />
+          )}
+          {activeModuleId === 'multigas-agent-analysis' && (
+            <MultigasAgentAnalysisModule isDark={isDark} />
+          )}
+          {activeModuleId === 'transcutaneous-co2' && (
+            <TranscutaneousCo2Module isDark={isDark} />
+          )}
+          {activeModuleId === 'esophageal-pressure' && (
+            <EsophagealPressureModule isDark={isDark} />
+          )}
+          {activeModuleId === 'evoked-potentials' && (
+            <EvokedPotentialsModule isDark={isDark} />
+          )}
+          {activeModuleId === 'icp-monitoring' && (
+            <IcpMonitoringModule isDark={isDark} />
+          )}
+          {activeModuleId === 'peripheral-nerve-stimulator' && (
+            <PeripheralNerveStimulatorModule isDark={isDark} />
+          )}
+          {activeModuleId === 'quantitative-nmb-monitors' && (
+            <QuantitativeNmbMonitorsModule isDark={isDark} />
+          )}
+          {activeModuleId === 'intraoperative-urine-output' && (
+            <IntraoperativeUrineOutputModule isDark={isDark} />
+          )}
+          {activeModuleId === 'intraoperative-abg' && (
+            <IntraoperativeAbgModule isDark={isDark} />
+          )}
+          {activeModuleId === 'intraoperative-bleeding' && (
+            <IntraoperativeBleedingMonitoringModule isDark={isDark} />
+          )}
+          {activeModuleId === 'viscoelastic-hemostasis' && (
+            <ViscoelasticHemostasisModule isDark={isDark} />
+          )}
+        </MonitoringDiagramZoomHost>
       )}
     </div>
   );

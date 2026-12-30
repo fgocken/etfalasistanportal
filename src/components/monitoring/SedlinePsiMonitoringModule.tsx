@@ -530,9 +530,10 @@ export const SedlinePsiMonitoringModule: React.FC<SedlinePsiMonitoringModuleProp
                   ASYM: %{sim.asymPct} {leftIschemia >= 35 ? '(Sol ↓)' : '(Dengeli)'}
                 </span>
               </div>
+              <div className="w-full overflow-x-auto pb-1">
               <svg
                 viewBox="0 0 560 166"
-                className="w-full h-auto rounded-lg border border-slate-800 bg-slate-950"
+                className="w-full h-auto rounded-lg border border-slate-800 bg-slate-950 min-w-[540px]"
                 role="img"
                 aria-label="4 kanallı bilateral SedLine ham EEG trasesi"
               >
@@ -549,6 +550,7 @@ export const SedlinePsiMonitoringModule: React.FC<SedlinePsiMonitoringModuleProp
                 <path d={eegPaths.r1} fill="none" stroke="#a78bfa" strokeWidth="1.6" strokeLinejoin="round" />
                 <path d={eegPaths.r2} fill="none" stroke="#818cf8" strokeWidth="1.6" strokeLinejoin="round" />
               </svg>
+              </div>
             </div>
 
             {/* Mirror Bilateral Multitaper DSA */}
@@ -758,9 +760,10 @@ export const SedlinePsiMonitoringModule: React.FC<SedlinePsiMonitoringModuleProp
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           {/* Bilateral 6-Electrode SVG */}
           <div className={`lg:col-span-6 rounded-xl border p-4 ${isDark ? 'bg-slate-950/70 border-slate-800' : 'bg-slate-50/70 border-slate-200'}`}>
+            <div className="w-full overflow-x-auto pb-1">
             <svg
               viewBox="0 0 440 232"
-              className="w-full h-auto"
+              className="w-full h-auto min-w-[440px]"
               role="img"
               aria-label="Masimo SedLine 6 elektrotlu bilateral alın ve şakak sensör yerleşimi"
             >
@@ -818,6 +821,7 @@ export const SedlinePsiMonitoringModule: React.FC<SedlinePsiMonitoringModuleProp
                 CB: Toprak (Üst Orta) · CT: Referans (Alt Orta) · O3 NIRS kaş üstü boşluğa uyumlu
               </text>
             </svg>
+            </div>
           </div>
 
           <div className="lg:col-span-6 space-y-3">

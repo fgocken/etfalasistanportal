@@ -403,9 +403,10 @@ export const TranscutaneousCo2Module: React.FC<TranscutaneousCo2ModuleProps> = (
               </span>
             </div>
 
+            <div className="w-full overflow-x-auto pb-1">
             <svg
               viewBox="0 0 560 226"
-              className="w-full h-auto rounded-lg"
+              className="w-full h-auto rounded-lg min-w-[540px]"
               role="img"
               aria-label="Isıtılmış Stow-Severinghaus transkütanöz CO2 elektrodu kesit ve dermal diffüzyon şeması"
             >
@@ -465,6 +466,7 @@ export const TranscutaneousCo2Module: React.FC<TranscutaneousCo2ModuleProps> = (
                 Normalde PtcCO₂ ≈ PaCO₂ + 2–5 mmHg · Diffüzyon Gecikmesi: 1–3 dk
               </text>
             </svg>
+            </div>
           </div>
 
           <div className="lg:col-span-5 space-y-3">
@@ -685,9 +687,10 @@ export const TranscutaneousCo2Module: React.FC<TranscutaneousCo2ModuleProps> = (
                 </span>
               </div>
 
+              <div className="w-full overflow-x-auto pb-1">
               <svg
                 viewBox="0 0 560 182"
-                className="w-full h-auto rounded-lg border border-slate-800 bg-slate-950"
+                className="w-full h-auto rounded-lg border border-slate-800 bg-slate-950 min-w-[540px]"
                 role="img"
                 aria-label="PaCO2, TcCO2 ve EtCO2 zaman içi yanıt eğrileri karşılaştırması"
               >
@@ -743,6 +746,7 @@ export const TranscutaneousCo2Module: React.FC<TranscutaneousCo2ModuleProps> = (
                 </text>
                 <text x="538" y="172" textAnchor="end" fontSize="9" fontFamily="ui-monospace, monospace" fill="#64748b">15 dk</text>
               </svg>
+              </div>
             </div>
           </div>
 

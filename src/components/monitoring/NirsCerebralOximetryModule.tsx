@@ -481,9 +481,10 @@ export const NirsCerebralOximetryModule: React.FC<NirsCerebralOximetryModuleProp
               </span>
             </div>
 
+            <div className="w-full overflow-x-auto pb-1">
             <svg
               viewBox="0 0 560 228"
-              className="w-full h-auto rounded-lg"
+              className="w-full h-auto rounded-lg min-w-[540px]"
               role="img"
               aria-label="NIRS yakın ve uzak dedektör muz şekilli ışık yolu ve kortikal derinlik şeması"
             >
@@ -566,6 +567,7 @@ export const NirsCerebralOximetryModule: React.FC<NirsCerebralOximetryModuleProp
                 Kortikal rSO₂ ≈ Uzak Sinyal (Derin + Yüzeyel) − Yakın Sinyal (Yüzeyel)
               </text>
             </svg>
+            </div>
           </div>
 
           <div className="lg:col-span-5 space-y-3">
@@ -802,9 +804,10 @@ export const NirsCerebralOximetryModule: React.FC<NirsCerebralOximetryModuleProp
                 </span>
               </div>
 
+              <div className="w-full overflow-x-auto pb-1">
               <svg
                 viewBox="0 0 560 184"
-                className="w-full h-auto rounded-lg border border-slate-800 bg-slate-950"
+                className="w-full h-auto rounded-lg border border-slate-800 bg-slate-950 min-w-[540px]"
                 role="img"
                 aria-label="Sol ve sağ frontal serebral oksimetri rSO2 trend grafiği"
               >
@@ -867,6 +870,7 @@ export const NirsCerebralOximetryModule: React.FC<NirsCerebralOximetryModuleProp
                 <text x="292" y="176" textAnchor="middle" fontSize="9" fontFamily="ui-monospace, monospace" fill="#64748b">İntraoperatif Olay</text>
                 <text x="536" y="176" textAnchor="end" fontSize="9" fontFamily="ui-monospace, monospace" fill="#64748b">+15 dk (L: Mavi · R: Mor)</text>
               </svg>
+              </div>
             </div>
           </div>
 
@@ -1044,9 +1048,10 @@ export const NirsCerebralOximetryModule: React.FC<NirsCerebralOximetryModuleProp
               isDark ? 'bg-slate-950/70 border-slate-800' : 'bg-slate-50/70 border-slate-200'
             }`}
           >
+            <div className="w-full overflow-x-auto pb-1">
             <svg
               viewBox="0 0 420 228"
-              className="w-full h-auto"
+              className="w-full h-auto min-w-[440px]"
               role="img"
               aria-label="Bilateral frontal serebral oksimetri NIRS sensör yerleşimi"
             >
@@ -1099,6 +1104,7 @@ export const NirsCerebralOximetryModule: React.FC<NirsCerebralOximetryModuleProp
                 Kaş +1–2 cm · Orta Hattan ≥1–2 cm Lateral · ACA–MCA Sınır Alanı
               </text>
             </svg>
+            </div>
           </div>
 
           <div className="lg:col-span-7 space-y-3">

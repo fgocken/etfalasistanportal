@@ -1089,9 +1089,10 @@ export const QuantitativeNmbMonitorsModule: React.FC<QuantitativeNmbMonitorsModu
               <span className="text-[10px] font-mono text-slate-400">Stimülasyon: 2–3 cm Aralık</span>
             </div>
 
+            <div className="w-full overflow-x-auto pb-1">
             <svg
               viewBox="0 0 600 260"
-              className="w-full h-auto select-none"
+              className="w-full h-auto select-none min-w-[540px]"
               role="img"
               aria-label="EMG 5-elektrot, AMG başparmak ivmeölçer ve KMG web şeridi yerleşim şeması"
             >
@@ -1186,6 +1187,7 @@ export const QuantitativeNmbMonitorsModule: React.FC<QuantitativeNmbMonitorsModu
                 </text>
               </g>
             </svg>
+            </div>
           </div>
 
           {/* Right 5 Cols: Practical Setup Checklist */}

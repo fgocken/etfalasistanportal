@@ -588,9 +588,10 @@ export const IcpMonitoringModule: React.FC<IcpMonitoringModuleProps> = ({ isDark
             </div>
 
             {/* Dual-Panel SVG: Waveform + Monro-Kellie Curve */}
+            <div className="w-full overflow-x-auto pb-1">
             <svg
               viewBox="0 0 560 186"
-              className="w-full h-auto rounded-lg border border-slate-800 bg-slate-950"
+              className="w-full h-auto rounded-lg border border-slate-800 bg-slate-950 min-w-[540px]"
               role="img"
               aria-label="Canlı ICP P1 P2 P3 dalga morfolojisi ve Monro-Kellie basınç-hacim kompliyans eğrisi"
             >
@@ -669,6 +670,7 @@ export const IcpMonitoringModule: React.FC<IcpMonitoringModuleProps> = ({ isDark
                 İntrakraniyal Hacim (ΔV) →
               </text>
             </svg>
+            </div>
 
             {/* Lundberg Wave Types Compact Strip */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
