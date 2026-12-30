@@ -558,13 +558,8 @@ export const PulseOximetryModule: React.FC<PulseOximetryModuleProps> = ({ isDark
             </span>
           </div>
 
-          <div className="w-full overflow-x-auto pb-1">
-          <svg
-            viewBox="0 0 760 220"
-            className="w-full h-auto min-w-[680px]"
-            role="img"
-            aria-label="Pulse oksimetre LED ışık yolu ve AC/DC doku absorbsiyon şeması"
-          >
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-stretch">
+            <svg viewBox="8 6 348 208" className="w-full h-auto" role="img" aria-label="Pulse oksimetre optik ve AC/DC absorbsiyon — Panel 1">
             {/* LEFT PANEL: LED -> Finger Cross Section -> Photodetector */}
             <rect
               x="12"
@@ -635,10 +630,8 @@ export const PulseOximetryModule: React.FC<PulseOximetryModuleProps> = ({ isDark
               Fotodedektör (Alıcı)
             </text>
 
-            {/* Arrow connecting Left to Right */}
-            <line x1="358" y1="110" x2="386" y2="110" stroke="#0ea5e9" strokeWidth="2" />
-            <polygon points="386,105 396,110 386,115" fill="#0ea5e9" />
-
+            </svg>
+            <svg viewBox="398 6 354 208" className="w-full h-auto" role="img" aria-label="Pulse oksimetre optik ve AC/DC absorbsiyon — Panel 2">
             {/* RIGHT PANEL: Stacked Absorbance Over Time (AC riding on DC) */}
             <rect
               x="402"
@@ -705,7 +698,7 @@ export const PulseOximetryModule: React.FC<PulseOximetryModuleProps> = ({ isDark
             <text x="680" y="171" fontSize="8.5" fill={isDark ? '#7dd3fc' : '#0369a1'}>
               Taban
             </text>
-          </svg>
+            </svg>
           </div>
         </div>
 
@@ -1329,8 +1322,8 @@ export const PulseOximetryModule: React.FC<PulseOximetryModuleProps> = ({ isDark
             </span>
           </div>
 
-          <div className="w-full overflow-x-auto pb-1">
-          <svg viewBox="0 0 760 180" className="w-full h-auto min-w-[680px]" role="img" aria-label="Transmisyon ve reflektans pulse oksimetre prob yerleşim şeması">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <svg viewBox="4 4 246 172" className="w-full h-auto" role="img" aria-label="Pulse oksimetre prob yerleşimi — Panel 1">
             {/* Panel 1: Transmission Probe */}
             <rect x="8" y="8" width="238" height="164" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
             <text x="20" y="26" fontSize="10" fontWeight="700" fill="#10b981">
@@ -1354,6 +1347,8 @@ export const PulseOximetryModule: React.FC<PulseOximetryModuleProps> = ({ isDark
               LED &amp; Dedektör tam karşılıklı
             </text>
 
+            </svg>
+            <svg viewBox="256 4 246 172" className="w-full h-auto" role="img" aria-label="Pulse oksimetre prob yerleşimi — Panel 2">
             {/* Panel 2: Reflectance Probe (Forehead) */}
             <rect x="260" y="8" width="238" height="164" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
             <text x="272" y="26" fontSize="10" fontWeight="700" fill="#0ea5e9">
@@ -1387,6 +1382,8 @@ export const PulseOximetryModule: React.FC<PulseOximetryModuleProps> = ({ isDark
               Trendelenburg’da özel kafa bandı şart!
             </text>
 
+            </svg>
+            <svg viewBox="508 4 248 172" className="w-full h-auto" role="img" aria-label="Pulse oksimetre prob yerleşimi — Panel 3">
             {/* Panel 3: Penumbra / Optical Shunt + NIBP Rule */}
             <rect x="512" y="8" width="240" height="164" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#7f1d1d' : '#fecdd3'} />
             <text x="524" y="26" fontSize="10" fontWeight="700" fill="#f43f5e">
@@ -1419,7 +1416,7 @@ export const PulseOximetryModule: React.FC<PulseOximetryModuleProps> = ({ isDark
             <text x="632" y="160" textAnchor="middle" fontSize="8.5" fill={isDark ? '#94a3b8' : '#64748b'}>
               + Probu NIBP olmayan karşı kola tak!
             </text>
-          </svg>
+            </svg>
           </div>
         </div>
 
@@ -1844,9 +1841,8 @@ export const PulseOximetryModule: React.FC<PulseOximetryModuleProps> = ({ isDark
             </span>
           </div>
 
-          <div className="w-full overflow-x-auto pb-1">
-          <svg viewBox="0 0 760 148" className="w-full h-auto min-w-[680px]" role="img" aria-label="SpO2 yanlış okuma yön haritası">
-            {/* 3 Colored Zones */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <svg viewBox="6 10 252 130" className="w-full h-auto" role="img" aria-label="SpO2 yanlış okuma yön haritası — Panel 1">
             {/* Left: False Low */}
             <rect x="10" y="14" width="244" height="122" rx="10" fill="#f59e0b" fillOpacity={isDark ? '0.12' : '0.09'} stroke="#f59e0b" strokeOpacity="0.45" />
             <text x="132" y="34" textAnchor="middle" fontSize="10.5" fontWeight="700" fill={isDark ? '#fbbf24' : '#b45309'} fontFamily="monospace">
@@ -1858,6 +1854,8 @@ export const PulseOximetryModule: React.FC<PulseOximetryModuleProps> = ({ isDark
             <text x="24" y="106" fontSize="9.5" fill={isDark ? '#fde68a' : '#78350f'}>• Venöz Pulsasyon (TR / Sıkı Prob)</text>
             <text x="24" y="123" fontSize="9.5" fill={isDark ? '#fde68a' : '#78350f'}>• Hareket / Titreme / Elektrokoter</text>
 
+            </svg>
+            <svg viewBox="262 10 236 130" className="w-full h-auto" role="img" aria-label="SpO2 yanlış okuma yön haritası — Panel 2">
             {/* Center: Lock to 85% */}
             <rect x="266" y="14" width="228" height="122" rx="10" fill="#a855f7" fillOpacity={isDark ? '0.14' : '0.09'} stroke="#a855f7" strokeOpacity="0.5" />
             <text x="380" y="34" textAnchor="middle" fontSize="10.5" fontWeight="700" fill={isDark ? '#d8b4fe' : '#7e22ce'} fontFamily="monospace">
@@ -1871,6 +1869,8 @@ export const PulseOximetryModule: React.FC<PulseOximetryModuleProps> = ({ isDark
               O₂ ile düzelmeyen %85 = MetHb düşün!
             </text>
 
+            </svg>
+            <svg viewBox="502 10 252 130" className="w-full h-auto" role="img" aria-label="SpO2 yanlış okuma yön haritası — Panel 3">
             {/* Right: False High / Normal */}
             <rect x="506" y="14" width="244" height="122" rx="10" fill="#f43f5e" fillOpacity={isDark ? '0.13' : '0.08'} stroke="#f43f5e" strokeOpacity="0.5" />
             <text x="628" y="34" textAnchor="middle" fontSize="10.5" fontWeight="700" fill={isDark ? '#fda4af' : '#be123c'} fontFamily="monospace">
@@ -1881,7 +1881,7 @@ export const PulseOximetryModule: React.FC<PulseOximetryModuleProps> = ({ isDark
             <text x="520" y="88" fontSize="9.5" fill={isDark ? '#fecdd3' : '#881337'}>• Koyu Cilt Pigmentasyonu (FDA +2–4%)</text>
             <text x="520" y="106" fontSize="9.5" fill={isDark ? '#fecdd3' : '#881337'}>• Şiddetli Anemi (Hb &lt;5, SpO₂ %100)</text>
             <text x="520" y="123" fontSize="9.5" fill={isDark ? '#fecdd3' : '#881337'}>• Yüksek FiO₂’de Hiperkapni / Apne</text>
-          </svg>
+            </svg>
           </div>
         </div>
 
@@ -1962,8 +1962,8 @@ export const PulseOximetryModule: React.FC<PulseOximetryModuleProps> = ({ isDark
 
         {/* Visual Diagram 6A: 3-Panel Visual Safety Strip */}
         <div className={`rounded-xl border p-4 ${diagramBg}`}>
-          <div className="w-full overflow-x-auto pb-1">
-          <svg viewBox="0 0 760 138" className="w-full h-auto min-w-[680px]" role="img" aria-label="Pulse oksimetri güvenlik şemaları: MRI kablo kuralı, 2-4 saat rotasyon ve değişken perdeli ses">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <svg viewBox="4 4 246 130" className="w-full h-auto" role="img" aria-label="Pulse oksimetri güvenlik şemaları — Panel 1">
             {/* Safety Visual 1: MRI Cable Loop Burn Hazard */}
             <rect x="8" y="8" width="238" height="122" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#7f1d1d' : '#fecdd3'} />
             <text x="20" y="26" fontSize="9.8" fontWeight="700" fill="#f43f5e">
@@ -1988,6 +1988,8 @@ export const PulseOximetryModule: React.FC<PulseOximetryModuleProps> = ({ isDark
               Kablo hasta cildine temas ettirilmez
             </text>
 
+            </svg>
+            <svg viewBox="256 4 246 130" className="w-full h-auto" role="img" aria-label="Pulse oksimetri güvenlik şemaları — Panel 2">
             {/* Safety Visual 2: 2-4 Hour Site Rotation */}
             <rect x="260" y="8" width="238" height="122" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
             <text x="272" y="26" fontSize="9.8" fontWeight="700" fill="#f59e0b">
@@ -2006,6 +2008,8 @@ export const PulseOximetryModule: React.FC<PulseOximetryModuleProps> = ({ isDark
             <text x="364" y="88" fontSize="8.5" fontWeight="600" fill={isDark ? '#e2e8f0' : '#334155'}>• Diyabet / Vazopresör</text>
             <text x="364" y="106" fontSize="8.5" fontWeight="700" fill="#10b981">• Orijinal uyumlu sensör</text>
 
+            </svg>
+            <svg viewBox="508 4 248 130" className="w-full h-auto" role="img" aria-label="Pulse oksimetri güvenlik şemaları — Panel 3">
             {/* Safety Visual 3: Variable Pitch Pulse Tone */}
             <rect x="512" y="8" width="240" height="122" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
             <text x="524" y="26" fontSize="9.8" fontWeight="700" fill="#0ea5e9">
@@ -2030,7 +2034,7 @@ export const PulseOximetryModule: React.FC<PulseOximetryModuleProps> = ({ isDark
             <text x="632" y="116" textAnchor="middle" fontSize="8.3" fill={isDark ? '#94a3b8' : '#64748b'}>
               Ekrana bakmadan ses tonundan desatürasyonu duy!
             </text>
-          </svg>
+            </svg>
           </div>
         </div>
 

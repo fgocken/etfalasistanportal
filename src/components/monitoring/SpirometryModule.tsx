@@ -518,8 +518,8 @@ export const SpirometryModule: React.FC<SpirometryModuleProps> = ({ isDark }) =>
             </span>
           </div>
 
-          <div className="w-full overflow-x-auto pb-1">
-          <svg viewBox="0 0 760 190" className="w-full h-auto min-w-[680px]" role="img" aria-label="Pnömotakograf ve sıcak tel akım sensörü fizik şeması">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-stretch">
+            <svg viewBox="4 4 374 182" className="w-full h-auto" role="img" aria-label="Pnömotakograf ve sıcak tel akım sensörü — Panel 1">
             {/* LEFT: Differential Pressure Pneumotachograph */}
             <rect x="8" y="8" width="366" height="174" rx="12" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
             <text x="22" y="27" fontSize="10.2" fontWeight="700" fill="#14b8a6">
@@ -561,6 +561,8 @@ export const SpirometryModule: React.FC<SpirometryModuleProps> = ({ isDark }) =>
               Hacim doğrudan ölçülmez: VT = Akımın zamana göre integrali (∫ V̇·dt)
             </text>
 
+            </svg>
+            <svg viewBox="382 4 374 182" className="w-full h-auto" role="img" aria-label="Pnömotakograf ve sıcak tel akım sensörü — Panel 2">
             {/* RIGHT: Hot-Wire Anemometer + Equation of Motion Summary */}
             <rect x="386" y="8" width="366" height="174" rx="12" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
             <text x="400" y="27" fontSize="10.2" fontWeight="700" fill="#0ea5e9">
@@ -609,7 +611,7 @@ export const SpirometryModule: React.FC<SpirometryModuleProps> = ({ isDark }) =>
             <text x="687" y="156" textAnchor="middle" fontSize="7.8" fill={isDark ? '#94a3b8' : '#64748b'}>
               Set + Auto-PEEP
             </text>
-          </svg>
+            </svg>
           </div>
         </div>
 
@@ -992,8 +994,9 @@ export const SpirometryModule: React.FC<SpirometryModuleProps> = ({ isDark }) =>
             </span>
           </div>
 
-          <div className="w-full overflow-x-auto pb-1">
-          <svg viewBox="0 0 760 154" className="w-full h-auto min-w-[680px]" role="img" aria-label="Spirometri sensör kurulum sırası ve D-Lite Pedi-Lite karşılaştırması">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+            <div className="lg:col-span-7">
+              <svg viewBox="4 4 474 146" className="w-full h-auto" role="img" aria-label="Spirometri sensör kurulumu ve D-Lite/Pedi-Lite — Panel 1">
             {/* LEFT: Correct Circuit Sequence */}
             <rect x="8" y="8" width="466" height="138" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
             <text x="20" y="26" fontSize="10" fontWeight="700" fill="#14b8a6">
@@ -1036,6 +1039,10 @@ export const SpirometryModule: React.FC<SpirometryModuleProps> = ({ isDark }) =>
               Sensör hasta tarafına (HMEF önüne) konursa su/sekresyon dolarak ölçümü bozar!
             </text>
 
+              </svg>
+            </div>
+            <div className="lg:col-span-5">
+              <svg viewBox="482 4 274 146" className="w-full h-auto" role="img" aria-label="Spirometri sensör kurulumu ve D-Lite/Pedi-Lite — Panel 2">
             {/* RIGHT: D-Lite vs Pedi-Lite Sizing Box */}
             <rect x="486" y="8" width="266" height="138" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
             <text x="498" y="26" fontSize="10" fontWeight="700" fill="#0ea5e9">
@@ -1049,7 +1056,8 @@ export const SpirometryModule: React.FC<SpirometryModuleProps> = ({ isDark }) =>
             <rect x="500" y="90" width="238" height="44" rx="7" fill="#10b981" fillOpacity="0.12" stroke="#10b981" strokeOpacity="0.45" />
             <text x="512" y="106" fontSize="9" fontWeight="700" fill="#10b981">Pediatrik (Pedi-Lite · Şeffaf/Sarı)</text>
             <text x="512" y="122" fontSize="8.3" fill={isDark ? '#a7f3d0' : '#064e3b'}>VT: 15 – 300 mL • Ölü Boşluk: ~2.5 mL</text>
-          </svg>
+              </svg>
+            </div>
           </div>
         </div>
 
@@ -1477,8 +1485,8 @@ export const SpirometryModule: React.FC<SpirometryModuleProps> = ({ isDark }) =>
 
         {/* Visual Diagram 5A: 3-Zone Spirometry Error Map SVG */}
         <div className={`rounded-xl border p-4 ${diagramBg}`}>
-          <div className="w-full overflow-x-auto pb-1">
-          <svg viewBox="0 0 760 132" className="w-full h-auto min-w-[680px]" role="img" aria-label="Spirometri ölçüm hatası ve artefakt yön haritası">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <svg viewBox="6 6 250 120" className="w-full h-auto" role="img" aria-label="Spirometri ölçüm hatası ve artefakt haritası — Panel 1">
             <rect x="10" y="10" width="242" height="112" rx="10" fill="#0ea5e9" fillOpacity={isDark ? '0.12' : '0.08'} stroke="#0ea5e9" strokeOpacity="0.45" />
             <text x="131" y="29" textAnchor="middle" fontSize="9.8" fontWeight="700" fill={isDark ? '#7dd3fc' : '#0369a1'} fontFamily="monospace">
               ← YALANCI DÜŞÜK VTe / AÇIK DÖNGÜ
@@ -1488,6 +1496,8 @@ export const SpirometryModule: React.FC<SpirometryModuleProps> = ({ isDark }) =>
             <text x="22" y="83" fontSize="9" fill={isDark ? '#bae6fd' : '#0c4a6e'}>• Pediatride sidestream gaz çekimi</text>
             <text x="22" y="100" fontSize="9" fill={isDark ? '#bae6fd' : '#0c4a6e'}>• Hold yapmadan Cstat hesabı (↓)</text>
 
+            </svg>
+            <svg viewBox="258 6 244 120" className="w-full h-auto" role="img" aria-label="Spirometri ölçüm hatası ve artefakt haritası — Panel 2">
             <rect x="262" y="10" width="236" height="112" rx="10" fill="#f59e0b" fillOpacity={isDark ? '0.12' : '0.08'} stroke="#f59e0b" strokeOpacity="0.5" />
             <text x="380" y="29" textAnchor="middle" fontSize="9.8" fontWeight="700" fill={isDark ? '#fbbf24' : '#b45309'} fontFamily="monospace">
               TRASE BOZULMASI / ARTEFAKT
@@ -1497,6 +1507,8 @@ export const SpirometryModule: React.FC<SpirometryModuleProps> = ({ isDark }) =>
             <text x="274" y="83" fontSize="9" fill={isDark ? '#fde68a' : '#78350f'}>• Yanlış D-Lite / Pedi-Lite seçimi</text>
             <text x="274" y="100" fontSize="9" fill={isDark ? '#fde68a' : '#78350f'}>• Spontan hasta eforu (asenkroni)</text>
 
+            </svg>
+            <svg viewBox="504 6 250 120" className="w-full h-auto" role="img" aria-label="Spirometri ölçüm hatası ve artefakt haritası — Panel 3">
             <rect x="508" y="10" width="242" height="112" rx="10" fill="#f43f5e" fillOpacity={isDark ? '0.12' : '0.08'} stroke="#f43f5e" strokeOpacity="0.5" />
             <text x="629" y="29" textAnchor="middle" fontSize="9.8" fontWeight="700" fill={isDark ? '#fda4af' : '#be123c'} fontFamily="monospace">
               YALANCI YÜKSEK VT / SAPMA →
@@ -1505,7 +1517,7 @@ export const SpirometryModule: React.FC<SpirometryModuleProps> = ({ isDark }) =>
             <text x="520" y="66" fontSize="9" fill={isDark ? '#fecdd3' : '#881337'}>• N₂O / He / O₂ yoğunluk uyumsuzluğu</text>
             <text x="520" y="83" fontSize="9" fill={isDark ? '#fecdd3' : '#881337'}>• Tıkalı basınç hattı (hatalı ΔP ↑)</text>
             <text x="520" y="100" fontSize="9" fill={isDark ? '#fecdd3' : '#881337'}>• Kalibrasyonsuz yeni devre değişimi</text>
-          </svg>
+            </svg>
           </div>
         </div>
 
@@ -1576,8 +1588,8 @@ export const SpirometryModule: React.FC<SpirometryModuleProps> = ({ isDark }) =>
 
         {/* Visual Diagram 6A: 3-Panel Safety Visual */}
         <div className={`rounded-xl border p-4 ${diagramBg}`}>
-          <div className="w-full overflow-x-auto pb-1">
-          <svg viewBox="0 0 760 128" className="w-full h-auto min-w-[680px]" role="img" aria-label="Spirometri 3 temel güvenlik kuralı">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <svg viewBox="4 4 250 120" className="w-full h-auto" role="img" aria-label="Spirometri güvenlik kuralları — Panel 1">
             {/* Panel 1: Lung Protective Guardrails */}
             <rect x="8" y="8" width="242" height="112" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#7f1d1d' : '#fecdd3'} />
             <text x="20" y="26" fontSize="9.8" fontWeight="700" fill="#f43f5e">1. Barotravma Güvenlik Eşikleri</text>
@@ -1594,6 +1606,8 @@ export const SpirometryModule: React.FC<SpirometryModuleProps> = ({ isDark }) =>
               Yüksek tepe basıncı alarmını 35–40 cmH₂O’ya kur
             </text>
 
+            </svg>
+            <svg viewBox="256 4 248 120" className="w-full h-auto" role="img" aria-label="Spirometri güvenlik kuralları — Panel 2">
             {/* Panel 2: Pediatric Dead Space & Resistance */}
             <rect x="260" y="8" width="240" height="112" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
             <text x="272" y="26" fontSize="9.8" fontWeight="700" fill="#f59e0b">2. Pediatrik Ölü Boşluk &amp; Direnç</text>
@@ -1602,6 +1616,8 @@ export const SpirometryModule: React.FC<SpirometryModuleProps> = ({ isDark }) =>
             <text x="274" y="86" fontSize="8.2" fill={isDark ? '#cbd5e1' : '#334155'}>• Ekstra bağlantı = diskonneksiyon riski</text>
             <text x="274" y="102" fontSize="8.2" fill={isDark ? '#cbd5e1' : '#334155'}>• Tüm konnektörleri çevirerek kilitle</text>
 
+            </svg>
+            <svg viewBox="506 4 250 120" className="w-full h-auto" role="img" aria-label="Spirometri güvenlik kuralları — Panel 3">
             {/* Panel 3: Hot-Wire & Disconnection Alarms */}
             <rect x="510" y="8" width="242" height="112" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
             <text x="522" y="26" fontSize="9.8" fontWeight="700" fill="#0ea5e9">3. Devre Ayrılması &amp; Sensör Bakımı</text>
@@ -1609,7 +1625,7 @@ export const SpirometryModule: React.FC<SpirometryModuleProps> = ({ isDark }) =>
             <text x="524" y="66" fontSize="8.4" fill={isDark ? '#e2e8f0' : '#334155'}>• Hasarlı sıcak tel (Hot-Wire) = yangın riski</text>
             <text x="524" y="84" fontSize="8.4" fill={isDark ? '#e2e8f0' : '#334155'}>• Tek kullanımlık / HMEF ile çapraz enf. önle</text>
             <text x="524" y="102" fontSize="8.4" fontWeight="700" fill="#10b981">• Çıkmış ΔP hattı = devre kaçağı!</text>
-          </svg>
+            </svg>
           </div>
         </div>
 

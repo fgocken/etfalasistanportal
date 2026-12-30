@@ -578,13 +578,8 @@ export const TemperatureProbesModule: React.FC<TemperatureProbesModuleProps> = (
             </span>
           </div>
 
-          <div className="w-full overflow-x-auto">
-            <svg
-              viewBox="0 0 880 200"
-              className="w-full min-w-[680px] h-auto"
-              role="img"
-              aria-label="Termistör, termokupl, kızılötesi ve sıfır ısı akısı sıcaklık sensörlerinin çalışma prensipleri"
-            >
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <svg viewBox="4 4 214 192" className="w-full h-auto" role="img" aria-label="Sıcaklık sensörleri çalışma prensipleri — Panel 1">
               {/* 1. NTC Thermistor */}
               <g transform="translate(8, 8)">
                 <rect width="206" height="184" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
@@ -603,6 +598,8 @@ export const TemperatureProbesModule: React.FC<TemperatureProbesModuleProps> = (
                 <text x="14" y="172" fontSize="8.5" fontFamily="monospace" fontWeight="700" fill="#f97316">YSI 400 vs 700 seri uyumu şart!</text>
               </g>
 
+            </svg>
+            <svg viewBox="222 4 214 192" className="w-full h-auto" role="img" aria-label="Sıcaklık sensörleri çalışma prensipleri — Panel 2">
               {/* 2. Thermocouple (Seebeck) */}
               <g transform="translate(226, 8)">
                 <rect width="206" height="184" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
@@ -623,6 +620,8 @@ export const TemperatureProbesModule: React.FC<TemperatureProbesModuleProps> = (
                 <text x="14" y="172" fontSize="8.5" fontFamily="monospace" fontWeight="700" fill="#0ea5e9">Timpanik & ince cilt probları</text>
               </g>
 
+            </svg>
+            <svg viewBox="440 4 214 192" className="w-full h-auto" role="img" aria-label="Sıcaklık sensörleri çalışma prensipleri — Panel 3">
               {/* 3. Infrared (IR) */}
               <g transform="translate(444, 8)">
                 <rect width="206" height="184" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
@@ -641,6 +640,8 @@ export const TemperatureProbesModule: React.FC<TemperatureProbesModuleProps> = (
                 <text x="14" y="172" fontSize="8.5" fontFamily="monospace" fontWeight="700" fill="#f59e0b">Sürekli intraop izleme uygun değil</text>
               </g>
 
+            </svg>
+            <svg viewBox="658 4 218 192" className="w-full h-auto" role="img" aria-label="Sıcaklık sensörleri çalışma prensipleri — Panel 4">
               {/* 4. Zero-Heat-Flux (ZHF / SpotOn) */}
               <g transform="translate(662, 8)">
                 <rect width="210" height="184" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#10b981" strokeOpacity="0.65" />
@@ -891,13 +892,8 @@ export const TemperatureProbesModule: React.FC<TemperatureProbesModuleProps> = (
 
         {/* Visual 2: 4-Panel Clinical Consequences & Dual Core/Peripheral Purpose SVG */}
         <div className={`rounded-xl border p-4 ${mutedSurface}`}>
-          <div className="w-full overflow-x-auto">
-            <svg
-              viewBox="0 0 880 185"
-              className="w-full min-w-[680px] h-auto"
-              role="img"
-              aria-label="Hipotermi komplikasyonları, hipertermi taraması ve kor-periferik gradyan endikasyonları"
-            >
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <svg viewBox="4 4 214 176" className="w-full h-auto" role="img" aria-label="Sıcaklık monitörizasyonu klinik rolü — Panel 1">
               {/* Panel 1: Who needs monitoring */}
               <g transform="translate(8, 8)">
                 <rect width="206" height="168" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
@@ -910,6 +906,8 @@ export const TemperatureProbesModule: React.FC<TemperatureProbesModuleProps> = (
                 <text x="14" y="148" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#10b981">Hedef Kor: 36.0 – 37.5 °C</text>
               </g>
 
+            </svg>
+            <svg viewBox="222 4 214 176" className="w-full h-auto" role="img" aria-label="Sıcaklık monitörizasyonu klinik rolü — Panel 2">
               {/* Panel 2: Cost of Mild Hypothermia */}
               <g transform="translate(226, 8)">
                 <rect width="206" height="168" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#0ea5e9" strokeOpacity="0.6" />
@@ -922,6 +920,8 @@ export const TemperatureProbesModule: React.FC<TemperatureProbesModuleProps> = (
                 <text x="14" y="148" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#38bdf8">1 °C düşüş bile kanamayı %16 artırır</text>
               </g>
 
+            </svg>
+            <svg viewBox="440 4 214 176" className="w-full h-auto" role="img" aria-label="Sıcaklık monitörizasyonu klinik rolü — Panel 3">
               {/* Panel 3: Hyperthermia & MH */}
               <g transform="translate(444, 8)">
                 <rect width="206" height="168" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#f43f5e" strokeOpacity="0.6" />
@@ -934,6 +934,8 @@ export const TemperatureProbesModule: React.FC<TemperatureProbesModuleProps> = (
                 <text x="14" y="148" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#fb7185">MH’de EtCO₂ önce, ateş SONRA ↑</text>
               </g>
 
+            </svg>
+            <svg viewBox="658 4 218 176" className="w-full h-auto" role="img" aria-label="Sıcaklık monitörizasyonu klinik rolü — Panel 4">
               {/* Panel 4: Core-Peripheral Gradient */}
               <g transform="translate(662, 8)">
                 <rect width="210" height="168" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#f59e0b" strokeOpacity="0.6" />
@@ -978,13 +980,9 @@ export const TemperatureProbesModule: React.FC<TemperatureProbesModuleProps> = (
             </span>
           </div>
 
-          <div className="w-full overflow-x-auto">
-            <svg
-              viewBox="0 0 880 250"
-              className="w-full min-w-[680px] h-auto"
-              role="img"
-              aria-label="Vücutta kor, yarı-kor ve periferik sıcaklık probu yerleşim noktaları"
-            >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+            <div className="lg:col-span-4">
+              <svg viewBox="6 6 268 238" className="w-full h-auto" role="img" aria-label="Anatomik sıcaklık probu yerleşimi — Panel 1">
               {/* Left: Stylized Body Silhouette */}
               <rect x="10" y="10" width="260" height="230" rx="12" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
               <text x="140" y="30" textAnchor="middle" fontSize="10.5" fontWeight="700" fill={isDark ? '#f8fafc' : '#0f172a'}>
@@ -1027,6 +1025,10 @@ export const TemperatureProbesModule: React.FC<TemperatureProbesModuleProps> = (
               <circle cx="195" cy="222" r="4" fill="#38bdf8" />
               <text x="203" y="225" fontSize="8.5" fill={isDark ? '#cbd5e1' : '#334155'}>Periferik</text>
 
+              </svg>
+            </div>
+            <div className="lg:col-span-8 w-full overflow-x-auto pb-1">
+              <svg viewBox="282 6 592 238" className="w-full h-auto min-w-[500px]" role="img" aria-label="Anatomik sıcaklık probu yerleşimi — Panel 2">
               {/* Right: Detailed Callout Cards for Each Major Site */}
               <g transform="translate(286, 10)">
                 <rect width="584" height="230" rx="12" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
@@ -1073,7 +1075,8 @@ export const TemperatureProbesModule: React.FC<TemperatureProbesModuleProps> = (
                   </g>
                 ))}
               </g>
-            </svg>
+              </svg>
+            </div>
           </div>
         </div>
 
@@ -1402,13 +1405,8 @@ export const TemperatureProbesModule: React.FC<TemperatureProbesModuleProps> = (
             </span>
           </div>
 
-          <div className="w-full overflow-x-auto">
-            <svg
-              viewBox="0 0 880 170"
-              className="w-full min-w-[680px] h-auto"
-              role="img"
-              aria-label="Sıcaklık monitörizasyonunda yalancı düşük, gecikmiş yanıt ve yalancı yüksek nedenleri"
-            >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <svg viewBox="4 4 288 162" className="w-full h-auto" role="img" aria-label="Sıcaklık ölçüm hatası yön haritası — Panel 1">
               {/* Zone 1: False Low */}
               <g transform="translate(8, 8)">
                 <rect width="280" height="154" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#0ea5e9" strokeOpacity="0.6" />
@@ -1421,6 +1419,8 @@ export const TemperatureProbesModule: React.FC<TemperatureProbesModuleProps> = (
                 <text x="14" y="132" fontSize="9.5" fill={isDark ? '#cbd5e1' : '#334155'}>• Cilt probunun ciltten ayrılması</text>
               </g>
 
+            </svg>
+            <svg viewBox="296 4 288 162" className="w-full h-auto" role="img" aria-label="Sıcaklık ölçüm hatası yön haritası — Panel 2">
               {/* Zone 2: Thermal Lag */}
               <g transform="translate(300, 8)">
                 <rect width="280" height="154" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#f59e0b" strokeOpacity="0.6" />
@@ -1433,6 +1433,8 @@ export const TemperatureProbesModule: React.FC<TemperatureProbesModuleProps> = (
                 <text x="14" y="132" fontSize="9.5" fill={isDark ? '#cbd5e1' : '#334155'}>• MH’de sıcaklık her zaman geç yükselir!</text>
               </g>
 
+            </svg>
+            <svg viewBox="588 4 288 162" className="w-full h-auto" role="img" aria-label="Sıcaklık ölçüm hatası yön haritası — Panel 3">
               {/* Zone 3: False High */}
               <g transform="translate(592, 8)">
                 <rect width="280" height="154" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#f43f5e" strokeOpacity="0.6" />
@@ -1569,13 +1571,8 @@ export const TemperatureProbesModule: React.FC<TemperatureProbesModuleProps> = (
             </span>
           </div>
 
-          <div className="w-full overflow-x-auto">
-            <svg
-              viewBox="0 0 880 185"
-              className="w-full min-w-[680px] h-auto"
-              role="img"
-              aria-label="Sıcaklık probu komplikasyonları ve güvenlik önlemleri"
-            >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <svg viewBox="4 4 288 176" className="w-full h-auto" role="img" aria-label="Sıcaklık probu güvenlik önlemleri — Panel 1">
               {/* Panel 1: Anatomical Trauma */}
               <g transform="translate(8, 8)">
                 <rect width="280" height="168" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#f43f5e" strokeOpacity="0.6" />
@@ -1589,6 +1586,8 @@ export const TemperatureProbesModule: React.FC<TemperatureProbesModuleProps> = (
                 <text x="14" y="149" fontSize="9" fill={isDark ? '#cbd5e1' : '#334155'}>  nötropenide rektal perforasyon riskine dikkat.</text>
               </g>
 
+            </svg>
+            <svg viewBox="296 4 288 176" className="w-full h-auto" role="img" aria-label="Sıcaklık probu güvenlik önlemleri — Panel 2">
               {/* Panel 2: Thermal, Cautery & MRI Burns */}
               <g transform="translate(300, 8)">
                 <rect width="280" height="168" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#f97316" strokeOpacity="0.6" />
@@ -1602,6 +1601,8 @@ export const TemperatureProbesModule: React.FC<TemperatureProbesModuleProps> = (
                 <text x="14" y="149" fontSize="9" fill={isDark ? '#cbd5e1' : '#334155'}>  Anestezili cilde direkt üfleme → 3. derece yanık!</text>
               </g>
 
+            </svg>
+            <svg viewBox="588 4 288 176" className="w-full h-auto" role="img" aria-label="Sıcaklık probu güvenlik önlemleri — Panel 3">
               {/* Panel 3: Servo Runaway & Infection */}
               <g transform="translate(592, 8)">
                 <rect width="280" height="168" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#0ea5e9" strokeOpacity="0.6" />

@@ -454,13 +454,9 @@ export const NibpMonitoringModule: React.FC<NibpMonitoringModuleProps> = ({ isDa
             </span>
           </div>
 
-          <div className="w-full overflow-x-auto">
-            <svg
-              viewBox="0 0 880 275"
-              className="w-full min-w-[680px] h-auto"
-              role="img"
-              aria-label="Osilometrik kan basıncı biyofiziği ve transmural basınç diyagramı"
-            >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+            <div className="lg:col-span-5">
+              <svg viewBox="6 6 328 263" className="w-full h-auto" role="img" aria-label="Osilometrik kan basıncı biyofiziği — Panel 1">
               {/* Left Panel: 3 Artery Cross-Section States */}
               <rect
                 x="10"
@@ -554,6 +550,10 @@ export const NibpMonitoringModule: React.FC<NibpMonitoringModuleProps> = ({ isDa
                 </text>
               </g>
 
+              </svg>
+            </div>
+            <div className="lg:col-span-7 w-full overflow-x-auto pb-1">
+              <svg viewBox="342 6 532 263" className="w-full h-auto min-w-[460px]" role="img" aria-label="Osilometrik kan basıncı biyofiziği — Panel 2">
               {/* Right Panel: Synchronized Deflation Curve + Oscillation Envelope */}
               <rect
                 x="346"
@@ -658,7 +658,8 @@ export const NibpMonitoringModule: React.FC<NibpMonitoringModuleProps> = ({ isDa
               <text x="615" y="258" textAnchor="middle" fontSize="9.5" fontFamily="monospace" fill="#94a3b8">
                 Zaman (Deflasyon Siklusu: ~20–40 sn) →
               </text>
-            </svg>
+              </svg>
+            </div>
           </div>
         </div>
 
@@ -912,13 +913,8 @@ export const NibpMonitoringModule: React.FC<NibpMonitoringModuleProps> = ({ isDa
 
         {/* Visual 2: 4-Panel Clinical Indications & IBP Escalation SVG */}
         <div className={`rounded-xl border p-4 ${mutedSurface}`}>
-          <div className="w-full overflow-x-auto">
-            <svg
-              viewBox="0 0 880 185"
-              className="w-full min-w-[680px] h-auto"
-              role="img"
-              aria-label="NIBP klinik hedefleri ve invaziv arter geçiş eşikleri"
-            >
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <svg viewBox="4 4 214 176" className="w-full h-auto" role="img" aria-label="NIBP klinik hedefleri — Panel 1">
               {/* Panel 1 */}
               <g transform="translate(8, 8)">
                 <rect width="206" height="168" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
@@ -938,6 +934,8 @@ export const NibpMonitoringModule: React.FC<NibpMonitoringModuleProps> = ({ isDa
                 <text x="14" y="152" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#10b981">Hedef: Bazal ±%20 / ≥65</text>
               </g>
 
+            </svg>
+            <svg viewBox="222 4 214 176" className="w-full h-auto" role="img" aria-label="NIBP klinik hedefleri — Panel 2">
               {/* Panel 2 */}
               <g transform="translate(226, 8)">
                 <rect width="206" height="168" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
@@ -951,6 +949,8 @@ export const NibpMonitoringModule: React.FC<NibpMonitoringModuleProps> = ({ isDa
                 <text x="14" y="154" fontSize="9.5" fill={isDark ? '#94a3b8' : '#475569'}>CPP = DBP − LVEDP (diyastolde).</text>
               </g>
 
+            </svg>
+            <svg viewBox="440 4 214 176" className="w-full h-auto" role="img" aria-label="NIBP klinik hedefleri — Panel 3">
               {/* Panel 3 */}
               <g transform="translate(444, 8)">
                 <rect width="206" height="168" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
@@ -964,6 +964,8 @@ export const NibpMonitoringModule: React.FC<NibpMonitoringModuleProps> = ({ isDa
                 <text x="14" y="154" fontSize="9.5" fill={isDark ? '#94a3b8' : '#475569'}>Sadece geçici krizlerde kullan!</text>
               </g>
 
+            </svg>
+            <svg viewBox="658 4 218 176" className="w-full h-auto" role="img" aria-label="NIBP klinik hedefleri — Panel 4">
               {/* Panel 4 */}
               <g transform="translate(662, 8)">
                 <rect width="210" height="168" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#f43f5e" strokeOpacity="0.6" />
@@ -1034,13 +1036,8 @@ export const NibpMonitoringModule: React.FC<NibpMonitoringModuleProps> = ({ isDa
             </span>
           </div>
 
-          <div className="w-full overflow-x-auto">
-            <svg
-              viewBox="0 0 880 235"
-              className="w-full min-w-[680px] h-auto"
-              role="img"
-              aria-label="NIBP manşon yerleşim kuralı ve alternatif anatomik bölgeler"
-            >
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-stretch">
+            <svg viewBox="6 6 448 223" className="w-full h-auto" role="img" aria-label="NIBP manşon yerleşimi ve alternatif bölgeler — Panel 1">
               {/* Left: Upper Arm Cuff Placement */}
               <rect
                 x="10"
@@ -1108,6 +1105,8 @@ export const NibpMonitoringModule: React.FC<NibpMonitoringModuleProps> = ({ isDa
                 <text x="12" y="144" fontSize="9" fill={isDark ? '#94a3b8' : '#475569'}>Her 10 cm fark ≈ ±7.4 mmHg hata!</text>
               </g>
 
+            </svg>
+            <svg viewBox="462 6 412 223" className="w-full h-auto" role="img" aria-label="NIBP manşon yerleşimi ve alternatif bölgeler — Panel 2">
               {/* Right: Alternative Sites & Distal Amplification */}
               <rect
                 x="466"
@@ -1524,13 +1523,8 @@ export const NibpMonitoringModule: React.FC<NibpMonitoringModuleProps> = ({ isDa
             </span>
           </div>
 
-          <div className="w-full overflow-x-auto">
-            <svg
-              viewBox="0 0 880 175"
-              className="w-full min-w-[680px] h-auto"
-              role="img"
-              aria-label="NIBP yalancı yüksek, ölçüm başarısızlığı ve yalancı düşük nedenleri"
-            >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <svg viewBox="4 4 288 166" className="w-full h-auto" role="img" aria-label="NIBP hata ve sınırlama haritası — Panel 1">
               {/* Zone 1: Overestimation */}
               <g transform="translate(8, 8)">
                 <rect width="280" height="158" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#f43f5e" strokeOpacity="0.6" />
@@ -1543,6 +1537,8 @@ export const NibpMonitoringModule: React.FC<NibpMonitoringModuleProps> = ({ isDa
                 <text x="14" y="133" fontSize="9.5" fill={isDark ? '#cbd5e1' : '#334155'}>• Kalsifik sert arter (Osler fenomeni)</text>
               </g>
 
+            </svg>
+            <svg viewBox="296 4 288 166" className="w-full h-auto" role="img" aria-label="NIBP hata ve sınırlama haritası — Panel 2">
               {/* Zone 2: Failure / Non-pulsatile */}
               <g transform="translate(300, 8)">
                 <rect width="280" height="158" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#f59e0b" strokeOpacity="0.6" />
@@ -1555,6 +1551,8 @@ export const NibpMonitoringModule: React.FC<NibpMonitoringModuleProps> = ({ isDa
                 <text x="14" y="133" fontSize="9.5" fill={isDark ? '#cbd5e1' : '#334155'}>• Aşırı morbid obezite (doku sönümlemesi)</text>
               </g>
 
+            </svg>
+            <svg viewBox="588 4 288 166" className="w-full h-auto" role="img" aria-label="NIBP hata ve sınırlama haritası — Panel 3">
               {/* Zone 3: Underestimation */}
               <g transform="translate(592, 8)">
                 <rect width="280" height="158" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#0ea5e9" strokeOpacity="0.6" />
@@ -1683,13 +1681,8 @@ export const NibpMonitoringModule: React.FC<NibpMonitoringModuleProps> = ({ isDa
             </span>
           </div>
 
-          <div className="w-full overflow-x-auto">
-            <svg
-              viewBox="0 0 880 190"
-              className="w-full min-w-[680px] h-auto"
-              role="img"
-              aria-label="NIBP komplikasyonları ve güvenlik önlemleri diyagramı"
-            >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <svg viewBox="4 4 288 182" className="w-full h-auto" role="img" aria-label="NIBP komplikasyonları ve güvenlik — Panel 1">
               {/* Panel 1: Nerve Compression & Venous Stasis */}
               <g transform="translate(8, 8)">
                 <rect width="280" height="174" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
@@ -1709,6 +1702,8 @@ export const NibpMonitoringModule: React.FC<NibpMonitoringModuleProps> = ({ isDa
                 <text x="14" y="160" fontSize="9.5" fill={isDark ? '#94a3b8' : '#475569'}>  uzun vakalarda cildi/ekstremiteyi kontrol et.</text>
               </g>
 
+            </svg>
+            <svg viewBox="296 4 288 182" className="w-full h-auto" role="img" aria-label="NIBP komplikasyonları ve güvenlik — Panel 2">
               {/* Panel 2: Restricted Extremities */}
               <g transform="translate(300, 8)">
                 <rect width="280" height="174" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke="#f43f5e" strokeOpacity="0.6" />
@@ -1728,6 +1723,8 @@ export const NibpMonitoringModule: React.FC<NibpMonitoringModuleProps> = ({ isDa
                 </text>
               </g>
 
+            </svg>
+            <svg viewBox="588 4 288 182" className="w-full h-auto" role="img" aria-label="NIBP komplikasyonları ve güvenlik — Panel 3">
               {/* Panel 3: Pneumatic Overpressure & Infection Control */}
               <g transform="translate(592, 8)">
                 <rect width="280" height="174" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />

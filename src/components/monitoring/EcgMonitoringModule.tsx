@@ -535,8 +535,8 @@ export const EcgMonitoringModule: React.FC<EcgMonitoringModuleProps> = ({ isDark
             </span>
           </div>
 
-          <div className="w-full overflow-x-auto pb-1">
-          <svg viewBox="0 0 760 198" className="w-full h-auto min-w-[680px]" role="img" aria-label="Einthoven üçgeni ve EKG filtre modları şeması">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-stretch">
+            <svg viewBox="4 4 364 190" className="w-full h-auto" role="img" aria-label="Einthoven üçgeni ve EKG filtre modları — Panel 1">
             {/* LEFT PANEL: Einthoven Triangle */}
             <rect x="8" y="8" width="356" height="182" rx="12" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
             <text x="22" y="27" fontSize="10.2" fontWeight="700" fill="#10b981">
@@ -577,6 +577,8 @@ export const EcgMonitoringModule: React.FC<EcgMonitoringModuleProps> = ({ isDark
               Wilson Merkezi (RA+LA+LL)/3 → Unipolar V5 (5. İKA Ön Aksiller)
             </text>
 
+            </svg>
+            <svg viewBox="372 4 384 190" className="w-full h-auto" role="img" aria-label="Einthoven üçgeni ve EKG filtre modları — Panel 2">
             {/* RIGHT PANEL: Filter Modes (Monitor vs Diagnostic) */}
             <rect x="376" y="8" width="376" height="182" rx="12" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
             <text x="390" y="27" fontSize="10.2" fontWeight="700" fill="#0ea5e9">
@@ -609,7 +611,7 @@ export const EcgMonitoringModule: React.FC<EcgMonitoringModuleProps> = ({ isDark
             <text x="564" y="174" textAnchor="middle" fontSize="8.2" fill={isDark ? '#fecdd3' : '#881337'}>
               Şüpheli ST sapmasını daima Diagnostik moda (0.05 Hz) alarak doğrula.
             </text>
-          </svg>
+            </svg>
           </div>
         </div>
 
@@ -866,8 +868,8 @@ export const EcgMonitoringModule: React.FC<EcgMonitoringModuleProps> = ({ isDark
 
         {/* Visual Diagram 2A: Lead-to-Territory & Clinical Purpose Map */}
         <div className={`rounded-xl border p-4 ${diagramBg}`}>
-          <div className="w-full overflow-x-auto pb-1">
-          <svg viewBox="0 0 760 116" className="w-full h-auto min-w-[680px]" role="img" aria-label="EKG derivasyon seçim ve klinik amaç haritası">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <svg viewBox="4 4 188 108" className="w-full h-auto" role="img" aria-label="EKG derivasyon seçim haritası — Panel 1">
             <rect x="8" y="8" width="180" height="100" rx="10" fill="#10b981" fillOpacity={isDark ? '0.12' : '0.08'} stroke="#10b981" strokeOpacity="0.45" />
             <text x="98" y="27" textAnchor="middle" fontSize="10" fontWeight="700" fill="#10b981" fontFamily="monospace">DII (Standart Ritim)</text>
             <text x="20" y="47" fontSize="8.6" fill={isDark ? '#a7f3d0' : '#064e3b'}>• En belirgin P dalgası</text>
@@ -875,6 +877,8 @@ export const EcgMonitoringModule: React.FC<EcgMonitoringModuleProps> = ({ isDark
             <text x="20" y="79" fontSize="8.6" fill={isDark ? '#a7f3d0' : '#064e3b'}>• İnferior duvar (RCA)</text>
             <text x="20" y="95" fontSize="8.2" fontWeight="700" fill="#10b981">→ Tüm vakalarda 1. kanal</text>
 
+            </svg>
+            <svg viewBox="192 4 188 108" className="w-full h-auto" role="img" aria-label="EKG derivasyon seçim haritası — Panel 2">
             <rect x="196" y="8" width="180" height="100" rx="10" fill="#0ea5e9" fillOpacity={isDark ? '0.12' : '0.08'} stroke="#0ea5e9" strokeOpacity="0.45" />
             <text x="286" y="27" textAnchor="middle" fontSize="10" fontWeight="700" fill="#0ea5e9" fontFamily="monospace">V5 (İskemi Şampiyonu)</text>
             <text x="208" y="47" fontSize="8.6" fill={isDark ? '#bae6fd' : '#0c4a6e'}>• Sol ventrikül ön-yan duvar</text>
@@ -882,6 +886,8 @@ export const EcgMonitoringModule: React.FC<EcgMonitoringModuleProps> = ({ isDark
             <text x="208" y="79" fontSize="8.6" fill={isDark ? '#bae6fd' : '#0c4a6e'}>• DII + V5 = %80–85 yakalar</text>
             <text x="208" y="95" fontSize="8.2" fontWeight="700" fill="#0ea5e9">→ 5-elektrotta 2. kanal</text>
 
+            </svg>
+            <svg viewBox="380 4 188 108" className="w-full h-auto" role="img" aria-label="EKG derivasyon seçim haritası — Panel 3">
             <rect x="384" y="8" width="180" height="100" rx="10" fill="#f59e0b" fillOpacity={isDark ? '0.12' : '0.08'} stroke="#f59e0b" strokeOpacity="0.45" />
             <text x="474" y="27" textAnchor="middle" fontSize="10" fontWeight="700" fill="#f59e0b" fontFamily="monospace">CS5 / CB5 (3-Kablo)</text>
             <text x="396" y="47" fontSize="8.6" fill={isDark ? '#fde68a' : '#78350f'}>• 5-kablo yoksa V5 taklidi</text>
@@ -889,13 +895,15 @@ export const EcgMonitoringModule: React.FC<EcgMonitoringModuleProps> = ({ isDark
             <text x="396" y="79" fontSize="8.6" fill={isDark ? '#fde68a' : '#78350f'}>• CB5: RA sağ skapula → V5</text>
             <text x="396" y="95" fontSize="8.2" fontWeight="700" fill="#f59e0b">→ Monitörden DI seç!</text>
 
+            </svg>
+            <svg viewBox="568 4 188 108" className="w-full h-auto" role="img" aria-label="EKG derivasyon seçim haritası — Panel 4">
             <rect x="572" y="8" width="180" height="100" rx="10" fill="#a855f7" fillOpacity={isDark ? '0.12' : '0.08'} stroke="#a855f7" strokeOpacity="0.45" />
             <text x="662" y="27" textAnchor="middle" fontSize="10" fontWeight="700" fill="#a855f7" fontFamily="monospace">Sistemik İpuçları</text>
             <text x="584" y="47" fontSize="8.6" fill={isDark ? '#e9d5ff' : '#581c87'}>• K⁺ ↑ (Sivri T) / K⁺ ↓ (U dalgası)</text>
             <text x="584" y="63" fontSize="8.6" fill={isDark ? '#e9d5ff' : '#581c87'}>• Ca²⁺ ↓ (Uzun QT) / ↑ (Kısa QT)</text>
             <text x="584" y="79" fontSize="8.6" fill={isDark ? '#e9d5ff' : '#581c87'}>• Hipotermi (Osborn J dalgası)</text>
             <text x="584" y="95" fontSize="8.2" fontWeight="700" fill="#a855f7">• LAST / Pacer yakalama</text>
-          </svg>
+            </svg>
           </div>
         </div>
 
@@ -1349,8 +1357,8 @@ export const EcgMonitoringModule: React.FC<EcgMonitoringModuleProps> = ({ isDark
 
         {/* Visual Diagram 5A: 3-Zone ECG Pitfalls Map */}
         <div className={`rounded-xl border p-4 ${diagramBg}`}>
-          <div className="w-full overflow-x-auto pb-1">
-          <svg viewBox="0 0 760 128" className="w-full h-auto min-w-[680px]" role="img" aria-label="EKG artefakt ve limitasyon haritası">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <svg viewBox="6 6 248 116" className="w-full h-auto" role="img" aria-label="EKG artefakt ve limitasyon haritası — Panel 1">
             <rect x="10" y="10" width="240" height="108" rx="10" fill="#f43f5e" fillOpacity={isDark ? '0.13' : '0.08'} stroke="#f43f5e" strokeOpacity="0.5" />
             <text x="130" y="29" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="#f43f5e" fontFamily="monospace">
               EN TEHLİKELİ KÖR NOKTA: PEA!
@@ -1360,6 +1368,8 @@ export const EcgMonitoringModule: React.FC<EcgMonitoringModuleProps> = ({ isDark
             <text x="22" y="83" fontSize="8.8" fill={isDark ? '#fecdd3' : '#881337'}>• Daima Pleth / Arter / EtCO₂ ile eşleştir</text>
             <text x="22" y="101" fontSize="8.5" fontWeight="700" fill="#f43f5e">→ “Elektrik var ≠ Dolaşım var”</text>
 
+            </svg>
+            <svg viewBox="256 6 248 116" className="w-full h-auto" role="img" aria-label="EKG artefakt ve limitasyon haritası — Panel 2">
             <rect x="260" y="10" width="240" height="108" rx="10" fill="#f59e0b" fillOpacity={isDark ? '0.12' : '0.08'} stroke="#f59e0b" strokeOpacity="0.5" />
             <text x="380" y="29" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="#f59e0b" fontFamily="monospace">
               ST &amp; MORFOLOJİ YANILGILARI
@@ -1369,6 +1379,8 @@ export const EcgMonitoringModule: React.FC<EcgMonitoringModuleProps> = ({ isDark
             <text x="272" y="83" fontSize="8.8" fill={isDark ? '#fde68a' : '#78350f'}>• RA–LA ters bağlama (Negatif DI)</text>
             <text x="272" y="101" fontSize="8.8" fill={isDark ? '#fde68a' : '#78350f'}>• 3-elektrotta V5 körlüğü (%67 kaçırır)</text>
 
+            </svg>
+            <svg viewBox="506 6 248 116" className="w-full h-auto" role="img" aria-label="EKG artefakt ve limitasyon haritası — Panel 3">
             <rect x="510" y="10" width="240" height="108" rx="10" fill="#0ea5e9" fillOpacity={isDark ? '0.12' : '0.08'} stroke="#0ea5e9" strokeOpacity="0.5" />
             <text x="630" y="29" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="#0ea5e9" fontFamily="monospace">
               ARTEFAKT &amp; PARAZİTLER
@@ -1377,7 +1389,7 @@ export const EcgMonitoringModule: React.FC<EcgMonitoringModuleProps> = ({ isDark
             <text x="522" y="66" fontSize="8.8" fill={isDark ? '#bae6fd' : '#0c4a6e'}>• Titreme / Parkinson (AF / VT taklidi)</text>
             <text x="522" y="83" fontSize="8.8" fill={isDark ? '#bae6fd' : '#0c4a6e'}>• Kuru jel / 50 Hz şebeke gürültüsü</text>
             <text x="522" y="101" fontSize="8.8" fill={isDark ? '#bae6fd' : '#0c4a6e'}>• Pacer spike çift sayımı (2× HR)</text>
-          </svg>
+            </svg>
           </div>
         </div>
 
@@ -1448,8 +1460,8 @@ export const EcgMonitoringModule: React.FC<EcgMonitoringModuleProps> = ({ isDark
 
         {/* Visual Diagram 6A: 3-Panel ECG Safety Infographic */}
         <div className={`rounded-xl border p-4 ${diagramBg}`}>
-          <div className="w-full overflow-x-auto pb-1">
-          <svg viewBox="0 0 760 126" className="w-full h-auto min-w-[680px]" role="img" aria-label="EKG 3 temel güvenlik protokolü şeması">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <svg viewBox="4 4 250 118" className="w-full h-auto" role="img" aria-label="EKG güvenlik protokolleri — Panel 1">
             <rect x="8" y="8" width="242" height="110" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#7f1d1d' : '#fecdd3'} />
             <text x="20" y="26" fontSize="9.8" fontWeight="700" fill="#f43f5e">1. Koter &amp; MRG Yanık Önleme</text>
             <text x="20" y="47" fontSize="8.4" fill={isDark ? '#e2e8f0' : '#334155'}>• Koter plağı gevşerse akım EKG’den döner!</text>
@@ -1457,6 +1469,8 @@ export const EcgMonitoringModule: React.FC<EcgMonitoringModuleProps> = ({ isDark
             <text x="20" y="82" fontSize="8.4" fill={isDark ? '#e2e8f0' : '#334155'}>• MRG’de karbon/MR-uyumlu elektrot kullan</text>
             <text x="20" y="99" fontSize="8.4" fontWeight="700" fill="#10b981">• Kablo ilmeği (loop) ve cilt teması YASAK</text>
 
+            </svg>
+            <svg viewBox="256 4 248 118" className="w-full h-auto" role="img" aria-label="EKG güvenlik protokolleri — Panel 2">
             <rect x="260" y="8" width="240" height="110" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
             <text x="272" y="26" fontSize="9.8" fontWeight="700" fill="#f59e0b">2. Mikroşok (Microshock) Eşiği</text>
             <rect x="276" y="38" width="208" height="32" rx="6" fill="#f59e0b" fillOpacity="0.16" stroke="#f59e0b" />
@@ -1473,13 +1487,15 @@ export const EcgMonitoringModule: React.FC<EcgMonitoringModuleProps> = ({ isDark
               Tip CF izole girişli monitör &amp; eldiven!
             </text>
 
+            </svg>
+            <svg viewBox="506 4 250 118" className="w-full h-auto" role="img" aria-label="EKG güvenlik protokolleri — Panel 3">
             <rect x="510" y="8" width="242" height="110" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
             <text x="522" y="26" fontSize="9.8" fontWeight="700" fill="#0ea5e9">3. Pacemaker / ICD &amp; Prone Bası</text>
             <text x="522" y="47" fontSize="8.4" fill={isDark ? '#e2e8f0' : '#334155'}>• Mıknatıs: Pace → Asenkron | ICD → Şok OFF</text>
             <text x="522" y="64" fontSize="8.4" fill={isDark ? '#e2e8f0' : '#334155'}>• Defib pedi jeneratörden ≥ 10 cm uzak</text>
             <text x="522" y="82" fontSize="8.4" fill={isDark ? '#e2e8f0' : '#334155'}>• Prone pozisyonda elektrotları SIRTA tak!</text>
             <text x="522" y="99" fontSize="8.4" fontWeight="700" fill="#10b981">• Göğüs altı düğme = bası nekrozu</text>
-          </svg>
+            </svg>
           </div>
         </div>
 

@@ -552,8 +552,9 @@ export const CapnographyModule: React.FC<CapnographyModuleProps> = ({ isDark }) 
             </span>
           </div>
 
-          <div className="w-full overflow-x-auto pb-1">
-          <svg viewBox="0 0 760 206" className="w-full h-auto min-w-[680px]" role="img" aria-label="4.26 mikrometre kızılötesi kapnografi optik hücresi ve 3 fizyolojik sütun">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+            <div className="lg:col-span-7">
+              <svg viewBox="6 6 428 194" className="w-full h-auto" role="img" aria-label="Kapnografi optik hücre ve fizyolojik sütunlar — Panel 1">
             {/* LEFT PANEL: IR Spectroscopy Chamber */}
             <rect x="10" y="10" width="420" height="186" rx="12" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
             <text x="24" y="29" fontSize="10.5" fontWeight="700" fill={isDark ? '#e2e8f0' : '#0f172a'}>
@@ -616,6 +617,10 @@ export const CapnographyModule: React.FC<CapnographyModuleProps> = ({ isDark }) 
               Not: CO₂ + N₂O çarpışması (Collision Broadening) otomatik kompanze edilir.
             </text>
 
+              </svg>
+            </div>
+            <div className="lg:col-span-5">
+              <svg viewBox="440 6 314 194" className="w-full h-auto" role="img" aria-label="Kapnografi optik hücre ve fizyolojik sütunlar — Panel 2">
             {/* RIGHT PANEL: 3 Physiological Determinants of EtCO2 */}
             <rect x="444" y="10" width="306" height="186" rx="12" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
             <text x="458" y="29" fontSize="10.5" fontWeight="700" fill={isDark ? '#e2e8f0' : '#0f172a'}>
@@ -642,7 +647,8 @@ export const CapnographyModule: React.FC<CapnographyModuleProps> = ({ isDark }) 
             <rect x="462" y="150" width="270" height="38" rx="8" fill="#10b981" fillOpacity="0.12" stroke="#10b981" strokeOpacity="0.45" />
             <text x="474" y="166" fontSize="9.5" fontWeight="700" fill="#10b981">3. Alveoler Ventilasyon (VA = [VT − VD] × RR)</text>
             <text x="474" y="180" fontSize="8.3" fill={isDark ? '#a7f3d0' : '#064e3b'}>Hipoventilasyon → EtCO₂ ↑ | Hiperventilasyon → EtCO₂ ↓</text>
-          </svg>
+              </svg>
+            </div>
           </div>
         </div>
 
@@ -841,8 +847,8 @@ export const CapnographyModule: React.FC<CapnographyModuleProps> = ({ isDark }) 
             </span>
           </div>
 
-          <div className="w-full overflow-x-auto pb-1">
-          <svg viewBox="0 0 760 132" className="w-full h-auto min-w-[680px]" role="img" aria-label="Kapnografinin 4 hayat kurtaran klinik trend grafiği">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <svg viewBox="4 4 186 124" className="w-full h-auto" role="img" aria-label="Kapnografi klinik trendleri — Panel 1">
             {/* Trend 1: ETT Confirmation vs Esophageal */}
             <rect x="8" y="8" width="178" height="116" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
             <text x="18" y="25" fontSize="9.5" fontWeight="700" fill="#10b981">1. ETT Doğrulama (≥6 Dalga)</text>
@@ -851,6 +857,8 @@ export const CapnographyModule: React.FC<CapnographyModuleProps> = ({ isDark }) 
             <text x="18" y="100" fontSize="8" fill="#10b981" fontWeight="700">Trakeal: Tutarlı kare dalga</text>
             <text x="18" y="113" fontSize="8" fill="#f43f5e">Özofageal: 1–2 nefes → 0!</text>
 
+            </svg>
+            <svg viewBox="192 4 186 124" className="w-full h-auto" role="img" aria-label="Kapnografi klinik trendleri — Panel 2">
             {/* Trend 2: CPR & ROSC */}
             <rect x="196" y="8" width="178" height="116" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
             <text x="206" y="25" fontSize="9.5" fontWeight="700" fill="#0ea5e9">2. KPR Kalitesi &amp; ROSC</text>
@@ -862,6 +870,8 @@ export const CapnographyModule: React.FC<CapnographyModuleProps> = ({ isDark }) 
             <text x="206" y="100" fontSize="8" fill={isDark ? '#cbd5e1' : '#334155'}>KPR &lt;10 = bası yetersiz</text>
             <text x="206" y="113" fontSize="8" fill="#10b981" fontWeight="700">Ani &gt;35–40 = İlk ROSC bulgusu</text>
 
+            </svg>
+            <svg viewBox="380 4 186 124" className="w-full h-auto" role="img" aria-label="Kapnografi klinik trendleri — Panel 3">
             {/* Trend 3: Malignant Hyperthermia */}
             <rect x="384" y="8" width="178" height="116" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
             <text x="394" y="25" fontSize="9.5" fontWeight="700" fill="#f43f5e">3. Malign Hipertermi (MH)</text>
@@ -870,6 +880,8 @@ export const CapnographyModule: React.FC<CapnographyModuleProps> = ({ isDark }) 
             <text x="394" y="100" fontSize="8" fill={isDark ? '#cbd5e1' : '#334155'}>Sabit ventilasyonda tırmanış</text>
             <text x="394" y="113" fontSize="8" fill="#f43f5e" fontWeight="700">Ateşten ÖNCE en erken işaret</text>
 
+            </svg>
+            <svg viewBox="568 4 188 124" className="w-full h-auto" role="img" aria-label="Kapnografi klinik trendleri — Panel 4">
             {/* Trend 4: Air / Pulmonary Embolism */}
             <rect x="572" y="8" width="180" height="116" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
             <text x="582" y="25" fontSize="9.5" fontWeight="700" fill="#f59e0b">4. Hava / Pulmoner Emboli</text>
@@ -877,7 +889,7 @@ export const CapnographyModule: React.FC<CapnographyModuleProps> = ({ isDark }) 
             <text x="702" y="68" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#f59e0b" fontFamily="monospace">Ani ↓ (&lt;18)</text>
             <text x="582" y="100" fontSize="8" fill={isDark ? '#cbd5e1' : '#334155'}>Oturur kraniyotomi / ortopedi</text>
             <text x="582" y="113" fontSize="8" fill="#f59e0b" fontWeight="700">SpO₂ düşmeden önce uyarır</text>
-          </svg>
+            </svg>
           </div>
         </div>
 
@@ -961,8 +973,9 @@ export const CapnographyModule: React.FC<CapnographyModuleProps> = ({ isDark }) 
             </span>
           </div>
 
-          <div className="w-full overflow-x-auto pb-1">
-          <svg viewBox="0 0 760 185" className="w-full h-auto min-w-[680px]" role="img" aria-label="Mainstream ve Sidestream kapnografi devre kurulum şeması">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+            <div className="lg:col-span-7">
+              <svg viewBox="4 4 454 177" className="w-full h-auto" role="img" aria-label="Kapnografi devre kurulumu — Panel 1">
             {/* LEFT: Sidestream Setup (Standard OR) */}
             <rect x="8" y="8" width="446" height="169" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
             <text x="20" y="26" fontSize="10" fontWeight="700" fill="#10b981">
@@ -1015,6 +1028,10 @@ export const CapnographyModule: React.FC<CapnographyModuleProps> = ({ isDark }) 
               Avantaj: Hafif, entübe olmayan (MAC) hastada da kullanılır • Dezavantaj: 1–3 sn gecikme, hat tıkanması
             </text>
 
+              </svg>
+            </div>
+            <div className="lg:col-span-5">
+              <svg viewBox="462 4 294 177" className="w-full h-auto" role="img" aria-label="Kapnografi devre kurulumu — Panel 2">
             {/* RIGHT: Mainstream Setup */}
             <rect x="466" y="8" width="286" height="169" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
             <text x="478" y="26" fontSize="10" fontWeight="700" fill="#0ea5e9">
@@ -1042,7 +1059,8 @@ export const CapnographyModule: React.FC<CapnographyModuleProps> = ({ isDark }) 
             <text x="609" y="156" textAnchor="middle" fontSize="8.3" fill="#f43f5e">
               Ağır (ETT kıvrılma/ekstübasyon), cilt yanığı riski
             </text>
-          </svg>
+              </svg>
+            </div>
           </div>
         </div>
 
@@ -1428,8 +1446,8 @@ export const CapnographyModule: React.FC<CapnographyModuleProps> = ({ isDark }) 
 
         {/* Visual Diagram 5A: EtCO2 Deviation Compass SVG */}
         <div className={`rounded-xl border p-4 ${diagramBg}`}>
-          <div className="w-full overflow-x-auto pb-1">
-          <svg viewBox="0 0 760 144" className="w-full h-auto min-w-[680px]" role="img" aria-label="EtCO2 yanlış okuma ve sapma yön haritası">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <svg viewBox="6 8 252 128" className="w-full h-auto" role="img" aria-label="EtCO2 sapma yön haritası — Panel 1">
             {/* Left: False Low / Wide Gradient */}
             <rect x="10" y="12" width="244" height="120" rx="10" fill="#0ea5e9" fillOpacity={isDark ? '0.12' : '0.08'} stroke="#0ea5e9" strokeOpacity="0.45" />
             <text x="132" y="32" textAnchor="middle" fontSize="10" fontWeight="700" fill={isDark ? '#7dd3fc' : '#0369a1'} fontFamily="monospace">
@@ -1441,6 +1459,8 @@ export const CapnographyModule: React.FC<CapnographyModuleProps> = ({ isDark }) 
             <text x="24" y="103" fontSize="9.3" fill={isDark ? '#bae6fd' : '#0c4a6e'}>• ETT Kaf Kaçağı / Tıkalı Water Trap</text>
             <text x="24" y="120" fontSize="9.3" fill={isDark ? '#bae6fd' : '#0c4a6e'}>• Sedasyonda Ağız Solunumu / Yüksek O₂</text>
 
+            </svg>
+            <svg viewBox="262 8 236 128" className="w-full h-auto" role="img" aria-label="EtCO2 sapma yön haritası — Panel 2">
             {/* Center: Elevated Baseline (Rebreathing) */}
             <rect x="266" y="12" width="228" height="120" rx="10" fill="#a855f7" fillOpacity={isDark ? '0.13' : '0.08'} stroke="#a855f7" strokeOpacity="0.5" />
             <text x="380" y="32" textAnchor="middle" fontSize="10" fontWeight="700" fill={isDark ? '#d8b4fe' : '#7e22ce'} fontFamily="monospace">
@@ -1453,6 +1473,8 @@ export const CapnographyModule: React.FC<CapnographyModuleProps> = ({ isDark }) 
               β açısı &gt; 90° → Ekspiratuvar valfi kontrol et!
             </text>
 
+            </svg>
+            <svg viewBox="502 8 252 128" className="w-full h-auto" role="img" aria-label="EtCO2 sapma yön haritası — Panel 3">
             {/* Right: Rising / High EtCO2 */}
             <rect x="506" y="12" width="244" height="120" rx="10" fill="#f43f5e" fillOpacity={isDark ? '0.13' : '0.08'} stroke="#f43f5e" strokeOpacity="0.5" />
             <text x="628" y="32" textAnchor="middle" fontSize="10" fontWeight="700" fill={isDark ? '#fda4af' : '#be123c'} fontFamily="monospace">
@@ -1463,7 +1485,7 @@ export const CapnographyModule: React.FC<CapnographyModuleProps> = ({ isDark }) 
             <text x="520" y="86" fontSize="9.3" fill={isDark ? '#fecdd3' : '#881337'}>• Laparoskopi CO₂ İnsüflasyonu</text>
             <text x="520" y="103" fontSize="9.3" fill={isDark ? '#fecdd3' : '#881337'}>• Turnike / Aort Klempi Açılması, NaHCO₃</text>
             <text x="520" y="120" fontSize="9.3" fill={isDark ? '#fecdd3' : '#881337'}>• N₂O Çarpışma Genişlemesi (kompanzasyonsuz)</text>
-          </svg>
+            </svg>
           </div>
         </div>
 
@@ -1536,8 +1558,8 @@ export const CapnographyModule: React.FC<CapnographyModuleProps> = ({ isDark }) 
 
         {/* Visual Diagram 6A: 3-Panel Capnography Safety Infographic */}
         <div className={`rounded-xl border p-4 ${diagramBg}`}>
-          <div className="w-full overflow-x-auto pb-1">
-          <svg viewBox="0 0 760 132" className="w-full h-auto min-w-[680px]" role="img" aria-label="Kapnografi 3 temel güvenlik kuralı şeması">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <svg viewBox="4 4 250 124" className="w-full h-auto" role="img" aria-label="Kapnografi güvenlik kuralları — Panel 1">
             {/* Panel 1: No Trace = Wrong Place */}
             <rect x="8" y="8" width="242" height="116" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#7f1d1d' : '#fecdd3'} />
             <text x="20" y="26" fontSize="9.8" fontWeight="700" fill="#f43f5e">1. “No Trace = Wrong Place” (NAP4)</text>
@@ -1552,6 +1574,8 @@ export const CapnographyModule: React.FC<CapnographyModuleProps> = ({ isDark }) 
               Oskültasyona güvenip bekletme → ÇIKAR!
             </text>
 
+            </svg>
+            <svg viewBox="256 4 248 124" className="w-full h-auto" role="img" aria-label="Kapnografi güvenlik kuralları — Panel 2">
             {/* Panel 2: Mainstream Weight & Heat */}
             <rect x="260" y="8" width="240" height="116" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
             <text x="272" y="26" fontSize="9.8" fontWeight="700" fill="#f59e0b">2. Mainstream Ağırlık &amp; ~40°C Isı</text>
@@ -1564,6 +1588,8 @@ export const CapnographyModule: React.FC<CapnographyModuleProps> = ({ isDark }) 
             <text x="434" y="86" textAnchor="middle" fontSize="8.3" fontWeight="600" fill={isDark ? '#e2e8f0' : '#334155'}>• Bebekte ölü boşluk</text>
             <text x="434" y="104" textAnchor="middle" fontSize="8.3" fontWeight="700" fill="#f43f5e">• Yüzde termal yanık</text>
 
+            </svg>
+            <svg viewBox="506 4 250 124" className="w-full h-auto" role="img" aria-label="Kapnografi güvenlik kuralları — Panel 3">
             {/* Panel 3: Sidestream Leak & AGSS */}
             <rect x="510" y="8" width="242" height="116" rx="10" fill={isDark ? '#0f172a' : '#ffffff'} stroke={isDark ? '#1e293b' : '#e2e8f0'} />
             <text x="522" y="26" fontSize="9.8" fontWeight="700" fill="#0ea5e9">3. Devre Kaçağı &amp; AGSS Tahliye</text>
@@ -1575,7 +1601,7 @@ export const CapnographyModule: React.FC<CapnographyModuleProps> = ({ isDark }) 
             <text x="694" y="60" textAnchor="middle" fontSize="8.3" fontWeight="700" fill="#10b981">AGSS / Devre</text>
             <text x="631" y="92" textAnchor="middle" fontSize="8.2" fill={isDark ? '#cbd5e1' : '#334155'}>Düşük akımda devre hacmini azaltır;</text>
             <text x="631" y="107" textAnchor="middle" fontSize="8.2" fontWeight="700" fill="#10b981">Egzozu mutlaka AGSS’ye bağla!</text>
-          </svg>
+            </svg>
           </div>
         </div>
 

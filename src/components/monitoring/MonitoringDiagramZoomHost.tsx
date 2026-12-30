@@ -191,8 +191,8 @@ export const MonitoringDiagramZoomHost: React.FC<MonitoringDiagramZoomHostProps>
       if (parts.length !== 4 || parts.some((n) => !Number.isFinite(n))) return;
 
       const [, , vbWidth, vbHeight] = parts;
-      // Yalnızca gerçek monitör diyagramlarını büyüt (küçük ikon / ince şeritleri hariç tut)
-      if (vbWidth < 220 || vbHeight < 75) return;
+      // Yalnızca gerçek monitör diyagramlarını ve panellerini büyüt (küçük ikon / ince şeritleri hariç tut)
+      if (vbWidth < 150 || vbHeight < 70) return;
 
       const svgHtml = cloneAndScopeSvg(svgEl);
       const title = inferDiagramTitle(svgEl);
