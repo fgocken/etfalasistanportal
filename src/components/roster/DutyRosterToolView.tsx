@@ -14,7 +14,8 @@ import {
   Edit2,
   CloudCheck,
   RefreshCw,
-  CalendarClock
+  CalendarClock,
+  Copy
 } from 'lucide-react';
 import { MonthDutyRoster, DayDutySchedule, MonthOption } from './DutyRosterTypes';
 import {
@@ -88,6 +89,7 @@ export const DutyRosterToolView: React.FC<DutyRosterToolViewProps> = ({
   const [activeShiftKey, setActiveShiftKey] = useState<string>('');
 
   const [searchDoctor, setSearchDoctor] = useState<string>('');
+  const [copiedSearchSummary, setCopiedSearchSummary] = useState<boolean>(false);
   const [uploadLoading, setUploadLoading] = useState<boolean>(false);
   const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
@@ -299,6 +301,89 @@ export const DutyRosterToolView: React.FC<DutyRosterToolViewProps> = ({
 
     return { total, weekday, weekendOrHoliday, seyrantepe, sariyer };
   }, [sortedDates, roster, normalizedQuery]);
+
+  const handleCopySearchSummary = useCallback(async () => {
+    if (!normalizedQuery || !searchStats || searchStats.total === 0) return;
+
+    const matchedEntries: Array<{
+      formattedDate: string;
+      dayName: string;
+      tag: string;
+      slotText: string;
+      doctorName: string;
+    }> = [];
+    const uniqueNames = new Set<string>();
+
+    for (const dateKey of sortedDates) {
+      const day = roster.days[dateKey];
+      const isHoliday = Boolean(day.notes && /bayram|tatil|yılbaşı/i.test(day.notes));
+      const isWe = isWeekendOrHolidayDay(day);
+      const tag = isHoliday ? ' (Tatil)' : isWe ? ' (HS)' : '';
+
+      const collectMatches = (staffList: DayDutySchedule['seyrantepeStaff'], campusLabel: string) => {
+        for (const s of staffList) {
+          if (toTrUpper(s.name).includes(normalizedQuery)) {
+            const cleanName = s.name.trim();
+            uniqueNames.add(cleanName);
+            const slotNum = getSlotOrder(s.slot);
+            const slotText = slotNum < 99 ? `${campusLabel} ${slotNum}` : campusLabel;
+            matchedEntries.push({
+              formattedDate: day.formattedDate,
+              dayName: day.dayName,
+              tag,
+              slotText,
+              doctorName: cleanName
+            });
+          }
+        }
+      };
+
+      collectMatches(day.seyrantepeStaff, 'Seyrantepe');
+      collectMatches(day.cayirbasiStaff, 'Sarıyer');
+    }
+
+    const activeMonthLabel =
+      monthOptions.find((opt) => opt.key === activeMonth)?.displayName ||
+      roster.monthName ||
+      activeMonth;
+    const multipleDoctors = uniqueNames.size > 1;
+    const titleTarget = multipleDoctors
+      ? normalizedQuery
+      : Array.from(uniqueNames)[0] || normalizedQuery;
+
+    const lines: string[] = [
+      `${activeMonthLabel} Nöbet Dökümü — ${titleTarget}`,
+      `Toplam: ${searchStats.total} nöbet (${searchStats.weekday} Hİ / ${searchStats.weekendOrHoliday} HS-Tatil | Sey: ${searchStats.seyrantepe}, Sar: ${searchStats.sariyer})`,
+      ''
+    ];
+
+    for (const entry of matchedEntries) {
+      const nameSuffix = multipleDoctors ? ` (${entry.doctorName})` : '';
+      lines.push(`• ${entry.formattedDate} ${entry.dayName}${entry.tag} — ${entry.slotText}${nameSuffix}`);
+    }
+
+    const text = lines.join('\n');
+
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      }
+      setCopiedSearchSummary(true);
+      setTimeout(() => setCopiedSearchSummary(false), 2000);
+    } catch {
+      setNotification({ type: 'error', message: 'Nöbet dökümü panoya kopyalanamadı.' });
+    }
+  }, [normalizedQuery, searchStats, sortedDates, roster, monthOptions, activeMonth]);
 
   // Month selection switch
   const handleSelectMonth = (monthKey: string) => {
@@ -822,17 +907,45 @@ export const DutyRosterToolView: React.FC<DutyRosterToolViewProps> = ({
 
         <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 flex-wrap">
           {searchStats && (
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-teal-700 dark:text-teal-300 bg-teal-500/15 px-2.5 py-0.5 rounded-md border border-teal-500/30">
-              <span>{searchStats.total} nöbet</span>
-              <span className="opacity-60">·</span>
-              <span className="font-semibold">
-                {searchStats.weekday} Hİ / {searchStats.weekendOrHoliday} HS-Tatil
+            <>
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-teal-700 dark:text-teal-300 bg-teal-500/15 px-2.5 py-0.5 rounded-md border border-teal-500/30">
+                <span>{searchStats.total} nöbet</span>
+                <span className="opacity-60">·</span>
+                <span className="font-semibold">
+                  {searchStats.weekday} Hİ / {searchStats.weekendOrHoliday} HS-Tatil
+                </span>
+                <span className="hidden sm:inline opacity-60">·</span>
+                <span className="hidden sm:inline font-medium">
+                  Sey: {searchStats.seyrantepe}, Sar: {searchStats.sariyer}
+                </span>
               </span>
-              <span className="hidden sm:inline opacity-60">·</span>
-              <span className="hidden sm:inline font-medium">
-                Sey: {searchStats.seyrantepe}, Sar: {searchStats.sariyer}
-              </span>
-            </span>
+              {searchStats.total > 0 && (
+                <button
+                  type="button"
+                  onClick={handleCopySearchSummary}
+                  title="Filtrelenmiş nöbet günlerinin dökümünü panoya kopyala"
+                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold border transition-colors cursor-pointer ${
+                    copiedSearchSummary
+                      ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
+                      : isDark
+                        ? 'bg-slate-800 border-slate-700 text-slate-200 hover:border-teal-500 hover:text-teal-300'
+                        : 'bg-white border-slate-300 text-slate-700 hover:border-teal-600 hover:text-teal-700'
+                  }`}
+                >
+                  {copiedSearchSummary ? (
+                    <>
+                      <Check className="w-3 h-3" />
+                      <span>Kopyalandı</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3 h-3" />
+                      <span>Dökümü Kopyala</span>
+                    </>
+                  )}
+                </button>
+              )}
+            </>
           )}
           <span
             title={`En fazla son ${MAX_RETAINED_MONTHS} ay saklanır; yeni ay yüklendikçe eski aylar otomatik temizlenir.`}
