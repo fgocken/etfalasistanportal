@@ -421,6 +421,16 @@ export const acuteKidneyInjury: ComorbidityDefinition = {
       badge: 'YBÜ · CRRT',
     },
     {
+      label: 'Kronik Böbrek Hastalığı (KBH) & SDBY / Diyaliz (AVF Koruma & Diyaliz Penceresi)',
+      href: '#arac=comorbidities&sub=chronic-kidney-disease',
+      badge: 'Renal',
+    },
+    {
+      label: 'Renal Transplantasyon (Greft ABH Koruması · BEST-Fluids & CNI/NSAİİ Yasağı)',
+      href: '#arac=comorbidities&sub=renal-transplant',
+      badge: 'Renal',
+    },
+    {
       label: 'Hiperkalemi (ABH’de 5 Ü İnsülin Kuralı · IV Kalsiyum · Acil Hemodiyaliz)',
       href: '#arac=comorbidities&sub=hyperkalemia',
       badge: 'Renal',

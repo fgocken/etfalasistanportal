@@ -210,6 +210,8 @@ import { metabolicAlkalosis } from './metabolicAlkalosis';
 import { respiratoryAcidosis } from './respiratoryAcidosis';
 import { respiratoryAlkalosis } from './respiratoryAlkalosis';
 import { acuteKidneyInjury } from './acuteKidneyInjury';
+import { chronicKidneyDisease } from './chronicKidneyDisease';
+import { renalTransplant } from './renalTransplant';
 
 export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
   {
@@ -473,6 +475,8 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   respiratoryAcidosis,
   respiratoryAlkalosis,
   acuteKidneyInjury,
+  chronicKidneyDisease,
+  renalTransplant,
 ];
 
 export const COMORBIDITY_TOTAL_COUNT = REGISTERED_COMORBIDITIES.length;
@@ -914,6 +918,8 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
     shortLabel: 'Böbrek & Diyaliz',
     diseaseIds: [
       'acute-kidney-injury',
+      'chronic-kidney-disease',
+      'renal-transplant',
     ],
   },
   {
