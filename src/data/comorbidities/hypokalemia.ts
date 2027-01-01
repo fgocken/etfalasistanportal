@@ -450,6 +450,11 @@ export const hypokalemia: ComorbidityDefinition = {
       badge: 'Hesaplayıcı',
     },
     {
+      label: 'Hiperkalemi (Zıt Potasyum Spektrumu · Rebound Hiperkalemi & Süksinilkolin Yasağı)',
+      href: '#arac=comorbidities&sub=hyperkalemia',
+      badge: 'Renal',
+    },
+    {
       label: 'Magnezyum Sülfat Protokolü (ROMK Kilidi & Torsades de Pointes İlk Basamak)',
       href: '#tedavi=magnesium',
       badge: 'İlaç',

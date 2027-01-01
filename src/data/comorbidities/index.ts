@@ -200,6 +200,7 @@ import { malnutritionAndEatingDisorders } from './malnutritionAndEatingDisorders
 import { hyponatremia } from './hyponatremia';
 import { hypernatremia } from './hypernatremia';
 import { hypokalemia } from './hypokalemia';
+import { hyperkalemia } from './hyperkalemia';
 
 export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
   {
@@ -453,6 +454,7 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   hyponatremia,
   hypernatremia,
   hypokalemia,
+  hyperkalemia,
 ];
 
 export const COMORBIDITY_TOTAL_COUNT = REGISTERED_COMORBIDITIES.length;
@@ -896,6 +898,7 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'hyponatremia',
       'hypernatremia',
       'hypokalemia',
+      'hyperkalemia',
     ],
   },
 ];
