@@ -209,6 +209,7 @@ import { metabolicAcidosis } from './metabolicAcidosis';
 import { metabolicAlkalosis } from './metabolicAlkalosis';
 import { respiratoryAcidosis } from './respiratoryAcidosis';
 import { respiratoryAlkalosis } from './respiratoryAlkalosis';
+import { acuteKidneyInjury } from './acuteKidneyInjury';
 
 export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
   {
@@ -239,7 +240,7 @@ export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
     id: 'renal_elektrolit',
     name: 'Renal & Elektrolit',
     shortName: 'Renal',
-    description: 'Sıvı-elektrolit & asit-baz bozuklukları (Na⁺, K⁺, Ca²⁺, Mg²⁺), KBH, diyaliz ve renal transplantasyon yönetimi',
+    description: 'ABH, KBH/diyaliz, renal transplantasyon ile sıvı-elektrolit & asit-baz bozuklukları (Na⁺, K⁺, Ca²⁺, Mg²⁺)',
   },
   {
     id: 'hepatobilier_gis',
@@ -471,6 +472,7 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   metabolicAlkalosis,
   respiratoryAcidosis,
   respiratoryAlkalosis,
+  acuteKidneyInjury,
 ];
 
 export const COMORBIDITY_TOTAL_COUNT = REGISTERED_COMORBIDITIES.length;
@@ -903,6 +905,15 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'hemochromatosis',
       'ugt1a1-hyperbilirubinemias',
       'cholelithiasis',
+    ],
+  },
+  {
+    id: 'renal-parankimal',
+    category: 'renal_elektrolit',
+    label: 'Böbrek Hastalıkları, Diyaliz & Transplantasyon',
+    shortLabel: 'Böbrek & Diyaliz',
+    diseaseIds: [
+      'acute-kidney-injury',
     ],
   },
   {
