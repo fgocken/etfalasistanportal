@@ -213,6 +213,8 @@ import { acuteKidneyInjury } from './acuteKidneyInjury';
 import { chronicKidneyDisease } from './chronicKidneyDisease';
 import { renalTransplant } from './renalTransplant';
 import { nephroticSyndrome } from './nephroticSyndrome';
+import { glomerulonephritis } from './glomerulonephritis';
+import { goodpastureSyndrome } from './goodpastureSyndrome';
 
 export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
   {
@@ -479,6 +481,8 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   chronicKidneyDisease,
   renalTransplant,
   nephroticSyndrome,
+  glomerulonephritis,
+  goodpastureSyndrome,
 ];
 
 export const COMORBIDITY_TOTAL_COUNT = REGISTERED_COMORBIDITIES.length;
@@ -923,6 +927,8 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'chronic-kidney-disease',
       'renal-transplant',
       'nephrotic-syndrome',
+      'glomerulonephritis',
+      'goodpasture-syndrome',
     ],
   },
   {
