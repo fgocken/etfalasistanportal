@@ -226,6 +226,8 @@ import { nephrolithiasis } from './nephrolithiasis';
 import { bphAndTurpSyndrome } from './bphAndTurpSyndrome';
 import { acutePancreatitis } from './acutePancreatitis';
 import { chronicPancreatitis } from './chronicPancreatitis';
+import { hypothyroidism } from './hypothyroidism';
+import { hyperthyroidism } from './hyperthyroidism';
 
 export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
   {
@@ -505,6 +507,8 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   bphAndTurpSyndrome,
   acutePancreatitis,
   chronicPancreatitis,
+  hypothyroidism,
+  hyperthyroidism,
 ];
 
 export const COMORBIDITY_TOTAL_COUNT = REGISTERED_COMORBIDITIES.length;
@@ -901,6 +905,8 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
     shortLabel: 'Endokrin & Metabolik',
     diseaseIds: [
       'diabetes-mellitus',
+      'hypothyroidism',
+      'hyperthyroidism',
       'obesity',
       'pheochromocytoma',
       'gout',
