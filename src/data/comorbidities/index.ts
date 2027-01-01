@@ -203,6 +203,8 @@ import { hypokalemia } from './hypokalemia';
 import { hyperkalemia } from './hyperkalemia';
 import { hypocalcemia } from './hypocalcemia';
 import { hypercalcemia } from './hypercalcemia';
+import { hypomagnesemia } from './hypomagnesemia';
+import { hypermagnesemia } from './hypermagnesemia';
 
 export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
   {
@@ -233,7 +235,7 @@ export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
     id: 'renal_elektrolit',
     name: 'Renal & Elektrolit',
     shortName: 'Renal',
-    description: 'Sıvı-elektrolit & asit-baz bozuklukları (Na⁺, K⁺, Ca²⁺ vb.), KBH, diyaliz ve renal transplantasyon yönetimi',
+    description: 'Sıvı-elektrolit & asit-baz bozuklukları (Na⁺, K⁺, Ca²⁺, Mg²⁺), KBH, diyaliz ve renal transplantasyon yönetimi',
   },
   {
     id: 'hepatobilier_gis',
@@ -459,6 +461,8 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   hyperkalemia,
   hypocalcemia,
   hypercalcemia,
+  hypomagnesemia,
+  hypermagnesemia,
 ];
 
 export const COMORBIDITY_TOTAL_COUNT = REGISTERED_COMORBIDITIES.length;
@@ -905,6 +909,8 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'hyperkalemia',
       'hypocalcemia',
       'hypercalcemia',
+      'hypomagnesemia',
+      'hypermagnesemia',
     ],
   },
 ];
