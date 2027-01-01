@@ -327,6 +327,16 @@ export const cirrhosis: ComorbidityDefinition = {
         'VOCAL-Penn Skoru (Mahmud et al., Hepatology 2020): Eski Child-Pugh ve Mayo skorları modern minimal invaziv cerrahide riski abartabiliyordu. VOCAL-Penn; yaş, albümin, trombosit, bilirubin, BMI, NAFLD, ASA sınıfı, aciliyet ve cerrahi tipini (karın duvarı, batın, vasküler, ortopedi, kardiyotorasik) birlikte kullanarak 30–90 günlük mortaliteyi en yüksek doğrulukla öngören güncel standarttır.',
       ],
     },
+    {
+      id: 'cirrhosis-hrs-aki-ica-2024-confirm',
+      title: 'Hepatorenal Sendrom (HRS-AKI — ICA / ADQI 2024 & CONFIRM Terlipressin Pulmoner Ödem Uyarısı)',
+      badge: 'HRS-AKI Güncel',
+      tone: 'amber',
+      items: [
+        'Tanı & Fenotip (ICA/ADQI 2024): HRS-AKI (eski Tip 1 HRS), dekompanse siroz/asit zemininde şok, nefrotoksik (NSAİİ!) ve yapısal böbrek hasarı dışlandıktan sonra 24–48 saatlik %20 Albümin (1 g/kg/gün, maks 100 g) volüm denemesine yanıtsız gelişen fonksiyonel ABH’dir (HRS-NAKI / eski Tip 2 ise daha yavaş seyirli refrakter asit eşlikli KBH formudur).',
+        'Vazokonstriktör + %20 Albümin & CONFIRM (NEJM 2021) Uyarısı: 1. basamak tedavi %20 Albümin (20–40 g/gün) + Terlipressin (sürekli infüzyon 2–12 mg/gün, boluslara göre iskemik yan etki daha az!) veya YBÜ/ameliyathanede Noradrenalin (OAB’yi bazalden +10–15 mmHg yükselterek ≥ 70–75 mmHg!) tedavisidir. Ancak CONFIRM çalışmasında Terlipressin + yoğun Albümin grubunda akut solunum yetmezliği / pulmoner ödem (%14 vs %5!) belirgin yüksek bulunmuştur — ACLF Evre 3, bazal SpO₂ < %90 veya volüm yükü/akciğer ödemi olan hastada Terlipressin’den kaçın, POCUS ile volüm izle ve gerekirse Noradrenalin + erken CRRT/nakil köprüsü kur!',
+      ],
+    },
   ],
   crisisProtocol: {
     title: 'Sirozda Üç Akut Perioperatif Kriz: Masif Varis / Cerrahi Kanama vs HRS-AKI / Vazoplejik Şok vs Akut PoPH Sağ Kalp Yetmezliği',

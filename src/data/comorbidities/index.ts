@@ -217,6 +217,13 @@ import { glomerulonephritis } from './glomerulonephritis';
 import { goodpastureSyndrome } from './goodpastureSyndrome';
 import { alportSyndrome } from './alportSyndrome';
 import { interstitialNephritis } from './interstitialNephritis';
+import { polycysticKidneyDisease } from './polycysticKidneyDisease';
+import { bartterAndGitelmanSyndromes } from './bartterAndGitelmanSyndromes';
+import { renalTubularAcidosisAndFanconi } from './renalTubularAcidosisAndFanconi';
+import { renovascularHypertension } from './renovascularHypertension';
+import { tumorLysisAndUricAcidNephropathy } from './tumorLysisAndUricAcidNephropathy';
+import { nephrolithiasis } from './nephrolithiasis';
+import { bphAndTurpSyndrome } from './bphAndTurpSyndrome';
 
 export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
   {
@@ -487,6 +494,13 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   goodpastureSyndrome,
   alportSyndrome,
   interstitialNephritis,
+  polycysticKidneyDisease,
+  bartterAndGitelmanSyndromes,
+  renalTubularAcidosisAndFanconi,
+  renovascularHypertension,
+  tumorLysisAndUricAcidNephropathy,
+  nephrolithiasis,
+  bphAndTurpSyndrome,
 ];
 
 export const COMORBIDITY_TOTAL_COUNT = REGISTERED_COMORBIDITIES.length;
@@ -935,6 +949,21 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'goodpasture-syndrome',
       'alport-syndrome',
       'interstitial-nephritis',
+    ],
+  },
+  {
+    id: 'renal-tubulopati-uroloji',
+    category: 'renal_elektrolit',
+    label: 'Genetik, Tübüler, Vasküler & Ürolojik Durumlar',
+    shortLabel: 'Tübülopati & Üroloji',
+    diseaseIds: [
+      'polycystic-kidney-disease',
+      'bartter-and-gitelman-syndromes',
+      'renal-tubular-acidosis-and-fanconi',
+      'renovascular-hypertension',
+      'tumor-lysis-and-uric-acid-nephropathy',
+      'nephrolithiasis',
+      'bph-and-turp-syndrome',
     ],
   },
   {

@@ -371,6 +371,7 @@ export const acuteKidneyInjury: ComorbidityDefinition = {
         'Furosemid Stres Testi (FST — Chawla 2013): Övolemik KDIGO Evre 1–2 ABH’de tek doz IV Furosemid (diüretik-naif 1,0 mg/kg; son 7 günde diüretik aldıysa 1,5 mg/kg) → 2 saatte < 200 mL idrar çıkışı Evre 3 ve RRT ihtiyacını %80+ doğrulukla öngörür (hipovolemik hastada yapma!).',
         'STARRT-AKI (NEJM 2020): Kesin AEIOU endikasyonu yokken erken RRT başlatmak 90 günlük mortaliteyi azaltmaz, aksine RRT bağımlılığını (%10,4 vs %6,0) ve advers olayları artırır.',
         'SMART / SALT-ED (2018) · BICAR-ICU (2018) · PRESERVE (2018): Dengeli kristaloid > %0,9 SF (MAKE30 ↓); pH ≤ 7,20 + Evre 2–3 ABH’de %4,2 NaHCO₃ mortaliteyi azaltır; kontrastta oral NAC veya bikarbonatın %0,9 SF’ye üstünlüğü yoktur.',
+        'Hepatorenal Sendrom (HRS-AKI — ICA/ADQI 2024 & CONFIRM): Dekompanse sirozda NSAİİ/hipovolemi/SBP ile tetiklenir; tedavi %20 Albümin + Terlipressin (sürekli infüzyon) veya YBÜ/ameliyathanede Noradrenalin (OAB +10–15 mmHg) ile sağlanır — ancak CONFIRM’da Terlipressin + Albümin ile pulmoner ödem/solunum yetmezliği (%14!) arttığından hipoksemik/volüm yüklü veya ACLF Evre 3 hastada Terlipressin’den kaçınılır.',
       ],
     },
     {
