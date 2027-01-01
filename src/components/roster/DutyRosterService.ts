@@ -1494,21 +1494,6 @@ export async function parseExcelRoster(file: File): Promise<MonthDutyRoster> {
 
 const MAX_CLIENT_PDF_BYTES = 10 * 1024 * 1024;
 
-function readFileAsDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        resolve(reader.result);
-      } else {
-        reject(new Error('PDF dosyası okunamadı.'));
-      }
-    };
-    reader.onerror = () => reject(new Error('PDF dosyası okunurken bir hata oluştu.'));
-    reader.readAsDataURL(file);
-  });
-}
-
 export async function parsePdfRoster(file: File): Promise<ParsedRosterUploadResult> {
   if (file.size === 0) {
     throw new Error('Seçilen PDF dosyası boş.');
@@ -1517,33 +1502,14 @@ export async function parsePdfRoster(file: File): Promise<ParsedRosterUploadResu
     throw new Error('PDF dosyası 10 MB sınırını aşıyor. Lütfen daha küçük bir dosya yükleyiniz.');
   }
 
-  const pdfBase64 = await readFileAsDataUrl(file);
-  const res = await fetch('/api/parse-roster-pdf', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      pdfBase64,
-      fileName: file.name
-    })
-  });
+  const { parseDutyRosterPdfFile } = await import('../../utils/rosterPdfClient');
+  const result = await parseDutyRosterPdfFile(file);
 
-  const contentType = res.headers.get('content-type') || '';
-  if (!contentType.includes('application/json')) {
-    throw new Error(
-      'PDF nöbet listesi çözümleyici sunucu servisi yanıt vermedi. Lütfen uygulamanın sunucu modunda çalıştığından emin olun veya Excel (.xlsx) formatında yükleyin.'
-    );
-  }
-
-  const data = await res.json();
-  if (!res.ok || !data?.success || !data?.roster) {
-    throw new Error(data?.error || 'PDF nöbet listesi işlenemedi.');
-  }
-
-  const normalized = normalizeRoster(data.roster as MonthDutyRoster);
+  const normalized = normalizeRoster(result.roster);
   await saveRosterToServer(normalized);
 
-  const skippedSpilloverDates = Array.isArray(data?.stats?.skippedSpilloverDates)
-    ? data.stats.skippedSpilloverDates.filter((d: unknown): d is string => typeof d === 'string')
+  const skippedSpilloverDates = Array.isArray(result?.stats?.skippedSpilloverDates)
+    ? result.stats.skippedSpilloverDates.filter((d): d is string => typeof d === 'string')
     : [];
 
   return {
