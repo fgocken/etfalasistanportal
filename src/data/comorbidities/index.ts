@@ -196,6 +196,8 @@ import { alcoholAssociatedLiverDisease } from './alcoholAssociatedLiverDisease';
 import { hepatitisAndMasld } from './hepatitisAndMasld';
 import { cholestaticLiverDiseases } from './cholestaticLiverDiseases';
 import { ischemicAndCongestiveHepatopathy } from './ischemicAndCongestiveHepatopathy';
+import { malnutritionAndEatingDisorders } from './malnutritionAndEatingDisorders';
+import { hyponatremia } from './hyponatremia';
 
 export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
   {
@@ -226,7 +228,7 @@ export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
     id: 'renal_elektrolit',
     name: 'Renal & Elektrolit',
     shortName: 'Renal',
-    description: 'KBH, son dönem böbrek yetmezliği / diyaliz hastası ve renal transplantasyon sonrası yönetim',
+    description: 'Sıvı-elektrolit & asit-baz bozuklukları (hiponatremi vb.), KBH, diyaliz ve renal transplantasyon yönetimi',
   },
   {
     id: 'hepatobilier_gis',
@@ -445,6 +447,8 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   hepatitisAndMasld,
   cholestaticLiverDiseases,
   ischemicAndCongestiveHepatopathy,
+  malnutritionAndEatingDisorders,
+  hyponatremia,
 ];
 
 export const COMORBIDITY_TOTAL_COUNT = REGISTERED_COMORBIDITIES.length;
@@ -877,6 +881,15 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'hemochromatosis',
       'ugt1a1-hyperbilirubinemias',
       'cholelithiasis',
+    ],
+  },
+  {
+    id: 'renal-elektrolit',
+    category: 'renal_elektrolit',
+    label: 'Sıvı, Elektrolit ve Asit-Baz Bozuklukları',
+    shortLabel: 'Elektrolit & Asit-Baz',
+    diseaseIds: [
+      'hyponatremia',
     ],
   },
 ];
