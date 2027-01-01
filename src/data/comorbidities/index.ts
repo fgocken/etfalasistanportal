@@ -215,6 +215,8 @@ import { renalTransplant } from './renalTransplant';
 import { nephroticSyndrome } from './nephroticSyndrome';
 import { glomerulonephritis } from './glomerulonephritis';
 import { goodpastureSyndrome } from './goodpastureSyndrome';
+import { alportSyndrome } from './alportSyndrome';
+import { interstitialNephritis } from './interstitialNephritis';
 
 export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
   {
@@ -483,6 +485,8 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   nephroticSyndrome,
   glomerulonephritis,
   goodpastureSyndrome,
+  alportSyndrome,
+  interstitialNephritis,
 ];
 
 export const COMORBIDITY_TOTAL_COUNT = REGISTERED_COMORBIDITIES.length;
@@ -929,6 +933,8 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'nephrotic-syndrome',
       'glomerulonephritis',
       'goodpasture-syndrome',
+      'alport-syndrome',
+      'interstitial-nephritis',
     ],
   },
   {
