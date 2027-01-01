@@ -229,6 +229,8 @@ import { chronicPancreatitis } from './chronicPancreatitis';
 import { hypothyroidism } from './hypothyroidism';
 import { hyperthyroidism } from './hyperthyroidism';
 import { thyroidTumorsAndGoiter } from './thyroidTumorsAndGoiter';
+import { cushingSyndrome } from './cushingSyndrome';
+import { primaryHyperaldosteronism } from './primaryHyperaldosteronism';
 
 export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
   {
@@ -511,6 +513,8 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   hypothyroidism,
   hyperthyroidism,
   thyroidTumorsAndGoiter,
+  cushingSyndrome,
+  primaryHyperaldosteronism,
 ];
 
 export const COMORBIDITY_TOTAL_COUNT = REGISTERED_COMORBIDITIES.length;
@@ -912,6 +916,8 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'thyroid-tumors-and-goiter',
       'obesity',
       'pheochromocytoma',
+      'cushing-syndrome',
+      'primary-hyperaldosteronism',
       'gout',
     ],
   },
