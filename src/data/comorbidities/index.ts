@@ -198,6 +198,7 @@ import { cholestaticLiverDiseases } from './cholestaticLiverDiseases';
 import { ischemicAndCongestiveHepatopathy } from './ischemicAndCongestiveHepatopathy';
 import { malnutritionAndEatingDisorders } from './malnutritionAndEatingDisorders';
 import { hyponatremia } from './hyponatremia';
+import { hypernatremia } from './hypernatremia';
 
 export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
   {
@@ -228,7 +229,7 @@ export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
     id: 'renal_elektrolit',
     name: 'Renal & Elektrolit',
     shortName: 'Renal',
-    description: 'Sıvı-elektrolit & asit-baz bozuklukları (hiponatremi vb.), KBH, diyaliz ve renal transplantasyon yönetimi',
+    description: 'Sıvı-elektrolit & asit-baz bozuklukları (hipo/hipernatremi vb.), KBH, diyaliz ve renal transplantasyon yönetimi',
   },
   {
     id: 'hepatobilier_gis',
@@ -449,6 +450,7 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   ischemicAndCongestiveHepatopathy,
   malnutritionAndEatingDisorders,
   hyponatremia,
+  hypernatremia,
 ];
 
 export const COMORBIDITY_TOTAL_COUNT = REGISTERED_COMORBIDITIES.length;
@@ -890,6 +892,7 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
     shortLabel: 'Elektrolit & Asit-Baz',
     diseaseIds: [
       'hyponatremia',
+      'hypernatremia',
     ],
   },
 ];

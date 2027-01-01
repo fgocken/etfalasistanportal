@@ -471,6 +471,11 @@ export const hyponatremia: ComorbidityDefinition = {
       badge: 'Hesaplayıcı',
     },
     {
+      label: 'Hipernatremi (Zıt Ozmolar Spektrum · Santral DI & Trifazik Hipofiz Yanıtı)',
+      href: '#arac=comorbidities&sub=hypernatremia',
+      badge: 'Renal',
+    },
+    {
       label: 'Yatak Başı AKG & Elektrolit Analizi (Direkt ISE Na⁺ · Ozmolarite · Asit-Baz)',
       href: '#arac=abg',
       badge: 'AKG',
