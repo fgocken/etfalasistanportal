@@ -224,6 +224,8 @@ import { renovascularHypertension } from './renovascularHypertension';
 import { tumorLysisAndUricAcidNephropathy } from './tumorLysisAndUricAcidNephropathy';
 import { nephrolithiasis } from './nephrolithiasis';
 import { bphAndTurpSyndrome } from './bphAndTurpSyndrome';
+import { acutePancreatitis } from './acutePancreatitis';
+import { chronicPancreatitis } from './chronicPancreatitis';
 
 export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
   {
@@ -501,6 +503,8 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   tumorLysisAndUricAcidNephropathy,
   nephrolithiasis,
   bphAndTurpSyndrome,
+  acutePancreatitis,
+  chronicPancreatitis,
 ];
 
 export const COMORBIDITY_TOTAL_COUNT = REGISTERED_COMORBIDITIES.length;
@@ -933,6 +937,8 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'hemochromatosis',
       'ugt1a1-hyperbilirubinemias',
       'cholelithiasis',
+      'acute-pancreatitis',
+      'chronic-pancreatitis',
     ],
   },
   {
