@@ -205,6 +205,10 @@ import { hypocalcemia } from './hypocalcemia';
 import { hypercalcemia } from './hypercalcemia';
 import { hypomagnesemia } from './hypomagnesemia';
 import { hypermagnesemia } from './hypermagnesemia';
+import { metabolicAcidosis } from './metabolicAcidosis';
+import { metabolicAlkalosis } from './metabolicAlkalosis';
+import { respiratoryAcidosis } from './respiratoryAcidosis';
+import { respiratoryAlkalosis } from './respiratoryAlkalosis';
 
 export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
   {
@@ -463,6 +467,10 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   hypercalcemia,
   hypomagnesemia,
   hypermagnesemia,
+  metabolicAcidosis,
+  metabolicAlkalosis,
+  respiratoryAcidosis,
+  respiratoryAlkalosis,
 ];
 
 export const COMORBIDITY_TOTAL_COUNT = REGISTERED_COMORBIDITIES.length;
@@ -911,6 +919,10 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'hypercalcemia',
       'hypomagnesemia',
       'hypermagnesemia',
+      'metabolic-acidosis',
+      'metabolic-alkalosis',
+      'respiratory-acidosis',
+      'respiratory-alkalosis',
     ],
   },
 ];
