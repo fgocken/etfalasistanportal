@@ -228,6 +228,7 @@ import { acutePancreatitis } from './acutePancreatitis';
 import { chronicPancreatitis } from './chronicPancreatitis';
 import { hypothyroidism } from './hypothyroidism';
 import { hyperthyroidism } from './hyperthyroidism';
+import { thyroidTumorsAndGoiter } from './thyroidTumorsAndGoiter';
 
 export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
   {
@@ -509,6 +510,7 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   chronicPancreatitis,
   hypothyroidism,
   hyperthyroidism,
+  thyroidTumorsAndGoiter,
 ];
 
 export const COMORBIDITY_TOTAL_COUNT = REGISTERED_COMORBIDITIES.length;
@@ -907,6 +909,7 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'diabetes-mellitus',
       'hypothyroidism',
       'hyperthyroidism',
+      'thyroid-tumors-and-goiter',
       'obesity',
       'pheochromocytoma',
       'gout',

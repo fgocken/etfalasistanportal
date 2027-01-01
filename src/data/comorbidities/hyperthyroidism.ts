@@ -340,6 +340,11 @@ export const hyperthyroidism: ComorbidityDefinition = {
       badge: 'Endokrin',
     },
     {
+      label: 'Tiroid Tümörleri & Ötiroid / Retrosternal Guatr (MTC-MEN2 Feo · Anaplastik · TKI)',
+      href: '#arac=comorbidities&sub=thyroid-tumors-and-goiter',
+      badge: 'Endokrin',
+    },
+    {
       label: 'Atriyal Fibrilasyon (Tirotoksik Hızlı AF Hız Kontrolü & Antikoagülasyon)',
       href: '#arac=comorbidities&sub=atrial-fibrillation',
       badge: 'KVS',
