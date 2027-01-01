@@ -212,6 +212,7 @@ import { respiratoryAlkalosis } from './respiratoryAlkalosis';
 import { acuteKidneyInjury } from './acuteKidneyInjury';
 import { chronicKidneyDisease } from './chronicKidneyDisease';
 import { renalTransplant } from './renalTransplant';
+import { nephroticSyndrome } from './nephroticSyndrome';
 
 export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
   {
@@ -477,6 +478,7 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   acuteKidneyInjury,
   chronicKidneyDisease,
   renalTransplant,
+  nephroticSyndrome,
 ];
 
 export const COMORBIDITY_TOTAL_COUNT = REGISTERED_COMORBIDITIES.length;
@@ -920,6 +922,7 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'acute-kidney-injury',
       'chronic-kidney-disease',
       'renal-transplant',
+      'nephrotic-syndrome',
     ],
   },
   {
