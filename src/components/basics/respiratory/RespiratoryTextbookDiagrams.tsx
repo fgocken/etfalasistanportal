@@ -480,7 +480,7 @@ export const RespiratoryTextbookDiagram: React.FC<DiagramProps> = ({ id, isDark 
 
               {/* FRC line */}
               <line x1="66" y1="144" x2="510" y2="144" stroke={palette.teal} strokeWidth="1.6" strokeDasharray="5,4" />
-              <text x="76" y="137" fontSize="12" fontWeight="700" fill={palette.teal}>Normal FRC (~%42 VC)</text>
+              <text x="76" y="137" fontSize="11.5" fontWeight="700" fill={palette.teal}>Normal FRC (~%41 TLC · ~%26 VC)</text>
 
               {/* Chest wall curve (blue dashed) */}
               <path

@@ -407,7 +407,7 @@ export const CardiovascularTextbookDiagram: React.FC<DiagramProps> = ({ id, isDa
               {/* ERP and RRP bars */}
               <rect x="132" y="188" width="246" height="14" rx="3" fill={palette.crimsonSoft} stroke={palette.crimson} strokeWidth="1" />
               <text x="255" y="199" textAnchor="middle" fontSize="10.2" fontWeight="800" fill={palette.crimson}>
-                ERP (Mutlak Refrakter ≈ 200 ms)
+                ERP (Efektif Refrakter ≈ 200 ms)
               </text>
 
               <rect x="382" y="188" width="76" height="14" rx="3" fill={palette.amberSoft} stroke={palette.amber} strokeWidth="1" />
@@ -498,8 +498,8 @@ export const CardiovascularTextbookDiagram: React.FC<DiagramProps> = ({ id, isDa
               />
 
               {/* Labels */}
-              <text x="122" y="96" textAnchor="middle" fontSize="11" fontWeight="800" fill={palette.text}>
-                Faz 4 (I<tspan fontSize="7.5" dy="2">f</tspan><tspan dy="-2"> &quot;Funny&quot; Na</tspan><tspan fontSize="7.5" dy="-3.5">+</tspan><tspan dy="3.5">)</tspan>
+              <text x="122" y="96" textAnchor="middle" fontSize="10.5" fontWeight="800" fill={palette.text}>
+                Faz 4 (I<tspan fontSize="7.5" dy="2">f</tspan><tspan dy="-2"> HCN: Na</tspan><tspan fontSize="7.5" dy="-3.5">+</tspan><tspan dy="3.5">/K</tspan><tspan fontSize="7.5" dy="-3.5">+</tspan><tspan dy="3.5">)</tspan>
               </text>
               <text x="122" y="111" textAnchor="middle" fontSize="10.5" fill={palette.muted}>
                 Spontan Depolarizasyon
@@ -537,7 +537,7 @@ export const CardiovascularTextbookDiagram: React.FC<DiagramProps> = ({ id, isDa
               <text x="221" y="257" fontSize="10" fontWeight="600" fill={palette.sky}>Vagal (M₂ → I_K(ACh) ↑ → HR ↓)</text>
             </svg>
             <p className={subCaptionClass}>
-              Uzun Faz 2 platosu mutlak refrakter periyodu (ERP) uzatarak kalbin tetanik kasılmasını önler. SA nodda Faz 4 eğimi (I<sub className="text-[0.75em]">f</sub>) kalp hızını belirler.
+              Uzun Faz 2 platosu efektif refrakter dönemi (ERP) uzatarak kalbin tetanik kasılmasını önler; ERP, mutlak refrakter dönemle (ARP) eş anlamlı değildir. SA nodda Faz 4 eğimi (HCN / I<sub className="text-[0.75em]">f</sub> karma Na⁺/K⁺ akımı) kalp hızını belirler.
             </p>
           </div>
         </div>
@@ -601,20 +601,21 @@ export const CardiovascularTextbookDiagram: React.FC<DiagramProps> = ({ id, isDa
               <text x="268" y="32" textAnchor="middle" fontSize="10.5" fontWeight="800" fill={palette.amber}>IVR</text>
               <text x="392" y="32" textAnchor="middle" fontSize="11" fontWeight="800" fill={palette.teal}>Diyastolik Doluş (~%65)</text>
 
-              {/* Aortic pressure curve (amber) */}
+              {/* Aortic pressure curve (amber) — dicrotic notch aligned at x=251 (AV closure / S2) */}
               <path
-                d="M 58 92 L 141 102 C 166 56 196 42 222 52 C 238 60 248 80 256 84 L 266 74 C 316 78 416 86 500 92"
+                d="M 58 92 L 141 102 C 166 56 196 42 222 52 C 236 60 245 78 251 86 L 261 76 C 312 79 416 86 500 92"
                 fill="none"
                 stroke={palette.amber}
                 strokeWidth="2.8"
               />
-              <text x="328" y="64" textAnchor="middle" fontSize="10.8" fontWeight="800" fill={palette.amber}>
+              <line x1="251" y1="18" x2="251" y2="208" stroke={palette.amber} strokeWidth="1" strokeDasharray="3,3" strokeOpacity="0.65" />
+              <text x="322" y="64" textAnchor="middle" fontSize="10.8" fontWeight="800" fill={palette.amber}>
                 S<tspan fontSize="7.5" dy="2">2</tspan><tspan dy="-2"> · Dikrotik Çentik</tspan>
               </text>
 
-              {/* LV pressure curve (crimson) */}
+              {/* LV pressure curve (crimson) — crosses aortic curve at x=251 */}
               <path
-                d="M 58 196 Q 94 195 113 190 L 141 102 C 166 50 196 40 222 50 C 238 60 250 86 266 130 L 285 198 Q 360 198 500 195"
+                d="M 58 196 Q 94 195 113 190 L 141 102 C 166 50 196 40 222 50 C 236 60 245 76 251 86 L 264 130 L 285 198 Q 360 198 500 195"
                 fill="none"
                 stroke={palette.crimson}
                 strokeWidth="3.2"
@@ -1208,15 +1209,15 @@ export const CardiovascularTextbookDiagram: React.FC<DiagramProps> = ({ id, isDa
                 (Akım Sabit)
               </text>
 
-              {/* Right shift ischemia callout */}
-              <rect x="296" y="138" width="146" height="34" rx="6" fill={palette.crimsonSoft} stroke={palette.crimson} strokeWidth="1.2" />
-              <text x="369" y="152" textAnchor="middle" fontSize="10.5" fontWeight="800" fill={palette.crimson}>
-                Alt eşik yükselir!
+              {/* Right shift callout */}
+              <rect x="292" y="138" width="160" height="34" rx="6" fill={palette.crimsonSoft} stroke={palette.crimson} strokeWidth="1.2" />
+              <text x="372" y="152" textAnchor="middle" fontSize="10.2" fontWeight="800" fill={palette.crimson}>
+                Temsili sağa kayma
               </text>
-              <text x="369" y="166" textAnchor="middle" fontSize="10" fontWeight="700" fill={palette.crimson}>
-                (MAP &lt; 75–80&apos;de iskemi)
+              <text x="372" y="166" textAnchor="middle" fontSize="9.6" fontWeight="700" fill={palette.crimson}>
+                (Alt eşik kişiye göre değişir)
               </text>
-              <line x1="296" y1="146" x2="220" y2="115" stroke={palette.crimson} strokeWidth="1.6" />
+              <line x1="292" y1="146" x2="220" y2="115" stroke={palette.crimson} strokeWidth="1.6" />
 
               {/* Legend */}
               <rect x="72" y="22" width="212" height="50" rx="6" fill={palette.panel} stroke={palette.border} />
@@ -1291,12 +1292,12 @@ export const CardiovascularTextbookDiagram: React.FC<DiagramProps> = ({ id, isDa
       badgeBg: isDark ? 'bg-sky-950/50 text-sky-200 border-sky-800/70' : 'bg-sky-50 text-sky-900 border-sky-200',
       badgeBorder: palette.sky,
       annotations: [
-        { x: 334, y: 54, text: 'Geniş Sağ Kaymış Döngü (EDV ≈ 180 mL)', sub: 'Toplam SV yüksek, ileri SV düşük', align: 'middle' },
-        { x: 196, y: 156, text: 'IVR Kaybı!', sub: 'Diyastolde aorttan LV’ye kaçış', align: 'end' },
-        { x: 478, y: 146, text: '↓ DBP', sub: 'Geniş nabız basıncı', align: 'end' },
+        { x: 334, y: 46, text: 'Geniş Döngü (ör. EDV ≈ 180 mL)', sub: 'Toplam SV yüksek, ileri SV düşük', align: 'middle' },
+        { x: 196, y: 156, text: 'IVR Kaybı!', sub: 'Diyastolde kaçış', align: 'end' },
+        { x: 472, y: 142, text: '↓ DBP', sub: 'Geniş nabız basıncı', align: 'end' },
       ],
       caption:
-        'Aort kapağı tam kapanmadığı için gerçek izovolümik gevşeme (IVR) kaybolur; bradikardi diyastol süresini ve regürjitan hacmi artırarak LV dilatasyonunu ağırlaştırır.',
+        'Aort kapağı tam kapanmadığı için gerçek izovolümik gevşeme (IVR) kaybolur; bradikardi diyastol süresini ve regürjitan hacmi artırarak LV dilatasyonunu ağırlaştırır (hacimler örnek değerlerdir).',
     },
     {
       key: 'ms',
@@ -1311,11 +1312,11 @@ export const CardiovascularTextbookDiagram: React.FC<DiagramProps> = ({ id, isDa
       badgeBorder: palette.amber,
       annotations: [
         { x: 214, y: 168, text: 'Küçük Döngü', sub: '↓↓ EDV · ↓ SV', align: 'middle' },
-        { x: 368, y: 146, text: 'Normal LV Doluşu Sağda Kalır', sub: 'Dar mitral orifis LV’yi dolduramaz', align: 'start' },
-        { x: 368, y: 84, text: 'Taşikardi → Diyastol Kısalır', sub: 'LA basıncı hızla yükselir → Pulmoner ödem', align: 'start' },
+        { x: 360, y: 148, text: 'Normal Doluş Sağda', sub: 'Dar mitral orifis', align: 'start' },
+        { x: 360, y: 84, text: 'Taşikardi → Kısa Diyastol', sub: 'LA basıncı ↑ → ödem riski', align: 'start' },
       ],
       caption:
-        'Sol ventrikül kontraktilitesi çoğunlukla korunmuştur ancak dar mitral kapak EDV’yi ciddi biçimde sınırlar; soluk/sakin kalp hızı diyastolik doluş süresi için şarttır.',
+        'Sol ventrikül kontraktilitesi çoğunlukla korunmuştur ancak dar mitral kapak EDV’yi ciddi biçimde sınırlar; sakin kalp hızı diyastolik doluş süresi için şarttır (hacimler örnek değerlerdir).',
     },
     {
       key: 'mr',
@@ -1329,12 +1330,12 @@ export const CardiovascularTextbookDiagram: React.FC<DiagramProps> = ({ id, isDa
       badgeBg: isDark ? 'bg-teal-950/50 text-teal-200 border-teal-800/70' : 'bg-teal-50 text-teal-900 border-teal-200',
       badgeBorder: palette.teal,
       annotations: [
-        { x: 438, y: 158, text: 'IVK Kaybı!', sub: 'Sistol başlar başlamaz LA’ya kaçış', align: 'start' },
-        { x: 138, y: 108, text: '↓ ESV', sub: 'EF olduğundan yüksek görünür', align: 'end' },
-        { x: 286, y: 156, text: 'Geniş Toplam SV', sub: 'İleri Akım ↓ (SVR artarsa kaçış ↑)', align: 'middle' },
+        { x: 438, y: 158, text: 'IVK Kaybı!', sub: 'LA’ya erken kaçış', align: 'start' },
+        { x: 146, y: 92, text: '↓ ESV', sub: 'EF yüksek görünür', align: 'middle' },
+        { x: 286, y: 156, text: 'Geniş Toplam SV', sub: 'İleri Akım ↓', align: 'middle' },
       ],
       caption:
-        'LV sistol başlar başlamaz düşük basınçlı sol atriyuma boşaldığı için gerçek izovolümik kasılma (IVK) kaybolur; afterload (SVR) düşürülmesi ileri aortik akımı artırır.',
+        'LV sistol başlar başlamaz düşük basınçlı sol atriyuma boşaldığı için gerçek izovolümik kasılma (IVK) kaybolur; afterload (SVR) düşürülmesi ileri aortik akımı artırır (hacimler örnek değerlerdir).',
     },
   ];
 

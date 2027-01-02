@@ -70,7 +70,7 @@ export const RESPIRATORY_TEXTBOOK_CHAPTERS: TextbookChapter[] = [
       {
         heading: '1.2. Alveolokapiller Membran, Epitel Hücreleri ve Kollateral Ventilasyon',
         paragraphs: [
-          'Gaz değişiminin gerçekleştiği kan-gaz bariyeri 0,2–0,5 µm kalınlığındadır. İnce tarafta sırasıyla sürfaktan tabakası, Tip I alveoler epitel hücresi, kaynaşmış epitel-endotel bazal membranı ve pulmoner kapiller endoteli yer alır. Bariyerin kalın tarafında ise Tip IV kollajen ağı bulunur; bu yapı yüksek pulmoner kapiller basınçlara karşı mekanik dayanıklılık sağlar (kapiller transmural basınç > 40 mmHg olduğunda stres yetmezliği ve hemoraji/ödem gelişir).',
+          'Gaz değişiminin gerçekleştiği kan-gaz bariyeri 0,2–0,5 µm kalınlığındadır. İnce tarafta sırasıyla sürfaktan tabakası, Tip I alveoler epitel hücresi, kaynaşmış epitel-endotel bazal membranı ve pulmoner kapiller endoteli yer alır. Bariyerin kalın tarafında ise Tip IV kollajen ağı bulunur; bu yapı yüksek pulmoner kapiller basınçlara karşı mekanik dayanıklılık sağlar (yüksek transmural basınç bariyer stresi ve hemoraji/ödem riskini artırır; deneysel hayvan modellerinde bildirilen ≈40 mmHg eşiği türler arasında değiştiğinden insan için kesin sınır olarak alınmamalıdır).',
           'Alveol duvarında iki temel epitel hücresi vardır. Tip I pnömositler alveoler yüzeyin %90–95’ini kaplayan, yassı, gaz difüzyonuna özelleşmiş, bölünemeyen hücrelerdir. Tip II pnömositler ise köşelerde yerleşen küboidal hücrelerdir; lamellar cisimciklerde sürfaktan sentezleyip depolar ve hasar durumunda çoğalarak Tip I pnömositlere dönüşür. Alveoler makrofajlar immün savunmayı sağlar.',
           'Distal akciğer birimleri üç kollateral yol ile birbirine bağlıdır: komşu alveoller arasındaki Kohn porları (3–13 µm), bronşiyol ile alveol arasındaki Lambert kanalları ve bronşiyoller arasındaki Martin kanalları. Bu kanallar küçük bir bronşiyol tıkandığında distaldeki alveollerin komşu ünitelerden havalanmasını sağlayarak atelektaziyi önler. Çocuklarda (< 6–8 yaş) Kohn porları ve Lambert kanalları henüz gelişmediğinden mukus tıkacı kolaylıkla lober atelektaziye yol açar.',
         ],
@@ -78,7 +78,7 @@ export const RESPIRATORY_TEXTBOOK_CHAPTERS: TextbookChapter[] = [
       {
         heading: '1.3. Bronşiyal Düz Kas İnnervasyonu ve Anestezik Ajanların Etkisi',
         paragraphs: [
-          'Bronşiyal düz kas tonusu ağırlıklı olarak parasempatik (vagal) sinir sistemi tarafından belirlenir. Asetilkolin, M_{3} muskarinik reseptörler aracılığıyla hücre içi Ca^{2+} ve cGMP’yi artırarak bronkokonstriksiyon ve mukus sekresyonu oluşturur. Hava yollarında doğrudan sempatik düz kas innervasyonu sınırlıdır; ancak dolaşımdaki adrenalin β_{2}-adrenerjik reseptörleri (cAMP ↑) uyararak güçlü bronkodilatasyon yapar. Non-adrenerjik non-kolinerjik (NANC) sistemin inhibitör kolu (VIP, nitrik oksit) gevşeme, eksitatör kolu (madde P, nörokinin A) kasılma ve nörojenik inflamasyon oluşturur.',
+          'Bronşiyal düz kas tonusu ağırlıklı olarak parasempatik (vagal) sinir sistemi tarafından belirlenir. Asetilkolin, M_{3} muskarinik reseptörler aracılığıyla G_{q} → fosfolipaz C (PLC) → IP_{3} yolağı üzerinden hücre içi Ca^{2+} artışını tetikleyerek bronkokonstriksiyon ve mukus sekresyonu oluşturur. Hava yollarında doğrudan sempatik düz kas innervasyonu sınırlıdır; ancak dolaşımdaki adrenalin β_{2}-adrenerjik reseptörleri (cAMP ↑) uyararak güçlü bronkodilatasyon yapar. Non-adrenerjik non-kolinerjik (NANC) sistemin inhibitör kolu (VIP, nitrik oksit) gevşeme, eksitatör kolu (madde P, nörokinin A) kasılma ve nörojenik inflamasyon oluşturur.',
         ],
         bullets: [
           {
@@ -221,11 +221,11 @@ export const RESPIRATORY_TEXTBOOK_CHAPTERS: TextbookChapter[] = [
         heading: '3.1. Akciğer Hacimleri, Kapasiteleri ve Rahn Statik Dengesi',
         paragraphs: [
           'Akciğer hacimleri örtüşmeyen 4 temel hacimden (V_{T}, IRV, ERV, RV) ve bunların kombinasyonu olan 4 kapasiteden (IC, FRC, VC, TLC) oluşur. Standart spirometri ağızdan giren-çıkan gazı ölçtüğü için Rezidüel Volümü (RV) ve RV içeren kapasiteleri (FRC, TLC) doğrudan ölçemez.',
-          'Rahn diyagramı akciğerin (P_{L}), göğüs duvarının (P_{cw}) ve birleşik solunum sisteminin (P_{rs} = P_{L} + P_{cw}) statik basınç-hacim ilişkisini gösterir. Göğüs duvarı yaklaşık %72 VC’de nötrdür; bu hacmin altında dışa genişlemek ister (negatif basınç). Akciğer ise her hacimde içe büzülmek ister (pozitif basınç). İki zıt kuvvetin tam olarak birbirini dengelediği (P_{L} = −P_{cw}, P_{rs} = 0) dinlenme noktası Fonksiyonel Rezidüel Kapasite’dir (FRC ≈ %40–45 VC). Amfizemde akciğerin içe çekilmesi azaldığından FRC yükselir; fibrozis, obezite ve anestezide FRC belirgin düşer.',
+          'Rahn diyagramı akciğerin (P_{L}), göğüs duvarının (P_{cw}) ve birleşik solunum sisteminin (P_{rs} = P_{L} + P_{cw}) statik basınç-hacim ilişkisini gösterir. Göğüs duvarı yüksek hacimlerde (≈%70–75 VC civarı) nötrdür; bu hacmin altında dışa genişlemek ister (negatif basınç). Akciğer ise her hacimde içe büzülmek ister (pozitif basınç). İki zıt kuvvetin birbirini dengelediği (P_{L} = −P_{cw}, P_{rs} = 0) dinlenme noktası Fonksiyonel Rezidüel Kapasite’dir (örnek değerlerde FRC/TLC ≈ %41; RV’nin sıfır alındığı VC ekseninde (FRC − RV)/VC ≈ %26). Amfizemde akciğerin içe çekilmesi azaldığından FRC yükselir; fibrozis, obezite ve anestezide FRC belirgin düşer.',
         ],
         diagramId: 'volumes-rahn',
         table: {
-          title: 'Sağlıklı Erişkinde Akciğer Hacimleri ve Kapasiteleri (70 kg Referans)',
+          title: 'Sağlıklı Erişkinde Örnek Akciğer Hacimleri ve Kapasiteleri (70 kg Referans)',
           headers: ['Parametre', 'Tanım / Formül', 'Erkek', 'Kadın', 'Spirometri', 'Perioperatif Önemi'],
           rows: [
             ['V_{T} (TV)', 'Sakin soluk hacmi', '500 mL', '400–450 mL', 'Ölçülür', 'Koruyucu MV’de PBW baz alınır (6–8 mL/kg)'],
@@ -234,8 +234,8 @@ export const RESPIRATORY_TEXTBOOK_CHAPTERS: TextbookChapter[] = [
             ['RV', 'Maksimal ekspirasyonda kalan hacim', '1.200 mL', '1.000 mL', 'Ölçülemez', 'Yaşlanma ve KOAH’ta erken kapanma ile belirgin artar'],
             ['IC', 'V_{T} + IRV', '3.500 mL', '2.400 mL', 'Ölçülür', 'Dinamik hiperinflasyonda azalır'],
             ['FRC', 'ERV + RV (~35 mL/kg)', '2.300–2.400 mL', '1.800 mL', 'Ölçülemez', 'Ana apneik O_{2} deposu ve küçük havayolu açıklık tamponu'],
-            ['VC (FVC)', 'IRV + V_{T} + ERV', '4.600–4.800 mL', '3.100–3.400 mL', 'Ölçülür', 'Ekstübasyon / NMD takibinde VC < 15 mL/kg kritik eşik'],
-            ['TLC', 'IRV + V_{T} + ERV + RV', '5.800–6.000 mL', '4.200–4.400 mL', 'Ölçülemez', 'Restriktif paternin altın standart ölçütü (< %80 beklenen)'],
+            ['VC (yavaş)', 'IRV + V_{T} + ERV (FVC zorlu manevradır)', '4.600–4.800 mL', '3.100–3.400 mL', 'Ölçülür', 'NMD takibinde trend önemlidir; tek VC değeri ekstübasyona yetmez'],
+            ['TLC', 'IRV + V_{T} + ERV + RV', '5.800–6.000 mL', '4.200–4.400 mL', 'Ölçülemez', 'Restriktif patern ölçütü: uygun referansın LLN (< 5. persentil) altı'],
           ],
         },
         bullets: [
@@ -305,7 +305,7 @@ export const RESPIRATORY_TEXTBOOK_CHAPTERS: TextbookChapter[] = [
         heading: '4.3. Fick Difüzyon Yasası: Perfüzyon vs. Difüzyon Sınırlaması',
         paragraphs: [
           'Gazların alveolokapiller membrandan pasif geçiş hızı Fick yasasına uyar: geçiş hızı yüzey alanı (A), difüzyon katsayısı (D ∝ çözünürlük / √MW) ve kısmi basınç farkıyla (P_{1} − P_{2}) doğru, membran kalınlığıyla (T) ters orantılıdır. CO_{2}’nin sudaki çözünürlüğü O_{2}’nin yaklaşık 24 katı olduğundan difüzyon katsayısı O_{2}’den ~20 kat yüksektir; bu nedenle difüzyon bozuklukları pratikte CO_{2} retansiyonundan çok önce hipoksemi yapar.',
-          'Bir eritrositin istirahatte pulmoner kapillerden geçiş süresi ≈ 0,75 saniyedir. Oksijen normalde ilk 0,25 saniyede alveoler basınçla tam dengeye ulaşır; yani 0,50 saniyelik geniş bir difüzyon rezervi vardır. Bu nedenle normal istirahat koşullarında O_{2} ve N_{2}O transferi perfüzyon-sınırlıdır (kana daha fazla gaz geçirmek için kan akımını artırmak gerekir). Buna karşılık karbon monoksit (CO) hemoglobine olağanüstü yüksek afiniteyle bağlandığından kapiller plazma P_{CO}’su neredeyse sıfır kalır ve transfer tamamen membran özellikleriyle (difüzyon-sınırlı) belirlenir — bu nedenle DL_{CO} ölçümünde CO kullanılır. Şiddetli egzersizde (kapiller geçiş süresi 0,25 sn’ye iner), yüksek irtifada (düşük P_{A}O_{2} gradyenti) veya interstisyel fibroziste (kalınlaşmış T) oksijen transferi de difüzyon-sınırlı hale gelerek egzersizle derinleşen hipoksemi oluşturur.',
+          'Bir eritrositin istirahatte pulmoner kapillerden geçiş süresi ≈ 0,75 saniyedir. Oksijen normalde ilk 0,25 saniyede alveoler basınçla tam dengeye ulaşır; yani 0,50 saniyelik geniş bir difüzyon rezervi vardır. Bu nedenle normal istirahat koşullarında O_{2} ve N_{2}O transferi perfüzyon-sınırlıdır (kana daha fazla gaz geçirmek için kan akımını artırmak gerekir). Buna karşılık karbon monoksit (CO) hemoglobine olağanüstü yüksek afiniteyle bağlandığından kapiller plazma P_{CO}’su neredeyse sıfır kalır ve transfer difüzyon-sınırlıdır. ERS/ATS denklem 3’e göre ölçülen DL_{CO}, membran iletkenliği (D_{m}) ile hemoglobin/kapiller kan hacmine bağlı reaktif bileşenin (θ·V_{c}) seri toplamıdır; bu nedenle anemi, membran normal olsa bile DL_{CO}’yu düşürür. Şiddetli egzersizde (kapiller geçiş süresi 0,25 sn’ye iner), yüksek irtifada (düşük P_{A}O_{2} gradyenti) veya interstisyel fibroziste (kalınlaşmış T) oksijen transferi de difüzyon-sınırlı hale gelerek egzersizle derinleşen hipoksemi oluşturur.',
         ],
         formulas: [
           {

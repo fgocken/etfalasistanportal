@@ -110,7 +110,7 @@ export const CARDIOVASCULAR_TEXTBOOK_CHAPTERS: CardiovascularTextbookChapter[] =
         ],
         clinicalNote: {
           title: 'Yüksek Spinal Blok ve Kalp Nakilli (Denerve) Kalp',
-          text: 'T4 düzeyine ulaşan nöraksiyel (spinal/epidural) anestezi sempatik kardiyoakseleratör lifleri (T1–T4) bloke ederek karşılanmamış vagal tonus, bradikardi ve hipotansiyona yol açar. Kalp nakli geçirmiş hastalarda ise kalp otonomik olarak denervedir: istirahat kalp hızı 90–110/dk’dır, baroreseptör refleksi yoktur ve atropin, glikopirolat veya efedrin (indirekt etki) etkisiz kalır; bradikardi/hipotansiyonda doğrudan etkili ajanlar (izoproterenol, epinefrin, dobutamin) kullanılmalıdır.',
+          text: 'T4 düzeyine ulaşan nöraksiyel (spinal/epidural) anestezi sempatik kardiyoakseleratör lifleri (T1–T4) bloke ederek karşılanmamış vagal tonus, bradikardi ve hipotansiyona yol açar. Kalp nakli geçirmiş hastalarda erken dönemde kalp otonomik olarak denervedir (istirahat hızı genellikle 90–110/dk); zamanla kısmi yeniden innervasyon gelişebilir. Efedrin karma etkili (indirekt + direkt) olduğu için tümüyle etkisiz sayılmamalıdır; ancak öngörülebilir yanıt için doğrudan etkili ajanlar (izoproterenol, epinefrin, dobutamin) tercih edilir. Resuscitation Council UK, kalp nakli alıcılarında bradikardi için atropin verilmemesini önerir; yönetim merkez protokolüne göre planlanmalıdır.',
         },
       },
     ],
@@ -127,7 +127,7 @@ export const CARDIOVASCULAR_TEXTBOOK_CHAPTERS: CardiovascularTextbookChapter[] =
         heading: '2.1. Hızlı Yanıt ve Yavaş Yanıt (Pacemaker) Aksiyon Potansiyelleri',
         paragraphs: [
           'Kalpte iki temel elektrofizyolojik hücre tipi vardır. Ventrikül/atriyum miyositleri ve His–Purkinje sistemi hızlı yanıt aksiyon potansiyeli gösterir: istirahat membran potansiyeli (Faz 4) yüksek K^{+} geçirgenliği (I_{K1}) sayesinde −90 mV’de stabildir. Eşik (−70 mV) aşıldığında hızlı voltaj kapılı Na^{+} kanalları (I_{Na}) açılarak dik bir depolarizasyon (Faz 0) oluşturur. Faz 1’de geçici dışa K^{+} akımı (I_{to}) küçük bir çentik yapar. Faz 2 (plato), içe L-tipi Ca^{2+} akımı (I_{Ca-L}) ile dışa gecikmiş K^{+} akımının (I_{Kr}, I_{Ks}) dengelenmesiyle 200–300 ms sürer; bu uzun plato kardiyak tetaniyi imkânsız kılar. Faz 3’te Ca^{2+} kanalları kapanıp K^{+} çıkışı baskınlaşarak repolarizasyonu tamamlar.',
-          'SA ve AV nod hücreleri ise yavaş yanıt (pacemaker) profili gösterir. Sabit bir istirahat potansiyelleri yoktur; en negatif değerleri (−60 mV) hızlı Na^{+} kanallarını inaktif tutar. Faz 4’te spontan diyastolik depolarizasyonu hiperpolarizasyonla aktive olan "funny" Na^{+} kanalları (I_{f} — ivabradin hedefi), T-tipi Ca^{2+} girişi ve azalan K^{+} çıkışı yürütür. Eşik (−40 mV) aşıldığında Faz 0 yükselişi hızlı Na^{+} ile değil yavaş L-tipi Ca^{2+} kanallarıyla (I_{Ca-L}) gerçekleşir; bu nedenle verapamil/diltiazem ve adenozin SA/AV nod iletisini belirgin yavaşlatır.',
+          'SA ve AV nod hücreleri ise yavaş yanıt (pacemaker) profili gösterir. Sabit bir istirahat potansiyelleri yoktur; en negatif değerleri (−60 mV) hızlı Na^{+} kanallarını inaktif tutar. Faz 4’te spontan diyastolik depolarizasyonu hiperpolarizasyonla aktive olan HCN ("funny") kanalları üzerinden karma Na^{+}/K^{+} akımı (dinlenme aralığında net içe yönelimli I_{f} — ivabradin hedefi), T-tipi Ca^{2+} girişi ve azalan K^{+} çıkışı yürütür. Eşik (−40 mV) aşıldığında Faz 0 yükselişi hızlı Na^{+} ile değil yavaş L-tipi Ca^{2+} kanallarıyla (I_{Ca-L}) gerçekleşir; bu nedenle verapamil/diltiazem ve adenozin SA/AV nod iletisini belirgin yavaşlatır.',
         ],
         diagramId: 'action-potentials',
       },
@@ -192,7 +192,7 @@ export const CARDIOVASCULAR_TEXTBOOK_CHAPTERS: CardiovascularTextbookChapter[] =
         heading: '3.1. Kardiyak Siklus Fazları, Wiggers Diyagramı ve JVP/CVP Dalga Formu',
         paragraphs: [
           '75 atım/dk hızda bir kardiyak siklus 0,80 saniye sürer: bunun ~0,27 saniyesi sistol, ~0,53 saniyesi (~%65) diyastoldür. Kalp hızı arttıkça sistol süresi çok az kısalırken diyastol süresi orantısız biçimde kısalır; bu durum hem ventrikül doluşunu hem sol koroner perfüzyonu doğrudan kısıtlar.',
-          'Santral venöz basınç (CVP / JVP) trasesinde üç pozitif dalga ve iki negatif iniş görülür: a dalgası atriyal kasılmayı (AF’de kaybolur; AV dissosiyasyonda "cannon a" dalgası oluşur), c dalgası izovolumetrik kasılmada triküspit kapağın sağ atriyuma bombeleşmesini, x inişi atriyal gevşeme ve kapak halkasının aşağı çekilmesini, v dalgası kapalı triküspit kapağa karşı pasif venöz doluşu (triküspit yetmezliğinde dev v dalgası), y inişi ise triküspit kapağın açılmasıyla hızlı ventriküler boşalmayı (tamponadda küntleşir, konstriktif perikarditte derinleşir) yansıtır.',
+          'Santral venöz basınç (CVP / JVP) trasesinde üç pozitif dalga ve iki negatif iniş görülür: a dalgası atriyal kasılmayı (AF’de kaybolur; AV dissosiyasyonda "cannon a" dalgası oluşur), c dalgası izovolumetrik kasılmada triküspit kapağın sağ atriyuma bombeleşmesini, x inişi atriyal gevşeme ve kapak halkasının aşağı çekilmesini, v dalgası kapalı triküspit kapağa karşı pasif venöz doluşu (triküspit yetmezliğinde dev v dalgası), y inişi ise triküspit kapağın açılmasıyla sağ atriyumun hızla boşalıp sağ ventrikülün dolmasını (tamponadda küntleşir, konstriktif perikarditte derinleşir) yansıtır.',
         ],
         diagramId: 'wiggers-pv',
       },
@@ -253,7 +253,7 @@ export const CARDIOVASCULAR_TEXTBOOK_CHAPTERS: CardiovascularTextbookChapter[] =
       {
         heading: '4.2. Guyton Venöz Dönüş Eğrisi, P_{msf} ve Stressed / Unstressed Hacim',
         paragraphs: [
-          'Kalp yalnızca kendisine geri dönen kanı pompalayabilir (kararlı durumda CO = VR). Venöz sistemdeki kan iki fonksiyonel havuza ayrılır: damar duvarını germeden lümeni dolduran unstressed hacim (~%70) ve damar duvarını gererek elastik geri basınç yaratan stressed hacim (~%30). Kalp durduğunda tüm dolaşımda dengelenen statik basınca Ortalama Sistemik Dolum Basıncı (P_{msf} ≈ 7–10 mmHg) denir ve bu basıncı belirleyen tek şey stressed hacim ile venöz kompliyanstır (P_{msf} = V_{stressed} / C_{ven}).',
+          'Kalp yalnızca kendisine geri dönen kanı pompalayabilir (kararlı durumda CO = VR). Venöz sistemdeki kan iki fonksiyonel havuza ayrılır: damar duvarını germeden lümeni dolduran unstressed hacim (~%70) ve damar duvarını gererek elastik geri basınç yaratan stressed hacim (~%30). Tüm dolaşım akım yokken dengelendiğinde ölçülen basınç ortalama dolaşımsal dolum basıncı (P_{mc} / MCFP) olarak tanımlanır; Guyton venöz dönüş modelinde ise sistemik yatağın eşdeğer basıncı olan Ortalama Sistemik Dolum Basıncı (P_{msf} ≈ 7–10 mmHg) kullanılır. P_{msf} değerini hem stressed hacim hem de damar kompliyansı belirler (P_{msf} = V_{stressed} / C_{sys}).',
           'Venöz dönüşün itici gradyenti P_{msf} ile sağ atriyum basıncı (RAP/CVP) arasındaki farktır. Venöz dönüş eğrisi ile Frank–Starling kardiyak fonksiyon eğrisinin kesiştiği nokta dolaşımın o anki çalışma noktasını (CO ve CVP) belirler. Propofol veya spinal anestezi venodilatasyon yaparak stressed hacmi unstressed havuza kaydırır, P_{msf}’yi düşürür ve VR eğrisini sola kaydırarak debiyi azaltır. Düşük doz norepinefrin veya fenilefrin ise venöz α_{1} reseptörlerini uyararak unstressed hacmi stressed hacme dönüştürür ("ototransfüzyon"), P_{msf}’yi artırır ve venöz dönüşü hızla toparlar.',
         ],
         diagramId: 'frank-starling-guyton',
@@ -282,7 +282,7 @@ export const CARDIOVASCULAR_TEXTBOOK_CHAPTERS: CardiovascularTextbookChapter[] =
       {
         heading: '5.1. Ohm Yasası, Poiseuille Direnci ve Nabız Basıncı',
         paragraphs: [
-          'Hidrodinamik Ohm yasasına göre akım (CO), basınç gradyentiyle (MAP − CVP) doğru, vasküler dirençle (SVR) ters orantılıdır. Poiseuille yasası (R = 8ηL / πr^{4}) gereği arteriyol yarıçapındaki yalnızca %19’luk bir azalma direnci iki katına çıkarır; hematokrit artışı (polisitemi) ve hipotermi ise kan viskozitesini (η) artırarak direnci yükseltir.',
+          'Hidrodinamik Ohm yasasına göre akım (CO), basınç gradyentiyle (MAP − CVP) doğru, vasküler dirençle (SVR) ters orantılıdır. Poiseuille yasası (R = 8ηL / πr^{4}) gereği laminer akım varsayımı altında arteriyol yarıçapındaki yaklaşık %15,9’luk bir azalma (1 − 2^{-1/4}) direnci iki katına çıkarır (%19 azalma direnci ≈2,32 kat artırır); hematokrit artışı (polisitemi) ve hipotermi ise kan viskozitesini (η) artırarak direnci yükseltir.',
           'Nabız basıncı (PP = SBP − DBP) esas olarak atım hacminin arteriyel kompliyansa oranıyla belirlenir (PP ≈ SV / C_{art}). Düşük SV (hipovolemi, tamponad, ağır aort darlığı) dar nabız basıncı yaparken; sertleşmiş aort (yaşlanma), aort yetmezliği, yüksek debili durumlar (sepsis, tirotoksikoz) ve vazodilatasyon geniş nabız basıncı oluşturur.',
         ],
         formulas: [
@@ -691,12 +691,12 @@ export const CARDIOVASCULAR_TEXTBOOK_CHAPTERS: CardiovascularTextbookChapter[] =
             [
               'Epinefrin (Adrenalin)',
               'Düşük: β_{1}, β_{2} · Yüksek: α_{1} baskın',
-              'İnf: 0,01–0,3 µg/kg/dk · Anafilaksi: 0,3–0,5 mg IM',
+              'Şok inf: 0,01–0,3 µg/kg/dk · Anafilaksi (IM): 0,3–0,5 mg (1 mg/mL) · Anafilaksi (monitörize uzman IV): 10–100 µg titre · Arrest (IV): 1 mg (1:10.000) / 3–5 dk',
               '↑↑',
               '↑↑↑',
               '↓ (düşük) / ↑↑ (yüksek)',
               '↑',
-              'Anafilaksi, kardiyak arrest, post-CPB ağır pompa yetmezliği, refrakter bradikardi. Laktat ↑ (β_{2} glikojenoliz), hiperglisemi, aritmi riski.',
+              'Uygulama yolu ve konsantrasyonu senaryoya göre ayırın (IM, monitörize IV titrasyon ve arrest dozlarını karıştırmayın). Laktat ↑ (β_{2} glikojenoliz), hiperglisemi, aritmi riski.',
             ],
             [
               'Efedrin',
@@ -746,13 +746,13 @@ export const CARDIOVASCULAR_TEXTBOOK_CHAPTERS: CardiovascularTextbookChapter[] =
               '↑↑',
               '↑ (> 10)',
               '↑',
-              'Semptomatik bradikardide geçici seçenek. Şokta NE’ye göre daha yüksek aritmi ve mortalite (SOAP II) nedeniyle rutin ilk tercih değildir; "renal doz" koruyucu değildir.',
+              'Semptomatik bradikardide geçici seçenek. SOAP II çalışmasında tüm grupta aritmi dopaminle daha sık; 28 günlük mortalite benzer (%52,5 vs %48,5, p=0,10). Mortalite artışı kardiyojenik şok alt grubundadır, tüm şoklara genellenmemelidir. "Renal doz" koruyucu değildir.',
             ],
           ],
         },
         clinicalNote: {
           title: 'Sağ Ventrikül Yetmezliği ve Vazoplejik Sendromda Ajan Kombinasyonu',
-          text: 'Akut sağ ventrikül yetmezliği ve pulmoner hipertansiyonda hedef PVR’yi düşürmek, RV kontraktilitesini artırmak ve RCA perfüzyonu için sistemik MAP > mPAP tutmaktır: ideal kombinasyon bir inodilatör (milrinon veya dobutamin / inhale NO–iloprost) + PVR’yi artırmayan sistemik vazopresör (vazopressin ve/veya düşük-orta doz norepinefrin) şeklindedir. Kardiyopulmoner baypas sonrası veya septik refrakter vazoplejide (yüksek doz NE + Vazopressin yanıtsız) aşırı NO–cGMP yolağını bloke etmek için metilen mavisi (1,5–2 mg/kg IV, 15–20 dk infüzyon; SSRI kullananlarda serotonin sendromu ve G6PD eksikliğine dikkat) kurtarıcı seçenek olarak kullanılır.',
+          text: 'Akut sağ ventrikül yetmezliği ve pulmoner hipertansiyonda hedef PVR’yi düşürmek, RV kontraktilitesini artırmak ve RCA perfüzyonu için sistemik MAP > mPAP tutmaktır: sık kullanılan yaklaşım bir inodilatör (milrinon veya dobutamin / inhale NO–iloprost) + PVR’yi artırmamayı hedefleyen sistemik vazopresör (vazopressin ve/veya düşük-orta doz norepinefrin) şeklindedir. Kardiyopulmoner baypas sonrası veya septik refrakter vazoplejide metilen mavisi (1,5–2 mg/kg IV, 15–20 dk) kurtarıcı/endikasyon dışı (off-label) seçenek olarak tartışılır; G6PD eksikliği kontrendikasyondur ve serotonerjik ilaçlar/opioidlerle ciddi serotonin sendromu riski nedeniyle yerel ürün bilgisi doğrulanmalıdır.',
         },
       },
       {
@@ -792,7 +792,7 @@ export const CARDIOVASCULAR_TEXTBOOK_CHAPTERS: CardiovascularTextbookChapter[] =
                 'Saf Arteriyel (SVR ↓↓) · Ultra-kısa etkili DHP Ca^{2+} kanal blokeri',
                 'İnf: 1–2 mg/saat başla (2 dk’da bir 2×; maks 16–32 mg/saat)',
                 '1–2 dk / 5–15 dk (t_{1/2} ≈ 1 dk)',
-                'Kan/doku esterazlarıyla yıkılır (böbrek/karaciğerden bağımsız). Kardiyak cerrahi ve nöroanestezide ideal titrasyon. Lipid emülsiyonu formundadır (yumurta/soya alerjisi, hipertrigliseridemiye dikkat).',
+                'Kan/doku esterazlarıyla yıkılır (böbrek/karaciğerden bağımsız). Kardiyak cerrahi ve nöroanestezide hızlı titrasyon sağlar. Kontrendikasyonlar (ABD etiketi): ağır aort darlığı, yumurta/soya ürünlerine alerji ve belirli lipid metabolizması bozuklukları (hipertrigliseridemi/lipid nefrozis). Yerel ürün bilgisini doğrulayın.',
               ],
               [
                 'Urapidil (Avrupa / ESAIC)',
@@ -811,14 +811,14 @@ export const CARDIOVASCULAR_TEXTBOOK_CHAPTERS: CardiovascularTextbookChapter[] =
               [
                 'Magnezyum Sülfat (MgSO_{4})',
                 'Arteriyel + Sempatolitik · Fizyolojik Ca^{2+} antagonisti, katekolamin salımı ↓',
-                'Yük: 30–50 mg/kg IV (15–30 dk’da) · İnf: 1–2 g/saat',
+                'Endikasyona göre ayrı şemalar: Obstetrik nöbet profilaksisi/eklampsi (tipik 4 g IV yükleme + 1–2 g/saat) · Torsades de Pointes (tipik 2 g IV) · Feokromositoma / entübasyon yanıtı (30–50 mg/kg IV)',
                 '2–5 dk / 30–60 dk',
-                'Preeklampsi/eklampsi, feokromositoma, entübasyon yanıtını baskılama, Torsades de Pointes. Non-depolarizan NMB etkisini ciddi oranda potansiyalize eder (TOF takibi şart).',
+                'Obstetrik nöbet profilaksisi, eklampsi, akut ağır HT ve Torsades de Pointes farklı protokollerdir; tek rejimde birleştirmeyin. Non-depolarizan NMB etkisini ciddi oranda potansiyalize eder (TOF takibi şart).',
               ],
             ],
           },
           {
-            title: 'Tablo 11 — İntraoperatif IV Hız Kırıcılar (Negatif Kronotrop / Dromotrop) ve Kombine Ajanlar',
+            title: 'Tablo 11 — İntraoperatif IV Hız Kırıcılar (Negatif Kronotrop / Dromotrop) ve Antiaritmik Ajanlar',
             headers: ['Ajan', 'Mekanizma / Reseptör', 'Tipik IV Doz (Erişkin)', 'Başlangıç / Süre', 'Temel Klinik Kullanım ve Anestezi Nüansları'],
             rows: [
               [
@@ -843,32 +843,46 @@ export const CARDIOVASCULAR_TEXTBOOK_CHAPTERS: CardiovascularTextbookChapter[] =
                 'İntraoperatif sinüs taşikardisi, hızlı ventrikül yanıtlı AF, perioperatif miyokard iskemisi. Yarı ömrü uzundur; hipotansiyon gelişirse esmolol gibi hızlı geri dönmez.',
               ],
               [
-                'Diltiazem (ve Verapamil)',
+                'Diltiazem',
                 'Non-DHP Ca^{2+} kanal blokeri · SA/AV nod Faz 0–4 (I_{Ca-L}) baskılanması + SVR ↓',
                 'Bolus: 0,25 mg/kg (~15–20 mg, 2 dk’da) · İnf: 5–15 mg/saat',
                 '2–5 dk / 1–3 saat',
-                'β-bloker kontrendike (ağır bronkospazm) hastalarda hızlı yanıtlı AF/SVT hız kontrolü, koroner vazospazm. Negatif inotropi (HFrEF ve WPW + AF’de kontrendike!), volatillerle additif hipotansiyon/AV blok.',
+                'β-bloker kontrendike (ağır bronkospazm) uygun hastalarda hızlı yanıtlı AF/SVT hız kontrolü, koroner vazospazm. HFrEF ve preeksitasyonlu AF (WPW + AF)’de kontrendike; volatillerle additif hipotansiyon/AV blok.',
+              ],
+              [
+                'Verapamil',
+                'Non-DHP Ca^{2+} kanal blokeri · Diltiazeme göre daha belirgin negatif inotropi',
+                'Bolus: 2,5–5 mg yavaş IV (2 dk’da); yanıt yoksa 15–30 dk sonra 5–10 mg (ayrı şema; diltiazem dozu kullanılmaz)',
+                '2–5 dk / 1–2 saat',
+                'Düzenli dar QRS SVT veya seçilmiş AF hız kontrolü (normal EF’li hastada). HFrEF, ileri AV blok ve preeksitasyonlu AF (WPW + AF)’de kontrendike. Diltiazem ile aynı ağırlığa dayalı infüzyon şemasını paylaşmaz.',
               ],
               [
                 'Adenozin',
                 'A_{1}-reseptör agonisti · I_{K(ACh)} ↑, cAMP ↓ → Geçici tam AV blok',
                 '6 mg çok hızlı IV puşe + SF flaş → gerekirse 12 mg',
                 '10–20 sn / < 30 sn (t_{1/2} < 10 sn)',
-                'Düzenli dar QRS SVT (AVNRT/AVRT) sonlandırma. Kısa asistoli, göğüs sıkışması ve bronkospazm yapabilir; dipiridamol etkisini artırır, teofilin/kafein antagonize eder.',
+                'Yalnızca düzenli dar QRS SVT (AVNRT/AVRT) sonlandırma. Preeksitasyonlu AF (düzensiz geniş QRS) varlığında tehlikelidir/kontrendikedir. Kısa asistoli, göğüs sıkışması ve bronkospazm yapabilir.',
               ],
               [
-                'Amiodaron',
+                'Amiodaron (Nabızlı AF / Stabil VT)',
                 'Sınıf III (I_{Kr} blokajı + zayıf Na^{+}, Ca^{2+}, β blokajı)',
                 'Yük: 150 mg IV (10 dk) · İdame: 1 mg/dk (6 sa) → 0,5 mg/dk',
                 '10–20 dk / Çok uzun',
-                'Düşük EF’li / hemodinamik olarak kırılgan hastalarda hızlı AF hız-ritim kontrolü ve VT/VF (en az negatif inotropik antiaritmik). Çözücüsü (polisorbat 80) hızlı verilirse vazodilatasyon/hipotansiyon yapar.',
+                'Nabızlı taşikardide kullanılır; hemodinamik olarak stabil olmayan hastada öncelik senkronize kardiyoversiyondur. Preeksitasyonlu AF’de (WPW + AF) IV amiodaron zararlı olabilir. Polisorbat 80 çözücüsü hızlı verilirse hipotansiyon yapar.',
+              ],
+              [
+                'Amiodaron (Kardiyak Arrest — VF / Nabızsız VT)',
+                'Arrest algoritması (defibrilasyon ve KPR öncelikli)',
+                '3. şok sonrası 300 mg hızlı IV/IO bolus · Refrakterse 150 mg ek bolus',
+                'KPR / ALS protokolüne göre',
+                'Nabızlı taşikardi infüzyon şeması arrestte kullanılmaz. Öncelik yüksek kaliteli KPR ve defibrilasyondur; ilaçlar RCUK/AHA ALS algoritmasına göre uygulanır.',
               ],
             ],
           },
         ],
         clinicalNote: {
-          title: 'Kritik Sıralama Kuralları (Aort Diseksiyonu vs. Feokromositoma) ve Türkiye Pratiği',
-          text: '1. Aort Diseksiyonu (Önce β-Bloker, Sonra Vazodilatatör): Önce mutlaka esmolol (veya labetalol) ile kalp hızı (< 60/dk) ve sol ventrikül dP/dt yırtıcı gücü düşürülür; vazodilatatör (nikardipin/SNP) ancak ondan sonra eklenir. Önce vazodilatatör verilirse oluşan refleks taşikardi ve dP/dt artışı intimal yırtığı büyütür. 2. Feokromositoma (Önce α-Bloker/Vazodilatatör, Sonra β-Bloker): Tam tersi geçerlidir — önce α-blokaj veya doğrudan vazodilatatör (fentolamin, nikardipin, urapidil, MgSO_{4}), β-bloker mutlaka sonra verilir; izole β-blokaj, β_{2}-aracılı vazodilatasyonu kapatıp karşılanmamış α_{1} vazokonstriksiyonu ile hipertansif kriz ve akut kalp yetmezliği tetikler. 3. Türkiye Ameliyathane Pratiği: Rutin erişimi en yüksek IV ajanlar nitrogliserin (Perlinganit), esmolol (Brevibloc), metoprolol (Beloc), diltiazem (Diltizem), amiodaron, adenozin ve magnezyum sülfattır; labetalol, klevidipin ve çoğu merkezde nikardipin/urapidil bulunmasa da uzmanlık sınavı ve uluslararası kılavuz standardı için bilinmesi gerekir.',
+          title: 'WPW / Preeksitasyonlu AF Uyarısı, Kritik Sıralama ve Türkiye Pratiği',
+          text: '1. Preeksitasyonlu AF (WPW + AF): Düzensiz geniş QRS’li preeksitasyonlu AF’de adenozin, β-bloker, non-DHP KKB (diltiazem/verapamil), digoksin ve IV amiodaron aksesuar yoldan iletimi hızlandırıp VF tetikleyebileceğinden kaçınılmalıdır; hemodinamik instabilitede derhal senkronize kardiyoversiyon uygulanır. Düzenli dar kompleks SVT (AVNRT/AVRT) ile mutlaka ayırt edilmelidir. 2. Aort Diseksiyonu (Önce β-Bloker, Sonra Vazodilatatör): Önce esmolol (veya labetalol) ile hız ve sol ventrikül dP/dt düşürülür; vazodilatatör (nikardipin/SNP) ardından eklenir. 3. Feokromositoma (Önce α-Bloker/Vazodilatatör, Sonra β-Bloker): İzole β-blokaj, β_{2}-aracılı vazodilatasyonu kapatıp karşılanmamış α_{1} vazokonstriksiyonu ile hipertansif kriz tetikler. 4. Türkiye Ameliyathane Pratiği: Rutin erişimi en yüksek IV ajanlar nitrogliserin, esmolol, metoprolol, diltiazem, amiodaron, adenozin ve magnezyum sülfattır; labetalol, klevidipin ve çoğu merkezde nikardipin/urapidil bulunmayabilir.',
         },
       },
     ],
