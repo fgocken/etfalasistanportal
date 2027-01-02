@@ -253,6 +253,9 @@ import { commonPathwayFactorDeficiencies } from './commonPathwayFactorDeficienci
 import { tarSyndrome } from './tarSyndrome';
 import { mayHegglinAnomaly } from './mayHegglinAnomaly';
 import { wiskottAldrichSyndrome } from './wiskottAldrichSyndrome';
+import { thromboticThrombocytopenicPurpura } from './thromboticThrombocytopenicPurpura';
+import { hemolyticUremicSyndrome } from './hemolyticUremicSyndrome';
+import { hellpSyndrome } from './hellpSyndrome';
 
 export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
   {
@@ -559,6 +562,9 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   tarSyndrome,
   mayHegglinAnomaly,
   wiskottAldrichSyndrome,
+  thromboticThrombocytopenicPurpura,
+  hemolyticUremicSyndrome,
+  hellpSyndrome,
 ];
 
 export const COMORBIDITY_TOTAL_COUNT = REGISTERED_COMORBIDITIES.length;
@@ -1088,6 +1094,18 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'tar-syndrome',
       'may-hegglin-anomaly',
       'wiskott-aldrich-syndrome',
+      'thrombotic-thrombocytopenic-purpura',
+      'hemolytic-uremic-syndrome',
+    ],
+  },
+  // Özel Popülasyon & Obstetrik
+  {
+    id: 'ozel-obstetrik',
+    category: 'ozel_populasyon',
+    label: 'Obstetrik ve Peripartum Anestezi Komorbiditeleri',
+    shortLabel: 'Obstetrik & Peripartum',
+    diseaseIds: [
+      'hellp-syndrome',
     ],
   },
 ];
