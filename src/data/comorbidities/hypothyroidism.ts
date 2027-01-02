@@ -351,6 +351,11 @@ export const hypothyroidism: ComorbidityDefinition = {
       badge: 'Acil',
     },
     {
+      label: 'Adrenal Yetmezlik, Addison & HPA Stres Steroidi (Schmidt Sendromu · T4 Öncesi Hidrokortizon!)',
+      href: '#arac=comorbidities&sub=adrenal-insufficiency',
+      badge: 'Endokrin',
+    },
+    {
       label: 'Hiponatremi (Hipotiroidi Serbest Su Birikimi & Akut %3 NaCl Kuralları)',
       href: '#arac=comorbidities&sub=hyponatremia',
       badge: 'Elektrolit',

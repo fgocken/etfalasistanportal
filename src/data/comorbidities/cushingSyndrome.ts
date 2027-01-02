@@ -346,6 +346,16 @@ export const cushingSyndrome: ComorbidityDefinition = {
       badge: 'Acil',
     },
     {
+      label: 'Adrenal Yetmezlik, Addison & HPA Stres Steroidi (AAGBI 2020 Hidrokortizon Protokolü)',
+      href: '#arac=comorbidities&sub=adrenal-insufficiency',
+      badge: 'Endokrin',
+    },
+    {
+      label: 'Akromegali & Hipofiz Tümörleri — Transsfenoidal Cerrahi (CPAP Yasağı · Boğaz Tamponu · DI/SIADH)',
+      href: '#arac=comorbidities&sub=acromegaly-and-pituitary-tumors',
+      badge: 'Endokrin',
+    },
+    {
       label: 'Primer Hiperaldosteronizm — Conn Sendromu (“Connshing” Eş-Salınımı & ↓K⁺ Alkaloz)',
       href: '#arac=comorbidities&sub=primary-hyperaldosteronism',
       badge: 'Endokrin',

@@ -431,6 +431,11 @@ export const hypercalcemia: ComorbidityDefinition = {
       badge: 'İnfografik',
     },
     {
+      label: 'Hiperparatiroidizm & Paratiroidektomi (Primer/KBH/Tersiyer · ioPTH · NİMM · Aç Kemik)',
+      href: '#arac=comorbidities&sub=hyperparathyroidism',
+      badge: 'Endokrin',
+    },
+    {
       label: 'Hipokalsemi (Zıt Spektrum · Paratiroidektomi Sonrası Aç Kemik & Denosumab Kara Kutu)',
       href: '#arac=comorbidities&sub=hypocalcemia',
       badge: 'Renal',

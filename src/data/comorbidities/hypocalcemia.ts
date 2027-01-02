@@ -417,6 +417,16 @@ export const hypocalcemia: ComorbidityDefinition = {
       badge: 'Renal',
     },
     {
+      label: 'Hiperparatiroidizm & Paratiroidektomi (Aç Kemik Sendromu & Post-Op Hipokalsemi)',
+      href: '#arac=comorbidities&sub=hyperparathyroidism',
+      badge: 'Endokrin',
+    },
+    {
+      label: 'Hipoparatiroidizm & Psödohipoparatiroidizm (Kronik PTH Eksikliği · DiGeorge · APS-1)',
+      href: '#arac=comorbidities&sub=hypoparathyroidism',
+      badge: 'Endokrin',
+    },
+    {
       label: 'Masif Transfüzyon Protokolü — MTP (Sitrat Şelasyonu · Ölümcül Elmas · iCa²⁺ Hedefi)',
       href: '#arac=emergencies&sub=mtp',
       badge: 'Acil',

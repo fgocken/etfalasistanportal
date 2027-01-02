@@ -231,6 +231,12 @@ import { hyperthyroidism } from './hyperthyroidism';
 import { thyroidTumorsAndGoiter } from './thyroidTumorsAndGoiter';
 import { cushingSyndrome } from './cushingSyndrome';
 import { primaryHyperaldosteronism } from './primaryHyperaldosteronism';
+import { adrenalInsufficiency } from './adrenalInsufficiency';
+import { hyperparathyroidism } from './hyperparathyroidism';
+import { hypoparathyroidism } from './hypoparathyroidism';
+import { acromegalyAndPituitaryTumors } from './acromegalyAndPituitaryTumors';
+import { diabetesInsipidus } from './diabetesInsipidus';
+import { carcinoidSyndrome } from './carcinoidSyndrome';
 
 export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
   {
@@ -515,6 +521,12 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   thyroidTumorsAndGoiter,
   cushingSyndrome,
   primaryHyperaldosteronism,
+  adrenalInsufficiency,
+  hyperparathyroidism,
+  hypoparathyroidism,
+  acromegalyAndPituitaryTumors,
+  diabetesInsipidus,
+  carcinoidSyndrome,
 ];
 
 export const COMORBIDITY_TOTAL_COUNT = REGISTERED_COMORBIDITIES.length;
@@ -918,6 +930,12 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'pheochromocytoma',
       'cushing-syndrome',
       'primary-hyperaldosteronism',
+      'adrenal-insufficiency',
+      'hyperparathyroidism',
+      'hypoparathyroidism',
+      'acromegaly-and-pituitary-tumors',
+      'diabetes-insipidus',
+      'carcinoid-syndrome',
       'gout',
     ],
   },

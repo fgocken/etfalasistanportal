@@ -442,6 +442,11 @@ export const hypernatremia: ComorbidityDefinition = {
       badge: 'Renal',
     },
     {
+      label: 'Diabetes İnsipidus — AVP-D / AVP-R (Santral & Nefrojenik DI · DDAVP Doz Tuzağı & Serbest Su)',
+      href: '#arac=comorbidities&sub=diabetes-insipidus',
+      badge: 'Endokrin',
+    },
+    {
       label: 'Yatak Başı AKG & Elektrolit Analizi (Direkt ISE Na⁺ · Ozmolarite · Asit-Baz)',
       href: '#arac=abg',
       badge: 'AKG',

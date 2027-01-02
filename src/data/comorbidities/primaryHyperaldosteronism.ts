@@ -372,6 +372,11 @@ export const primaryHyperaldosteronism: ComorbidityDefinition = {
       badge: 'Acil',
     },
     {
+      label: 'Adrenal Yetmezlik, Addison & HPA Stres Steroidi (Post-Adrenalektomi HPA & Hipoaldosteronizm)',
+      href: '#arac=comorbidities&sub=adrenal-insufficiency',
+      badge: 'Endokrin',
+    },
+    {
       label: 'Magnezyum Sülfat Protokolü (Hipokalemi / TdP 1. Basamak Koruması)',
       href: '#tedavi=magnesium',
       badge: 'İlaç',
