@@ -2483,7 +2483,21 @@ export const PortalWorkspace: React.FC<PortalWorkspaceProps> = ({
           imv: '04 IMV',
           'spinal-anestezi': 'Spinal Anestezi',
           'respiratory-physiology': 'Solunum Fizyolojisi',
-          'cardiovascular-physiology': 'Kardiyovasküler Fizyoloji'
+          'cardiovascular-physiology': 'Kardiyovasküler Fizyoloji',
+          'renal-physiology': 'Renal Fizyoloji',
+          'cns-physiology': 'Santral Sinir Sistemi Fizyolojisi',
+          'acid-base-electrolytes': 'Asit-Baz ve Elektrolit Fizyolojisi',
+          'hepatic-gis-physiology': 'Hepatik ve Gastrointestinal Fizyoloji',
+          'endocrine-metabolic-physiology': 'Endokrin ve Metabolik Fizyoloji',
+          'hemostasis-coagulation': 'Hemostaz ve Koagülasyon',
+          'neuromuscular-junction-physiology': 'Nöromüsküler Kavşak Fizyolojisi',
+          'autonomic-nervous-system': 'Otonom Sinir Sistemi',
+          thermoregulation: 'Termoregülasyon',
+          'pain-physiology': 'Ağrı Fizyolojisi',
+          'pharmacokinetics-pharmacodynamics': 'Temel Farmakokinetik ve Farmakodinamik',
+          'anesthesia-physics-gas-laws': 'Anestezi Fiziği ve Gaz Kanunları',
+          'inhalation-anesthetics-physicochemistry': 'İnhalasyon Anesteziklerinin Fizikokimyası',
+          'pregnancy-pediatric-physiology': 'Gebelik ve Pediatrik Fizyoloji'
         };
 
         let rawSub: string | null = null;

@@ -1,5 +1,26 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, BookOpenCheck, ChevronRight, HeartPulse, Wind } from 'lucide-react';
+import {
+  Activity,
+  ArrowLeft,
+  Baby,
+  Beaker,
+  BookOpenCheck,
+  Brain,
+  ChevronRight,
+  Clock,
+  Droplet,
+  Droplets,
+  FlaskConical,
+  Gauge,
+  HeartPulse,
+  Network,
+  Pill,
+  Scale,
+  ShieldAlert,
+  Thermometer,
+  Wind,
+  Zap,
+} from 'lucide-react';
 import { ShareLinkButton } from '../common/ShareLinkButton';
 import { PortalLink } from '../common/PortalLink';
 import { RespiratoryPhysiologyWorkspace } from './RespiratoryPhysiologyWorkspace';
@@ -13,13 +34,29 @@ interface BasicsWorkspaceProps {
   onActiveCardChange?: (cardId: BasicsCardId | null) => void;
 }
 
-export type BasicsCardId = 'respiratory-physiology' | 'cardiovascular-physiology';
+export type ActiveBasicsCardId = 'respiratory-physiology' | 'cardiovascular-physiology';
 
-const isValidBasicsCardId = (id: string | null | undefined): id is BasicsCardId =>
-  id === 'respiratory-physiology' || id === 'cardiovascular-physiology';
+export type PlannedBasicsCardId =
+  | 'renal-physiology'
+  | 'cns-physiology'
+  | 'acid-base-electrolytes'
+  | 'hepatic-gis-physiology'
+  | 'endocrine-metabolic-physiology'
+  | 'hemostasis-coagulation'
+  | 'neuromuscular-junction-physiology'
+  | 'autonomic-nervous-system'
+  | 'thermoregulation'
+  | 'pain-physiology'
+  | 'pharmacokinetics-pharmacodynamics'
+  | 'anesthesia-physics-gas-laws'
+  | 'inhalation-anesthetics-physicochemistry'
+  | 'pregnancy-pediatric-physiology';
+
+export type BasicsCardId = ActiveBasicsCardId | PlannedBasicsCardId;
 
 interface BasicsCardItem {
-  id: BasicsCardId;
+  id: ActiveBasicsCardId;
+  number: string;
   title: string;
   category: string;
   meta: string;
@@ -33,9 +70,17 @@ interface BasicsCardItem {
   }[];
 }
 
+interface PlannedBasicsCardItem {
+  id: PlannedBasicsCardId;
+  number: string;
+  title: string;
+  icon: React.FC<{ className?: string }>;
+}
+
 const BASICS_CARDS: BasicsCardItem[] = [
   {
     id: 'respiratory-physiology',
+    number: '01',
     title: 'Solunum Fizyolojisi',
     category: 'Fizyoloji · Sistematik Ders Özeti',
     meta: '8 Bölüm · 5 Şematik Görsel · Düz Okuma',
@@ -53,6 +98,7 @@ const BASICS_CARDS: BasicsCardItem[] = [
   },
   {
     id: 'cardiovascular-physiology',
+    number: '02',
     title: 'Kardiyovasküler Fizyoloji',
     category: 'Fizyoloji · Sistematik Ders Özeti',
     meta: '9 Bölüm · 6 Şematik Görsel · Düz Okuma',
@@ -69,6 +115,31 @@ const BASICS_CARDS: BasicsCardItem[] = [
     ],
   },
 ];
+
+const PLANNED_BASICS_CARDS: PlannedBasicsCardItem[] = [
+  { id: 'renal-physiology', number: '03', title: 'Renal Fizyoloji', icon: Droplets },
+  { id: 'cns-physiology', number: '04', title: 'Santral Sinir Sistemi Fizyolojisi', icon: Brain },
+  { id: 'acid-base-electrolytes', number: '05', title: 'Asit-Baz ve Elektrolit Fizyolojisi', icon: Scale },
+  { id: 'hepatic-gis-physiology', number: '06', title: 'Hepatik ve Gastrointestinal Fizyoloji', icon: Activity },
+  { id: 'endocrine-metabolic-physiology', number: '07', title: 'Endokrin ve Metabolik Fizyoloji', icon: FlaskConical },
+  { id: 'hemostasis-coagulation', number: '08', title: 'Hemostaz ve Koagülasyon', icon: Droplet },
+  { id: 'neuromuscular-junction-physiology', number: '09', title: 'Nöromüsküler Kavşak Fizyolojisi', icon: Zap },
+  { id: 'autonomic-nervous-system', number: '10', title: 'Otonom Sinir Sistemi', icon: Network },
+  { id: 'thermoregulation', number: '11', title: 'Termoregülasyon', icon: Thermometer },
+  { id: 'pain-physiology', number: '12', title: 'Ağrı Fizyolojisi', icon: ShieldAlert },
+  { id: 'pharmacokinetics-pharmacodynamics', number: '13', title: 'Temel Farmakokinetik ve Farmakodinamik', icon: Pill },
+  { id: 'anesthesia-physics-gas-laws', number: '14', title: 'Anestezi Fiziği ve Gaz Kanunları', icon: Gauge },
+  { id: 'inhalation-anesthetics-physicochemistry', number: '15', title: 'İnhalasyon Anesteziklerinin Fizikokimyası', icon: Beaker },
+  { id: 'pregnancy-pediatric-physiology', number: '16', title: 'Gebelik ve Pediatrik Fizyoloji', icon: Baby },
+];
+
+const VALID_CARD_IDS = new Set<string>([
+  ...BASICS_CARDS.map((c) => c.id),
+  ...PLANNED_BASICS_CARDS.map((c) => c.id),
+]);
+
+const isValidBasicsCardId = (id: string | null | undefined): id is BasicsCardId =>
+  typeof id === 'string' && VALID_CARD_IDS.has(id);
 
 export const BasicsWorkspace: React.FC<BasicsWorkspaceProps> = ({
   isDark,
@@ -166,6 +237,74 @@ export const BasicsWorkspace: React.FC<BasicsWorkspaceProps> = ({
     );
   }
 
+  const plannedCard = selectedCardId
+    ? PLANNED_BASICS_CARDS.find((c) => c.id === selectedCardId)
+    : null;
+
+  if (plannedCard) {
+    const IconComponent = plannedCard.icon;
+    return (
+      <div className="space-y-5 animate-in fade-in duration-300">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={handleCloseCard}
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold border transition-colors cursor-pointer ${
+              isDark
+                ? 'bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800'
+                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 shadow-2xs'
+            }`}
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Temel Bilgiler Kart Panosuna Dön</span>
+          </button>
+
+          <ShareLinkButton
+            type="arac"
+            id={`basics&sub=${plannedCard.id}`}
+            title={`${plannedCard.title} Bağlantısını Kopyala`}
+            isDark={isDark}
+          />
+        </div>
+
+        <div
+          className={`rounded-2xl border border-dashed p-8 sm:p-12 text-center space-y-4 ${
+            isDark ? 'bg-slate-900/60 border-slate-700' : 'bg-slate-50/80 border-slate-300'
+          }`}
+        >
+          <div
+            className={`w-14 h-14 rounded-2xl mx-auto flex items-center justify-center ${
+              isDark ? 'bg-slate-800 text-slate-400' : 'bg-white border border-slate-200 text-slate-500'
+            }`}
+          >
+            <IconComponent className="w-7 h-7" />
+          </div>
+          <div className="space-y-1.5">
+            <div className="text-xs font-mono font-semibold text-slate-400">
+              {plannedCard.number}. Modül
+            </div>
+            <h3 className={`text-xl sm:text-2xl font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+              {plannedCard.title}
+            </h3>
+          </div>
+          <span
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
+              isDark
+                ? 'bg-amber-500/10 border-amber-500/30 text-amber-300'
+                : 'bg-amber-50 border-amber-200 text-amber-700'
+            }`}
+          >
+            <Clock className="w-3.5 h-3.5" />
+            <span>Yapım Aşamasında</span>
+          </span>
+          <p className={`text-sm max-w-md mx-auto leading-relaxed ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+            Bu bölümün içeriği henüz eklenmedi. Hazırlandığında aynı sayfa üzerinden erişime açılacaktır.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       {/* Workspace Header */}
@@ -198,7 +337,7 @@ export const BasicsWorkspace: React.FC<BasicsWorkspaceProps> = ({
         <ShareLinkButton type="arac" id="basics" title="Temel Bilgiler Bölümünü Paylaş" isDark={isDark} />
       </div>
 
-      {/* Card Board Grid */}
+      {/* Active Card Board Grid (01–02) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {BASICS_CARDS.map((card) => {
           const IconComponent = card.icon;
@@ -252,6 +391,7 @@ export const BasicsWorkspace: React.FC<BasicsWorkspaceProps> = ({
                               : 'text-slate-900 group-hover:text-sky-700'
                         }`}
                       >
+                        <span className="font-mono text-sm opacity-60 mr-1.5">{card.number}.</span>
                         {card.title}
                       </h3>
                     </div>
@@ -314,6 +454,82 @@ export const BasicsWorkspace: React.FC<BasicsWorkspaceProps> = ({
             </PortalLink>
           );
         })}
+      </div>
+
+      {/* Planned Topics Grid (03–16) */}
+      <div className="space-y-3 pt-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className={`text-sm font-bold uppercase tracking-wider ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+            Planlanan Konular (03–16)
+          </h3>
+          <span
+            className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full border ${
+              isDark
+                ? 'bg-slate-900 border-slate-800 text-slate-400'
+                : 'bg-slate-50 border-slate-200 text-slate-500'
+            }`}
+          >
+            <Clock className="w-3.5 h-3.5" />
+            <span>14 konu yapım aşamasında</span>
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          {PLANNED_BASICS_CARDS.map((card) => {
+            const IconComponent = card.icon;
+            return (
+              <PortalLink
+                key={card.id}
+                href={buildHashHref('arac', 'basics', card.id)}
+                onNavigate={() => handleSelectCard(card.id)}
+                className={`group text-left rounded-xl border border-dashed p-4 transition-all duration-200 flex items-center justify-between gap-3 cursor-pointer ${
+                  isDark
+                    ? 'bg-slate-900/45 border-slate-800 hover:border-slate-600 hover:bg-slate-900/80'
+                    : 'bg-slate-50/70 border-slate-300/90 hover:border-slate-400 hover:bg-white'
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div
+                    className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
+                      isDark ? 'bg-slate-800/80 text-slate-400' : 'bg-white border border-slate-200 text-slate-500'
+                    }`}
+                  >
+                    <IconComponent className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[11px] font-mono font-semibold text-slate-400">
+                        {card.number}
+                      </span>
+                      <span
+                        className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border ${
+                          isDark
+                            ? 'bg-amber-500/10 border-amber-500/25 text-amber-300'
+                            : 'bg-amber-50 border-amber-200 text-amber-700'
+                        }`}
+                      >
+                        Yapım aşamasında
+                      </span>
+                    </div>
+                    <h4
+                      className={`text-sm font-semibold mt-1 truncate ${
+                        isDark ? 'text-slate-200' : 'text-slate-800'
+                      }`}
+                    >
+                      {card.title}
+                    </h4>
+                  </div>
+                </div>
+
+                <ChevronRight
+                  className={`w-4 h-4 shrink-0 transition-transform group-hover:translate-x-0.5 ${
+                    isDark ? 'text-slate-600 group-hover:text-slate-400' : 'text-slate-400 group-hover:text-slate-600'
+                  }`}
+                />
+              </PortalLink>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
