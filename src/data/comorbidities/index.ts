@@ -237,6 +237,14 @@ import { hypoparathyroidism } from './hypoparathyroidism';
 import { acromegalyAndPituitaryTumors } from './acromegalyAndPituitaryTumors';
 import { diabetesInsipidus } from './diabetesInsipidus';
 import { carcinoidSyndrome } from './carcinoidSyndrome';
+import { perioperativeAnemiaAndPbm } from './perioperativeAnemiaAndPbm';
+import { sickleCellDisease } from './sickleCellDisease';
+import { thalassemia } from './thalassemia';
+import { hemolyticAnemias } from './hemolyticAnemias';
+import { paroxysmalNocturnalHemoglobinuria } from './paroxysmalNocturnalHemoglobinuria';
+import { megaloblasticAndAplasticAnemia } from './megaloblasticAndAplasticAnemia';
+import { methemoglobinemia } from './methemoglobinemia';
+import { polycythemiaVeraAndErythrocytosis } from './polycythemiaVeraAndErythrocytosis';
 
 export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
   {
@@ -279,7 +287,7 @@ export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
     id: 'hematolojik_onkolojik',
     name: 'Hematolojik & Onkolojik',
     shortName: 'Hematoloji',
-    description: 'Orak hücreli anemi, hemofili/vWH, HIT/ITP ve kemoterapi organ toksisiteleri (bleomisin vb.)',
+    description: 'Anemi/PBM, orak hücreli anemi, talasemi, hemolitik anemiler, hemofili/vWH, HIT/ITP ve kemoterapi organ toksisiteleri',
   },
   {
     id: 'romatolojik_immunolojik',
@@ -527,6 +535,14 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   acromegalyAndPituitaryTumors,
   diabetesInsipidus,
   carcinoidSyndrome,
+  perioperativeAnemiaAndPbm,
+  sickleCellDisease,
+  thalassemia,
+  hemolyticAnemias,
+  paroxysmalNocturnalHemoglobinuria,
+  megaloblasticAndAplasticAnemia,
+  methemoglobinemia,
+  polycythemiaVeraAndErythrocytosis,
 ];
 
 export const COMORBIDITY_TOTAL_COUNT = REGISTERED_COMORBIDITIES.length;
@@ -1023,6 +1039,23 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'metabolic-alkalosis',
       'respiratory-acidosis',
       'respiratory-alkalosis',
+    ],
+  },
+  // Hematolojik & Onkolojik
+  {
+    id: 'hema-anemi-eritrosit',
+    category: 'hematolojik_onkolojik',
+    label: 'Anemiler, Hemoglobinopatiler ve Eritrosit Hastalıkları',
+    shortLabel: 'Anemi & Eritrosit',
+    diseaseIds: [
+      'perioperative-anemia-and-pbm',
+      'sickle-cell-disease',
+      'thalassemia',
+      'hemolytic-anemias',
+      'paroxysmal-nocturnal-hemoglobinuria',
+      'megaloblastic-and-aplastic-anemia',
+      'methemoglobinemia',
+      'polycythemia-vera-and-erythrocytosis',
     ],
   },
 ];

@@ -507,6 +507,11 @@ export const corPulmonale: ComorbidityDefinition = {
       badge: 'Komorbidite',
     },
     {
+      label: 'Polisitemi Vera & Sekonder Eritrositoz (Hipoksik Htc > %60–65 İzovolemik Flebotomi Eşiği)',
+      href: '#arac=comorbidities&sub=polycythemia-vera-and-erythrocytosis',
+      badge: 'Hematoloji',
+    },
+    {
       label: 'Non-İnvaziv Ventilasyon (Post-Op BiPAP / Hiperkapni)',
       href: '#arac=mechanical-ventilation&sub=niv',
       badge: 'Ventilasyon',
