@@ -39,13 +39,13 @@ const MODALITY_COMPARE = [
     pathway: 'Motor korteks → Lateral kortikospinal traktus → α-motor nöron → Kas · Tek Anterior Spinal Arter (ASA)',
     recording: 'Transkraniyal çoklu pulslu uyarı (C1/C2–C3/C4) → APB, Tibialis Anterior, Abduktor Hallusis CMAP (anlık)',
     alarm: 'Dalga kaybı, ≥ %50–80 amplitüd düşüşü veya > 100 V eşik artışı (cerrahiye özgü)',
-    anesthesia: 'Volatil ajanlara ve kas gevşeticilere (NMB) EN DUYARLI modalite! Saf TIVA (Propofol + Opioid) zorunlu.',
+    anesthesia: 'Volatil ajanlara ve kas gevşeticilere (NMB) EN DUYARLI modalite! Propofol + opioid temelli IV anestezi (TIVA) tercih edilir (ASNM).',
   },
   {
     modality: 'Epidural D-Dalgası (Direkt Motor)',
     pathway: 'Piramidal hücre aksonlarının sinapssız doğrudan kortikospinal iletimi (C3/C4 → Epidural elektrot)',
     recording: 'Cerrahi alandan kaudal epidural boşluğa yerleştirilen kateter ile tek-puls kayıt (intramedüller tümör)',
-    alarm: 'Amplitüd ≥ %50 düşüş → kalıcı motor defisit öngörüsü (kas MEP kaybolsa bile D-dalgası > %50 ise iyileşir)',
+    alarm: 'Amplitüd ≥ %50 düşüş → kalıcı motor defisit öngörüsü (kas MEP kaybolsa bile D-dalgası > %50 ise genellikle geçicidir)',
     anesthesia: 'Sinaps içermediği için NMB’den ETKİLENMEZ ve anesteziklere büyük ölçüde dirençlidir.',
   },
   {
@@ -98,7 +98,7 @@ const DRUG_EFFECT_ROWS = [
     ssep: 'Sinyali İYİLEŞTİRİR (EMG artefaktı ↓)',
     mep: 'TAMAMEN SİLER (TOF 0–1/4 → Yanıt Yok!)',
     dWave: 'Etkisiz',
-    note: 'Yalnızca entübasyonda kısa etkili / tek doz kullanın; cerrahi öncesi TOF 4/4 (> %90) doğrulayın veya Sugammadeks uygulayın.',
+    note: 'Yalnızca entübasyonda kısa etkili / tek doz kullanın. TOF 4/4 yanıt sayısı kantitatif TOFR ≥ 0,90 anlamına gelmez; ekstübasyon için ayrıca kantitatif TOFR ≥ 0,90 doğrulayın.',
   },
 ];
 
@@ -158,7 +158,7 @@ const REFERENCES = [
     authors: 'Vitale MG, Skaggs DL, Pace GI, et al. (Scoliosis Research Society).',
     title: 'Best practices in intraoperative neuromonitoring in spine deformity surgery: development of an intraoperative checklist to optimize response.',
     journal: 'Spine Deform. 2014;2(5):333–339.',
-    pmid: '25368840',
+    pmid: '27927330',
   },
   {
     authors: 'Legatt AD, Emerson RG, Epstein CM, MacDonald DB, Deletis V, Bravo RJ, López JR (ACNS).',

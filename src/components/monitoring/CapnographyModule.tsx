@@ -271,7 +271,7 @@ const CAPNO_PATTERNS: CapnoPattern[] = [
     causes: [
       'Masif pulmoner tromboemboli, venöz hava embolisi (oturur kraniyotomi/laparoskopi) veya kemik çimentosu/yağ embolisi',
       'Akut derin hipotansiyon / masif kanama / düşük kardiyak debi',
-      'Kardiyak arrest (KPR sırasında EtCO₂ <10 mmHg yetersiz bası, ani >35–40 sıçrama = ROSC)',
+      'Kardiyak arrest (KPR sırasında EtCO₂ <10 mmHg yetersiz bası şüphesi; ani artış ROSC’u düşündürür ancak tek başına kanıt değildir — ritim/nabızla doğrula)',
     ],
     action:
       'Nabız, kan basıncı ve ritmi anında kontrol et! Hava embolisinde cerrahı uyar (sahayı serumla doldur), %100 O₂’ye geç (N₂O kapat), vazopresör/sıvı başla ve gerekirse CPR protokolünü başlat.',
@@ -319,7 +319,7 @@ const LIMITATION_ROWS: LimitationRow[] = [
     effectLabel: 'Geçici Küçük Dalga!',
     mechanism:
       'Maske ventilasyonla mideye dolan CO₂ veya gazlı içecek ilk 1–2 nefeste küçük, giderek sönen dalgalar oluşturabilir.',
-    remedy: 'Tüp yerleşimini asla tek dalgayla onaylama — ardışık ≥ 6 tutarlı, yüksekliği korunan kare dalga şarttır!',
+    remedy: 'Tüp yerleşimini tek dalgayla onaylama (PUMA): en az 7 soluk boyunca sabit/artan genlikli, tabandan >1 kPa (≈7,5 mmHg) yükselen sürekli ekshale CO₂ ve klinik uyum ara (kare şekil şartı yok). İz yoksa 7 soluk beklemeden özofageal yerleşimi dışla ve oksijenasyonu sağla!',
   },
   {
     factor: 'Alveoler Ölü Boşluk Artışı (Emboli, Şok, Yüksek PEEP)',
@@ -866,9 +866,9 @@ export const CapnographyModule: React.FC<CapnographyModuleProps> = ({ isDark }) 
             <text x="208" y="71" fontSize="7.5" fill="#f43f5e" fontFamily="monospace">10 mmHg eşiği</text>
             <path d="M 206 86 L 238 80 L 268 70 L 296 68 L 308 38 L 364 36" fill="none" stroke="#0ea5e9" strokeWidth="2.4" />
             <circle cx="308" cy="38" r="3.5" fill="#10b981" />
-            <text x="335" y="51" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#10b981" fontFamily="monospace">ROSC!</text>
+            <text x="335" y="51" textAnchor="middle" fontSize="8" fontWeight="700" fill="#10b981" fontFamily="monospace">ROSC şüphesi</text>
             <text x="206" y="100" fontSize="8" fill={isDark ? '#cbd5e1' : '#334155'}>KPR &lt;10 = bası yetersiz</text>
-            <text x="206" y="113" fontSize="8" fill="#10b981" fontWeight="700">Ani &gt;35–40 = İlk ROSC bulgusu</text>
+            <text x="206" y="113" fontSize="7.6" fill="#10b981" fontWeight="700">Ani artış → ritim/nabızla doğrula</text>
 
             </svg>
             <svg viewBox="380 4 186 124" className="w-full h-auto" role="img" aria-label="Kapnografi klinik trendleri — Panel 3">

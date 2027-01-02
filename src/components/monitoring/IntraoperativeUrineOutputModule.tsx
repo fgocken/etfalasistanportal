@@ -101,7 +101,7 @@ const OLIGURIA_STEPS = [
     title: 'Diüretik (Furosemid / Mannitol) Kuralına Uy',
     accent: 'rose' as const,
     items: [
-      'KDIGO Grade 1B: Hipovolemik veya hemodinamik oligüride ABH’yi önlemek/tedavi etmek amacıyla rutin Furosemid YASAKTIR.',
+      'KDIGO 2012 — 3.4.1 (1B): ABH’yi önlemek için diüretik kullanılmaması önerilir. 3.4.2 (2C): Volüm yükü yönetimi hariç ABH tedavisi için diüretik kullanılmaması önerilir.',
       'Gereksiz furosemid böbrek medullasını hipoperfüze eder ve oligüri uyarısını yapay olarak maskeler.',
       'Geçerli intraoperatif endikasyonlar: Hipervolemi / akciğer ödemi, hiperkalemi, KİBAS (Mannitol) veya cerrahın üreter bütünlüğü testi.',
       'Rabdomiyoliz/hemoliz şüphesinde hedef idrar ≥ 1–2 mL/kg/sa olacak şekilde agresif dengeli kristaloid ile izle.',

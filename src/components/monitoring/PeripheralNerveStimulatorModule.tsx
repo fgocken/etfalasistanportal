@@ -102,7 +102,7 @@ const REFERENCES = [
     authors: 'Fuchs-Buder T, Romero CS, Lewald H, et al. (ESAIC).',
     title: 'Peri-operative management of neuromuscular blockade: a guideline from the European Society of Anaesthesiology and Intensive Care.',
     journal: 'Eur J Anaesthesiol. 2023;40(2):82–94.',
-    pmid: '36394863',
+    pmid: '36377554',
   },
   {
     authors: 'Thilen SR, Weigel WA, Todd MM, et al. (ASA Task Force).',
@@ -1072,7 +1072,7 @@ export const PeripheralNerveStimulatorModule: React.FC<PeripheralNerveStimulator
             },
             {
               title: 'ESAIC 2023 Güçlü Önerileri (Fuchs-Buder · EJA)',
-              body: 'Kantitatif ulnar-adduktor pollisis izlemi zorunludur (kalibresiz AMG’de hedef ≥ 1.00). Derin blokta (PTC ≥ 1–2) Sugammadeks 4 mg/kg, orta blokta (TOF ≥ 2) 2 mg/kg; neostigmin yalnızca TOF 4/4 (veya en azından ileri spontan derlenme) sonrası kullanılmalıdır.',
+              body: 'Kantitatif ulnar-adduktor pollisis izlemi zorunludur (kalibresiz AMG’de hedef ≥ 1.00). Derin blokta (PTC ≥ 1–2) Sugammadeks 4 mg/kg, orta blokta (TOF ≥ 2) 2 mg/kg; ESAIC R8’e göre neostigmin öncesi kantitatif TOFR > 0,2 olmalıdır (yalnız TOF 4/4 yeterli değildir). ASA ise TOFR 0,4–0,9 arasındaki minimal blokta alternatif olarak değerlendirir.',
             },
           ].map((g) => (
             <div

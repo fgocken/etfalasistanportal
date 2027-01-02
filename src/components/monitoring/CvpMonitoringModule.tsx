@@ -1335,7 +1335,7 @@ export const CvpMonitoringModule: React.FC<CvpMonitoringModuleProps> = ({ isDark
               <span>Kazara Karotis / Subklavyen Arter Dilatasyonu (ASA 2020)</span>
             </div>
             <p className={`text-xs leading-relaxed ${bodyColor}`}>
-              İnce giriş iğnesi (18G) artere girdiyse çekip 5–10 dk bası yeterlidir. Ancak <strong>≥7 Fr büyük kateter veya dilatör
+              İnce giriş iğnesi (18G) artere girdiyse çekip 5–10 dk bası yeterlidir. Ancak <strong>≥6 Fr kateter veya dilatör
               artere ilerletildiyse ASLA YATAK BAŞINDA ÇEKMEYİN!</strong> Çekme işlemi masif hemoraji, hava yolu basısı ve inme
               yapar → kateteri yerinde bırakıp acil damar cerrahisi / girişimsel radyoloji çağırın.
             </p>

@@ -842,7 +842,7 @@ export const TeeMonitoringModule: React.FC<TeeMonitoringModuleProps> = ({ isDark
                 >
                   {estSpap} mmHg{' '}
                   <span className="text-xs font-sans font-semibold">
-                    {estSpap >= 55 ? '(Ağır Pulmoner HT!)' : estSpap >= 38 ? '(Pulmoner HT Şüphesi)' : '(Normal sPAP)'}
+                    {estSpap >= 55 ? '(Yüksek PHT Olasılığı — Doğrula)' : estSpap >= 38 ? '(PHT Şüphesi — Eko/RHC ile Doğrula)' : '(Düşük Tahmini sPAP)'}
                   </span>
                 </div>
               </div>

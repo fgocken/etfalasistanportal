@@ -139,7 +139,7 @@ const THERMAL_SCENARIOS: ThermalScenario[] = [
         periph: Number(periph.toFixed(1)),
         phase: t <= 30 ? 'Erken Faz: EtCO₂ ↑↑ & Taşikardi (Isı Henüz Normal!)' : 'Hipermetabolik Fırtına (+1–2 °C / saat)',
         status: cappedCore >= 38.5 ? 'critical' : cappedCore >= 37.8 ? 'warning' : 'normal',
-        note: 'DİKKAT: Hipertermi MH’nin GEÇ bulgusudur! İlk belirtiler açıklanamayan EtCO₂ artışı, taşikardi ve masseter spazmıdır; ateş yükselmesini beklemeden dantrolen başlanmalıdır.',
+        note: 'DİKKAT: Hipertermi her zaman geç değildir (kayıt serisinde %63,5 ilk üç bulgu içinde)! Ancak erken dönemde sıcaklık normal kalabilir; açıklanamayan EtCO₂ artışı, taşikardi ve masseter spazmında ateş yükselmesini beklemeden dantrolen başlanmalıdır.',
       };
     },
   },
@@ -1430,7 +1430,7 @@ export const TemperatureProbesModule: React.FC<TemperatureProbesModuleProps> = (
                 <text x="14" y="81" fontSize="9.5" fill={isDark ? '#cbd5e1' : '#334155'}>• Mesane probu: Oligüri / anüride yavaşlar</text>
                 <text x="14" y="98" fontSize="9.5" fill={isDark ? '#cbd5e1' : '#334155'}>• ZHF (alın): İlk 3–5 dk dengeleme süresi</text>
                 <text x="14" y="115" fontSize="9.5" fill={isDark ? '#cbd5e1' : '#334155'}>• KPB hızlı soğutma/ısıtmada sapma</text>
-                <text x="14" y="132" fontSize="9.5" fill={isDark ? '#cbd5e1' : '#334155'}>• MH’de sıcaklık her zaman geç yükselir!</text>
+                <text x="14" y="132" fontSize="9.5" fill={isDark ? '#cbd5e1' : '#334155'}>• MH’de ateş erken de olabilir; beklemeyin!</text>
               </g>
 
             </svg>

@@ -200,7 +200,7 @@ const ECG_PATTERNS: EcgPattern[] = [
       'Malign hipertermi, ciddi metabolik/respiratuvar asidoz',
     ],
     action:
-      'ACİL MEMBRAN STABİLİZASYONU: 1) IV Kalsiyum Glukonat %10 (10–20 mL) veya Kalsiyum Klorür %10 (5–10 mL) — 1–3 dk’da EKG’yi düzeltir! 2) İnsülin (10 Ü) + Dekstroz + hiperventilasyon + Salbutamol + K⁺ içeren sıvıları kes.',
+      'ACİL MEMBRAN STABİLİZASYONU (RCUK 2025 — ağır EKG değişiklikli erişkin hiperkalemisi): 1) İlgili ürünün elemental Ca²⁺ eşdeğerine göre Kalsiyum Klorür %10 veya Kalsiyum Glukonat %10’u ayrı konsantrasyon ve süreyle uygula (arrest dalı farklıdır). 2) İnsülin (10 Ü) + dekstroz (hipoglisemi/glisemi izlemi şart!), salbutamol ve K⁺ içeren sıvıları kes.',
   },
   {
     id: 'vtach',
@@ -247,7 +247,7 @@ const ECG_PATTERNS: EcgPattern[] = [
       'Şiddetli vagal refleks (laringoskopi, göz/mezenter traksiyonu, pnömoperitonyum)',
     ],
     action:
-      'Cerrahi vagal uyaranı durdur! Atropin 0.5–1 mg IV dene (infranodal blokta etkisiz kalabilir!), yanıt yoksa derhal Transkütan Pacing pedlerini yapıştırıp pacing başlat ve İzoproterenol/Adrenalin infüzyonu hazırla.',
+      'Cerrahi vagal uyaranı durdur! Geniş QRS’li tam AV blokta RCUK 2025 atropin önermez. İnstabil hastada transkütan pacing ve uzman yardımı hazırlığını atropin yanıtı bekleyerek geciktirme; gerekirse izoproterenol/adrenalin infüzyonu hazırla.',
   },
   {
     id: 'artifact',
@@ -274,7 +274,7 @@ const ECG_PATTERNS: EcgPattern[] = [
       'Kardiyopulmoner baypas pompa başlığı veya 50 Hz şebeke paraziti',
     ],
     action:
-      'ASLA körlemesine şoklama! Önce SpO₂ pletismografi veya invaziv arter dalga formuna ve hastanın nabzına bak: nabız dalgası düzenliyse bu kesinlikle artefakttır! Elektrot jelini yenile, koter kablosunu EKG kablolarından uzaklaştır.',
+      'Körlemesine şoklama; ancak düzenli nabız tek başına artefaktı kanıtlamaz (monomorfik VT’de de düzenli nabız olabilir!). Koteri durdur, bağımsız derivasyonu, SpO₂ pletismografiyi, arter dalgasını ve klinik dolaşımı birlikte kontrol et.',
   },
 ];
 

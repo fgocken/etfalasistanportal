@@ -206,10 +206,10 @@ const TRACE_PATTERNS: TracePattern[] = [
     maxAmp: 31,
     fibAmp: 14,
     lysisDecay: 0.05,
-    diagnosis: 'Normal Viskoelastik Profil (Koagülopati Dışlandı)',
-    targetedTherapy: 'Kan ürünü / faktör gerekmez — aktif kanama sürüyorsa CERRAHİ KANAMA ODAĞI ara!',
+    diagnosis: 'Normal Viskoelastik Profil (İncelenen Kanallarda Belirgin Bozukluk Yok)',
+    targetedTherapy: 'Kan ürünü / faktör gerekmez — aktif kanama sürüyorsa CERRAHİ KANAMA ODAĞI ve platelet/vWD nedenlerini değerlendir!',
     clinicalNote:
-      'Normal ROTEM/TEG’in negatif prediktif değeri çok yüksektir. Ancak standart kanalların Aspirin/Klopidogrel, vWD ve hipotermiyi görmediğini unutmayın.',
+      'Normal ROTEM/TEG’in negatif prediktif değeri yüksektir ancak koagülopatiyi tümüyle dışlamaz. Standart kanallar antiagregan etkisini, bazı trombosit işlev bozukluklarını, vWD’yi ve hipotermiyi kaçırabilir.',
   },
   {
     id: 'hypofibrinogenemia',
@@ -455,7 +455,7 @@ const TRACE_PATTERNS: TracePattern[] = [
     diagnosis: 'Postpartum Hemorajide (PPH) Erken Kritik Hipofibrinojenemi',
     targetedTherapy: 'Fibrinojen Konsantresi 2–4 g IV (veya Kriyopresipitat) + Doğumdan ilk 3 saatte TXA 1 g IV (WOMAN).',
     clinicalNote:
-      'Önemli klinik tuzak: Genel cerrahi/travmada “sınırda normal” görünen FIBTEM A5 = 9–11 mm, fizyolojik fibrinojeni 4–6 g/L olan term gebede ağır fibrinojen tükenmesidir (< 2.0 g/L). ESAIC 2023 & OBS2 kılavuzları PPH’de FIBTEM A5 < 12 mm eşiğini kullanır.',
+      'Önemli klinik tuzak: Genel cerrahi/travmada sınırda görünen FIBTEM A5 değerleri term gebede düşük fibrinojene işaret edebilir; ancak 9–11 mm her gebede kesin Clauss < 2,0 g/L anlamına gelmez. OBS2 bir randomize kontrollü çalışmadır (kılavuz değil; n=55 randomize edildi ve A5 ≤12 mm alt grubunda anlamlı sonuç farkı gösterilemedi) — klinik bağlam ve yerel PPH protokolü esas alınmalıdır.',
   },
 ];
 
@@ -595,7 +595,7 @@ const REFERENCES = [
     authors: 'Rossaint R, Afshari A, Bouillon B, et al.',
     title: 'The European guideline on management of major bleeding and coagulopathy following trauma: sixth edition',
     journal: 'Crit Care. 2023;27(1):80',
-    pmid: '36855171',
+    pmid: '36859355',
   },
 ];
 
@@ -2206,12 +2206,13 @@ export const ViscoelasticHemostasisModule: React.FC<ViscoelasticHemostasisModule
           >
             <div className="text-xs font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
               <ShieldAlert className="w-4 h-4 shrink-0" />
-              <span>1. Laboratuvar Bekleme (45–60 dk!)</span>
+              <span>1. Laboratuvar Bekleme Süresi</span>
             </div>
             <p className={`text-xs leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-              Klasik PT/INR, aPTT ve Clauss fibrinojen sonuçları en az 45–60 dk sürer. Kontrolsüz masif kanamada sonuç
-              beklemeden <strong>MTP 1:1:1 (ES : TDP : Trombosit)</strong> dengeli paketini başlatın; kanama yavaşlayıp
-              lab gelince hedefe yönelik tedaviye dönün.
+              Klasik PT/INR, aPTT ve Clauss fibrinojen için örnek alma, nakil ve laboratuvar süresi kuruma göre
+              değişir (her merkezde en az 45–60 dk değildir). Kontrolsüz masif kanamada sonuç beklemeden yerel{' '}
+              <strong>MTP (dengeli ürün paketi)</strong> protokolünü başlatın; sonuçlar geldikçe hedefe yönelik
+              tedaviye geçin.
             </p>
           </div>
 

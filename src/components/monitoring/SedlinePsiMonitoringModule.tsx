@@ -72,7 +72,7 @@ const REFERENCES = [
     authors: 'White PF, Tang J, Ma H, Wender RH, Sloninsky A, Kariger R.',
     title: 'Is the Patient State Analyzer with the PSArray 2 a cost-effective alternative to the Bispectral Index monitor during the perioperative period?',
     journal: 'Anesth Analg. 2004;99(5):1429–1435.',
-    pmid: '15520151',
+    pmid: '15502043',
   },
   {
     authors: 'Drover D, Ortega HR.',

@@ -94,7 +94,7 @@ const LANDMARK_TRIALS = [
     name: 'BAG-RECALL (Avidan et al., NEJM 2011)',
     population: '6.041 yüksek riskli hasta (Yalnızca volatil anestezi)',
     finding: 'BIS protokolü, alarmlı ETAG (≥ 0,7 MAC) protokolüne üstün bulunmadı (%0,24 vs %0,07).',
-    takeaway: 'Volatil anestezide alarmlı ≥ 0,7 MAC ETAG izlemi farkındalık açısından BIS’e eşdeğerdir.',
+    takeaway: 'Üstünlük gösterilememesi eşdeğerlik kanıtı değildir; volatil anestezide alarmlı ≥ 0,7 MAC ETAC protokolü güçlü bir yapılandırılmış alternatiftir.',
     pmid: '21848460',
   },
   {

@@ -70,7 +70,7 @@ const SIBICC_TIERS = [
       'Analjezi ve sedasyonu derinleştir (Propofol + Opioid · ağrı/öksürük/asenkroniyi kes).',
       'EVD mevcutsa kontrollü BOS drenajı (genellikle 5–10 mL aralıklı veya seviye ayarlı).',
       'Osmoterapi: Mannitol 0.25–1 g/kg IV veya Hipertonik Salin (%3 / %23.4 · hedef Na^{+} < 155–160 mEq/L).',
-      'Kısa süreli hafif hiperventilasyon (PaCO_{2} 32–35 mmHg).',
+      'Normokapni hedefini koru (SIBICC’de hafif hiperventilasyon Tier 1 rutin hedef değildir).',
     ],
   },
   {
@@ -79,7 +79,7 @@ const SIBICC_TIERS = [
     items: [
       'Kısa süreli kas gevşetici (NMB) denemesi — yanıt alınırsa infüzyon değerlendirilir.',
       'MAP Challenge (Otoregülasyon testi): MAP +10 mmHg yükseltilir; ICP düşüyorsa otoregülasyon sağlamdır → daha yüksek CPP hedeflenebilir.',
-      'Hafif hiperventilasyonun dikkatli optimizasyonu (PbtO_{2}/SjvO_{2} rehberliğinde).',
+      'Hafif hiperventilasyon (PaCO_{2} 32–35 mmHg · SIBICC 2. basamak; serebral kan akımını azaltabileceğinden dikkatli ve kısa süreli kullan).',
     ],
   },
   {
@@ -104,7 +104,7 @@ const REFERENCES = [
     authors: 'Chesnut RM, Temkin N, Carney N, et al. (BEST:TRIP Trial).',
     title: 'A trial of intracranial-pressure monitoring in traumatic brain injury.',
     journal: 'N Engl J Med. 2012;367(26):2471–2481.',
-    pmid: '23240909',
+    pmid: '23234472',
   },
   {
     authors: 'Le Roux P, Menon DK, Citerio G, et al. (NCS / ESICM).',

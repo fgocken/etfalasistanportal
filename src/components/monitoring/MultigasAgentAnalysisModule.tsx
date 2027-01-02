@@ -404,10 +404,10 @@ export const MultigasAgentAnalysisModule: React.FC<MultigasAgentAnalysisModulePr
             01. Çok Bantlı IR Spektroskopi (8–12 µm) ve O₂ Neden IR ile Ölçülemez?
           </h2>
           <p className={`text-sm leading-relaxed max-w-3xl ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-            Kızılötesi (IR) ışığı yalnızca <strong>iki farklı atom türü içeren (asimetrik / dipol momentli)</strong>{' '}
-            moleküller soğurur. Bu nedenle <strong>CO₂, N₂O ve volatil ajanlar</strong> IR ile ölçülürken, simetrik
-            moleküller olan <strong>O₂ ve N₂</strong> IR ışığını soğurmaz; O₂ için ayrı bir <strong>paramanyetik</strong>{' '}
-            analizör zorunludur.
+            Kızılötesi (IR) ışığı yalnızca titreşim sırasında <strong>dipol momenti değişen</strong> moleküller soğurur
+            (atom türü sayısı tek başına belirleyici değildir; doğrusal CO₂’nin kalıcı dipolü olmasa da IR aktif
+            titreşimleri vardır). <strong>O₂ ve N₂</strong> IR soğurmadığı için O₂ ölçümünde paramanyetik (veya
+            galvanik/elektrokimyasal) sensör kullanılır.
           </p>
         </div>
 
@@ -1205,9 +1205,9 @@ export const MultigasAgentAnalysisModule: React.FC<MultigasAgentAnalysisModulePr
             05. Ameliyathane 4-Fazlı Multigaz Kontrol Akışı ve Temel Kanıtlar
           </h2>
           <p className={`text-sm leading-relaxed max-w-3xl ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-            <strong>BAG-RECALL</strong> çalışması (Avidan 2011 · NEJM, n=6.041), volatil anestezide sesli{' '}
-            <strong>ETAG ≥ 0.7 MAC-Age</strong> alarm protokolünün intraoperatif farkındalığı önlemede tek başına BIS
-            kadar güçlü olduğunu göstermiştir.
+            <strong>BAG-RECALL</strong> çalışması (Avidan 2011 · NEJM, n=6.041), yüksek riskli volatil anestezide BIS
+            protokolünün alarmlı <strong>ETAC ≥ 0.7 MAC-Age</strong> protokolüne üstün olmadığını gösterdi (%0,24 vs
+            %0,07; bu sonuç eşdeğerliğin kanıtlandığı anlamına gelmez).
           </p>
         </div>
 

@@ -120,13 +120,13 @@ const GLOSSARY_GROUPS: GlossaryGroup[] = [
         symbol: 'PVPI',
         fullTr: 'Pulmoner Vasküler Permeabilite İndeksi',
         meaning:
-          'Damar dışındaki akciğer suyunun damar içindeki akciğer kanına oranıdır (EVLW / PBV). Ödemin basınç artışı (kardiyojenik) mı yoksa damar kaçağı (ARDS) mı olduğunu ayırır.',
+          'Damar dışındaki akciğer suyunun damar içindeki akciğer kanına oranıdır (EVLW / PBV). Permeabilite artışını destekler; ancak ARDS veya kardiyojenik ödem ayrımını tek başına yapmaz.',
       },
       {
         symbol: 'BSA vs. PBW',
         fullTr: 'Vücut Yüzey Alanı vs. Öngörülen Kilo',
         meaning:
-          'Kalp hacimleri (CI, GEDVI, ITBVI) vücut yüzey alanına (BSA, m^{2}) bölünür. Akciğer büyüklüğü boya bağlı olduğu için EVLWI daima öngörülen vücut ağırlığına (PBW, kg) bölünür.',
+          'CO, GEDV ve ITBV vücut yüzey alanına (BSA, m^{2}) bölünerek CI, GEDVI ve ITBVI elde edilir. Akciğer büyüklüğü boya bağlı olduğu için EVLW öngörülen vücut ağırlığına (PBW, kg) bölünür.',
       },
     ],
   },
@@ -150,13 +150,13 @@ const GLOSSARY_GROUPS: GlossaryGroup[] = [
         symbol: 'CFI',
         fullTr: 'Kardiyak Fonksiyon İndeksi',
         meaning:
-          'Kardiyak debinin global diyastol sonu hacmine oranıdır (CO / GEDV). Önyükten bağımsız global kalp kasılma gücünü (kontraktilite) yansıtır.',
+          'Kardiyak debinin global diyastol sonu hacmine oranıdır (CO / GEDV; birim: dk^{-1}). Yük koşullarından tümüyle bağımsız değildir; global pompa performansına ilişkin bir göstergedir.',
       },
       {
         symbol: 'GEF',
         fullTr: 'Global Ejeksiyon Fraksiyonu',
         meaning:
-          'Dört kalp boşluğunun toplam dolum hacmine kıyasla kalbin fırlattığı kan oranıdır (4 × SV / GEDV). Hem sağ hem sol ventrikülün ortak ejeksiyon göstergesidir.',
+          'Dört kalp boşluğunun toplam dolum hacmine kıyasla kalbin fırlattığı kan oranıdır (4 × SV / GEDV; % olarak ifade edilir). Hem sağ hem sol ventrikülün ortak ejeksiyon göstergesidir.',
       },
     ],
   },
@@ -1705,13 +1705,14 @@ export const TranspulmonaryThermodilutionModule: React.FC<TranspulmonaryThermodi
                   yaklaşık %25’idir).
                 </li>
                 <li>
-                  <strong>PVPI Eşiği:</strong> <MedicalText text="EVLWI > 10" /> + <MedicalText text="PVPI ≥ 3,0" /> ={' '}
-                  <strong>Permeabilite ödemi (ARDS)</strong>; <MedicalText text="EVLWI > 10" /> +{' '}
-                  <MedicalText text="PVPI < 3,0" /> = <strong>Hidrostatik/kardiyojenik ödem</strong>.
+                  <strong>PVPI Yorumu:</strong> <MedicalText text="EVLWI > 10" /> + <MedicalText text="PVPI ≥ 3,0" />{' '}
+                  <strong>permeabilite artışını destekler</strong> (ARDS tanısı tek başına PVPI ile konmaz);{' '}
+                  <MedicalText text="PVPI < 3,0" /> ise her olguda saf kardiyojenik ödemi kanıtlamaz.
                 </li>
                 <li>
-                  <strong>Neden Radyal Arter Olmaz?</strong> Kalpten periferik radyal artere kadar termal sinyal
-                  dağılır/zayıflar; MTt ve DSt yapay bozulur (femoral veya aksiller şarttır).
+                  <strong>Arter Kateteri Seçimi:</strong> Standart kısa radyal arter hattı uygun değildir; genellikle
+                  femoral veya aksiller (platform talimatına göre brakiyal veya özel uzun termistörlü radyal) kateter
+                  kullanılır.
                 </li>
               </ul>
             </div>

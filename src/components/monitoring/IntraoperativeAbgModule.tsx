@@ -25,7 +25,7 @@ const SAMPLING_CATEGORIES = [
       'Torasik cerrahi / Tek Akciğer Ventilasyonu (OLV): Çift lümenli tüp yerleşip OLV’ye geçildikten 15–20 dk sonra (PaO₂, PaCO₂, P(a−Et)CO₂).',
       'Majör vasküler / Aort cerrahisi: Kros-klemp öncesi bazal ve klemp açıldıktan (reperfüzyon) 5–15 dk sonra (laktat, K⁺, asidoz).',
       'Karaciğer transplantasyonu / majör rezeksiyon: Pre-anhepatik, anhepatik ve reperfüzyon fazları (iCa²⁺, K⁺, laktat, glukoz, Hb).',
-      'Nöroşirürji: Kraniyotomi ve KİBAS vakalarında PaCO₂’yi dar pencerede (32–35 mmHg) tutmak ve EtCO₂ gradyanını doğrulamak için.',
+      'Nöroşirürji: Kraniyotomi ve KİBAS vakalarında normokapni hedefini doğrulamak, EtCO₂ gradyanını izlemek ve yalnızca kurtarma/ikinci basamak gerektiğinde PaCO₂’yi yakından takip etmek için.',
       'Uzun laparoskopi / robotik cerrahi: Pnömoperitonyum kaynaklı CO₂ retansiyonu ve P(a−Et)CO₂ açılmasını izlemek için (1–2 saatte bir).',
     ],
   },
@@ -166,7 +166,7 @@ const PREANALYTICAL_ERRORS = [
   {
     error: 'İstemeden Venöz Örnek Alınması',
     distortion: 'SaO₂ ~%70–75 (SpO₂ %99 iken!), PaO₂ ~40 mmHg, PaCO₂ +4–6 mmHg yüksek',
-    prevention: 'Pulsatil kan dolumunu gözle; SpO₂ ile SaO₂ arasında > %10–15 uçurum varsa örneğin venöz olduğunu fark et.',
+    prevention: 'Pulsatil kan dolumunu gözle; SpO₂–SaO₂ uyumsuzluğu tek başına venöz örneği kanıtlamaz (sinyal kalitesi, perfüzyon, dishemoglobin, zaman farkı ve hesaplanmış satürasyon da etkilidir) — örnekleme yerini ve cihaz verisini birlikte doğrula.',
   },
 ];
 
