@@ -245,6 +245,14 @@ import { paroxysmalNocturnalHemoglobinuria } from './paroxysmalNocturnalHemoglob
 import { megaloblasticAndAplasticAnemia } from './megaloblasticAndAplasticAnemia';
 import { methemoglobinemia } from './methemoglobinemia';
 import { polycythemiaVeraAndErythrocytosis } from './polycythemiaVeraAndErythrocytosis';
+import { hemophiliaAAndB } from './hemophiliaAAndB';
+import { acquiredHemophilia } from './acquiredHemophilia';
+import { congenitalFibrinogenDisorders } from './congenitalFibrinogenDisorders';
+import { rareFactorVIIXIXIIIDeficiencies } from './rareFactorVIIXIXIIIDeficiencies';
+import { commonPathwayFactorDeficiencies } from './commonPathwayFactorDeficiencies';
+import { tarSyndrome } from './tarSyndrome';
+import { mayHegglinAnomaly } from './mayHegglinAnomaly';
+import { wiskottAldrichSyndrome } from './wiskottAldrichSyndrome';
 
 export const COMORBIDITY_CATEGORIES: ComorbidityCategoryMeta[] = [
   {
@@ -543,6 +551,14 @@ export const REGISTERED_COMORBIDITIES: ComorbidityDefinition[] = [
   megaloblasticAndAplasticAnemia,
   methemoglobinemia,
   polycythemiaVeraAndErythrocytosis,
+  hemophiliaAAndB,
+  acquiredHemophilia,
+  congenitalFibrinogenDisorders,
+  rareFactorVIIXIXIIIDeficiencies,
+  commonPathwayFactorDeficiencies,
+  tarSyndrome,
+  mayHegglinAnomaly,
+  wiskottAldrichSyndrome,
 ];
 
 export const COMORBIDITY_TOTAL_COUNT = REGISTERED_COMORBIDITIES.length;
@@ -1056,6 +1072,22 @@ export const COMORBIDITY_SUBGROUPS: ComorbiditySubgroupMeta[] = [
       'megaloblastic-and-aplastic-anemia',
       'methemoglobinemia',
       'polycythemia-vera-and-erythrocytosis',
+    ],
+  },
+  {
+    id: 'hema-hemostaz-trombosit',
+    category: 'hematolojik_onkolojik',
+    label: 'Koagülasyon Faktör Eksiklikleri ve Konjenital Trombositopeniler',
+    shortLabel: 'Koagülasyon & Trombosit',
+    diseaseIds: [
+      'hemophilia-a-and-b',
+      'acquired-hemophilia',
+      'congenital-fibrinogen-disorders',
+      'rare-factor-vii-xi-xiii-deficiencies',
+      'common-pathway-factor-deficiencies',
+      'tar-syndrome',
+      'may-hegglin-anomaly',
+      'wiskott-aldrich-syndrome',
     ],
   },
 ];
